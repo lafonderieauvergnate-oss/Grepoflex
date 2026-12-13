@@ -4,11 +4,12 @@
 const TBC=12,TBR=7,TBMAX=10;
 // déplacement, portée
 const TU={epee:[2,1],archer:[2,3],frondeur:[2,3],hoplite:[2,1],cavalier:[4,1],char:[3,1],catapulte:[1,6],
- aigle:[4,1],cyclope:[2,1],taureau:[3,1],griffon:[4,1],centaure:[3,3],colosse:[1,1],milice:[1,1],bete:[2,1]};
+ heros:[3,1],aigle:[4,1],cyclope:[2,1],taureau:[3,1],griffon:[4,1],centaure:[3,3],colosse:[1,1],milice:[1,1],bete:[2,1]};
 const CHARGE=['cavalier','char','taureau','griffon','centaure'];
 const TBK=.25,TBKD=.5,TBRET=.5,TBRD=.8;
 const AIX={c:0,t:1,j:2};
-const tuStat=k=>k=='milice'?{n:'Milice',a:3,at:'c',d:[10,10,10]}:UN[k];
+let TBH=null;
+const tuStat=k=>k=='milice'?{n:'Milice',a:3,at:'c',d:[10,10,10]}:k=='heros'?{n:TBH?HEROS[TBH.k].n:'Héros',a:30+4*(TBH?TBH.lv:1),at:'c',d:Array(3).fill(40+5*(TBH?TBH.lv:1)),p:10}:UN[k];
 const tAvgD=k=>{const d=tuStat(k).d;return (d[0]+d[1]+d[2])/3};
 const tDist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 function tbInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
@@ -23,6 +24,7 @@ function tbInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
    T.regs.push({id:T.nid++,side,k,n:side=='a'?A[k]:k=='milice'?3*w+1:Du[k],n0:side=='a'?A[k]:k=='milice'?3*w+1:Du[k],x,y,mv:0,act:0})}};
  const land=u=>Object.keys(u).filter(k=>u[k]>0&&UN[k]&&UN[k].l),rng=k=>TU[k]&&TU[k][1]>1;
  const al=land(A),dl=land(Du);
+ TBH=o.ah?{k:o.ah.k,lv:o.ah.lv}:null;if(TBH){al.unshift('heros');A.heros=10}
  place('a',al.filter(k=>!rng(k)),TBR-2);place('a',al.filter(rng),TBR-1);
  place('d',dl.filter(k=>!rng(k)).concat(['milice']),1);place('d',dl.filter(rng),0);
  for(const r of T.regs)if(r.y<0||r.y>=TBR)r.y=Math.max(0,Math.min(TBR-1,r.y));
@@ -42,6 +44,11 @@ function hit(T,X,Y,f){const sx=tuStat(X.k),sy=tuStat(Y.k);let P,res;
  if(X.side=='a'){P=X.n*sx.a*T.AM*f;res=sy.d[AIX[sx.at]]*T.DMb*tbWallF(T)}
  else{P=X.n*tAvgD(X.k)*TBKD*f;res=Math.max(1,(sy.d[AIX[sx.at]]+tAvgD(Y.k))/2)}
  const k=Math.min(Y.n,Math.round(P/Math.max(.5,res)*TBK));Y.n-=k;return k}
+function tbEst(T,X,Y){const n=Y.n,k=hit(T,X,Y,CHARGE.includes(X.k)?1.15:1);Y.n=n;return k*(tuStat(Y.k).p||1)}
+function tbSplit(T,r){if(!r||r.side!='a'||r.mv||r.act||r.n<2||r.k=='heros')return false;let c=null;
+ for(let d=1;d<=2&&!c;d++)for(let dy=-d;dy<=d&&!c;dy++)for(let dx=-d;dx<=d&&!c;dx++){const x=r.x+dx,y=r.y+dy;if(x>=0&&y>=0&&x<TBC&&y<TBR&&!tbAt(T,x,y))c={x,y}}
+ if(!c)return false;const h=Math.floor(r.n/2),h0=Math.round(r.n0*h/r.n);r.n-=h;r.n0-=h0;const z={id:T.nid++,side:'a',k:r.k,n:h,n0:h0,x:c.x,y:c.y,mv:0,act:0};T.regs.push(z);
+ T.log.unshift('Le régiment de '+tuStat(r.k).n.toLowerCase()+' se divise en deux.');return z}
 function tbAttack(T,r,tg){const ts=tbTargets(T,r);if(!ts.includes(tg))return null;r.act=1;r.mv=1;
  if(tg=='wall'){const d=Math.round(r.n*25*(1+(T.o.luck||0)));const before=Math.ceil(T.wallHP/100);T.wallHP=Math.max(0,T.wallHP-d);const after=Math.ceil(T.wallHP/100);
   const e={t:'wall',from:r.id,lv:before-after};T.log.unshift((after<before?'La muraille perd '+(before-after)+' niveau(x)':'Les pierres frappent la muraille')+' ('+after+' restant(s)).');return e}
@@ -55,12 +62,12 @@ function tbCheck(T){if(T.over)return;if(!tbAlive(T,'d').length)T.over='win';else
 // IA d'un camp : renvoie la liste des événements
 function tbAI(T,side){const ev=[];const mine=tbAlive(T,side).sort((a,b)=>(TU[b.k]||[0,1])[1]-(TU[a.k]||[0,1])[1]);
  for(const r of mine){if(T.over||r.n<=0)break;const foes=()=>tbAlive(T,side=='a'?'d':'a');
-  const pickT=()=>{const ts=tbTargets(T,r);if(!ts.length)return null;if(ts.includes('wall')&&r.k=='catapulte')return 'wall';return ts.filter(x=>x!='wall').sort((a,b)=>a.n*tAvgD(a.k)-b.n*tAvgD(b.k))[0]};
+  const pickT=()=>{const ts=tbTargets(T,r);if(!ts.length)return null;if(ts.includes('wall')&&r.k=='catapulte')return 'wall';return ts.filter(x=>x!='wall').map(x=>[x,tbEst(T,r,x)]).sort((a,b)=>b[1]-a[1])[0][0]};
   let t=pickT();if(t){const e=tbAttack(T,r,t);if(e)ev.push(e);continue}
   const fs=foes();if(!fs.length)break;const near=fs.reduce((a,b)=>tDist(r,a)<=tDist(r,b)?a:b);
   if(side=='d'){const reach=(TU[r.k]||[1])[0]+(TU[r.k]||[1,1])[1];if(tDist(r,near)>reach&&T.turn<TBMAX-1)continue}
   const rg=(TU[r.k]||[2,1])[1],mvs=tbMoves(T,r);if(!mvs.length)continue;
-  const best=mvs.map(c=>({c,d:Math.abs(Math.max(Math.abs(c.x-near.x),Math.abs(c.y-near.y))-rg)+(Math.max(Math.abs(c.x-near.x),Math.abs(c.y-near.y))<rg?.5:0)})).sort((a,b)=>a.d-b.d||b.c.d-a.c.d)[0];
+  const best=mvs.map(c=>{const dd=Math.min(...fs.map(f=>Math.max(Math.abs(c.x-f.x),Math.abs(c.y-f.y)))),dn=Math.max(Math.abs(c.x-near.x),Math.abs(c.y-near.y));return{c,d:Math.abs(dn-rg)+(dn<rg?.5:0)+(rg>1&&dd<=1?3:0)}}).sort((a,b)=>a.d-b.d||b.c.d-a.c.d)[0];
   if(r.k=='catapulte'&&T.wallHP>0&&r.y>rg){const up=mvs.filter(c=>c.y<r.y).sort((a,b)=>a.y-b.y)[0];if(up){tbMove(T,r,up.x,up.y);ev.push({t:'mv',r:r.id})}}
   else{tbMove(T,r,best.c.x,best.c.y);ev.push({t:'mv',r:r.id})}
   t=pickT();if(t){const e=tbAttack(T,r,t);if(e)ev.push(e)}}
@@ -68,8 +75,8 @@ function tbAI(T,side){const ev=[];const mine=tbAlive(T,side).sort((a,b)=>(TU[b.k
 function tbEndTurn(T){const ev=T.over?[]:tbAI(T,'d');for(const r of T.regs){r.mv=0;r.act=0;r.dist=0}
  if(!T.over){T.turn++;if(T.turn>TBMAX){T.over='lose';T.timeout=1;T.log.unshift('Le soleil se couche : les défenseurs ont tenu. Vos troupes se replient.')}}return ev}
 function tbAutoAll(T){let g=0;while(!T.over&&g++<40){tbAI(T,'a');tbCheck(T);if(T.over)break;tbEndTurn(T)}}
-function tbResult(T){const la={},ld={};for(const r of T.regs){const x=r.n0-r.n;if(!x)continue;if(r.side=='a')la[r.k]=(la[r.k]||0)+x;else if(r.k!='milice')ld[r.k]=(ld[r.k]||0)+x}
- return{win:T.over=='win',la,ld,turns:Math.min(T.turn,TBMAX),ret:!!T.ret}}
+function tbResult(T){const la={},ld={};let hd=0;for(const r of T.regs){const x=r.n0-r.n;if(r.k=='heros'){hd=r.n<=0;continue}if(!x)continue;if(r.side=='a')la[r.k]=(la[r.k]||0)+x;else if(r.k!='milice')ld[r.k]=(ld[r.k]||0)+x}
+ return{win:T.over=='win',la,ld,turns:Math.min(T.turn,TBMAX),ret:!!T.ret,wall:Math.ceil(T.wallHP/100),heroDown:hd}}
 tacHook=m=>{const c=S.cities[m.t];return !!(S.cfg.tac!==false&&c&&!(c.siege&&c.siege.o===m.o)&&uSum(m.u,x=>x.l?1:0)>0&&typeof document!='undefined')};
 
 // ---------- Partie 2 : affichage ----------
@@ -90,7 +97,7 @@ function tbStart(){const m=S.pend;closeM();const T=tbInit(m);
  T.log.unshift('Tour 1 : choisissez un régiment, déplacez-le puis attaquez.');sfx('atk');tbRender()}
 function tbFinish(res){const m=S.pend;S.pend=null;tb.T=null;const el=$('#tb');if(el)el.remove();if(res)battle(m,res);else battle(m);
  ui.view='rap';ui.rep=S.rep[0]&&S.rep[0].id;last=performance.now();refresh();saveW();sfx(S.rep[0]&&S.rep[0].win?'bld':'bad')}
-function tbToken(T,r){const st=tuStat(r.k),im=A('t_'+(r.k=='milice'?'epee':r.k)),x=tcx(r.x),y=tcy(r.y),rad=Math.min(TCW,TCH)*.46,sel=tb.sel==r.id,col=r.side=='a'?'#3d7bd9':'#c8412f';
+function tbToken(T,r){const st=tuStat(r.k),im=r.k=='heros'&&TBH?A(HEROS[TBH.k].img):A('t_'+(r.k=='milice'?'epee':r.k)),x=tcx(r.x),y=tcy(r.y),rad=Math.min(TCW,TCH)*.46,sel=tb.sel==r.id,col=r.side=='a'?'#3d7bd9':'#c8412f';
  const tg=tb.sel&&T.regs.find(z=>z.id==tb.sel),can=tg&&tg.side=='a'&&tbTargets(T,tg).includes(r);
  return `<g class="tok ${r.side} ${sel?'sel':''} ${can?'tgt':''} ${r.side=='a'&&(r.act)?'done':''}" data-tbr="${r.id}" style="transform:translate(${x}px,${y}px)">
  <circle r="${rad+5}" fill="${col}" opacity=".9"/>${im?`<image href="${im}" x="${-rad}" y="${-rad}" width="${rad*2}" height="${rad*2}"/>`:`<circle r="${rad}" fill="#e9dcc0"/><text y="8" text-anchor="middle" font-size="28">${r.side=='a'?'⚔':'🛡'}</text>`}
@@ -108,8 +115,8 @@ function tbRender(){const T=tb.T;if(!T)return;let el=$('#tb');if(!el){el=documen
  el.innerHTML=`<div class="tbhead"><h2>Bataille de ${esc(T.cn)}</h2><span class="turn">Tour ${Math.min(T.turn,TBMAX)} / ${TBMAX}</span><div class="mods">${modChips(Object.assign({},T.o,{wall:null}))}${T.wall0?`<span class="mchip">${IMG('ic_def','ri')}Muraille ${Math.ceil(T.wallHP/100)} / ${T.wall0}</span>`:''}</div></div>
  <div class="tbbody"><div class="tbfield">${svg}</div><div class="tbside">
  ${T.over?`<div class="tbover ${T.over}"><h3>${T.over=='win'?'Victoire !':'Défaite'}</h3><p>${T.over=='win'?'Les défenseurs sont anéantis.':T.ret?'Vous avez sonné la retraite.':'Vos troupes n’ont pas percé.'}</p><button class="up" data-tb="done">Voir le rapport</button></div>`:
- s?`<div class="tbsel">${portrait(s.k=='milice'?'epee':s.k,'big')}<div><b>${st.n}</b> ${s.side=='a'?'':'<span class="noc">(ennemi)</span>'}<p class="sub">${F(s.n)} / ${F(s.n0)} · att. ${st.a} ${ATN[st.at]||''} · déf. ${st.d.join('/')}<br>Mouvement ${(TU[s.k]||[0])[0]} · portée ${(TU[s.k]||[0,1])[1]}${CHARGE.includes(s.k)?' · charge +30 %':''}${UN[s.k]&&UN[s.k].fly?' · vole':''}</p>
- ${s.side=='a'?(s.act?'<p class="sub">A déjà attaqué ce tour.</p>':`<p class="sub">${s.mv?'Choisissez une cible (cercle rouge) ou passez.':'Cases vertes : déplacement. Cercles rouges : cibles.'}${wallT?' La muraille est à portée : cliquez dessus.':''}</p>`):''}</div></div>`:'<p class="sub">Cliquez sur un de vos régiments (cercle bleu) pour le commander.</p>'}
+ s?`<div class="tbsel">${s.k=='heros'&&TBH?IMG(HEROS[TBH.k].img,'big'):portrait(s.k=='milice'?'epee':s.k,'big')}<div><b>${st.n}</b> ${s.side=='a'?'':'<span class="noc">(ennemi)</span>'}<p class="sub">${F(s.n)} / ${F(s.n0)} · att. ${st.a} ${ATN[st.at]||''} · déf. ${st.d.join('/')}<br>Mouvement ${(TU[s.k]||[0])[0]} · portée ${(TU[s.k]||[0,1])[1]}${CHARGE.includes(s.k)?' · charge +30 %':''}${UN[s.k]&&UN[s.k].fly?' · vole':''}</p>
+ ${s.side=='a'?(s.act?'<p class="sub">A déjà attaqué ce tour.</p>':`<p class="sub">${s.mv?'Choisissez une cible (cercle rouge) ou passez.':'Cases vertes : déplacement. Cercles rouges : cibles.'}${wallT?' La muraille est à portée : cliquez dessus.':''}</p>${!s.mv&&s.n>=2&&s.k!='heros'?'<button class="mini" data-tb="split">Diviser le régiment</button>':''}${s.k=='heros'?'<p class="sub">S’il tombe, le héros rentre blessé.</p>':''}`):''}</div></div>`:'<p class="sub">Cliquez sur un de vos régiments (cercle bleu) pour le commander.</p>'}
  ${T.over?'':`<div class="acts col"><button class="up" data-tb="end">Fin du tour</button><button class="mini" data-tb="autorest">Terminer automatiquement</button><button class="mini red" data-tb="retreat">Sonner la retraite</button></div>`}
  <div class="tblog">${T.log.slice(0,14).map(l=>`<p>${esc(l)}</p>`).join('')}</div></div></div>`;
  if(tb.fx.length)setTimeout(()=>{tb.fx=[];const g=$('#tbfx');if(g)g.innerHTML=''},1100)}
@@ -122,6 +129,7 @@ if(typeof document!='undefined')document.addEventListener('click',e=>{const q=a=
   if(!T)return;
   if(k=='done')return tbFinish(tbResult(T));
   if(k=='retreat'){if(!confirmTwice(x))return;T.over='lose';T.ret=1;T.log.unshift('Vous sonnez la retraite.');return tbRender()}
+  if(k=='split'){const z=tbSplit(T,T.regs.find(r=>r.id==tb.sel));if(z)sfx('click');return tbRender()}
   if(k=='autorest'){tbAutoAll(T);tb.sel=null;return tbRender()}
   if(k=='end'){tb.sel=null;const ev=tbEndTurn(T);tbFx(ev);sfx(ev.some(z=>z.t=='hit')?'atk':'click');if(!T.over)T.log.unshift('Tour '+T.turn+' : à vous.');return tbRender()}
   return}
