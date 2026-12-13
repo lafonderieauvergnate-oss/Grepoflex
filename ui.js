@@ -233,7 +233,7 @@ function worldsModal(){const ws=worlds(),DN={easy:'Facile',normal:'Normal',hard:
 <div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-notes>Notes de version (v${VER})</button></div>`]}
 const VER='0.7';
 const NOTES=[
-['0.7','13 décembre 2026',['Notes de version : la version jouée s’affiche en haut à droite, et cette fenêtre s’ouvre une fois après chaque mise à jour.']],
+['0.7','13 décembre 2026',['Notes de version : la version jouée s’affiche en haut à droite, et cette fenêtre s’ouvre une fois après chaque mise à jour.','Correctif : taches noires sur certains bâtiments modestes (Agora…).']],
 ['0.6','13 décembre 2026',['Bataille commandée au tour par tour quand votre attaque arrive, ou résolution automatique.','Moral, chance (±30 %), bonus de nuit en option, rapports détaillés (pertes, survivants, modificateurs).','Brûlots, trières légères et 8 créatures divines recrutées au Temple contre de la faveur.','Héros (un par cité, jusqu’au niveau 20), culture et fêtes qui limitent le nombre de cités.','Quêtes d’île : pirates, bête, épave, prophétesse, marchand, fête au village.','Marché anonyme de l’Agora : fini les propositions d’échange en message.','Simulateur : reprise des troupes de la cité en un clic.','Siège : attaques en approche affichées avec leur heure d’arrivée.','Garnison : capacité des transports face aux troupes terrestres.','Bâtiments évolutifs : trois apparences selon le niveau.']],
 ['0.5','',['Illustrations peintes : cité, carte, îles, unités, dieux, icônes, rapports, écran titre.','Icône d’onglet.']],
 ['0.4','',['Mondes réglables (vitesse, protection, sièges, fin du monde), jusqu’à 400 dirigeants, une sauvegarde par monde.','Musique grecque antique.']],
