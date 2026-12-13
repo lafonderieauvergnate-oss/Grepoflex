@@ -26,7 +26,8 @@ phalange:{n:'Phalange',a:13,rp:9,c:[3000,4000,3000],d:'+10 % de défense terrest
 galere:{n:"Galère d'assaut",a:13,rp:4,c:[3000,2000,3000],u:1},colon:{n:'Colonisation',a:13,rp:0,c:[5000,5000,5000],u:1},
 char:{n:'Char',a:16,rp:4,c:[4000,5000,4000],u:1},cartographie:{n:'Cartographie',a:16,rp:8,c:[4000,4000,4000],d:'+10 % de vitesse des navires.'},
 architecture:{n:'Architecture',a:19,rp:6,c:[5000,6000,5000],d:'−15 % sur le coût des bâtiments.'},conscription:{n:'Conscription',a:22,rp:4,c:[6000,5000,6000],d:'−10 % sur le coût des unités.'},
-catapulte:{n:'Catapulte',a:25,rp:4,c:[8000,8000,8000],u:1}};
+catapulte:{n:'Catapulte',a:25,rp:4,c:[8000,8000,8000],u:1},
+leger:{n:'Trière légère',a:7,rp:3,c:[1500,1200,1200],u:1},brulot:{n:'Brûlot',a:10,rp:4,c:[2500,2500,2000],u:1}};
 const UN={
 epee:{n:'Porte-épée',l:1,a:5,at:'c',d:[14,8,30],c:[95,0,85],p:1,t:120,v:80,cap:16,rq:['caserne',1]},
 archer:{n:'Archer',l:1,a:8,at:'j',d:[7,25,13],c:[120,0,75],p:1,t:140,v:120,cap:24,rq:['caserne',1],rs:'archer'},
@@ -38,7 +39,19 @@ catapulte:{n:'Catapulte',l:1,a:100,at:'j',d:[30,30,30],c:[700,700,700],p:15,t:12
 transport:{n:'Navire de transport',l:0,a:0,d:0,hold:26,c:[500,500,400],p:7,t:500,v:160,rq:['port',1]},
 bireme:{n:'Birème',l:0,a:24,d:160,c:[800,700,180],p:8,t:600,v:220,rq:['port',1],rs:'bireme'},
 galere:{n:"Galère d'assaut",l:0,a:200,d:60,c:[1300,300,800],p:10,t:700,v:260,rq:['port',1],rs:'galere'},
-colon:{n:'Navire colonisateur',l:0,a:0,d:0,c:[6000,6000,6000],p:80,t:6000,v:60,rq:['port',10],rq2:['senat',10],rs:'colon'}};
+colon:{n:'Navire colonisateur',l:0,a:0,d:0,c:[6000,6000,6000],p:80,t:6000,v:60,rq:['port',10],rq2:['senat',10],rs:'colon'},
+leger:{n:'Trière légère',l:0,a:80,d:80,c:[450,350,250],p:5,t:350,v:340,rq:['port',3],rs:'leger'},
+brulot:{n:'Brûlot',l:0,a:0,d:20,fire:1,c:[500,750,150],p:8,t:500,v:150,rq:['port',5],rs:'brulot'},
+aigle:{n:'Aigle de foudre',l:1,a:70,at:'j',d:[40,40,70],c:[400,300,600],fav:18,g:'zeus',p:6,t:500,v:300,cap:20,rq:['temple',4],fly:1},
+cyclope:{n:'Cyclope',l:1,a:180,at:'c',d:[130,70,100],c:[1200,1600,900],fav:45,g:'zeus',p:24,t:1400,v:70,cap:60,rq:['temple',10]},
+hippocampe:{n:'Hippocampe',l:0,a:160,d:160,c:[700,500,900],fav:35,g:'poseidon',p:12,t:800,v:380,rq:['temple',5]},
+serpent:{n:'Serpent des abysses',l:0,a:600,d:450,c:[3000,2000,3000],fav:90,g:'poseidon',p:40,t:2400,v:160,rq:['temple',12]},
+taureau:{n:'Taureau sacré',l:1,a:110,at:'c',d:[70,60,60],c:[700,500,600],fav:28,g:'hera',p:10,t:700,v:170,cap:40,rq:['temple',5]},
+griffon:{n:'Griffon',l:1,a:200,at:'t',d:[80,150,90],c:[1500,1000,1800],fav:55,g:'hera',p:22,t:1500,v:320,cap:180,rq:['temple',12],fly:1},
+centaure:{n:'Centaure',l:1,a:95,at:'j',d:[50,75,95],c:[600,500,700],fav:28,g:'athena',p:10,t:700,v:240,cap:35,rq:['temple',5]},
+colosse:{n:'Colosse de bronze',l:1,a:50,at:'c',d:[240,220,180],c:[1400,2200,1000],fav:50,g:'athena',p:25,t:1400,v:60,cap:10,rq:['temple',10]},
+bete:{n:'Bête sauvage',l:1,a:0,at:'c',d:[30,24,36],c:[0,0,0],p:1,t:1,v:1,cap:0,rq:['senat',99],npc:1}};
+const UK=()=>Object.keys(UN).filter(k=>!UN[k].npc);
 const ATN={c:'contondant',t:'tranchant',j:'de jet'};
 const GODS={
 zeus:{n:'Zeus',pw:{foudre:{n:'Foudre',c:60,tg:'city',d:'Tue 10 % des troupes terrestres d’une cité ennemie.'},vent:{n:'Vent porteur',c:35,tg:'self',d:'La prochaine attaque lancée depuis cette cité gagne +10 %.'}}},
@@ -49,10 +62,10 @@ const DIFF={easy:{n:'Facile',prod:.8,think:1.6,agg:.4,noise:.4,sup:.2,pcd:12,pma
 normal:{n:'Normal',prod:1,think:1,agg:1,noise:.25,sup:.6,pcd:6,pmax:2,drift:.6,smart:.6},
 hard:{n:'Difficile',prod:1.3,think:.6,agg:1.7,noise:.1,sup:1,pcd:2.5,pmax:4,drift:1,smart:1}};
 const PERS={
-conq:{n:'Conquérant',agg:1.6,b:{caserne:1.3,port:1,muraille:.5},mix:{frondeur:3,hoplite:3,cavalier:3,char:2,catapulte:.2,transport:2.2,galere:2,epee:1,archer:1,bireme:1}},
+conq:{n:'Conquérant',agg:1.6,b:{caserne:1.3,port:1,muraille:.5},mix:{frondeur:3,hoplite:3,cavalier:3,char:2,catapulte:.2,transport:2.2,galere:2,epee:1,archer:1,bireme:1,leger:1}},
 batis:{n:'Bâtisseur',agg:.5,b:{caserne:.7,port:.7,muraille:1},mix:{epee:3,archer:3,hoplite:1,bireme:2,transport:1,frondeur:1}},
-march:{n:'Marchand',agg:.6,b:{caserne:.8,port:1,muraille:.8,marche:1.5},mix:{epee:2,archer:2,hoplite:2,bireme:3,transport:1,frondeur:1,galere:1}},
-garde:{n:'Gardien',agg:.8,b:{caserne:1,port:.9,muraille:1.4},mix:{epee:3,archer:3,char:1,bireme:3,hoplite:2,frondeur:1,transport:1}}};
+march:{n:'Marchand',agg:.6,b:{caserne:.8,port:1,muraille:.8,marche:1.5},mix:{epee:2,archer:2,hoplite:2,bireme:3,transport:1,frondeur:1,galere:1,leger:1,brulot:.5}},
+garde:{n:'Gardien',agg:.8,b:{caserne:1,port:.9,muraille:1.4},mix:{epee:3,archer:3,char:1,bireme:3,hoplite:2,frondeur:1,transport:1,brulot:1}}};
 const ST={war:'Guerre',neutral:'Neutre',peace:'Paix',ally:'Alliance'};
 const BOTN=['Démétrios','Kallias','Théano','Lysandra','Phokion','Néarque','Myrtis','Alkibia','Xénon','Aspasie','Kléon','Ione','Thrasybule','Doris','Hippias','Korinna','Mélas','Phèdre','Agis','Daphné','Timon','Elpis','Lykos','Nikaia','Pausanias','Rhéa','Sostratos','Thaïs','Ariston','Zénobie'];
 const EPI=['de Milet','de Corinthe','d’Argos','de Thèbes','de Rhodes','de Naxos','de Samos','d’Égine','de Mégare','de Délos','de Chios','de Lesbos','de Paros','d’Éphèse','de Sparte','d’Athènes','de Cnossos','de Pylos','de Mycènes','d’Olympie','de Syracuse','de Cyrène'];
@@ -71,7 +84,7 @@ const me=()=>S.players[S.pid];
 let _co=null;const coReset=()=>{_co=null};
 const citiesOf=o=>{if(!_co||_co.S!==S){_co={S,m:{}};for(const c of Object.values(S.cities))(_co.m[c.o]||(_co.m[c.o]=[])).push(c)}return (_co.m[o]||[]).slice()};
 const uSum=(u,f)=>{let s=0;for(const k in u)if(u[k])s+=u[k]*f(UN[k],k);return s};
-const uPop=u=>uSum(u,x=>x.p),uCount=u=>uSum(u,()=>1),landPop=u=>uSum(u,x=>x.l?x.p:0);
+const uPop=u=>uSum(u,x=>x.p),uCount=u=>uSum(u,()=>1),landPop=u=>uSum(u,x=>x.l&&!x.fly?x.p:0);
 const hold=u=>(u.transport||0)*UN.transport.hold;
 const zeroU=()=>Object.fromEntries(Object.keys(UN).map(k=>[k,0]));
 const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
@@ -90,14 +103,15 @@ const pay=(c,cost)=>RES.forEach((k,i)=>c.r[k]-=cost[i]);
 const gain=(c,r)=>RES.forEach((k,i)=>c.r[k]=Math.min(cap(c),c.r[k]+r[i]));
 const rqOk=(c,rq)=>!rq||Object.entries(rq).every(([b,l])=>c.b[b]>=l);
 const rsOk=(c,k)=>c.o===S.pid?!!c.rs[k]:c.b.academie>=RS[k].a;
-const uOk=(c,k)=>{const u=UN[k];return c.b[u.rq[0]]>=u.rq[1]&&(!u.rq2||c.b[u.rq2[0]]>=u.rq2[1])&&(!u.rs||rsOk(c,u.rs))};
+const uOk=(c,k)=>{const u=UN[k];return (!u.g||c.god==u.g)&&c.b[u.rq[0]]>=u.rq[1]&&(!u.rq2||c.b[u.rq2[0]]>=u.rq2[1])&&(!u.rs||rsOk(c,u.rs))};
 const ucost=(c,k)=>UN[k].c.map(x=>R(x*(c.rs.conscription?.9:1)));
 const pts=c=>Object.keys(BLD).reduce((s,b)=>s+c.b[b]*(b=='senat'?14:b=='temple'||b=='academie'?12:8),0)+c.sp.filter(x=>x).length*120;
 const ppts=o=>citiesOf(o).reduce((s,c)=>s+pts(c),0);
 const rpMax=c=>c.b.academie*4+(c.sp[0]=='bibli'?12:0);
 const rpUsed=c=>Object.keys(c.rs).reduce((s,k)=>s+RS[k].rp,0)+c.rq.reduce((s,q)=>s+RS[q.k].rp,0);
 const SIEGE=()=>8*H*1000/S.speed*((S.cfg&&S.cfg.sg)||1);
-function tpos(id){if(id[0]=='S'){const[i,s]=id.slice(1).split('_').map(Number),sl=S.islands[i].slots[s];return{x:sl.x,y:sl.y,isl:i}}
+function tpos(id){if(id[0]=='Q'){const q=(S.iq||[]).find(x=>'Q'+x.id==id);if(!q)return null;const i=S.islands[q.i];return{x:i.x,y:i.y,isl:q.i}}
+ if(id[0]=='S'){const[i,s]=id.slice(1).split('_').map(Number),sl=S.islands[i].slots[s];return{x:sl.x,y:sl.y,isl:i}}
  if(id[0]=='V'){const[i,v]=id.slice(1).split('_').map(Number),vl=S.islands[i].vil[v];return{x:vl.x,y:vl.y,isl:i}}const c=S.cities[id];return c?{x:c.x,y:c.y,isl:c.isl}:null}
 function uSpeed(k,c){const u=UN[k];return u.l?u.v:u.v*(1+(c&&c.sp[0]=='phare'?.15:0)+(c&&c.rs.cartographie?.1:0))}
 function travelSec(f,t,u,k){const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y));let v=1e9;
@@ -111,7 +125,7 @@ const notes=[];const note=(t,kind)=>notes.push({t,kind});
 const qf=k=>{S.qf[k]=(S.qf[k]||0)+1};
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
- S={v:3,wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false},gt:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ S={v:3,wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
@@ -170,9 +184,11 @@ function research(c,k){const r=RS[k];if(c.rs[k]||c.rq.some(q=>q.k==k))return 'D�
  if(c.rq.length)return 'Une recherche est déjà en cours';if(rpUsed(c)+r.rp>rpMax(c))return 'Points de recherche insuffisants';if(!can(c,r.c))return 'Ressources insuffisantes';
  pay(c,r.c);c.rq.push({k,end:S.gt+900*(1+r.a/5)*1000/S.speed/(1+.03*c.b.academie)});return ''}
 function unresearch(c,k){if(!c.rs[k])return '';delete c.rs[k];return ''}
-function maxTrain(c,k){const u=UN[k];let n=Math.floor((popMax(c)-popUsed(c))/u.p);ucost(c,k).forEach((x,i)=>{if(x)n=Math.min(n,Math.floor(c.r[RES[i]]/x))});return Math.max(0,n)}
+const favOf=(c,g)=>c.o===S.pid?S.fav[g]||0:S.players[c.o].fav||0;
+function payFav(c,g,x){if(c.o===S.pid)S.fav[g]-=x;else S.players[c.o].fav-=x}
+function maxTrain(c,k){const u=UN[k];let n=Math.floor((popMax(c)-popUsed(c))/u.p);if(u.fav)n=Math.min(n,Math.floor(favOf(c,u.g)/u.fav));ucost(c,k).forEach((x,i)=>{if(x)n=Math.min(n,Math.floor(c.r[RES[i]]/x))});return Math.max(0,n)}
 function train(c,k,n){const u=UN[k];if(!uOk(c,k))return 'Bâtiment ou recherche requis';n=Math.min(n|0,maxTrain(c,k));if(n<1)return 'Ressources ou population insuffisantes';
- const q=u.l?c.uq:c.nq;if(q.length>=7)return 'File pleine';pay(c,ucost(c,k).map(x=>x*n));
+ const q=u.l?c.uq:c.nq;if(q.length>=7)return 'File pleine';pay(c,ucost(c,k).map(x=>x*n));if(u.fav)payFav(c,u.g,u.fav*n);
  const per=u.t*1000/S.speed/(1+.06*(u.l?c.b.caserne:c.b.port));q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
 // ---- mouvements
 function needTr(f,t,u){return f.isl!==t.isl&&landPop(u)>0}
@@ -189,9 +205,13 @@ function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable
  if(k=='col'&&(tc||!u.colon))return 'Il faut un navire colonisateur et un emplacement libre';
  if(k=='vatk'&&!uSum(u,x=>x.l?1:0))return 'Il faut des troupes terrestres';
  if(u.colon&&k=='atk'&&!uSum(u,x=>x.l?1:0))return 'Le colonisateur doit être escorté de troupes terrestres';
+ if(f.o==S.pid&&(k=='col'||(k=='atk'&&u.colon))&&!cityRoom())return 'Niveau de culture insuffisant : '+cityCount()+' cité(s) sur '+maxCities()+' permises. Organisez des fêtes (Sénat).';
+ const hk=extra&&extra.hero;if(hk){const hc=f.hero;if(!heroAt(f)||hc.k!==hk||k!='atk')return 'Héros indisponible'}
+ if(k=='atk'&&f.o!=S.pid&&S.cfg.nuit&&isNight(S.gt+travelSec(f,t,u,k)*1000))return 'Nuit';
  const r=extra&&extra.r||[0,0,0];if(r.some((x,i)=>f.r[RES[i]]<x))return 'Ressources insuffisantes';
  for(const x in u)f.u[x]-=u[x];RES.forEach((x,i)=>f.r[x]-=r[i]);
- const sec=travelSec(f,t,u,k),m=Object.assign({id:S.nid++,k,o:f.o,f:f.id,t:tid,u,r,st:S.gt,at:S.gt+sec*1000},extra||{},{r});
+ const hspd=hk&&hk=='theron'?1+hPct(f.hero)/100:1;if(hk)f.hero.away=1;
+ const sec=travelSec(f,t,u,k)/hspd,m=Object.assign({id:S.nid++,k,o:f.o,f:f.id,t:tid,u,r,st:S.gt,at:S.gt+sec*1000},extra||{},{r,hspd});
  if(k=='atk'&&f.vent){m.vent=1;f.vent=0}
  if(k=='atk'&&f.rs.belier)m.bel=1;if(k=='atk'&&f.rs.butin)m.butin=1;if(k=='spy'&&f.rs.crypto)m.crypto=1;
  S.mv.push(m);
@@ -199,7 +219,7 @@ function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable
  if(k=='atk'){const def=tc.siege&&tc.siege.o!==f.o?tc.siege.o:tc.o;
   if(f.o==S.pid&&!S.players[def].hum){const b=S.players[def];b.sc=Math.max(-100,b.sc-30);if(b.st!='war'&&rel(S.pid,def)!='ally')setRel(S.pid,b.id,'war')}
   if(f.o!=S.pid&&def!=S.pid&&!hostile(f.o,def)&&rel(f.o,def)!='ally')setRel(f.o,def,'war');
-  if(tc.o==S.pid)note('Attaque entrante sur '+tc.n+' !','atk');respond(m)}
+  if(tc.o==S.pid)note('Attaque entrante sur '+tc.n+' !','atk');else if(tc.siege&&tc.siege.o==S.pid&&f.o!=S.pid)note(S.players[f.o].name+' attaque votre siège de '+tc.n+' : arrivée '+clock(m.at),'atk');respond(m)}
  return ''}
 function cancelMove(m){const lim=Math.min(600*1000/S.speed,(m.at-m.st)/2);if(m.k=='ret'||S.gt-m.st>lim)return 'Trop tard pour annuler';
  const back=S.gt-m.st;Object.assign(m,{k:'ret',t:m.f,f:m.t,st:S.gt,at:S.gt+back,canceled:1});return ''}
@@ -227,36 +247,79 @@ function fitTransport(c,t,u,cut){if(!needTr(c,t,u)){delete u.transport;return u}
  if(landPop(u))u.transport=Math.min(c.u.transport||0,Math.ceil(landPop(u)/UN.transport.hold));return u}
 // ---- combat
 function fight(a,d){if(d<=0)return{win:a>0,aL:0,dL:a>0?1:0};if(a<=0)return{win:false,aL:1,dL:0};return a>d?{win:true,aL:(d/a)**1.5,dL:1}:{win:false,aL:1,dL:(a/d)**1.5}}
-function calcBattle(A,Du,o={}){const r={win:true,aLn:0,dLn:0,aLl:0,dLl:0,hasLand:uSum(A,x=>x.l?1:0)>0},am=o.vent?1.1:1,lam=am*(o.bel?1.1:1);
- r.nA=uSum(A,x=>x.l?0:x.a)*am;r.nD=uSum(Du,x=>x.l?0:x.d);
+function calcBattle(A,Du,o={}){const r={win:true,aLn:0,dLn:0,aLl:0,dLl:0,hasLand:uSum(A,x=>x.l?1:0)>0},am=(o.vent?1.1:1)*(o.mor||1)*(1+(o.luck||0)),lam=am*(o.bel?1.1:1)*(o.hA||1),nf=o.night?2:1;
+ r.nA=uSum(A,x=>x.l?0:x.a)*am*(o.hN||1);r.nD=uSum(Du,x=>x.l?0:x.d)*nf*(o.hDN||1);
  if(r.nD>0){const f=fight(r.nA,r.nD);if(!f.win){Object.assign(r,{win:false,aLn:1,aLl:1,dLn:f.dL});return r}r.aLn=f.aL;r.dLn=1}
  else if(r.nA>0)r.dLn=1;
  if(!r.hasLand)return r;
  const at={c:0,t:0,j:0};for(const k in A)if(A[k]&&UN[k].l)at[UN[k].at]+=A[k]*UN[k].a*lam;r.lA=at.c+at.t+at.j;r.at=at;
  const wall=Math.max(0,(o.wall||0)-Math.floor((A.catapulte||0)/2)),tot=r.lA||1;
  let D=uSum(Du,x=>x.l?(r.lA?(x.d[0]*at.c+x.d[1]*at.t+x.d[2]*at.j)/tot:(x.d[0]+x.d[1]+x.d[2])/3):0);
- r.lD=(D*(1+.04*wall)*(o.tour?1.1:1)*(o.phal?1.1:1)+30*wall+10)*(o.egide?1.2:1);r.wall=wall;
+ r.lD=(D*(1+.04*wall)*(o.tour?1.1:1)*(o.phal?1.1:1)+30*wall+10)*(o.egide?1.2:1)*nf*(o.hD||1);r.wall=wall;
  const f=fight(r.lA,r.lD);if(!f.win)Object.assign(r,{win:false,aLl:1,dLl:f.dL});else Object.assign(r,{aLl:f.aL,dLl:1});return r}
 function lose(u,frac,f){const dead={};if(frac<=0)return dead;for(const k in u)if(u[k]&&f(UN[k])){const n=frac>=1?u[k]:Math.round(u[k]*frac);dead[k]=n;u[k]-=n}return dead}
 function addTo(a,b){for(const k in b)if(b[k])a[k]=(a[k]||0)+b[k];return a}
 function defOpts(c){return{wall:c.b.muraille,tour:c.sp[1]=='tour',phal:c.o==S.pid?!!c.rs.phalange:c.b.academie>=13,egide:c.egide>S.gt}}
-function battle(m){const c=S.cities[m.t];if(!c)return goBack(m);
- if(c.siege&&c.siege.o===m.o){addTo(c.siege.u,m.u);return}
- const breaking=!!(c.siege&&c.siege.o!==m.o),A=m.u,dOwner=breaking?c.siege.o:c.o;
+// moral, chance, nuit, brûlots, héros
+function moral(a,d){if(!S.cfg.mor||!S.players[d]||a==d)return 1;const pa=ppts(a),pd=ppts(d);return pd>=pa?1:Math.max(.3,Math.min(1,.3+3*pd/Math.max(1,pa)))}
+const hourOf=t=>Math.floor((Math.floor(t/1000)+8*H)%86400/H);
+const isNight=t=>!!(S.cfg&&S.cfg.nuit)&&hourOf(t)<8;
+function fireShips(A,Du){const out={a:{},d:{}};let n=Math.min(Du.brulot||0,uSum(A,(x,k)=>['galere','leger','bireme','hippocampe'].includes(k)?1:0));if(!n)return out;
+ out.d.brulot=n;Du.brulot-=n;for(const k of['galere','leger','hippocampe','bireme'])while(n>0&&A[k]>0){A[k]--;n--;out.a[k]=(out.a[k]||0)+1}return out}
+function fireP(A,pools){const Du=pools.reduce((s,p)=>addTo(s,p.u),{});const f=fireShips(A,Du);let n=f.d.brulot||0;for(const p of pools){const x=Math.min(n,p.u.brulot||0);if(x){p.u.brulot-=x;n-=x}}return f}
+const HEROS={
+archelaos:{n:'Archélaos',t:'Général vétéran',img:'h_1',ef:'atk',d:'+{x} % d’attaque terrestre quand il mène une attaque.'},
+alkandros:{n:'Alkandros',t:'Jeune champion',img:'h_2',ef:'loot',d:'+{x} % de butin et +{y} % d’attaque quand il mène une attaque.'},
+iole:{n:'Iolè',t:'Archère',img:'h_3',ef:'def',d:'+{x} % de défense terrestre pour sa cité.'},
+theron:{n:'Théron',t:'Stratège',img:'h_4',ef:'spd',d:'Les attaques qu’il mène voyagent {x} % plus vite, et il donne +{y} % d’attaque.'},
+nausicrate:{n:'Nausicrate',t:'Capitaine',img:'h_5',ef:'nav',d:'+{x} % d’attaque navale qu’il mène, et de défense navale pour sa cité.'},
+hiera:{n:'Hiéra',t:'Prêtresse',img:'h_6',ef:'fav',d:'+{x} % de faveur produite dans sa cité, +{y} % de défense.'}};
+const HCOST=[2000,2000,3000],HMAX=20,xpNeed=lv=>80*lv;
+const hPct=h=>10+h.lv;
+const heroAt=c=>c&&c.hero&&!c.hero.away&&!(c.hero.hurt>S.gt)?c.hero:null;
+function hireHero(c,k){if(c.o!==S.pid)return 'Impossible';if(c.b.senat<8)return 'Requiert Sénat 8';if(c.hero)return 'Cette cité a déjà un héros';
+ if(citiesOf(S.pid).some(x=>x.hero&&x.hero.k==k))return 'Ce héros sert déjà dans une autre cité';const cost=HCOST.map(x=>R(x*(1+.5*citiesOf(S.pid).filter(x=>x.hero).length)));
+ if(!can(c,cost))return 'Ressources insuffisantes';pay(c,cost);c.hero={k,lv:1,xp:0,away:0,hurt:0};return ''}
+function heroXp(c,x){const h=c&&c.hero;if(!h||x<=0)return;h.xp+=x;while(h.lv<HMAX&&h.xp>=xpNeed(h.lv)){h.xp-=xpNeed(h.lv);h.lv++;if(c.o==S.pid)note(HEROS[h.k].n+' passe au niveau '+h.lv,'bld')}}
+const heroOf=(o,k)=>citiesOf(o).find(c=>c.hero&&c.hero.k==k);
+function heroHome(m,hurt){if(!m.hero)return;const c=heroOf(m.o,m.hero);if(c){c.hero.away=0;if(hurt){c.hero.hurt=S.gt+6*H*1000/S.speed;if(c.o==S.pid)note(HEROS[m.hero].n+' est blessé et rentre se soigner','atk')}}m.hero=null}
+function bPrep(m,c){const breaking=!!(c.siege&&c.siege.o!==m.o),dOwner=breaking?c.siege.o:c.o;
  const pools=breaking?[{o:c.siege.o,u:c.siege.u}]:[{o:c.o,u:c.u}].concat(c.sup);
- const Du=pools.reduce((s,p)=>addTo(s,p.u),{}),before={a:Object.assign({},A),d:Object.assign({},Du)};
- const r=calcBattle(A,Du,Object.assign(defOpts(c),{vent:m.vent,bel:m.bel})),lossA={},lossD={},L=[];
+ if(m.luck==null)m.luck=R(rnd(-.3,.3)*100)/100;
+ const o=Object.assign(defOpts(c),{vent:m.vent,bel:m.bel,luck:m.luck,mor:moral(m.o,dOwner),night:isNight(m.at)});
+ const ah=m.hero&&heroOf(m.o,m.hero),dh=!breaking&&heroAt(c);
+ if(ah){const h=ah.hero,x=hPct(h)/100;o.ah=h;if(h.k=='archelaos')o.hA=1+x;if(h.k=='alkandros'){o.hA=1+x/2;o.hL=1+x}if(h.k=='theron')o.hA=1+x/2;if(h.k=='nausicrate')o.hN=1+x}
+ if(dh){const x=hPct(dh)/100;o.dh=dh;if(dh.k=='iole')o.hD=1+x;if(dh.k=='hiera')o.hD=1+x/2;if(dh.k=='nausicrate')o.hDN=1+x}
+ return{breaking,dOwner,pools,o}}
+function modLines(o,r){const L=[];if(o.mor<1)L.push('Moral de l’attaquant : '+R(o.mor*100)+' % (cible bien plus faible)');
+ L.push('Chance : '+(o.luck>=0?'+':'')+R(o.luck*100)+' %');if(o.night)L.push('Bonus de nuit : défense doublée');
+ if(o.ah)L.push('Héros attaquant : '+HEROS[o.ah.k].n+' niv. '+o.ah.lv);if(o.dh)L.push('Héros défenseur : '+HEROS[o.dh.k].n+' niv. '+o.dh.lv);return L}
+let tacHook=null;
+function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)}
+ if(c.siege&&c.siege.o===m.o){addTo(c.siege.u,m.u);heroHome(m);return}
+ const P=bPrep(m,c),{breaking,dOwner,pools,o}=P,A=m.u;
+ const before={a:Object.assign({},A),d:pools.reduce((s,p)=>addTo(s,p.u),{})};
+ const fr=fireP(A,pools),Du=pools.reduce((s,p)=>addTo(s,p.u),{});
+ const r=calcBattle(A,Du,o),lossA=Object.assign({},fr.a),lossD=Object.assign({},fr.d),L=[];
+ if(fr.d.brulot)L.push(fr.d.brulot+' brûlot(s) se jettent sur la flotte : '+fr.d.brulot+' navire(s) attaquant(s) détruit(s).');
  if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));
- if(r.lA!=null)L.push('Bataille terrestre : '+F(r.lA)+' contre '+F(r.lD)+(r.wall?' (muraille '+r.wall+')':''));
- addTo(lossA,lose(A,r.aLn,x=>!x.l));addTo(lossA,lose(A,r.aLl,x=>x.l));
- pools.forEach(p=>{addTo(lossD,lose(p.u,r.dLn,x=>!x.l));addTo(lossD,lose(p.u,r.dLl,x=>x.l))});
+ addTo(lossA,lose(A,r.aLn,x=>!x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLn,x=>!x.l)));
+ if(tac&&r.win&&r.hasLand){r.win=tac.win;L.push('Bataille terrestre commandée en '+tac.turns+' tour(s)'+(tac.ret?' : vous avez sonné la retraite.':'.'));
+  for(const k in tac.la){const n=Math.min(A[k]||0,tac.la[k]);if(n){A[k]-=n;lossA[k]=(lossA[k]||0)+n}}
+  for(const k in tac.ld){let n=Math.min(Du[k]||0,tac.ld[k]);const tot=Du[k]||0;if(!n)continue;lossD[k]=(lossD[k]||0)+n;
+   pools.forEach((p,i)=>{if(!p.u[k])return;const x=i==pools.length-1?Math.min(p.u[k],n):Math.min(p.u[k],n,R(tac.ld[k]*p.u[k]/tot));p.u[k]-=x;n-=x});
+   for(const p of pools)while(n>0&&p.u[k]>0){p.u[k]--;n--}}}
+ else{if(r.lA!=null)L.push('Bataille terrestre : '+F(r.lA)+' contre '+F(r.lD)+(r.wall?' (muraille '+r.wall+')':''));
+  addTo(lossA,lose(A,r.aLl,x=>x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLl,x=>x.l)))}
  const win=r.win;let loot=[0,0,0],siege=false,broke=false;
+ const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)S.bp=(S.bp||0)+kD;if(dOwner==S.pid||pools.some(p=>p.o==S.pid))S.bp=(S.bp||0)+kA;
+ if(o.ah)heroXp(heroOf(m.o,o.ah.k),kD);if(o.dh)heroXp(c,kA);
  if(win&&!r.hasLand)L.push('Aucune troupe terrestre : pas de pillage.');
  if(win&&r.hasLand){
   if(breaking){broke=true;const so=S.players[c.siege.o];c.siege=null;L.push('Le siège de '+c.n+' est brisé !');if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')')}
-  else{let carry=uSum(A,x=>x.cap||0)*(m.butin?1.3:1);const tl=RES.reduce((s,k)=>s+c.r[k],0);
+  else{let carry=uSum(A,x=>x.cap||0)*(m.butin?1.3:1)*(o.hL||1);const tl=RES.reduce((s,k)=>s+c.r[k],0);
    if(tl>0)RES.forEach((k,i)=>{const x=Math.min(c.r[k],R(carry*c.r[k]/tl));loot[i]=x;c.r[k]-=x});
-   if(A.colon>0){siege=true;A.colon--;c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()};for(const k in A)A[k]=0;
+   if(A.colon>0){siege=true;A.colon--;heroHome(m);c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()};for(const k in A)A[k]=0;
     L.push('Le colonisateur débarque : siège de '+c.n+' jusqu’à '+clock(c.siege.end)+'. Le défenseur et ses alliés peuvent le briser d’ici là.');
     if(rlv(m.o,c.o))news(S.players[m.o].name+' assiège '+c.n+' ('+S.players[c.o].name+')');
     if(c.o==S.pid)note(c.n+' est assiégée ! Brisez le siège avant '+clock(c.siege.end),'atk')}}}
@@ -265,27 +328,29 @@ function battle(m){const c=S.cities[m.t];if(!c)return goBack(m);
  const pa=S.players[m.o],pd=S.players[dOwner],involve=[m.o,dOwner,c.o].concat(pools.slice(1).map(p=>p.o));
  if(involve.includes(S.pid)){const mine=m.o==S.pid;
   report({kind:'atk',win:mine?win:!win,title:(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
-   who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id})}
- if(uCount(A))goBack(m,loot)}
-function conquer(c){const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.u=Object.assign(zeroU(),s.u);c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+   who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,
+   mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:kA}})}
+ if(uCount(A))goBack(m,loot);else heroHome(m,true)}
+function conquer(c){const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=Object.assign(zeroU(),s.u);c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
  if(!citiesOf(prev).length){if(prev==S.pid)S.over=1;else{news(pd.name+' a disparu du monde égéen.');pd.dead=1;if(pd.al){const a=S.al[pd.al];a.m=a.m.filter(x=>x!=prev)}}}}
-function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t);if(!f||!pos)return;
- const sec=travelSec(pos,f,m.u,'ret');S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000})}
+function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t)||m.qp;if(!f||!pos||f.o!==m.o){heroHome(m);return}
+ const sec=travelSec(pos,f,m.u,'ret')/(m.hspd||1);S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000,hero:m.hero||null,qp:m.qp,fav:m.fav})}
 function spyRep(c){const u=c.siege?Object.assign({},c.siege.u):addTo(Object.assign({},c.u),c.sup.reduce((s,p)=>addTo(s,p.u),{}));return{units:u,b:Object.assign({},c.b),r:Object.assign({},c.r),sp:c.sp.slice(),siege:!!c.siege}}
 function arrive(m){const c=S.cities[m.t];
  if(m.k=='atk')return battle(m);
  if(m.k=='vatk')return vBattle(m);
- if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost)return;addTo(o.u,m.u);gain(o,m.r);return}
+ if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m);return}
+ if(m.k=='qst')return qArrive(m);
  if(m.k=='sup'){if(!c)return goBack(m);if(c.siege){if(c.siege.o===m.o)addTo(c.siege.u,m.u);else battle(m);return}
   if(c.o===m.o){addTo(c.u,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:[F(uCount(m.u))+' unités défendent désormais votre cité.']});return}
  if(m.k=='trade'){if(!c)return;gain(c,m.r);
   if(m.back&&m.back.some(x=>x>0)){const back=m.back;RES.forEach((k,i)=>c.r[k]=Math.max(0,c.r[k]-back[i]));const f=S.cities[m.f];
    if(f)S.mv.push({id:S.nid++,k:'trade',o:c.o,f:c.id,t:f.id,u:{},r:back,st:S.gt,at:S.gt+travelSec(c,f,{},'trade')*1000})}
-  if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Marchandises reçues à '+c.n,lines:['De '+S.players[m.o].name+' : '+fmtR(m.r)]});return}
+  if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Marchandises reçues à '+c.n,lines:[(m.mk?'Livraison du marché':'De '+S.players[m.o].name)+' : '+fmtR(m.r)]});return}
  if(m.k=='spy'){if(!c)return;const ok=m.r[2]*(m.crypto?1.2:1)>c.b.grotte*900+200;
   if(m.o==S.pid)report({kind:'spy',win:ok,title:(ok?'Espionnage réussi : ':'Espion capturé à ')+c.n,lines:ok?['Cité de '+S.players[c.o].name]:['La grotte de la cité a démasqué votre espion.'],spy:ok?spyRep(c):null,cid:c.id});
   else if(c.o==S.pid&&!ok)report({kind:'info',win:1,title:'Espion démasqué à '+c.n,lines:['Un espion de '+S.players[m.o].name+' a été capturé.']});
@@ -374,6 +439,7 @@ function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
 function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)return;
  if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<.25&&can(c,UN.colon.c)){train(c,'colon',1);return}
+ if(c.god&&Math.random()<.2){const cr=Object.keys(UN).filter(k=>UN[k].g==c.god&&uOk(c,k));const k=cr.length&&pick(cr);if(k){const n=Math.floor(maxTrain(c,k)*.5);if(n>0&&!train(c,k,n))return}}
  const ks=Object.keys(P.mix).filter(k=>uOk(c,k));if(!ks.length)return;
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
   const q=UN[k].l?c.uq:c.nq;if(q.length>1)continue;const n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0)train(c,k,n)}}
@@ -413,13 +479,85 @@ function botDiplo(p,D,P){const r=Math.random(),pp=ppts(S.pid),bp=ppts(p.id),pend
  else if(p.st=='peace'&&p.sc>55&&r<.12&&!pend)msg(p.id,p.name+' vous propose un pacte d’assistance : ses troupes défendront vos cités.',{type:'ally'});
  else if(p.al&&!me().al&&p.sc>=50&&r<.1&&!pend)msg(p.id,p.name+' vous invite à rejoindre '+S.al[p.al].n+'.',{type:'join',al:p.al});
  else if(p.st=='neutral'&&P.agg>1&&bp>pp*1.2&&S.gt>S.prot&&r<.08&&!pend){const x=R(bp*4);msg(p.id,p.name+' exige un tribut de '+F(x)+' de chaque ressource, sinon ce sera la guerre.',{type:'tribute',r:[x,x,x]})}
- else if(st!='war'&&r>.9&&!pend){const bc=citiesOf(p.id)[0];if(bc){const hi=RES.reduce((a,k)=>bc.r[k]>bc.r[a]?k:a,'w'),lo=RES.reduce((a,k)=>bc.r[k]<bc.r[a]?k:a,'w');
-  if(hi!=lo){const amt=R(Math.min(bc.r[hi]*.3,2000)/100)*100;if(amt>=200){const give=[0,0,0],get=[0,0,0];get[RES.indexOf(hi)]=amt;give[RES.indexOf(lo)]=R(amt*.85);
-   msg(p.id,p.name+' propose un échange : vous recevez '+F(amt)+' '+RN[hi]+' contre '+F(give[RES.indexOf(lo)])+' '+RN[lo]+'.',{type:'trade',c:bc.id,give,get})}}}}
- if(Math.random()<.04){const pc=citiesOf(p.id)[0],big=S.cfg&&S.cfg.bots>60,o=pick((big&&pc?Object.values(S.cities).filter(c=>c.o!=p.id&&Math.hypot(c.x-pc.x,c.y-pc.y)<700).map(c=>S.players[c.o]):Object.values(S.players)).filter(x=>!x.hum&&x.id!=p.id&&!x.dead&&rel(p.id,x.id)!='ally'));if(o){const k=bbKey(p.id,o.id),cur=S.bb[k]||'neutral',nx=cur=='war'?'peace':Math.random()<.5*P.agg?'war':'neutral';S.bb[k]=nx;if(nx=='war'&&rlv(p.id,o.id))news(p.name+' déclare la guerre à '+o.name)}}
+
  if(p.al&&S.al[p.al]&&S.al[p.al].m[0]==p.id&&Math.random()<.03){const o=pick(Object.keys(S.al).filter(x=>x!=p.al));if(o){const k=bbKey(p.al,o),nx=S.alr[k]=='war'?'peace':Math.random()<.4*P.agg?'war':'peace';
   if(S.alr[k]!=nx){S.alr[k]=nx;news(S.al[p.al].n+(nx=='war'?' déclare la guerre à ':' signe la paix avec ')+S.al[o].n)}}}
  if(!p.al&&Math.random()<.02){const a=pick(Object.values(S.al).filter(a=>!a.m.includes(S.pid)||p.sc>40));if(a&&a.m.length<9){a.m.push(p.id);p.al=a.id;if(rlv(p.id))news(p.name+' rejoint '+a.n)}}}
+// ---- marché anonyme de l'Agora
+const mkCap=c=>c.b.marche*500*(c.sp[1]=='comptoir'?2:1);
+function mkTick(){S.mk=S.mk||[];S.mko=S.mko||[];const now=S.gt;S.mk=S.mk.filter(o=>o.end>now&&S.cities[o.c]&&S.cities[o.c].o==o.o);
+ const mc=citiesOf(S.pid);if(!mc.length)return;
+ const near=Object.values(S.cities).filter(c=>c.o!=S.pid&&!S.players[c.o].dead&&rel(c.o,S.pid)!='war'&&mc.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<700));
+ for(let k=0;k<3&&S.mk.length<10&&near.length;k++){const bc=pick(near),hi=RES.reduce((a,x)=>bc.r[x]>bc.r[a]?x:a,'w'),lo=pick(RES.filter(x=>x!=hi));
+  const gx=R(Math.min(bc.r[hi]*.35,1000+ppts(bc.o)*2)/100)*100;if(gx<300)continue;const gy=R(gx*rnd(.8,1.25)/100)*100;
+  S.mk.push({id:S.nid++,o:bc.o,c:bc.id,give:hi,gx,get:lo,gy,end:now+rnd(3,8)*H*1000/S.speed})}
+ // les offres du joueur trouvent preneur
+ for(const o of S.mko.slice()){const ratio=o.gy/o.gx,ch=ratio<=.9?.8:ratio<=1.05?.5:ratio<=1.25?.2:.04;if(Math.random()>ch||!near.length)continue;
+  const bc=near.sort((a,b)=>b.r[o.get]-a.r[o.get])[0],c=S.cities[o.c];if(!c||!bc)continue;S.mko=S.mko.filter(x=>x!==o);const r=[0,0,0];r[RES.indexOf(o.get)]=o.gy;
+  S.mv.push({id:S.nid++,k:'trade',o:bc.o,f:bc.id,t:c.id,u:{},r,st:now,at:now+travelSec(bc,c,{},'trade')*1000,mk:1});note('Votre offre au marché a trouvé preneur','sup')}}
+function mkAccept(c,id){const o=(S.mk||[]).find(x=>x.id==id);if(!o)return 'Offre expirée';if(!c.b.marche)return 'Construisez l’Agora';const bc=S.cities[o.c];if(!bc)return 'Offre expirée';
+ if(c.r[o.get]<o.gy)return 'Ressources insuffisantes';if(Math.max(o.gx,o.gy)>mkCap(c))return 'Capacité marchande insuffisante ('+F(mkCap(c))+')';
+ c.r[o.get]-=o.gy;bc.r[o.get]+=o.gy;const x=Math.min(o.gx,R(bc.r[o.give]));bc.r[o.give]-=x;const r=[0,0,0];r[RES.indexOf(o.give)]=x;
+ S.mv.push({id:S.nid++,k:'trade',o:bc.o,f:bc.id,t:c.id,u:{},r,st:S.gt,at:S.gt+travelSec(bc,c,{},'trade')*1000,mk:1});S.mk=S.mk.filter(y=>y!==o);qf('trade');return ''}
+function mkPost(c,give,gx,get,gy){S.mko=S.mko||[];gx=R(gx);gy=R(gy);if(!c.b.marche)return 'Construisez l’Agora';if(give==get)return 'Choisissez deux ressources différentes';
+ if(gx<100||gy<100)return 'Au moins 100 de chaque côté';if(Math.max(gx,gy)>mkCap(c))return 'Capacité marchande insuffisante ('+F(mkCap(c))+')';
+ if(S.mko.filter(o=>o.c==c.id).length>=3)return 'Trois offres au plus par cité';if(c.r[give]<gx)return 'Ressources insuffisantes';
+ c.r[give]-=gx;S.mko.push({id:S.nid++,c:c.id,give,gx,get,gy,at:S.gt});return ''}
+function mkCancel(id){const o=(S.mko||[]).find(x=>x.id==id);if(!o)return 'Offre introuvable';S.mko=S.mko.filter(x=>x!==o);const c=S.cities[o.c];if(c)c.r[o.give]+=o.gx;return ''}
+// ---- culture et fêtes
+const cultLv=()=>{let l=1;while((S.cult||0)>=3*l*(l+1)/2)l++;return l};
+const cultNext=()=>{const l=cultLv();return 3*l*(l+1)/2};
+const maxCities=()=>cultLv()+1;
+const cityCount=()=>citiesOf(S.pid).length+Object.values(S.cities).filter(c=>c.siege&&c.siege.o==S.pid).length+S.mv.filter(m=>m.o==S.pid&&(m.k=='col'||(m.k=='atk'&&m.u.colon))).length;
+const cityRoom=()=>cityCount()<maxCities();
+const FESTS={
+fete:{n:'Fête de la cité',img:'ic_fete',c:[3000,3500,3000],h:5,ok:c=>c.b.academie>=10,rq:'Académie 10',d:'Banquets et processions dans la cité.'},
+theatre:{n:'Représentation théâtrale',img:'ic_theatre',c:[2000,2500,2500],h:5,ok:c=>c.sp[0]=='theatre',rq:'Théâtre (bâtiment spécial)',d:'Comédies et tragédies au théâtre.'},
+jeux:{n:'Jeux panhelléniques',img:'ic_jeux',c:[0,0,8000],h:10,one:1,ok:c=>c.b.senat>=15,rq:'Sénat 15',d:'Une seule fois à la fois dans tout l’empire.'},
+triomphe:{n:'Défilé triomphal',img:'ic_culture',bp:300,h:5,ok:()=>true,rq:'',d:'Coûte 300 points de combat, gagnés en tuant des ennemis.'}};
+function startFest(c,k){const f=FESTS[k];S.fest=S.fest||[];if(!f.ok(c))return 'Requiert '+f.rq;
+ if(S.fest.some(x=>x.k==k&&(f.one||x.c==c.id)))return f.one?'Déjà en cours dans l’empire':'Déjà en cours dans cette cité';
+ if(f.bp){if((S.bp||0)<f.bp)return 'Points de combat insuffisants';S.bp-=f.bp}else{if(!can(c,f.c))return 'Ressources insuffisantes';pay(c,f.c)}
+ S.fest.push({c:c.id,k,end:S.gt+f.h*H*1000/S.speed});return ''}
+// ---- quêtes d'île
+const IQ={
+pirates:{n:'Repaire de pirates',img:'qu_pirates',ic:'ic_pirates',d:'Des pirates ont dressé leur camp sur l’île. Chassez-les avec des troupes terrestres d’une de vos cités de l’île.'},
+sanglier:{n:'La bête des oliveraies',img:'qu_sanglier',ic:'ic_tresor',d:'Une bête énorme ravage les champs. Envoyez des troupes terrestres l’abattre : les paysans remercieront les dieux.'},
+epave:{n:'Une épave sur le rivage',img:'qu_epave',ic:'ic_tresor',d:'Un navire marchand s’est échoué. Envoyez des navires récupérer sa cargaison.'},
+oracle:{n:'La prophétesse',img:'qu_oracle',ic:'ic_oracle',d:'Une prophétesse offre ses prédictions contre une offrande d’argent. Les dieux sont capricieux…'},
+marchand:{n:'Marchand de passage',img:'qu_marchand',ic:'ic_marchand',d:'Un marchand étranger propose un échange avantageux, pour peu de temps.'},
+fete:{n:'Fête au village',img:'qu_fete',ic:'ic_fete',d:'Les paysans préparent une grande fête. Financez-la : votre prestige grandira.'}};
+function iqSpawn(){S.iq=S.iq||[];const isl=[...new Set(citiesOf(S.pid).map(c=>c.isl))].filter(i=>!S.iq.some(q=>q.i==i));if(!isl.length||S.iq.length>=4)return;
+ const i=pick(isl),k=pick(Object.keys(IQ)),pp=ppts(S.pid),q={id:S.nid++,i,k,end:S.gt+8*H*1000/S.speed};
+ if(k=='pirates'){const b=R(15+pp/12);q.u={epee:R(b*.6),archer:R(b*.4),frondeur:R(b*.15)};const x=R(700+pp*1.6);q.rw=[x,x,x]}
+ if(k=='sanglier'){q.u={bete:R(12+pp/16)};const x=R(500+pp);q.rw=[x,x,x];q.fav=40}
+ if(k=='epave'){q.n=2+Math.min(6,R(pp/600));q.rw=[R(400+pp*.6),R(400+pp*.6),R(1200+pp*2)]}
+ if(k=='oracle')q.c=R(600+pp*1.2);
+ if(k=='marchand'){const a=pick(RES),b=pick(RES.filter(x=>x!=a));q.give=a;q.get=b;q.x=R((800+pp)/100)*100}
+ if(k=='fete')q.c=R((1500+pp*1.4)/100)*100;
+ S.iq.push(q);note('Nouvelle quête sur l’île '+(i+1)+' : '+IQ[k].n,'msg')}
+function iqDone(q,txt,win=1){S.iq=S.iq.filter(x=>x!==q);report({kind:'info',win,title:IQ[q.k].n+' — île '+(q.i+1),lines:[txt]})}
+function iqAct(c,q,opt){if(!q||c.isl!=q.i)return 'Il faut une cité sur cette île';
+ if(q.k=='oracle'){if(c.r.a<q.c)return 'Argent insuffisant';c.r.a-=q.c;const r=Math.random();
+  if(r<.3){S.cult=(S.cult||0)+1;iqDone(q,'« Ta gloire traversera les siècles. » Vous gagnez 1 point de culture.')}
+  else if(r<.7){const x=R(q.c*1.4);gain(c,[x,x,x]);iqDone(q,'« Les greniers de '+c.n+' déborderont. » La cité reçoit '+fmtR([x,x,x])+'.')}
+  else if(r<.85&&c.god){S.fav[c.god]=Math.min(500,S.fav[c.god]+60);iqDone(q,'« '+GODS[c.god].n+' te sourit. » +60 de faveur.')}
+  else iqDone(q,'La prophétesse reste muette. Votre offrande est perdue.',0);return ''}
+ if(q.k=='marchand'){if(c.r[q.give]<q.x)return 'Ressources insuffisantes';c.r[q.give]-=q.x;const g=[0,0,0];g[RES.indexOf(q.get)]=R(q.x*1.6);gain(c,g);iqDone(q,'Échange conclu à '+c.n+' : '+F(q.x)+' '+RN[q.give]+' contre '+F(g[RES.indexOf(q.get)])+' '+RN[q.get]+'.');return ''}
+ if(q.k=='fete'){const co=[q.c,q.c,q.c];if(!can(c,co))return 'Ressources insuffisantes';pay(c,co);S.cult=(S.cult||0)+1;iqDone(q,'La fête est un triomphe : +1 point de culture.');return ''}
+ return 'Envoyez des unités'}
+function sendQ(c,q,u){if(!q||c.isl!=q.i)return 'Il faut partir d’une cité de cette île';u=Object.fromEntries(Object.entries(u||{}).filter(([x,n])=>n>0));
+ for(const x in u)if((c.u[x]||0)<u[x])return 'Troupes insuffisantes';
+ if(q.k=='epave'){if(uSum(u,(x,k)=>!x.l&&k!='colon'?1:0)<q.n)return 'Il faut au moins '+q.n+' navires';for(const x in u)if(UN[x].l)delete u[x]}
+ else{for(const x in u)if(!UN[x].l)delete u[x];if(!uCount(u))return 'Il faut des troupes terrestres'}
+ for(const x in u)c.u[x]-=u[x];const pos=tpos('Q'+q.id),sec=travelSec(c,pos,u,'atk');
+ S.mv.push({id:S.nid++,k:'qst',o:c.o,f:c.id,t:'Q'+q.id,u,r:[0,0,0],st:S.gt,at:S.gt+sec*1000,qp:pos});return ''}
+function qArrive(m){const q=(S.iq||[]).find(x=>'Q'+x.id==m.t);if(!q){report({kind:'info',win:0,title:'Quête expirée',lines:['Vos troupes arrivent trop tard et rentrent.']});return goBack(m)}
+ if(q.k=='epave'){iqDone(q,'Vos navires rapportent la cargaison de l’épave : '+fmtR(q.rw)+'.');return goBack(m,q.rw.slice())}
+ const before={a:Object.assign({},m.u),d:Object.assign({},q.u)},r=calcBattle(m.u,q.u,{luck:R(rnd(-.3,.3)*100)/100}),lossA=lose(m.u,r.aLl,x=>x.l),lossD=lose(q.u,r.dLl,x=>x.l);
+ S.bp=(S.bp||0)+uPop(lossD);
+ if(r.win){S.iq=S.iq.filter(x=>x!==q);m.fav=q.fav||0;report({kind:'atk',win:1,title:'Victoire — '+IQ[q.k].n,lines:['Île '+(q.i+1)+' libérée. Récompense : '+fmtR(q.rw)+(q.fav?' et '+q.fav+' de faveur':'')+'.'],before,lossA,lossD,loot:q.rw});goBack(m,q.rw.slice())}
+ else report({kind:'atk',win:0,title:'Défaite — '+IQ[q.k].n,lines:['Vos troupes ont été repoussées. L’adversaire reste affaibli.'],before,lossA,lossD})}
 // ---- quêtes
 const QUESTS=[
 ['Le bois avant tout','Montez le Camp de bûcherons au niveau 3. Cliquez sur la forêt à gauche de la cité, puis « Améliorer ».',c=>c.b.bois>=3],
@@ -447,9 +585,9 @@ const qReward=i=>{const x=250+i*180;return[x,x,x]};
 function questDone(){const q=QUESTS[S.q];if(!q)return false;return citiesOf(S.pid).some(c=>q[2](c))}
 function claimQuest(){if(!questDone())return 'Quête non terminée';const c=S.cities[S.cur];gain(c,qReward(S.q));S.q++;return ''}
 // ---- boucle
-function step(dt){S.gt+=dt*1000;const now=S.gt;
+function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;
  for(const c of Object.values(S.cities)){const k=cap(c);for(const r of RES)if(c.r[r]<k)c.r[r]=Math.min(k,c.r[r]+prodH(c,r)*dt/H);
-  if(c.god&&c.b.temple){const f=(2+c.b.temple)*S.speed*dt/H*(c.sp[1]=='statue'?1.5:1);if(c.o===S.pid)S.fav[c.god]=Math.min(500,S.fav[c.god]+f);else{const p=S.players[c.o];p.fav=Math.min(500,(p.fav||0)+f)}}
+  if(c.god&&c.b.temple){const hh=heroAt(c),f=(2+c.b.temple)*S.speed*dt/H*(c.sp[1]=='statue'?1.5:1)*(hh&&hh.k=='hiera'?1+hPct(hh)/100:1);if(c.o===S.pid)S.fav[c.god]=Math.min(500,S.fav[c.god]+f);else{const p=S.players[c.o];p.fav=Math.min(500,(p.fav||0)+f)}}
   while(c.bq[0]&&c.bq[0].end<=now){const q=c.bq.shift();if(q.b=='sp'){c.sp[SPB[q.sp].sl]=q.sp;if(c.o==S.pid)note(SPB[q.sp].n+' achevé à '+c.n,'bld')}else{c.b[q.b]++;if(c.o==S.pid)note(BLD[q.b].n+' niveau '+c.b[q.b]+' à '+c.n,'bld')}}
   while(c.rq[0]&&c.rq[0].end<=now){const q=c.rq.shift();c.rs[q.k]=1;if(c.o==S.pid)note('Recherche terminée : '+RS[q.k].n,'bld')}
   for(const q of[c.uq,c.nq])while(q[0]&&q[0].next<=now){const x=q[0];c.u[x.k]++;x.n--;if(x.n<=0){q.shift();if(q[0])q[0].next=x.next+q[0].per}else x.next+=x.per}
@@ -457,7 +595,12 @@ function step(dt){S.gt+=dt*1000;const now=S.gt;
   if(c.siege&&now>=c.siege.end)conquer(c)}
  for(const k in S.vs){const v=S.vs[k];if(v.mood<100)v.mood=Math.min(100,v.mood+4*S.speed*dt/H)}
  while(S.sched[0]&&S.sched[0].at<=now)runSched(S.sched.shift());
- for(;;){let due=null;for(const m of S.mv)if(m.at<=now&&(!due||m.at<due.at))due=m;if(!due)break;S.mv.splice(S.mv.indexOf(due),1);arrive(due)}
+ for(;;){let due=null;for(const m of S.mv)if(m.at<=now&&(!due||m.at<due.at))due=m;if(!due)break;S.mv.splice(S.mv.indexOf(due),1);
+  if(due.k=='atk'&&due.o==S.pid&&tacHook&&tacHook(due)){S.pend=due;return}arrive(due)}
+ if(S.fest&&S.fest.length)S.fest=S.fest.filter(f=>{if(f.end>now)return true;S.cult=(S.cult||0)+1;const c=S.cities[f.c];note(FESTS[f.k].n+(c?' à '+c.n:'')+' : +1 point de culture','bld');return false});
+ if(S.iq&&S.iq.length)S.iq=S.iq.filter(q=>q.end>now);
+ if(now>=(S.mkT||0)){S.mkT=now+1800*1000/S.speed;mkTick()}
+ if(now>=(S.iqT||0)){S.iqT=now+2*H*1000/S.speed;if(S.gt>0&&Math.random()<.6)iqSpawn()}
  for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p);
  if(S.cfg&&S.cfg.goal!='none'&&!S.over&&now-(S.lgc||0)>=4000){S.lgc=now;checkGoal()}}
 function camps(){const m={};for(const c of Object.values(S.cities)){const p=S.players[c.o],k=p.al&&S.al[p.al]?p.al:p.id;const x=m[k]||(m[k]={k,n:p.al&&S.al[p.al]?S.al[p.al].n:p.name,c:0,p:0,me:k==S.pid||k==me().al});x.c++;x.p+=pts(c)}
@@ -472,7 +615,11 @@ const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
 function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
 function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
-function fixS(x){x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true},x.cfg||{});x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
+function fixS(x){x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
+ const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
+ if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
   id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);coReset();return true}}catch(e){}return false}
 function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
+
+const watched=m=>{const t=S.cities[m.t];return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};

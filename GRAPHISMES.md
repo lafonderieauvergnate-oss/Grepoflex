@@ -107,7 +107,7 @@ Mêmes réglages : x1, 2K. Le format est indiqué pour chaque planche. Fond **bl
 Les consignes exactes sont données dans la conversation.
 
 ---
-# Lot 3 : nouveautés (7 planches)
+# Lot 3 : nouveautés (7 planches) — ✅ tout est intégré
 Mêmes réglages : x1, 2K, fond **blanc uni**, éléments bien séparés, aucun texte. Les consignes complètes sont ci-dessous, à copier telles quelles.
 
 ## A. Créatures, héros et navires (1:1, grille 4×4)

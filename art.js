@@ -39,7 +39,7 @@ const BIMG={senat:1.05,temple:1.1,marche:1.1,caserne:1.05,academie:1.25,entrepot
 const SPX=[[1015,108,70],[430,540,60]],WALLP=[700,560];
 const tier=l=>l<10?1:l<20?2:3;
 const img=(h,x,y,w,hh,extra='')=>`<image href="${h}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
-function bArt(id,c){const im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){const[x,y,rr]=SPOT[id],l=c.b[id],w=(rr||60)*2.4*(.82+Math.min(l,30)*.012)*(BIMG[id]||1);return img(im,x-w/2,y-w*.78,w,w)}const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
+function bArt(id,c){const tk=c.b[id]&&A(id+'_'+tier(c.b[id]))?tier(c.b[id]):2,im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){const[x,y,rr]=SPOT[id],l=c.b[id],w=(rr||60)*2.4*(.82+Math.min(l,30)*.012)*(BIMG[id]||1)*({1:.95,2:1,3:.8}[tk]);return img(im,x-w/2,y-w*.78,w,w)}const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
  switch(id){
  case 'temple':return temple(x,y,s,!!c.god);
  case 'academie':return house(x-50*s,y,100*s,34*s,38*s,'#2a63a8')+colonnade(x-46*s,y,92*s,30*s,6)+`<circle cx="${x-20}" cy="${y+16}" r="10" fill="#cdbf9f"/><path d="M${x-26} ${y+16}h12" stroke="#8a7a5a" stroke-width="2"/>`;
@@ -111,7 +111,7 @@ function mapSVG(){const cur=S.cities[S.cur],W=S.W||1000;let s=`<svg id="map" vie
  const IS=S.islands.filter(i=>inV(i.x,i.y,i.r));IS.forEach(i=>s+=islandArt(i));
  if(lod)IS.forEach(i=>{const ii=i.id;i.vil.forEach((v,vi)=>{s+=`<g class="mv" data-v="${ii}_${vi}" role="button"><title>Village ${esc(v.n)} (niv. ${v.lv})</title>${A('village')?img(A('village'),v.x-11,v.y-12,22,14):`<path d="M${v.x-6} ${v.y}h12v-5l-6-5-6 5z" fill="#c9a068" stroke="#5b3a26" stroke-width=".8"/>`}<circle cx="${v.x}" cy="${v.y-3}" r="11" fill="transparent"/></g>`});
   i.slots.forEach((sl,si)=>{if(!sl.city)s+=`<g class="mf" data-s="S${ii}_${si}" role="button"><title>Emplacement libre</title><circle cx="${sl.x}" cy="${sl.y}" r="5" fill="#ffffff55" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="${sl.x}" cy="${sl.y}" r="12" fill="transparent"/></g>`})});
- for(const m of S.mv){if(m.o!=S.pid&&!(S.cities[m.t]&&S.cities[m.t].o==S.pid))continue;const a=tpos(m.f),b=tpos(m.t);if(!a||!b)continue;
+ for(const m of S.mv){if(!watched(m))continue;const a=tpos(m.f),b=tpos(m.t);if(!a||!b)continue;
   const col=m.k=='atk'?(m.o==S.pid?'#f2c14e':'#ff5a45'):m.k=='sup'?'#3bb273':m.k=='trade'?'#ffffff':'#9fc0d6';
   s+=`<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/><g data-mvd="${m.id}"><path d="M-8 -3h12l5 3-5 3h-12z" fill="#5b3a26" stroke="#0008" stroke-width=".6"/><path d="M-3 -3v-9l7 7z" fill="${col}"/></g>`}
  Object.values(S.cities).forEach(c=>{if(inV(c.x,c.y)||c.id==S.cur)s+=cityMark(c,c.id==S.cur)});
