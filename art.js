@@ -91,21 +91,22 @@ function cityMark(c,cur){const st=c.o==S.pid?'self':rel(S.pid,c.o),col=COL[st],p
  return `<g class="mc" data-c="${c.id}" role="button" tabindex="0"><title>${esc(c.n)} — ${esc(S.players[c.o].name)} (${F(p)} pts)</title>${cur?`<circle cx="${c.x}" cy="${c.y}" r="17" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`:''}${c.siege?`<circle cx="${c.x}" cy="${c.y}" r="21" fill="none" stroke="#ff5a45" stroke-width="2.5" stroke-dasharray="6 4">${an(`<animateTransform attributeName="transform" type="rotate" from="0 ${c.x} ${c.y}" to="360 ${c.x} ${c.y}" dur="8s" repeatCount="indefinite"/>`)}</circle>`:''}
 <ellipse cx="${c.x}" cy="${c.y+3}" rx="14" ry="5" fill="#0003"/>${h}<path d="M${c.x+8} ${c.y-2}v-18" stroke="#3a2618" stroke-width="1.6"/><path d="M${c.x+8} ${c.y-20}h11l-3 4 3 4h-11z" fill="${col}" stroke="#0005" stroke-width=".6"/>
 <text x="${c.x}" y="${c.y+16}" class="ml">${esc(c.n)}</text><circle cx="${c.x}" cy="${c.y}" r="18" fill="transparent"/></g>`}
-function mapSVG(){const cur=S.cities[S.cur];let s=`<svg id="map" viewBox="${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w*ui.ar}" role="img" aria-label="Carte de l'archipel"><defs>
+function mapSVG(){const cur=S.cities[S.cur],W=S.W||1000;let s=`<svg id="map" viewBox="${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w*ui.ar}" role="img" aria-label="Carte de l'archipel"><defs>
 <radialGradient id="msea" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#1d7fb0"/><stop offset="1" stop-color="#08385c"/></radialGradient>
 <radialGradient id="mgr" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#a9c76c"/><stop offset="1" stop-color="#6f9142"/></radialGradient>
 <pattern id="mwv" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M3 12q5-4 10 0t10 0" stroke="#fff" stroke-opacity=".12" fill="none" stroke-width="1.2"/>${an('<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="40 0" dur="14s" repeatCount="indefinite"/>')}</pattern>
 <filter id="mbl"><feGaussianBlur stdDeviation="9"/></filter></defs>
-<rect x="-500" y="-500" width="2000" height="2000" fill="#08385c"/><rect width="1000" height="1000" fill="url(#msea)"/><rect width="1000" height="1000" fill="url(#mwv)"/>
-<rect width="1000" height="1000" fill="none" stroke="#ffffff30" stroke-width="2" stroke-dasharray="10 8"/>`;
- for(let g=100;g<1000;g+=100)s+=`<path d="M${g} 0V1000M0 ${g}H1000" stroke="#ffffff0d"/>`;
- S.islands.forEach(i=>s+=islandArt(i));
- S.islands.forEach((i,ii)=>{i.vil.forEach((v,vi)=>{s+=`<g class="mv" data-v="${ii}_${vi}" role="button"><title>Village ${esc(v.n)} (niv. ${v.lv})</title><path d="M${v.x-6} ${v.y}h12v-5l-6-5-6 5z" fill="#c9a068" stroke="#5b3a26" stroke-width=".8"/><circle cx="${v.x}" cy="${v.y-3}" r="11" fill="transparent"/></g>`});
+<rect x="-1500" y="-1500" width="${W+3000}" height="${W+3000}" fill="#08385c"/><rect width="${W}" height="${W}" fill="url(#msea)"/><rect width="${W}" height="${W}" fill="url(#mwv)"/>
+<rect width="${W}" height="${W}" fill="none" stroke="#ffffff30" stroke-width="2" stroke-dasharray="10 8"/>`;
+ for(let g=100;g<W;g+=100)s+=`<path d="M${g} 0V${W}M0 ${g}H${W}" stroke="#ffffff0d"/>`;
+ const vw=ui.vb.w,vh=vw*ui.ar,x0=ui.vb.x-vw,x1=ui.vb.x+2*vw,y0=ui.vb.y-vh,y1=ui.vb.y+2*vh,inV=(x,y,m=0)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m,lod=vw<1700;ui.rb={x0,x1,y0,y1,lod};
+ const IS=S.islands.filter(i=>inV(i.x,i.y,i.r));IS.forEach(i=>s+=islandArt(i));
+ if(lod)IS.forEach(i=>{const ii=i.id;i.vil.forEach((v,vi)=>{s+=`<g class="mv" data-v="${ii}_${vi}" role="button"><title>Village ${esc(v.n)} (niv. ${v.lv})</title><path d="M${v.x-6} ${v.y}h12v-5l-6-5-6 5z" fill="#c9a068" stroke="#5b3a26" stroke-width=".8"/><circle cx="${v.x}" cy="${v.y-3}" r="11" fill="transparent"/></g>`});
   i.slots.forEach((sl,si)=>{if(!sl.city)s+=`<g class="mf" data-s="S${ii}_${si}" role="button"><title>Emplacement libre</title><circle cx="${sl.x}" cy="${sl.y}" r="5" fill="#ffffff55" stroke="#fff" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="${sl.x}" cy="${sl.y}" r="12" fill="transparent"/></g>`})});
  for(const m of S.mv){if(m.o!=S.pid&&!(S.cities[m.t]&&S.cities[m.t].o==S.pid))continue;const a=tpos(m.f),b=tpos(m.t);if(!a||!b)continue;
   const col=m.k=='atk'?(m.o==S.pid?'#f2c14e':'#ff5a45'):m.k=='sup'?'#3bb273':m.k=='trade'?'#ffffff':'#9fc0d6';
   s+=`<path d="M${a.x} ${a.y}L${b.x} ${b.y}" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/><g data-mvd="${m.id}"><path d="M-8 -3h12l5 3-5 3h-12z" fill="#5b3a26" stroke="#0008" stroke-width=".6"/><path d="M-3 -3v-9l7 7z" fill="${col}"/></g>`}
- Object.values(S.cities).forEach(c=>s+=cityMark(c,c.id==S.cur));
+ Object.values(S.cities).forEach(c=>{if(inV(c.x,c.y)||c.id==S.cur)s+=cityMark(c,c.id==S.cur)});
  return s+'</svg>'}
 
 function sceneFx(c,nh){if(!ANIM)return '';let f='';

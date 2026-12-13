@@ -17,7 +17,8 @@ const chip=st=>`<span class="chip ${st}">${st=='self'?'Vous':ST[st]}</span>`;
 const unitsH=u=>Object.keys(UN).filter(k=>u[k]).map(k=>`<span title="${UN[k].n}">${uIco(k)}${F(u[k])}</span>`).join('')||'<span class="sub">Aucune</span>';
 function cur(){let c=S.cities[S.cur];if(!c||c.o!=S.pid){const m=citiesOf(S.pid)[0];S.cur=m?m.id:null;c=m}return c}
 function toast(t,k=''){const d=document.createElement('div');d.className='toast '+k;d.textContent=t;$('#toasts').prepend(d);setTimeout(()=>d.classList.add('out'),3800);setTimeout(()=>d.remove(),4300);while($('#toasts').children.length>3)$('#toasts').lastChild.remove()}
-function done(e,ok){if(e){toast(e,'bad');sfx('bad')}else if(ok){toast(ok);sfx('click')}refresh();save()}
+function done(e,ok){if(e){toast(e,'bad');sfx('bad')}else if(ok){toast(ok);sfx('click')}refresh();saveW()}
+function saveW(){if(save()){ui.sf=0;return true}if(!ui.sf){ui.sf=1;toast('Espace de sauvegarde plein : supprimez un ancien monde (menu Mondes)','bad')}return false}
 // ---- en-tête
 function topBar(){const c=cur();if(!c)return;const k=cap(c);
  $('#res').innerHTML=RES.map(r=>`<div class="rs ${c.r[r]>=k?'full':''}" title="${{w:'Bois',s:'Pierre',a:'Argent'}[r]} : +${F(prodH(c,r))}/h · stockage ${F(k)}">${RI[r]}<b>${F(c.r[r])}</b><i style="width:${Math.min(100,c.r[r]/k*100)}%"></i></div>`).join('')+
@@ -75,19 +76,23 @@ function vArmee(){const cs=citiesOf(S.pid);const ks=Object.keys(UN);
 <div class="card"><h2>Soutiens reçus</h2>${recv.map(([x,s,i])=>`<div class="qr"><span>${esc(x.n)} <span class="sub">· ${esc(S.players[s.o].name)} · ${F(uCount(s.u))} unités</span></span><button class="mini" data-recall="${x.id}:${i}">Renvoyer</button></div>`).join('')||'<p class="sub">Aucun.</p>'}</div></div>
 <div class="card"><h2>Unités</h2><div class="ugrid">${ks.map(k=>{const u=UN[k];return `<div class="ucard">${portrait(k,'big')}<div><b>${u.n}</b><span class="sub">${u.l?'Att. '+u.a+' '+ATN[u.at]+'<br>Déf. '+u.d.join(' / ')+' (cont./tranch./jet)':u.hold?'Transporte '+u.hold+' pop.':'Att. '+u.a+' · Déf. '+u.d+' (naval)'}<br>Vitesse ${u.v}${u.cap?' · butin '+u.cap:''} · pop. ${u.p}${u.rs?'<br>Recherche : '+RS[u.rs].n:''}</span></div></div>`}).join('')}</div></div>`}
 function relBar(sc){return `<span class="relb" title="Opinion ${R(sc)}"><i style="left:${(sc+100)/2}%"></i></span>`}
-function vDiplo(){const bots=Object.values(S.players).filter(p=>!p.hum&&!p.dead).sort((a,b)=>ppts(b.id)-ppts(a.id)),my=me().al,lead=my&&S.al[my].m[0]==S.pid;
+function vDiplo(){const PP={};for(const c of Object.values(S.cities))PP[c.o]=(PP[c.o]||0)+pts(c);const ppts=id=>PP[id]||0,my=me().al,lead=my&&S.al[my].m[0]==S.pid,mc=citiesOf(S.pid);
+ const allB=Object.values(S.players).filter(p=>!p.hum&&!p.dead).sort((a,b)=>ppts(b.id)-ppts(a.id)),near=p=>citiesOf(p.id).some(c=>mc.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<350));
+ const bots=allB.length<=60?allB:allB.filter((p,i)=>i<25||rel(S.pid,p.id)!='neutral'||(my&&p.al==my)||near(p)||Math.abs(p.sc)>40),hid=allB.length-bots.length;
  const als=Object.values(S.al).sort((a,b)=>b.m.reduce((s,x)=>s+ppts(x),0)-a.m.reduce((s,x)=>s+ppts(x),0));
  return `<div class="card"><h2>Alliances</h2>${my?`<p>Vous êtes membre de <b>${esc(S.al[my].n)}</b>${lead?' (fondateur)':''} · ${S.al[my].m.length} membres. Ses membres vous soutiennent quand vous êtes attaqué. <button class="mini red" data-leaveal>Quitter</button></p>`:`<div class="frm"><label>Fonder une alliance <input id="alname" maxlength="30" placeholder="Nom de l’alliance"></label><button class="up" data-foundal>Fonder</button></div>`}
 <div class="scroll"><table class="tbl"><thead><tr><th>Alliance</th><th>Membres</th><th>Points</th><th>Relation</th><th></th></tr></thead><tbody>${als.map(a=>{const r=my==a.id?'self':my?(S.alr[bbKey(my,a.id)]||'neutral'):'neutral';return `<tr class="${my==a.id?'me':''}"><td><b>${esc(a.n)}</b></td><td>${a.m.map(x=>esc(S.players[x].name)).join(', ')}</td><td>${F(a.m.reduce((s,x)=>s+ppts(x),0))}</td><td>${my==a.id?chip('self'):chip(r=='war'?'war':r=='peace'?'peace':'neutral')}</td><td class="acts">${!my?`<button class="mini" data-joinal="${a.id}">Demander à rejoindre</button>`:lead&&my!=a.id?(r=='war'?`<button class="mini" data-alwar="${a.id}:peace">Paix</button>`:`<button class="mini red" data-alwar="${a.id}:war">Guerre</button>`):''}</td></tr>`}).join('')}</tbody></table></div></div>
-<div class="card"><h2>Dirigeants</h2><p class="sub">Les bots se souviennent de vos actes : attaques, cadeaux et échanges changent leur opinion. Un allié envoie des renforts si ses troupes peuvent arriver avant l’attaque.</p>
+<div class="card"><h2>Dirigeants${hid?` <span class="sub">voisins, puissants et relations · ${hid} autres via la carte ou le classement</span>`:''}</h2><p class="sub">Les bots se souviennent de vos actes : attaques, cadeaux et échanges changent leur opinion. Un allié envoie des renforts si ses troupes peuvent arriver avant l’attaque.</p>
 <div class="scroll"><table class="tbl"><thead><tr><th>Joueur</th><th>Alliance</th><th>Tempérament</th><th>Points</th><th>Cités</th><th>Statut</th><th>Opinion</th><th></th></tr></thead><tbody>${bots.map(p=>`<tr><td><button class="lnk" data-player="${p.id}">${esc(p.name)}</button></td><td class="sub">${p.al&&S.al[p.al]?esc(S.al[p.al].n):'—'}</td><td>${PERS[p.ai].n}</td><td>${F(ppts(p.id))}</td><td>${citiesOf(p.id).length}</td><td>${chip(rel(S.pid,p.id))}</td><td>${relBar(p.sc)}</td><td class="acts">${dActs(p)}</td></tr>`).join('')}</tbody></table></div></div>`}
 function dActs(p){const b=[],st=p.st,my=me().al;if(rel(S.pid,p.id)=='ally'&&my&&p.al==my)return '<span class="sub">Membre de votre alliance</span>'+(rel(S.pid,p.id)!='war'?`<button class="mini" data-trade="${p.id}">Commercer</button>`:'');
  if(st=='war')b.push(['peace','Proposer la paix']);if(st=='neutral')b.push(['peace','Pacte de paix'],['war','Déclarer la guerre']);
  if(st=='peace')b.push(['ally','Pacte d’assistance'],['war','Déclarer la guerre']);if(st=='ally')b.push(['break','Rompre']);
  if(my&&S.al[my].m[0]==S.pid&&p.al!=my)b.push(['invite','Inviter']);
  return b.map(([a,n])=>`<button class="mini ${a=='war'||a=='break'?'red':''}" data-dip="${p.id}:${a}">${n}</button>`).join('')+(rel(S.pid,p.id)!='war'?`<button class="mini" data-trade="${p.id}">Commercer</button>`:'')}
-function vRang(){const ps=Object.values(S.players).filter(p=>!p.dead).sort((a,b)=>ppts(b.id)-ppts(a.id));
- return `<div class="cards2"><div class="card"><h2>Classement</h2><table class="tbl"><thead><tr><th>#</th><th>Joueur</th><th>Alliance</th><th>Points</th><th>Cités</th><th>Statut</th></tr></thead><tbody>${ps.map((p,i)=>`<tr class="${p.hum?'me':''}"><td>${i+1}</td><td>${p.hum?esc(p.name):`<button class="lnk" data-player="${p.id}">${esc(p.name)}</button>`}</td><td class="sub">${p.al&&S.al[p.al]?esc(S.al[p.al].n):''}</td><td>${F(ppts(p.id))}</td><td>${citiesOf(p.id).length}</td><td>${p.hum?chip('self'):chip(rel(S.pid,p.id))}</td></tr>`).join('')}</tbody></table></div>
+function vRang(){const PP={};for(const c of Object.values(S.cities))PP[c.o]=(PP[c.o]||0)+pts(c);const all=Object.values(S.players).filter(p=>!p.dead).sort((a,b)=>(PP[b.id]||0)-(PP[a.id]||0)),mi=all.findIndex(p=>p.hum);
+ const ps=all.slice(0,100).concat(mi>=100?[all[mi]]:[]),rk=p=>all.indexOf(p),ppts=id=>PP[id]||0,g=goalInfo();
+ return `${g?`<div class="card goal"><h2>Objectif du monde · ${g.t}</h2>${S.cfg.goal=='dom'?`<p>Il faut contrôler <b>${S.cfg.gv} %</b> des cités avec son alliance. En tête : <b>${esc(g.lead.n)}</b> avec ${g.leadPct.toFixed(1)} %. Votre camp (${esc(g.mine.n)}) : ${g.minePct.toFixed(1)} %.</p><div class="gbar"><i style="width:${Math.min(100,g.minePct/S.cfg.gv*100)}%"></i><b style="left:${Math.min(100,g.leadPct/S.cfg.gv*100)}%"></b></div>`:`<p>Le monde s’achève dans <b data-at="${S.cfg.gv*60000}"></b>. En tête : <b>${esc(g.lead.n)}</b> (${F(g.lead.p)} pts). Votre camp : ${F(g.mine.p)} pts.</p>`}</div>`:''}
+<div class="cards2"><div class="card"><h2>Classement <span class="sub">${all.length} joueurs${all.length>100?' · 100 premiers':''}</span></h2><table class="tbl"><thead><tr><th>#</th><th>Joueur</th><th>Alliance</th><th>Points</th><th>Cités</th><th>Statut</th></tr></thead><tbody>${ps.map(p=>`<tr class="${p.hum?'me':''}"><td>${rk(p)+1}</td><td>${p.hum?esc(p.name):`<button class="lnk" data-player="${p.id}">${esc(p.name)}</button>`}</td><td class="sub">${p.al&&S.al[p.al]?esc(S.al[p.al].n):''}</td><td>${F(ppts(p.id))}</td><td>${citiesOf(p.id).length}</td><td>${p.hum?chip('self'):chip(rel(S.pid,p.id))}</td></tr>`).join('')}</tbody></table></div>
 <div class="card"><h2>Chronique de l’Égée</h2>${S.news.map(n=>`<div class="news"><span class="sub">${clock(n.at).replace('Jour','J')}</span> ${esc(n.t)}</div>`).join('')||'<p class="sub">Rien à signaler.</p>'}</div></div>`}
 function vRap(){const r=S.rep.find(x=>x.id==ui.rep)||S.rep[0];if(r)r.read=1;
  return `<div class="split"><div class="card list"><h2>Rapports <button class="mini" data-readall>Tout marquer lu</button></h2>${S.rep.map(x=>`<button class="ritem ${x.win?'w':'l'} ${x.read?'':'unread'} ${r&&x.id==r.id?'on':''}" data-rep="${x.id}"><b>${esc(x.title)}</b><span class="sub">${clock(x.at)}</span></button>`).join('')||'<p class="sub">Aucun rapport.</p>'}</div>
@@ -103,10 +108,10 @@ function vMsg(){return `<div class="card"><h2>Messages</h2>${S.msg.map(m=>`<div 
 function openM(kind,arg){ui.modal={kind,arg};renderM()}
 function closeM(){ui.modal=null;$('#modal').hidden=true;$('#modal').innerHTML=''}
 function renderM(){const m=ui.modal;if(!m)return;const el=$('#modal');el.hidden=false;let t='',b='';
- if(m.kind=='b')[t,b]=bModal(m.arg);else if(m.kind=='t')[t,b]=tModal(m.arg);else if(m.kind=='player')[t,b]=pModal(m.arg);else if(m.kind=='trade')[t,b]=trModal(m.arg);else if(m.kind=='new')[t,b]=newModal();else if(m.kind=='sim')[t,b]=simModal();
- else if(m.kind=='over'){t='Votre empire est tombé';b='<p>Votre dernière cité a été conquise. Le monde continue sans vous…</p><button class="up" data-newgame>Nouvelle partie</button>'}
- else if(m.kind=='menu'){t='Partie';b=`<p class="sub">Partie enregistrée automatiquement dans ce navigateur. Elle ne progresse que lorsque le jeu est ouvert et non en pause.</p><div class="acts"><button class="up" data-savenow>Enregistrer maintenant</button><button class="mini red" data-newgame>Nouvelle partie</button></div>`}
- el.innerHTML=`<div class="mod ${m.kind=='sim'?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><header><h2>${t}</h2>${m.kind=='new'&&!S?'':'<button class="ib" data-close aria-label="Fermer">×</button>'}</header><div class="mb">${b}</div></div>`;
+ if(m.kind=='b')[t,b]=bModal(m.arg);else if(m.kind=='t')[t,b]=tModal(m.arg);else if(m.kind=='player')[t,b]=pModal(m.arg);else if(m.kind=='trade')[t,b]=trModal(m.arg);else if(m.kind=='new')[t,b]=newModal();else if(m.kind=='menu')[t,b]=worldsModal();else if(m.kind=='sim')[t,b]=simModal();
+ else if(m.kind=='over'){t=S.over==2?(S.won.me?'Victoire !':'Le monde est terminé'):'Votre empire est tombé';b=(S.over==2?`<p><b>${esc(S.won.n)}</b> remporte le monde ${esc(S.wn)}${S.won.me?' : votre camp triomphe, archonte !':'.'}</p><p class="sub">Votre score final : ${F(ppts(S.pid))} points, ${citiesOf(S.pid).length} cité(s).</p>`:'<p>Votre dernière cité a été conquise. Le monde continue sans vous…</p>')+'<div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-menu>Mes mondes</button></div>'}
+
+ el.innerHTML=`<div class="mod ${m.kind=='sim'?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><header><h2>${t}</h2>${m.kind=='new'&&!S||m.kind=='over'?'':'<button class="ib" data-close aria-label="Fermer">×</button>'}</header><div class="mb">${b}</div></div>`;
  const f=el.querySelector('input,select');if(f&&!['b','sim'].includes(m.kind))f.focus();updCmd();updSim()}
 function bModal(id){const c=cur(),d=BLD[id],ok=rqOk(c,d.rq),mx=lvq(c,id)>=d.mx;let b=`<p>${d.d}</p>`;
  b+=ok?(mx?'<p class="sub">Niveau maximum.</p>':`<div class="upg">${costH(c,bcost(c,id))}<span class="sub">${dur(btime(c,id))}${d.pop?' · '+d.pop+' pop.':''}</span><button class="up" data-build="${id}">${c.b[id]?'Améliorer au niveau '+(lvq(c,id)+1):'Construire'}</button></div>`):`<p class="noc">Requiert ${Object.entries(d.rq).map(([x,l])=>BLD[x].n+' '+l).join(', ')}</p>`;
@@ -164,12 +169,36 @@ function updSim(){const el=$('#simres');if(!el)return;const g=(p)=>{const u={};f
  ui.sim={a:A,d:D,o};const r=calcBattle(A,D,o),A2=Object.assign({},A),D2=Object.assign({},D),la=Object.assign(lose(A2,r.aLn,x=>!x.l),lose(A2,r.aLl,x=>x.l)),ld=Object.assign(lose(D2,r.dLn,x=>!x.l),lose(D2,r.dLl,x=>x.l));
  const ks=Object.keys(UN).filter(k=>A[k]||D[k]);
  el.innerHTML=uCount(A)?`<p class="${r.win?'okc':'noc'}"><b>${r.win?'Victoire de l’attaquant':'Défaite de l’attaquant'}</b></p>${r.nD>0||r.nA>0?`<p class="sub">Naval : ${F(r.nA)} contre ${F(r.nD)}</p>`:''}${r.lA!=null?`<p class="sub">Terrestre : ${F(r.lA)} contre ${F(r.lD)}</p>`:''}<table class="tbl"><thead><tr><th></th><th>Pertes att.</th><th>Pertes déf.</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${uIco(k)}</td><td class="noc">${la[k]?la[k]+' / '+A[k]:''}</td><td class="noc">${ld[k]?ld[k]+' / '+D[k]:''}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">Indiquez des unités attaquantes.</p>'}
-function newModal(){return ['Nouvelle partie',`<p>Fondez votre cité dans un archipel peuplé de 30 dirigeants rivaux, regroupés en alliances, qui bâtissent, commercent, assiègent et se font la guerre en temps réel. Le temps ne s’écoule que lorsque le jeu est ouvert et non en pause.</p>
-<div class="frm col"><label>Votre nom <input id="ng-name" value="Archonte" maxlength="20"></label><label>Nom de votre cité <input id="ng-city" value="Thalassa" maxlength="20"></label>
-<label>Difficulté <select id="ng-diff"><option value="easy">Facile — bots lents, pacifiques, peu coordonnés</option><option value="normal" selected>Normal — bots qui espionnent et coordonnent parfois</option><option value="hard">Difficile — bots rapides, agressifs, attaques synchronisées</option></select></label>
-<label>Vitesse du monde <select id="ng-speed">${[1,2,3,5,10].map(v=>`<option value="${v}" ${v==3?'selected':''}>x${v}${v==1?' — lent, façon MMO':v==10?' — très rapide':''}</option>`).join('')}</select></label></div><button class="up" data-start>Fonder la cité</button>`]}
+const PRESETS={
+ marathon:['Marathon — très lent, des dizaines de jours',{speed:1,us:1,bots:400,prot:'auto',sg:1,res:1000,goal:'none',al:1}],
+ classique:['Classique — x3, monde sans fin',{speed:3,us:1,bots:100,prot:'auto',sg:1,res:1000,goal:'none',al:1}],
+ rapide:['Rapide — x10, quelques jours',{speed:10,us:2,bots:100,prot:'auto',sg:1,res:3000,goal:'dom:30',al:1}],
+ eclair:['Éclair — partie d’environ 40 min',{speed:100,us:3,bots:30,prot:'300',sg:.5,res:3000,goal:'time:40',al:1}]};
+const sel=(id,opts,v)=>`<select id="${id}">${opts.map(([k,n])=>`<option value="${k}" ${String(k)==String(v)?'selected':''}>${n}</option>`).join('')}</select>`;
+function newModal(){const P=PRESETS.classique[1];
+ return ['Nouveau monde',`<p>Chaque monde a ses propres règles et sa propre sauvegarde. Vous pouvez en avoir plusieurs et passer de l’un à l’autre depuis le menu « Mondes » (bouton ≡). Le temps ne s’écoule que lorsque le jeu est ouvert et non en pause.</p>
+<div class="frm col ng"><label>Préréglage ${sel('ng-pre',Object.entries(PRESETS).map(([k,v])=>[k,v[0]]).concat([['perso','Personnalisé']]),'classique')}</label>
+<label>Nom du monde <input id="ng-world" value="${esc(['Égée','Ionie','Cyclades','Crète','Thrace','Sicile','Rhodes','Eubée'][worlds().length%8])}" maxlength="24"></label>
+<label>Votre nom <input id="ng-name" value="${esc(S?me().name:'Archonte')}" maxlength="20"></label><label>Nom de votre cité <input id="ng-city" value="Thalassa" maxlength="20"></label>
+<label>Difficulté ${sel('ng-diff',[['easy','Facile — bots lents, pacifiques'],['normal','Normal — bots qui espionnent et se coordonnent'],['hard','Difficile — bots rapides, attaques synchronisées']],'normal')}</label>
+<label>Vitesse du monde ${sel('ng-speed',[1,2,3,5,10,20,50,100].map(v=>[v,'x'+v]),P.speed)}</label>
+<label>Vitesse des unités ${sel('ng-us',[1,2,3].map(v=>[v,'x'+v]),P.us)}</label>
+<label>Nombre de dirigeants ${sel('ng-bots',[[30,'30 — archipel intime'],[60,'60'],[100,'100'],[200,'200'],[400,'400 — monde immense']],P.bots)}</label>
+<label>Protection divine ${sel('ng-prot',[['auto','Standard (6 h ÷ vitesse)'],['0','Aucune'],['300','5 min'],['900','15 min'],['3600','1 h'],['10800','3 h'],['21600','6 h'],['86400','24 h'],['259200','3 jours'],['604800','7 jours']],P.prot)}</label>
+<label>Durée des sièges ${sel('ng-sg',[[.5,'Courte (×0,5)'],[1,'Normale'],[2,'Longue (×2)']],P.sg)}</label>
+<label>Ressources de départ ${sel('ng-res',[[1000,'1 000'],[3000,'3 000'],[10000,'10 000']],P.res)}</label>
+<label>Alliances de bots ${sel('ng-al',[[1,'Oui'],[0,'Non, chacun pour soi']],P.al)}</label>
+<label>Fin du monde ${sel('ng-goal',[['none','Aucune — monde sans fin'],['dom:20','Domination : 20 % des cités'],['dom:30','Domination : 30 % des cités'],['dom:50','Domination : 50 % des cités'],['time:40','Après 40 min de jeu, le 1er gagne'],['time:90','Après 1 h 30'],['time:240','Après 4 h'],['time:1440','Après 24 h'],['time:10080','Après 7 jours']],P.goal)}</label></div>
+<p class="sub" id="ng-est"></p><button class="up" data-start>Fonder la cité</button>`]}
+function ngEst(){const e=$('#ng-est');if(!e)return;const sp=+$('#ng-speed').value,b=+$('#ng-bots').value,pr=$('#ng-prot').value,p=pr=='auto'?6*H/sp:+pr;
+ e.innerHTML=`Rythme indicatif (temps réel de jeu) : Sénat 10 vers <b>${dur(38*H/sp)}</b>, Sénat 15 vers <b>${dur(69*H/sp)}</b>, première colonie vers <b>${dur(50*H/sp)}</b>. Protection : <b>${p?dur(p):'aucune'}</b>. Carte : ~${Math.max(24,Math.round((b+1)*.78))} îles.`}
+function ngApply(k){const P=(PRESETS[k]||[])[1];if(!P)return;for(const f of['speed','us','bots','prot','sg','res','goal','al'])$('#ng-'+f).value=String(P[f]);ngEst()}
+function worldsModal(){const ws=worlds(),DN={easy:'Facile',normal:'Normal',hard:'Difficile'};
+ return ['Mondes',`<p class="sub">Chaque monde est enregistré automatiquement dans ce navigateur. Il ne progresse que lorsqu’il est ouvert et non en pause.</p>
+<div class="wlist">${ws.map(w=>`<div class="wrow ${S&&w.id==S.wid?'on':''}"><div><b>${esc(w.n)}</b>${S&&w.id==S.wid?' <span class="okc">en cours</span>':''}${w.over?' <span class="sub">(terminé)</span>':''}<span class="sub">${esc(w.pl)} · x${w.sp} · ${DN[w.d]} · ${w.b} dirigeants · ${w.goal=='dom'?'domination '+w.gv+' %':w.goal=='time'?'fin après '+dur(w.gv*60):'sans fin'} · ${F(w.pts)} pts, ${w.c} cité${w.c>1?'s':''} · joué ${dur(w.gt/1000)} · ${new Date(w.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span></div><span class="acts">${S&&w.id==S.wid?`<button class="mini" data-savenow>Enregistrer</button>`:`<button class="up" data-loadw="${w.id}">Jouer</button>`}<button class="mini red" data-delw="${w.id}">Supprimer</button></span></div>`).join('')||'<p class="sub">Aucun monde enregistré.</p>'}</div>
+<div class="acts"><button class="up" data-newgame>Nouveau monde</button></div>`]}
 // ---- rendu global
-function view(){const c=cur();if(!c){if(S.over&&(!ui.modal||ui.modal.kind!='over'))openM('over');return}
+function view(){const c=cur();if(!c){if(S.over&&!ui.modal)openM('over');return}
  $('#main').innerHTML={cite:vCite,ile:vIle,mer:vMer,armee:vArmee,diplo:vDiplo,rang:vRang,rap:vRap,msg:vMsg}[ui.view]();
  if(ui.view=='mer')fitMap();nav();aside();cityBox();timers()}
 function refresh(){ui.sig=sig();view();if(ui.modal&&ui.modal.kind=='b')renderM()}
@@ -177,22 +206,29 @@ function sig(){return JSON.stringify([S.cur,ui.isl,S.q,questDone(),citiesOf(S.pi
 function timers(){const g=S.gt;$$('[data-at]').forEach(e=>e.textContent=dur((+e.dataset.at-g)/1000));$$('[data-dur]').forEach(e=>e.textContent=clock(g+(+e.dataset.dur)*1000));
  $$('[data-mvd]').forEach(e=>{const m=S.mv.find(x=>x.id==e.dataset.mvd);if(!m)return;const a=tpos(m.f),b=tpos(m.t);if(!a||!b)return;const p=Math.min(1,Math.max(0,(g-m.st)/(m.at-m.st)));
   e.setAttribute('transform',`translate(${(a.x+(b.x-a.x)*p).toFixed(1)} ${(a.y+(b.y-a.y)*p).toFixed(1)}) rotate(${(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI).toFixed(0)})`)})}
-function fitMap(){const m=$('#map');if(!m)return;ui.ar=m.clientHeight/Math.max(1,m.clientWidth);m.setAttribute('viewBox',`${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w*ui.ar}`)}
+function fitMap(){const m=$('#map');if(!m)return;ui.ar=m.clientHeight/Math.max(1,m.clientWidth);m.setAttribute('viewBox',`${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w*ui.ar}`);
+ const r=ui.rb;if(r&&(ui.vb.x<r.x0||ui.vb.y<r.y0||ui.vb.x+ui.vb.w>r.x1||ui.vb.y+ui.vb.w*ui.ar>r.y1||(ui.vb.w<1700)!=r.lod)){ui.stale=1;if(!ui.drag)requestAnimationFrame(reMap)}}
+function reMap(){const m=$('#map');if(!ui.stale||!m||ui.drag)return;ui.stale=0;m.outerHTML=mapSVG();fitMap()}
+const ZMAX=()=>Math.max(1400,(S.W||1000)*1.2);
 function centerOn(c){ui.vb.x=c.x-ui.vb.w/2;ui.vb.y=c.y-ui.vb.w*ui.ar/2;fitMap()}
 // ---- boucle
 let last=performance.now(),saveT=0;
 function loop(){const now=performance.now();let dt=(now-last)/1000;last=now;if(!S)return;
  if(!S.paused&&!S.over){dt=Math.min(dt,2);while(dt>1e-6){const d=Math.min(dt,5);step(d);dt-=d}}
  while(notes.length){const n=notes.shift();sfx(n.kind);if(n.kind!='bld'||ui.view!='cite')toast(n.t,n.kind)}
- if(S.over&&(!ui.modal||ui.modal.kind!='over'))openM('over');
+ if(S.over&&!ui.modal)openM('over');
  topBar();timers();const s=sig();if(s!==ui.sig&&!ui.drag&&!(document.activeElement&&document.activeElement.matches('#main input,#main select'))){ui.sig=s;view()}
- if((saveT+=1)>=60){saveT=0;save()}}
+ if((saveT+=1)>=60){saveT=0;saveW()}}
 // ---- événements
-document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;if(!S&&!q('data-start'))return;
+document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;if(!S&&!q('data-start')&&!q('data-loadw')&&!q('data-delw')&&!q('data-newgame'))return;
  if(x=q('data-view')){ui.view=x.dataset.view;if(ui.view=='ile')ui.isl=null;closeM();view();if(ui.view=='mer')centerOn(cur());$('#main').scrollTop=0;return}
  if(q('data-close')||e.target.id=='modal'){if(S)closeM();return}
- if(x=q('data-start')){const o={name:$('#ng-name').value.trim()||'Archonte',city:$('#ng-city').value.trim()||'Thalassa',diff:$('#ng-diff').value,speed:+$('#ng-speed').value};newGame(o);save();closeM();ui.view='cite';view();toast('Bienvenue, '+o.name+' !');return}
- if(q('data-newgame')){if(confirmTwice(e.target.closest('button')))openM('new');return}
+ if(x=q('data-start')){const v=k=>$('#ng-'+k).value,[gk,gv]=v('goal').split(':');if(S)save();
+  const o={world:v('world').trim()||'Égée',name:v('name').trim()||'Archonte',city:v('city').trim()||'Thalassa',diff:v('diff'),speed:+v('speed'),us:+v('us'),bots:+v('bots'),prot:v('prot')=='auto'?null:+v('prot'),sg:+v('sg'),res:+v('res'),al:v('al')=='1',goal:gk,gv:+gv||0};
+  newGame(o);ui.vb.w=560;const ok=save();closeM();ui.view='cite';view();topBar();toast(ok?'Bienvenue, '+o.name+' !':'Attention : espace de sauvegarde plein, supprimez un ancien monde',ok?'':'bad');return}
+ if(x=q('data-loadw')){if(S)save();if(load(x.dataset.loadw)){closeM();ui.view='cite';ui.isl=null;ui.rep=null;S.paused=false;last=performance.now();view();topBar();toast('Monde '+S.wn+' chargé')}return}
+ if(x=q('data-delw')){if(!confirmTwice(x))return;const id=x.dataset.delw;delWorld(id);if(S&&id==S.wid){S=null;openM('new');ngEst()}else openM('menu');return}
+ if(q('data-newgame')){openM('new');ngEst();return}
  if(q('data-savenow')){done('',save()?'Partie enregistrée':'');return}
  if(x=q('data-claim'))return done(claimQuest(),'Récompense obtenue');
  if(x=q('data-build'))return done(build(cur(),x.dataset.build),BLD[x.dataset.build].n+' en construction');
@@ -212,7 +248,7 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let
  if(x=q('data-sel')){S.cur=x.dataset.sel;ui.view='cite';return view()}
  if(x=q('data-tgt')){closeM();return openM('t',x.dataset.tgt)}
  if(x=q('data-goto')){const c=S.cities[x.dataset.goto];closeM();ui.view='mer';view();centerOn(c);return openM('t',c.id)}
- if(x=q('data-zoom')){const k=+x.dataset.zoom>0?1.25:.8,cx=ui.vb.x+ui.vb.w/2,cy=ui.vb.y+ui.vb.w*ui.ar/2;ui.vb.w=Math.max(160,Math.min(1400,ui.vb.w*k));centerOn({x:cx,y:cy});return}
+ if(x=q('data-zoom')){const k=+x.dataset.zoom>0?1.25:.8,cx=ui.vb.x+ui.vb.w/2,cy=ui.vb.y+ui.vb.w*ui.ar/2;ui.vb.w=Math.max(160,Math.min(ZMAX(),ui.vb.w*k));centerOn({x:cx,y:cy});return}
  if(q('data-center'))return centerOn(cur());
  if(x=q('data-mtab')){ui.mtab=x.dataset.mtab;return renderM()}
  if(x=q('data-all')){$('#u-'+x.dataset.all).value=cur().u[x.dataset.all];return updCmd()}
@@ -249,21 +285,21 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let
  if(x=e.target.closest('#ile [data-c],#ile [data-s],#ile [data-v]')){const d=x.dataset;if(d.c){const c=S.cities[d.c];if(c.o==S.pid&&!c.siege){S.cur=c.id;ui.view='cite';return view()}return openM('t',c.id)}if(d.s)return openM('t',d.s);
   const[i,v]=d.v.split('_').map(Number),st=S.vs[vkey(i,v)];if(!(st&&st.own)){const c=citiesOf(S.pid).find(y=>y.isl==i);if(!c)return toast('Il faut une cité sur cette île','bad');S.cur=c.id;ui.mtab='vatk';return openM('t','V'+d.v)}}});
 function confirmTwice(el){if(el.dataset.sure)return true;el.dataset.sure=1;const t=el.textContent;el.textContent='Confirmer ?';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent=t}},3000);return false}
-document.addEventListener('change',e=>{if(e.target.id=='csel'){S.cur=e.target.value;ui.isl=null;closeM();view()}if(e.target.closest('.simg'))updSim();if(e.target.closest('.plan'))updCmd()});
+document.addEventListener('change',e=>{if(e.target.id=='csel'){S.cur=e.target.value;ui.isl=null;closeM();view()}if(e.target.closest('.simg'))updSim();if(e.target.closest('.plan'))updCmd();if(e.target.id=='ng-pre')ngApply(e.target.value);else if(e.target.closest('.ng')&&e.target.tagName=='SELECT'){if(e.target.id!='ng-diff')$('#ng-pre').value='perso';ngEst()}});
 document.addEventListener('input',e=>{if(e.target.closest('.cmd')&&!e.target.closest('.simg'))updCmd();if(e.target.closest('.simg'))updSim();if(e.target.closest('.plan'))updCmd()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&ui.modal&&S)closeM();if(e.key=='Enter'&&e.target.matches('.bd'))openM('b',e.target.dataset.b);
  if(e.code=='Space'&&S&&!e.target.matches('input,select,textarea,button')){e.preventDefault();S.paused=!S.paused;topBar()}});
 // carte : glisser et zoomer
 document.addEventListener('pointerdown',e=>{const m=e.target.closest('#map');if(!m)return;ui.drag={x:e.clientX,y:e.clientY,vx:ui.vb.x,vy:ui.vb.y,mv:false,t:e.target.closest('[data-c],[data-s],[data-v],[data-i]'),k:ui.vb.w/m.clientWidth};m.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{const d=ui.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>4)d.mv=true;if(d.mv){ui.vb.x=d.vx-dx*d.k;ui.vb.y=d.vy-dy*d.k;fitMap()}});
-document.addEventListener('pointerup',()=>{const d=ui.drag;ui.drag=null;if(!d||d.mv||!d.t)return;const t=d.t.dataset;
+document.addEventListener('pointerup',()=>{const d=ui.drag;ui.drag=null;if(d&&d.mv)reMap();if(!d||d.mv||!d.t)return;const t=d.t.dataset;
  if(t.c){const c=S.cities[t.c];if(c.o==S.pid&&c.id==S.cur&&!c.siege){ui.view='cite';return view()}openM('t',c.id)}else if(t.s)openM('t',t.s);else if(t.v){const[i]=t.v.split('_').map(Number);ui.view='ile';ui.isl=i;view()}else if(t.i!=null){ui.view='ile';ui.isl=+t.i;view()}});
 document.addEventListener('wheel',e=>{const m=e.target.closest('#map');if(!m)return;e.preventDefault();const r=m.getBoundingClientRect(),k=e.deltaY>0?1.15:.87,px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
- const nw=Math.max(160,Math.min(1400,ui.vb.w*k)),wx=ui.vb.x+px*ui.vb.w,wy=ui.vb.y+py*ui.vb.w*ui.ar;ui.vb.w=nw;ui.vb.x=wx-px*nw;ui.vb.y=wy-py*nw*ui.ar;fitMap()},{passive:false});
+ const nw=Math.max(160,Math.min(ZMAX(),ui.vb.w*k)),wx=ui.vb.x+px*ui.vb.w,wy=ui.vb.y+py*ui.vb.w*ui.ar;ui.vb.w=nw;ui.vb.x=wx-px*nw;ui.vb.y=wy-py*nw*ui.ar;fitMap()},{passive:false});
 addEventListener('resize',()=>{if(ui.view=='mer')fitMap()});
 document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){if(!S.paused){S.paused=true;ui.auto=true}save()}else if(ui.auto){S.paused=false;ui.auto=false;last=performance.now()}});
 addEventListener('pagehide',()=>{if(S)save()});
 // démarrage
-if(load()){view();topBar()}else openM('new');sndUI();
+if(load()){view();topBar()}else{openM('new');ngEst()}sndUI();
 setInterval(loop,250);
 window.__adv=sec=>{for(let i=0;i<sec;i+=10)step(10);loop()};

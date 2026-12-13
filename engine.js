@@ -55,6 +55,10 @@ march:{n:'Marchand',agg:.6,b:{caserne:.8,port:1,muraille:.8,marche:1.5},mix:{epe
 garde:{n:'Gardien',agg:.8,b:{caserne:1,port:.9,muraille:1.4},mix:{epee:3,archer:3,char:1,bireme:3,hoplite:2,frondeur:1,transport:1}}};
 const ST={war:'Guerre',neutral:'Neutre',peace:'Paix',ally:'Alliance'};
 const BOTN=['Démétrios','Kallias','Théano','Lysandra','Phokion','Néarque','Myrtis','Alkibia','Xénon','Aspasie','Kléon','Ione','Thrasybule','Doris','Hippias','Korinna','Mélas','Phèdre','Agis','Daphné','Timon','Elpis','Lykos','Nikaia','Pausanias','Rhéa','Sostratos','Thaïs','Ariston','Zénobie'];
+const EPI=['de Milet','de Corinthe','d’Argos','de Thèbes','de Rhodes','de Naxos','de Samos','d’Égine','de Mégare','de Délos','de Chios','de Lesbos','de Paros','d’Éphèse','de Sparte','d’Athènes','de Cnossos','de Pylos','de Mycènes','d’Olympie','de Syracuse','de Cyrène'];
+const ALP=['Ligue','Symmachie','Koinon','Confédération','Pacte','Fraternité'];
+const botName=k=>k<BOTN.length?BOTN[k]:BOTN[k%BOTN.length]+' '+EPI[(Math.floor(k/BOTN.length)-1)%EPI.length]+(k>=BOTN.length*(EPI.length+1)?' '+(Math.floor(k/BOTN.length/(EPI.length+1))+1):'');
+const alName=a=>a<6?ALN[a]:ALP[a%ALP.length]+' '+EPI[Math.floor(a/ALP.length)%EPI.length]+(a>=ALP.length*EPI.length?' '+a:'');
 const ALN=['Ligue de Délos','Ligue du Péloponnèse','Amphictyonie','Confédération béotienne','Koinon d’Achaïe','Ligue des Cyclades'];
 const CN1=['Ka','Mé','Ther','Pha','Ly','Kor','Ari','Del','Sy','Nax','Tel','Hel','Kyr','Lam','Pel','Myr','Ak','Eu','Lé','Pyl','Sa','Té','Or','Kal'];
 const CN2=['os','ia','ène','ée','ion','ante','opolis','ysse','ade','ma','thos','ra','ké','nis'];
@@ -64,7 +68,8 @@ const cname=()=>pick(CN1)+pick(CN2);
 const F=n=>R(n).toLocaleString('fr-FR');
 const fmtR=r=>F(r[0])+' bois, '+F(r[1])+' pierre, '+F(r[2])+' argent';
 const me=()=>S.players[S.pid];
-const citiesOf=o=>Object.values(S.cities).filter(c=>c.o===o);
+let _co=null;const coReset=()=>{_co=null};
+const citiesOf=o=>{if(!_co||_co.S!==S){_co={S,m:{}};for(const c of Object.values(S.cities))(_co.m[c.o]||(_co.m[c.o]=[])).push(c)}return (_co.m[o]||[]).slice()};
 const uSum=(u,f)=>{let s=0;for(const k in u)if(u[k])s+=u[k]*f(UN[k],k);return s};
 const uPop=u=>uSum(u,x=>x.p),uCount=u=>uSum(u,()=>1),landPop=u=>uSum(u,x=>x.l?x.p:0);
 const hold=u=>(u.transport||0)*UN.transport.hold;
@@ -91,13 +96,13 @@ const pts=c=>Object.keys(BLD).reduce((s,b)=>s+c.b[b]*(b=='senat'?14:b=='temple'|
 const ppts=o=>citiesOf(o).reduce((s,c)=>s+pts(c),0);
 const rpMax=c=>c.b.academie*4+(c.sp[0]=='bibli'?12:0);
 const rpUsed=c=>Object.keys(c.rs).reduce((s,k)=>s+RS[k].rp,0)+c.rq.reduce((s,q)=>s+RS[q.k].rp,0);
-const SIEGE=()=>8*H*1000/S.speed;
+const SIEGE=()=>8*H*1000/S.speed*((S.cfg&&S.cfg.sg)||1);
 function tpos(id){if(id[0]=='S'){const[i,s]=id.slice(1).split('_').map(Number),sl=S.islands[i].slots[s];return{x:sl.x,y:sl.y,isl:i}}
  if(id[0]=='V'){const[i,v]=id.slice(1).split('_').map(Number),vl=S.islands[i].vil[v];return{x:vl.x,y:vl.y,isl:i}}const c=S.cities[id];return c?{x:c.x,y:c.y,isl:c.isl}:null}
 function uSpeed(k,c){const u=UN[k];return u.l?u.v:u.v*(1+(c&&c.sp[0]=='phare'?.15:0)+(c&&c.rs.cartographie?.1:0))}
 function travelSec(f,t,u,k){const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y));let v=1e9;
  if(k=='spy')v=320;else if(k=='trade')v=200;else for(const x in u)if(u[x]>0)v=Math.min(v,uSpeed(x,f.b?f:null));
- if(v>=1e9)v=200;return (d/v*H+90)/S.speed}
+ if(v>=1e9)v=200;return (d/v*H+90)/S.speed/((S.cfg&&S.cfg.us)||1)}
 function clock(gt){const s=Math.floor(gt/1000)+8*H,d=Math.floor(s/86400)+1,h=Math.floor(s%86400/H),m=Math.floor(s%H/60),x=s%60;
  return 'Jour '+d+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
 function parseClock(d,h,m,s){return ((d-1)*86400+h*H+m*60+s-8*H)*1000}
@@ -105,38 +110,39 @@ function dur(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/H),m=Mat
 const notes=[];const note=(t,kind)=>notes.push({t,kind});
 const qf=k=>{S.qf[k]=(S.qf[k]||0)+1};
 // ---- monde
-function newGame(o){
- S={v:3,gt:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
- const W=1000;let tries=0;
- while(S.islands.length<24&&tries++<4000){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
-  if(S.islands.some(i=>Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
+function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
+ S={v:3,wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false},gt:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ let tries=0;
+ while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
+  if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
   const n=14,ph=rnd(0,6),pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;pts.push(+(r*(.82+.2*Math.sin(a*3+ph)+rnd(-.07,.07))).toFixed(1))}
   const ns=r>70?5:r>55?4:3,slots=[],vil=[];
   for(let k=0;k<ns;k++){const a=(k+rnd(.1,.4))/ns*Math.PI*2,rr=pts[Math.round(a/(Math.PI*2)*n)%n]*.68;slots.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr*.85)})}
   for(let k=0;k<2;k++){const a=(k+.5+rnd(-.1,.1))/2*Math.PI*2+ph,rr=r*.32;vil.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr),n:cname(),lv:1+(Math.random()*2|0)})}
   S.islands.push({id:S.islands.length,x:R(x),y:R(y),r:R(r),pts,slots,vil,tree:Math.random()*1e6|0})}
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>free.push([ii,si])));
- free.sort((a,b)=>{const A=S.islands[a[0]],B=S.islands[b[0]];return Math.hypot(A.x-500,A.y-500)-Math.hypot(B.x-500,B.y-500)});
+ free.sort((a,b)=>{const A=S.islands[a[0]],B=S.islands[b[0]];return Math.hypot(A.x-W/2,A.y-W/2)-Math.hypot(B.x-W/2,B.y-W/2)});
  S.players.p0={id:'p0',name:o.name||'Vous',hum:1,al:null};
  const start=free.shift();addCity('p0',start[0],start[1],o.city||'Thalassa');
  free.sort(()=>Math.random()-.5);
  const pk=Object.keys(PERS);
- for(let k=0;k<30&&free.length;k++){const id='b'+k,ai=pk[k%pk.length];
-  S.players[id]={id,name:BOTN[k],ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
+ for(let k=0;k<nb&&free.length;k++){const id='b'+k,ai=pk[k%pk.length];
+  S.players[id]={id,name:botName(k),ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
   const [ii,si]=free.shift(),c=addCity(id,ii,si,cname());
   for(const b of['bois','carriere','mine','ferme','entrepot','senat'])c.b[b]+=Math.random()*3|0}
  const bots=Object.keys(S.players).filter(x=>x!='p0');
- const nal=5;for(let a=0;a<nal;a++)S.al['a'+a]={id:'a'+a,n:ALN[a],m:[]};
- bots.sort(()=>Math.random()-.5).slice(0,21).forEach((b,i)=>{const a='a'+(i%nal);S.al[a].m.push(b);S.players[b].al=a});
- S.alr[bbKey('a0','a1')]='war';S.alr[bbKey('a2','a3')]='war';
- for(let k=0;k<8;k++){const a=pick(bots),b=pick(bots);if(a!=b&&rel(a,b)!='ally')S.bb[bbKey(a,b)]='war'}
+ if(S.cfg.al){const nal=Math.max(5,Math.round(nb/12));for(let a=0;a<nal;a++)S.al['a'+a]={id:'a'+a,n:alName(a),m:[]};
+  bots.sort(()=>Math.random()-.5).slice(0,Math.round(nb*.7)).forEach((b,i)=>{const a='a'+(i%nal);S.al[a].m.push(b);S.players[b].al=a});
+  for(let k=0;k<Math.max(2,Math.floor(nal/2.5));k++){const a=k*2,b=k*2+1;if(b<nal)S.alr[bbKey('a'+a,'a'+b)]='war'}}
+ for(let k=0;k<Math.round(8*nb/30);k++){const a=pick(bots),b=pick(bots);if(a!=b&&rel(a,b)!='ally')S.bb[bbKey(a,b)]='war'}
  S.cur=citiesOf('p0')[0].id;
- S.msg.push({id:S.nid++,at:0,from:null,t:'Bienvenue, archonte. Suivez les quêtes à droite pour prendre vos marques. Vous êtes sous protection divine pendant '+dur(S.prot/1000)+' : personne ne peut vous attaquer, et vous ne pouvez attaquer aucune cité.'});
+ S.msg.push({id:S.nid++,at:0,from:null,t:'Bienvenue, archonte. Suivez les quêtes à droite pour prendre vos marques. '+(S.prot>0?'Vous êtes sous protection divine pendant '+dur(S.prot/1000)+' : personne ne peut vous attaquer, et vous ne pouvez attaquer aucune cité.':'Aucune protection divine dans ce monde : soyez prudent dès le départ.')+(S.cfg.goal=='dom'?' Objectif : contrôler '+S.cfg.gv+' % des cités du monde avec votre alliance.':S.cfg.goal=='time'?' Le monde s’achève dans '+dur(S.cfg.gv*60)+' : le premier du classement l’emporte.':'')});
+ coReset();
  return S}
 function addCity(o,ii,si,name){const sl=S.islands[ii].slots[si],id='c'+(S.nid++);
  const b={};for(const k in BLD)b[k]=0;Object.assign(b,{senat:1,bois:1,carriere:1,mine:1,ferme:1,entrepot:1});
- S.cities[id]={id,n:name,o,isl:ii,sl:si,x:sl.x,y:sl.y,b,r:{w:1000,s:1000,a:1000},u:zeroU(),bq:[],uq:[],nq:[],rq:[],rs:{},sp:[null,null],sup:[],god:null,egide:0,vent:0,siege:null};
- sl.city=id;return S.cities[id]}
+ S.cities[id]={id,n:name,o,isl:ii,sl:si,x:sl.x,y:sl.y,b,r:{w:S.cfg?S.cfg.res:1000,s:S.cfg?S.cfg.res:1000,a:S.cfg?S.cfg.res:1000},u:zeroU(),bq:[],uq:[],nq:[],rq:[],rs:{},sp:[null,null],sup:[],god:null,egide:0,vent:0,siege:null};
+ sl.city=id;coReset();return S.cities[id]}
 // ---- diplomatie
 const bbKey=(a,b)=>[a,b].sort().join('|');
 function rel(a,b){if(a===b)return 'self';const A=S.players[a],B=S.players[b];if(!A||!B)return 'neutral';
@@ -144,6 +150,7 @@ function rel(a,b){if(a===b)return 'self';const A=S.players[a],B=S.players[b];if(
  if(a==S.pid)return B.st;if(b==S.pid)return A.st;return S.bb[bbKey(a,b)]||'neutral'}
 function setRel(a,b,st){if(a==S.pid||b==S.pid){const bot=S.players[a==S.pid?b:a];if(bot.st!=st){bot.st=st;news(bot.name+' : '+ST[st].toLowerCase()+' avec vous.')}}else S.bb[bbKey(a,b)]=st}
 const hostile=(a,b)=>rel(a,b)=='war';
+function rlv(...ids){if(!S.cfg||S.cfg.bots<=60)return true;const my=me().al,mc=citiesOf(S.pid);return ids.some(id=>{const p=S.players[id];if(!p)return false;if(p.hum||(my&&p.al==my))return true;return citiesOf(id).some(c=>mc.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<450))})}
 function news(t){S.news.unshift({at:S.gt,t});S.news.length=Math.min(S.news.length,80)}
 function msg(from,t,act){if(act&&from){const p=S.players[from];if(S.gt-(p.lm??0)<8*H*1000/S.speed||S.gt-(S.lmsg??-1e15)<1.5*H*1000/S.speed)return;p.lm=S.gt;S.lmsg=S.gt}
  S.msg.unshift({id:S.nid++,at:S.gt,from,t,act});S.msg.length=Math.min(S.msg.length,60);if(act)note('Message de '+S.players[from].name,'msg')}
@@ -246,12 +253,12 @@ function battle(m){const c=S.cities[m.t];if(!c)return goBack(m);
  const win=r.win;let loot=[0,0,0],siege=false,broke=false;
  if(win&&!r.hasLand)L.push('Aucune troupe terrestre : pas de pillage.');
  if(win&&r.hasLand){
-  if(breaking){broke=true;const so=S.players[c.siege.o];c.siege=null;L.push('Le siège de '+c.n+' est brisé !');news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')')}
+  if(breaking){broke=true;const so=S.players[c.siege.o];c.siege=null;L.push('Le siège de '+c.n+' est brisé !');if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')')}
   else{let carry=uSum(A,x=>x.cap||0)*(m.butin?1.3:1);const tl=RES.reduce((s,k)=>s+c.r[k],0);
    if(tl>0)RES.forEach((k,i)=>{const x=Math.min(c.r[k],R(carry*c.r[k]/tl));loot[i]=x;c.r[k]-=x});
    if(A.colon>0){siege=true;A.colon--;c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()};for(const k in A)A[k]=0;
     L.push('Le colonisateur débarque : siège de '+c.n+' jusqu’à '+clock(c.siege.end)+'. Le défenseur et ses alliés peuvent le briser d’ici là.');
-    news(S.players[m.o].name+' assiège '+c.n+' ('+S.players[c.o].name+')');
+    if(rlv(m.o,c.o))news(S.players[m.o].name+' assiège '+c.n+' ('+S.players[c.o].name+')');
     if(c.o==S.pid)note(c.n+' est assiégée ! Brisez le siège avant '+clock(c.siege.end),'atk')}}}
  c.sup=c.sup.filter(s=>uCount(s.u)>0);
  if(c.siege&&!uCount(c.siege.u)&&!siege){c.siege=null}
@@ -260,8 +267,8 @@ function battle(m){const c=S.cities[m.t];if(!c)return goBack(m);
   report({kind:'atk',win:mine?win:!win,title:(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id})}
  if(uCount(A))goBack(m,loot)}
-function conquer(c){const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;c.u=Object.assign(zeroU(),s.u);c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
- news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
+function conquer(c){const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.u=Object.assign(zeroU(),s.u);c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+ if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
  if(!citiesOf(prev).length){if(prev==S.pid)S.over=1;else{news(pd.name+' a disparu du monde égéen.');pd.dead=1;if(pd.al){const a=S.al[pd.al];a.m=a.m.filter(x=>x!=prev)}}}}
@@ -287,7 +294,7 @@ function arrive(m){const c=S.cities[m.t];
   c.r.a+=m.r[2]*(ok?0:.5);return}
  if(m.k=='col'){const[i,s]=m.t.slice(1).split('_').map(Number);if(S.islands[i].slots[s].city)return goBack(m);
   m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:cname());nc.r={w:300,s:300,a:300};addTo(nc.u,m.u);
-  news(S.players[m.o].name+' a fondé '+nc.n);if(m.o==S.pid){qf('conq');report({kind:'info',win:1,title:'Nouvelle cité fondée : '+nc.n,lines:['Vos colons ont fondé une cité. Sélectionnez-la en haut de l’écran.']})}}}
+  if(rlv(m.o))news(S.players[m.o].name+' a fondé '+nc.n);if(m.o==S.pid){qf('conq');report({kind:'info',win:1,title:'Nouvelle cité fondée : '+nc.n,lines:['Vos colons ont fondé une cité. Sélectionnez-la en haut de l’écran.']})}}}
 // ---- villages paysans (par joueur humain)
 const vkey=(i,v)=>i+'_'+v;
 function vst(key){if(!S.vs[key]){const[i,v]=key.split('_').map(Number);S.vs[key]={own:0,mood:80,lv:S.islands[i].vil[v].lv,cd:0}}return S.vs[key]}
@@ -409,10 +416,10 @@ function botDiplo(p,D,P){const r=Math.random(),pp=ppts(S.pid),bp=ppts(p.id),pend
  else if(st!='war'&&r>.9&&!pend){const bc=citiesOf(p.id)[0];if(bc){const hi=RES.reduce((a,k)=>bc.r[k]>bc.r[a]?k:a,'w'),lo=RES.reduce((a,k)=>bc.r[k]<bc.r[a]?k:a,'w');
   if(hi!=lo){const amt=R(Math.min(bc.r[hi]*.3,2000)/100)*100;if(amt>=200){const give=[0,0,0],get=[0,0,0];get[RES.indexOf(hi)]=amt;give[RES.indexOf(lo)]=R(amt*.85);
    msg(p.id,p.name+' propose un échange : vous recevez '+F(amt)+' '+RN[hi]+' contre '+F(give[RES.indexOf(lo)])+' '+RN[lo]+'.',{type:'trade',c:bc.id,give,get})}}}}
- if(Math.random()<.04){const o=pick(Object.values(S.players).filter(x=>!x.hum&&x.id!=p.id&&!x.dead&&rel(p.id,x.id)!='ally'));if(o){const k=bbKey(p.id,o.id),cur=S.bb[k]||'neutral',nx=cur=='war'?'peace':Math.random()<.5*P.agg?'war':'neutral';S.bb[k]=nx;if(nx=='war')news(p.name+' déclare la guerre à '+o.name)}}
+ if(Math.random()<.04){const pc=citiesOf(p.id)[0],big=S.cfg&&S.cfg.bots>60,o=pick((big&&pc?Object.values(S.cities).filter(c=>c.o!=p.id&&Math.hypot(c.x-pc.x,c.y-pc.y)<700).map(c=>S.players[c.o]):Object.values(S.players)).filter(x=>!x.hum&&x.id!=p.id&&!x.dead&&rel(p.id,x.id)!='ally'));if(o){const k=bbKey(p.id,o.id),cur=S.bb[k]||'neutral',nx=cur=='war'?'peace':Math.random()<.5*P.agg?'war':'neutral';S.bb[k]=nx;if(nx=='war'&&rlv(p.id,o.id))news(p.name+' déclare la guerre à '+o.name)}}
  if(p.al&&S.al[p.al]&&S.al[p.al].m[0]==p.id&&Math.random()<.03){const o=pick(Object.keys(S.al).filter(x=>x!=p.al));if(o){const k=bbKey(p.al,o),nx=S.alr[k]=='war'?'peace':Math.random()<.4*P.agg?'war':'peace';
   if(S.alr[k]!=nx){S.alr[k]=nx;news(S.al[p.al].n+(nx=='war'?' déclare la guerre à ':' signe la paix avec ')+S.al[o].n)}}}
- if(!p.al&&Math.random()<.02){const a=pick(Object.values(S.al).filter(a=>!a.m.includes(S.pid)||p.sc>40));if(a&&a.m.length<9){a.m.push(p.id);p.al=a.id;news(p.name+' rejoint '+a.n)}}}
+ if(!p.al&&Math.random()<.02){const a=pick(Object.values(S.al).filter(a=>!a.m.includes(S.pid)||p.sc>40));if(a&&a.m.length<9){a.m.push(p.id);p.al=a.id;if(rlv(p.id))news(p.name+' rejoint '+a.n)}}}
 // ---- quêtes
 const QUESTS=[
 ['Le bois avant tout','Montez le Camp de bûcherons au niveau 3. Cliquez sur la forêt à gauche de la cité, puis « Améliorer ».',c=>c.b.bois>=3],
@@ -451,6 +458,21 @@ function step(dt){S.gt+=dt*1000;const now=S.gt;
  for(const k in S.vs){const v=S.vs[k];if(v.mood<100)v.mood=Math.min(100,v.mood+4*S.speed*dt/H)}
  while(S.sched[0]&&S.sched[0].at<=now)runSched(S.sched.shift());
  for(;;){let due=null;for(const m of S.mv)if(m.at<=now&&(!due||m.at<due.at))due=m;if(!due)break;S.mv.splice(S.mv.indexOf(due),1);arrive(due)}
- for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p)}
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(S));return true}catch(e){return false}}
-function load(){try{const x=JSON.parse(localStorage.getItem(SAVE));if(x&&x.v===3){S=x;return true}}catch(e){}return false}
+ for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p);
+ if(S.cfg&&S.cfg.goal!='none'&&!S.over&&now-(S.lgc||0)>=4000){S.lgc=now;checkGoal()}}
+function camps(){const m={};for(const c of Object.values(S.cities)){const p=S.players[c.o],k=p.al&&S.al[p.al]?p.al:p.id;const x=m[k]||(m[k]={k,n:p.al&&S.al[p.al]?S.al[p.al].n:p.name,c:0,p:0,me:k==S.pid||k==me().al});x.c++;x.p+=pts(c)}
+ return Object.values(m).sort((a,b)=>S.cfg.goal=='dom'?b.c-a.c||b.p-a.p:b.p-a.p)}
+function goalInfo(){if(!S.cfg||S.cfg.goal=='none')return null;const cs=camps(),tot=Object.keys(S.cities).length,mine=cs.find(x=>x.me)||{c:0,p:0,n:me().name};
+ return S.cfg.goal=='dom'?{t:'Domination '+S.cfg.gv+' %',lead:cs[0],leadPct:cs[0].c/tot*100,mine,minePct:mine.c/tot*100}:{t:'Fin du monde',left:S.cfg.gv*60000-S.gt,lead:cs[0],mine}}
+function checkGoal(){const g=goalInfo();let w=null;
+ if(S.cfg.goal=='dom'&&g.leadPct>=S.cfg.gv)w=g.lead;
+ if(S.cfg.goal=='time'&&g.left<=0)w=g.lead;
+ if(w){S.over=2;S.won={n:w.n,me:!!w.me};news(w.n+' remporte le monde '+S.wn+' !')}}
+const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
+function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
+function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
+function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
+function fixS(x){x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true},x.cfg||{});x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
+function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
+  id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);coReset();return true}}catch(e){}return false}
+function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
