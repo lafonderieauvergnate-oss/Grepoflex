@@ -26,7 +26,7 @@ function saveW(){if(save()){ui.sf=0;return true}if(!ui.sf){ui.sf=1;toast('Espace
 function topBar(){const c=cur();if(!c)return;const k=cap(c);
  $('#res').innerHTML=RES.map(r=>`<div class="rs ${c.r[r]>=k?'full':''}" title="${{w:'Bois',s:'Pierre',a:'Argent'}[r]} : +${F(prodH(c,r))}/h · stockage ${F(k)}">${RI[r]}<b>${F(c.r[r])}</b><i style="width:${Math.min(100,c.r[r]/k*100)}%"></i></div>`).join('')+
  `<div class="rs" title="Population libre">${RI.p}<b>${F(popMax(c)-popUsed(c))}</b></div>`+(c.god?`<div class="rs" title="Faveur de ${GODS[c.god].n}">${RI.f}<b>${F(S.fav[c.god])}</b></div>`:'');
- $('#clock').textContent=clock(S.gt);$('#speed').textContent='Vitesse x'+S.speed+' · '+DIFF[S.diff].n;
+ $('#clock').textContent=clock(S.gt);$('#speed').textContent='Vitesse x'+S.speed+' · '+DIFF[S.diff].n+' · v'+VER;
  $('#pause').innerHTML=S.paused?'<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Reprendre':'<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>Pause';
  document.body.classList.toggle('paused',!!S.paused);
  const inc=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&watched(m)).length,sg=citiesOf(S.pid).filter(c=>c.siege).length;
@@ -124,7 +124,7 @@ function vMsg(){return `<div class="card"><h2>Messages</h2>${S.msg.map(m=>`<div 
 function openM(kind,arg){ui.modal={kind,arg};renderM()}
 function closeM(){ui.modal=null;$('#modal').hidden=true;$('#modal').innerHTML=''}
 function renderM(){const m=ui.modal;if(!m)return;const el=$('#modal');el.hidden=false;el.classList.toggle('title',['new','menu','over'].includes(m.kind)&&!!A('titre'));let t='',b='';
- if(m.kind=='b')[t,b]=bModal(m.arg);else if(m.kind=='t')[t,b]=tModal(m.arg);else if(m.kind=='player')[t,b]=pModal(m.arg);else if(m.kind=='trade')[t,b]=trModal(m.arg);else if(m.kind=='new')[t,b]=newModal();else if(m.kind=='menu')[t,b]=worldsModal();else if(m.kind=='sim')[t,b]=simModal();else if(m.kind=='q')[t,b]=qModal(m.arg);else if(m.kind=='bask')[t,b]=tbAsk();
+ if(m.kind=='b')[t,b]=bModal(m.arg);else if(m.kind=='t')[t,b]=tModal(m.arg);else if(m.kind=='player')[t,b]=pModal(m.arg);else if(m.kind=='trade')[t,b]=trModal(m.arg);else if(m.kind=='new')[t,b]=newModal();else if(m.kind=='menu')[t,b]=worldsModal();else if(m.kind=='sim')[t,b]=simModal();else if(m.kind=='q')[t,b]=qModal(m.arg);else if(m.kind=='notes')[t,b]=notesModal();else if(m.kind=='bask')[t,b]=tbAsk();
  else if(m.kind=='over'){t=S.over==2?(S.won.me?'Victoire !':'Le monde est terminé'):'Votre empire est tombé';b=(S.over==2?`<p><b>${esc(S.won.n)}</b> remporte le monde ${esc(S.wn)}${S.won.me?' : votre camp triomphe, archonte !':'.'}</p><p class="sub">Votre score final : ${F(ppts(S.pid))} points, ${citiesOf(S.pid).length} cité(s).</p>`:'<p>Votre dernière cité a été conquise. Le monde continue sans vous…</p>')+'<div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-menu>Mes mondes</button></div>'}
 
  el.innerHTML=`<div class="mod ${m.kind=='sim'?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><header><h2>${t}</h2>${m.kind=='new'&&!S||m.kind=='over'||m.kind=='bask'?'':'<button class="ib" data-close aria-label="Fermer">×</button>'}</header><div class="mb">${b}</div></div>`;
@@ -230,7 +230,15 @@ function ngApply(k){const P=(PRESETS[k]||[])[1];if(!P)return;for(const f of['spe
 function worldsModal(){const ws=worlds(),DN={easy:'Facile',normal:'Normal',hard:'Difficile'};
  return ['Mondes',`<p class="sub">Chaque monde est enregistré automatiquement dans ce navigateur. Il ne progresse que lorsqu’il est ouvert et non en pause.</p>
 <div class="wlist">${ws.map(w=>`<div class="wrow ${S&&w.id==S.wid?'on':''}"><div><b>${esc(w.n)}</b>${S&&w.id==S.wid?' <span class="okc">en cours</span>':''}${w.over?' <span class="sub">(terminé)</span>':''}<span class="sub">${esc(w.pl)} · x${w.sp} · ${DN[w.d]} · ${w.b} dirigeants · ${w.goal=='dom'?'domination '+w.gv+' %':w.goal=='time'?'fin après '+dur(w.gv*60):'sans fin'} · ${F(w.pts)} pts, ${w.c} cité${w.c>1?'s':''} · joué ${dur(w.gt/1000)} · ${new Date(w.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span></div><span class="acts">${S&&w.id==S.wid?`<button class="mini" data-savenow>Enregistrer</button>`:`<button class="up" data-loadw="${w.id}">Jouer</button>`}<button class="mini red" data-delw="${w.id}">Supprimer</button></span></div>`).join('')||'<p class="sub">Aucun monde enregistré.</p>'}</div>
-<div class="acts"><button class="up" data-newgame>Nouveau monde</button></div>`]}
+<div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-notes>Notes de version (v${VER})</button></div>`]}
+const VER='0.7';
+const NOTES=[
+['0.7','13 décembre 2026',['Notes de version : la version jouée s’affiche en haut à droite, et cette fenêtre s’ouvre une fois après chaque mise à jour.']],
+['0.6','13 décembre 2026',['Bataille commandée au tour par tour quand votre attaque arrive, ou résolution automatique.','Moral, chance (±30 %), bonus de nuit en option, rapports détaillés (pertes, survivants, modificateurs).','Brûlots, trières légères et 8 créatures divines recrutées au Temple contre de la faveur.','Héros (un par cité, jusqu’au niveau 20), culture et fêtes qui limitent le nombre de cités.','Quêtes d’île : pirates, bête, épave, prophétesse, marchand, fête au village.','Marché anonyme de l’Agora : fini les propositions d’échange en message.','Simulateur : reprise des troupes de la cité en un clic.','Siège : attaques en approche affichées avec leur heure d’arrivée.','Garnison : capacité des transports face aux troupes terrestres.','Bâtiments évolutifs : trois apparences selon le niveau.']],
+['0.5','',['Illustrations peintes : cité, carte, îles, unités, dieux, icônes, rapports, écran titre.','Icône d’onglet.']],
+['0.4','',['Mondes réglables (vitesse, protection, sièges, fin du monde), jusqu’à 400 dirigeants, une sauvegarde par monde.','Musique grecque antique.']],
+['0.3','',['Sièges, Académie, alliances, villages, simulateur, planificateur, quêtes, son.']]];
+function notesModal(){return ['Notes de version',`<p class="sub">Vous jouez à la version <b>${VER}</b>.</p>${NOTES.map(([v,d,l])=>`<h3>Version ${v}${d?` <span class="sub">· ${d}</span>`:""}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`]}
 // ---- rendu global
 function view(){const c=cur();if(!c){if(S.over&&!ui.modal)openM('over');return}
  $('#main').innerHTML={cite:vCite,ile:vIle,mer:vMer,armee:vArmee,diplo:vDiplo,rang:vRang,rap:vRap,msg:vMsg}[ui.view]();
@@ -252,6 +260,7 @@ function loop(){const now=performance.now();let dt=(now-last)/1000;last=now;if(!
  while(notes.length){const n=notes.shift();sfx(n.kind);if(n.kind!='bld'||ui.view!='cite')toast(n.t,n.kind)}
  if(S.over&&!ui.modal)openM('over');
  if(S.pend&&!tb.T&&!(ui.modal&&ui.modal.kind=='bask')){openM('bask');sfx('atk')}
+ if(!ui.modal&&!S.pend&&ui.nv!==VER){ui.nv=VER;let o=null;try{o=localStorage.getItem('thalassa_ver');localStorage.setItem('thalassa_ver',VER)}catch(e){}if(o&&o!==VER)openM('notes')}
  topBar();timers();const s=sig();if(s!==ui.sig&&!ui.drag&&!(document.activeElement&&document.activeElement.matches('#main input,#main select'))){ui.sig=s;view()}
  if((saveT+=1)>=60){saveT=0;saveW()}}
 // ---- événements
@@ -305,6 +314,7 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let
   schedule({at,o:S.pid,k:x.dataset.plan,f:c.id,t:ui.modal.arg,u});closeM();return done('','Envoi programmé à '+clock(at))}
  if(x=q('data-unsched')){S.sched=S.sched.filter(s=>s.id!=x.dataset.unsched);return done('','Envoi programmé annulé')}
  if(x=q('data-simfill')){e.preventDefault();const c=cur(),k=x.dataset.simfill;for(const u of k=='*'?UK():[k]){const el=$('#sa-'+u);if(el)el.value=c.u[u]||''}return updSim()}
+ if(q('data-notes'))return openM('notes');
  if(q('data-sim')){ui.sim=null;return openM('sim')}
  if(q('data-simcmd')){const t=S.cities[ui.modal.arg],sp=S.rep.find(r=>r.spy&&r.cid==ui.modal.arg);ui.sim={a:selU(),d:sp?sp.spy.units:{},o:{bel:!!cur().rs.belier,wall:sp?sp.spy.b.muraille:0,tour:sp?sp.spy.sp&&sp.spy.sp[1]=='tour':false}};return openM('sim')}
  if(x=q('data-simrep')){const r=S.rep.find(y=>y.id==x.dataset.simrep);ui.sim={a:{},d:r.spy.units,o:{wall:r.spy.b.muraille,tour:r.spy.sp&&r.spy.sp[1]=='tour'}};return openM('sim')}
