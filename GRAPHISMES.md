@@ -105,3 +105,42 @@ Mêmes réglages : x1, 2K. Le format est indiqué pour chaque planche. Fond **bl
 8. **Mer de la carte** (1:1) : texture qui se répète.
 
 Les consignes exactes sont données dans la conversation.
+
+---
+# Lot 3 : nouveautés (7 planches)
+Mêmes réglages : x1, 2K, fond **blanc uni**, éléments bien séparés, aucun texte. Les consignes complètes sont ci-dessous, à copier telles quelles.
+
+## A. Créatures, héros et navires (1:1, grille 4×4)
+```
+Original hand-painted strategy game art, ancient Greek mythology, character card sprite sheet. Sixteen separate square portrait cards in a grid of 4 columns and 4 rows, well separated on a plain pure white background, each card with a painted background and thin golden border, same classical oil painting style: 1 giant eagle with lightning-charged golden wings, 2 bronze-armored cyclops with a club, 3 sea serpent rising from waves, 4 horse-headed sea monster with fish tail, 5 sacred white bull with golden horns, 6 winged golden griffin, 7 bronze owl-headed guardian giant, 8 armored war centaur with spear, 9 veteran Greek general with grey beard and red cloak, 10 young heroic warrior with lion-skin cloak, 11 female archer heroine with laurel crown, 12 wise strategist with scroll and helmet under arm, 13 seafaring captain with trident-shaped staff, 14 priestess with torch and golden diadem, 15 burning fire ship with flaming sails, 16 small fast light warship with single row of oars. No text, no labels, no numbers.
+```
+
+## B. Bâtiments modestes, niveaux 1 à 9 (16:9, grille 4×3)
+```
+Original hand-painted 2.5D strategy game art, ancient Greece, game asset sprite sheet, SMALL AND MODEST early-game versions made of simple wood, mud brick and plaster, few details. Twelve separate isolated buildings in a grid of 4 columns and 3 rows, each in 3/4 isometric view from above, well separated on a plain pure white background, no ground tiles, same warm painterly style: 1 small council hall with a few wooden columns, 2 small shrine temple, 3 small wooden barracks with a training yard, 4 few market stalls with awnings, 5 small school building with a sundial, 6 small wooden storehouse with amphorae, 7 small stone quarry with a few blocks, 8 small lumber camp with logs, 9 small farmhouse with a wheat field, 10 small silver mine entrance with wooden supports, 11 small hidden cave entrance with a torch, 12 small wooden pier with one boat. No text, no labels, no numbers.
+```
+
+## C. Bâtiments grandioses, niveaux 20 et plus (16:9, grille 4×3)
+```
+Original hand-painted 2.5D strategy game art, ancient Greece, game asset sprite sheet, GRAND AND LUXURIOUS late-game versions: larger, white marble, gold details, statues, banners. Twelve separate isolated buildings in a grid of 4 columns and 3 rows, each in 3/4 isometric view from above, well separated on a plain pure white background, no ground tiles, same warm painterly style: 1 huge marble council hall with many columns and golden pediment, 2 monumental temple with golden statue, 3 large fortified barracks with red banners and a big training ground, 4 grand agora with long colonnades, 5 majestic academy with library and gardens, 6 huge warehouse complex, 7 vast marble quarry with cranes, 8 large sawmill with many workers' huts, 9 rich estate with vineyards, olive groves and a villa, 10 deep silver mine with gilded entrance, 11 secret cave fortress with bronze door, 12 great harbour with stone quays, lighthouse and triremes. No text, no labels, no numbers.
+```
+
+## D. Champ de bataille (16:9)
+```
+Original hand-painted strategy game art, ancient Greece, top-down battlefield seen from straight above: a wide open grassy and dusty plain with a few rocks and olive trees on the sides, at the TOP edge a long thick stone city wall with a central gate and two towers, empty space in the middle for armies, warm sunlight, rich colors, no soldiers, no text.
+```
+
+## E. Pions de bataille vus de dessus (1:1, grille 4×4)
+```
+Original hand-painted strategy game art, ancient Greece, top-down view from straight above, board game token sprite sheet. Sixteen separate round tokens in a grid of 4 columns and 4 rows, well separated on a plain pure white background, each token shows a small tight group of soldiers seen from directly above on a round patch of earth, same painterly style: 1 swordsmen with round shields, 2 archers, 3 slingers, 4 hoplite phalanx with long spears, 5 cavalry riders, 6 war chariot with two horses, 7 wooden catapult with crew, 8 general on horseback with red cloak, 9 giant eagle with spread wings, 10 cyclops, 11 sea serpent coil, 12 sacred bull, 13 griffin with spread wings, 14 bronze giant, 15 centaurs, 16 wooden battering ram with crew. No text, no labels, no numbers.
+```
+
+## F. Icônes des nouveautés (1:1, grille 4×4)
+```
+Original hand-painted game UI icon sheet, ancient Greek style, sixteen separate round icons with golden rim in a grid of 4 columns and 4 rows, well separated on a plain pure white background, same painterly style: 1 golden laurel wreath (culture), 2 festive banquet with amphora and garlands (festival), 3 comedy and tragedy theater masks, 4 olympic torch and discus (games), 5 crescent moon over dark sea (night), 6 knucklebone dice (luck), 7 bronze helmet with rising arrow (morale), 8 golden star with laurel (hero experience), 9 black pirate sail, 10 oracle smoking tripod, 11 merchant ship with sacks, 12 treasure chest on a shipwreck, 13 crossed swords (attack order), 14 raised shield (hold order), 15 running sandal (advance), 16 fire arrow (volley). No text, no labels, no numbers.
+```
+
+## G. Quêtes d'île (16:9, grille 3×2)
+```
+Original hand-painted strategy game art, ancient Greece, six separate rectangular illustration cards in a grid of 3 columns and 2 rows, well separated on a plain pure white background, thin golden border, same classical painterly style: 1 pirate camp on a rocky beach with black-sailed ship, 2 oracle priestess in a misty cave above a smoking tripod, 3 traveling merchant ship unloading goods on a pier, 4 shipwreck with a treasure chest on a sandy shore, 5 wild boar terrorizing farmers in an olive grove, 6 village festival with dancers and musicians around a fire. No text, no labels, no numbers.
+```
