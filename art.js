@@ -33,6 +33,8 @@ function olive(x,y,r=12){return `<ellipse cx="${x+4}" cy="${y+2}" rx="${r}" ry="
 function plaque(x,y,l){return `<g class="lvl"><path d="M${x-13} ${y-12}h26v14l-13 8-13-8z" fill="#20334a" stroke="#d9a44a" stroke-width="2"/><text x="${x}" y="${y+1}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${l}</text></g>`}
 const SPOT={academie:[420,425,70],temple:[800,215,110],senat:[590,330,120],entrepot:[420,300,70],carriere:[300,212,80],mine:[1010,300,80],bois:[190,370,90],ferme:[290,505,80],marche:[530,470,70],caserne:[800,420,90],grotte:[1060,455,60],port:[930,580,90],muraille:[610,390,0]};
 const A=k=>window.ASSETS&&ASSETS[k]?'assets/'+ASSETS[k]:null;
+const SPOT_V={senat:[486,387,120],temple:[453,216,110],academie:[774,90,70],caserne:[996,273,90],marche:[660,471,70],entrepot:[264,291,70],carriere:[174,189,80],bois:[339,411,90],ferme:[888,411,80],mine:[1110,369,80],grotte:[180,489,60],port:[1020,540,90],muraille:[640,300,0]};
+if(A('ville'))Object.assign(SPOT,SPOT_V);
 const tier=l=>l<10?1:l<20?2:3;
 const img=(h,x,y,w,hh,extra='')=>`<image href="${h}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
 function bArt(id,c){const im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){const[x,y,rr]=SPOT[id],w=(rr||60)*2.6;return img(im,x-w/2,y-w*.85,w,w)}const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
@@ -52,7 +54,7 @@ function bArt(id,c){const im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){co
   return `<path d="M${x-80} ${y}h150v10h-150z" fill="${WOOD}"/><path d="M${x+20} ${y+10}v60M${x+60} ${y+10}v60M${x-40} ${y+10}v40" stroke="#5b3a26" stroke-width="5"/><path d="M${x+10} ${y+10}h60v14h-60z" fill="#9a6a3e"/>`+house(x-100,y,46,26,20)+sh}
  }return ''}
 function ship(x,y,sail){return `<g>${an(`<animateTransform attributeName="transform" type="translate" values="0 0;0 2.5;0 0" dur="${3+x%3}s" repeatCount="indefinite"/>`)}<ellipse cx="${x}" cy="${y+8}" rx="30" ry="5" fill="#0a2f4b80"/><path d="M${x-28} ${y}h56l-10 10h-40z" fill="#5b3a26"/><path d="M${x} ${y}v-40" stroke="#3a2618" stroke-width="2"/><path d="M${x-14} ${y-36}h28l-4 26h-20z" fill="${sail}"/></g>`}
-function wallArt(l){if(!l)return '';const cx=610,cy=390,rx=262,ry=158,sw=6+l*.5;let t='';
+function wallArt(l){if(!l||A('ville'))return '';const V=A('ville'),cx=V?640:610,cy=V?290:390,rx=V?500:262,ry=V?225:158,sw=6+l*.5;let t='';
  for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;t+=`<rect x="${x-9}" y="${y-26}" width="18" height="28" fill="${MAR2}"/><rect x="${x-9}" y="${y-26}" width="18" height="5" fill="${MAR3}"/>`}
  return `<ellipse cx="${cx}" cy="${cy+4}" rx="${rx}" ry="${ry}" fill="none" stroke="#1d3b1550" stroke-width="${sw+6}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${MAR2}" stroke-width="${sw}"/><ellipse cx="${cx}" cy="${cy-sw/2}" rx="${rx}" ry="${ry}" fill="none" stroke="${MAR}" stroke-width="2"/>${t}`}
 const HOUSES=(()=>{const r=rng(7),o=[];let k=0;while(o.length<46&&k++<3000){const a=r()*Math.PI*2,d=Math.sqrt(r()),x=610+Math.cos(a)*238*d,y=390+Math.sin(a)*140*d;
