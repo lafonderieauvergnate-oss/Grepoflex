@@ -32,7 +32,10 @@ function cypress(x,y,h=34){return `<ellipse cx="${x+3}" cy="${y}" rx="7" ry="3" 
 function olive(x,y,r=12){return `<ellipse cx="${x+4}" cy="${y+2}" rx="${r}" ry="${r*.35}" fill="#1d3b1570"/><rect x="${x-1.5}" y="${y-r}" width="3" height="${r}" fill="#6b4a2c"/><circle cx="${x-r*.4}" cy="${y-r*1.1}" r="${r*.6}" fill="#6f8f4a"/><circle cx="${x+r*.4}" cy="${y-r*1.2}" r="${r*.65}" fill="#829f55"/><circle cx="${x}" cy="${y-r*1.6}" r="${r*.55}" fill="#93b064"/>`}
 function plaque(x,y,l){return `<g class="lvl"><path d="M${x-13} ${y-12}h26v14l-13 8-13-8z" fill="#20334a" stroke="#d9a44a" stroke-width="2"/><text x="${x}" y="${y+1}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${l}</text></g>`}
 const SPOT={academie:[420,425,70],temple:[800,215,110],senat:[590,330,120],entrepot:[420,300,70],carriere:[300,212,80],mine:[1010,300,80],bois:[190,370,90],ferme:[290,505,80],marche:[530,470,70],caserne:[800,420,90],grotte:[1060,455,60],port:[930,580,90],muraille:[610,390,0]};
-function bArt(id,c){const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
+const A=k=>window.ASSETS&&ASSETS[k]?'assets/'+ASSETS[k]:null;
+const tier=l=>l<10?1:l<20?2:3;
+const img=(h,x,y,w,hh,extra='')=>`<image href="${h}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
+function bArt(id,c){const im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){const[x,y,rr]=SPOT[id],w=(rr||60)*2.6;return img(im,x-w/2,y-w*.85,w,w)}const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
  switch(id){
  case 'temple':return temple(x,y,s,!!c.god);
  case 'academie':return house(x-50*s,y,100*s,34*s,38*s,'#2a63a8')+colonnade(x-46*s,y,92*s,30*s,6)+`<circle cx="${x-20}" cy="${y+16}" r="10" fill="#cdbf9f"/><path d="M${x-26} ${y+16}h12" stroke="#8a7a5a" stroke-width="2"/>`;
@@ -60,8 +63,8 @@ function scene(c){const items=[];
   const top=id=='temple'?y-150:id=='senat'?y-170:id=='mine'?y-125:id=='carriere'?y-110:id=='bois'?y-110:id=='port'?y-48:y-90;
   items.push([y,`<g class="bd${l?'':' empty'}" data-b="${id}" tabindex="0" role="button" aria-label="${BLD[id].n} niveau ${l}"><title>${BLD[id].n} — niveau ${l}</title>${inner}${l?plaque(x,top,l):''}</g>`])}
  const nh=Math.min(HOUSES.length,4+Math.floor(Object.values(c.b).reduce((a,b)=>a+b,0)/3));
- HOUSES.slice(0,nh).forEach(([x,y,r])=>items.push([y,house(x-14,y,28,18+r*8,14,r>.7?'#b0472f':TER)]));
- const tr=rng(11);for(let i=0;i<26;i++){const x=150+tr()*900,y=150+tr()*400;if(Math.hypot((x-610)/262,(y-390)/158)<1.08||Object.values(SPOT).some(([sx,sy,rr])=>Math.hypot(sx-x,sy-y)<rr+10))continue;items.push([y,tr()>.5?olive(x,y,10+tr()*6):cypress(x,y,28+tr()*14)])}
+ if(!A('ville'))HOUSES.slice(0,nh).forEach(([x,y,r])=>items.push([y,house(x-14,y,28,18+r*8,14,r>.7?'#b0472f':TER)]));
+ const tr=rng(11);if(!A('ville'))for(let i=0;i<26;i++){const x=150+tr()*900,y=150+tr()*400;if(Math.hypot((x-610)/262,(y-390)/158)<1.08||Object.values(SPOT).some(([sx,sy,rr])=>Math.hypot(sx-x,sy-y)<rr+10))continue;items.push([y,tr()>.5?olive(x,y,10+tr()*6):cypress(x,y,28+tr()*14)])}
  items.sort((a,b)=>a[0]-b[0]);
  const isl='M110 380C88 250 220 118 420 100C560 70 720 80 870 118C1020 160 1125 250 1112 385C1100 505 1010 590 870 603C700 640 480 632 330 602C190 575 122 492 110 380Z';
  return `<svg class="scene" viewBox="0 0 1200 660" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Vue de ${esc(c.n)}">
@@ -71,17 +74,18 @@ function scene(c){const items=[];
 <pattern id="wv" width="90" height="36" patternUnits="userSpaceOnUse"><path d="M6 20q10-8 20 0t20 0M52 6q8-6 16 0" stroke="#fff" stroke-opacity=".13" fill="none" stroke-width="2"/>${an('<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="90 0" dur="16s" repeatCount="indefinite"/>')}</pattern>
 <filter id="bl"><feGaussianBlur stdDeviation="14"/></filter><filter id="ds" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#0b1f10" flood-opacity=".35"/></filter></defs>
 <rect width="1200" height="660" fill="url(#sea)"/><rect width="1200" height="660" fill="url(#wv)"/>
-<path d="${isl}" fill="#58c3d6" opacity=".55" filter="url(#bl)" transform="translate(600 360) scale(1.07) translate(-600 -360)"/>
-<path d="${isl}" fill="#ead8a6"/><path d="${isl}" fill="url(#grs)" transform="translate(605 350) scale(.94) translate(-605 -350)"/>
+${A('ville')?img(A('ville'),0,0,1200,660,'preserveAspectRatio="xMidYMid slice"'):''}<path d="${isl}" fill="#58c3d6" opacity="${A('ville')?0:.55}" filter="url(#bl)" transform="translate(600 360) scale(1.07) translate(-600 -360)"/>
+${A('ville')?'':`<path d="${isl}" fill="#ead8a6"/><path d="${isl}" fill="url(#grs)" transform="translate(605 350) scale(.94) translate(-605 -350)"/>
 <path d="M200 230L300 120L360 160L440 95L540 175L600 140L680 215Z" fill="url(#mtn)"/><path d="M300 120L330 150L360 160M440 95L470 140L540 175" stroke="#fff" stroke-width="5" opacity=".5" fill="none"/>
 <ellipse cx="800" cy="215" rx="150" ry="55" fill="#9cb85f"/><path d="M650 215q150-70 300 0" fill="#a9c46a"/>
-<path d="M590 345Q500 420 530 470M590 345Q700 380 800 420M590 345Q480 300 420 300M590 345Q700 260 800 215M800 420Q880 500 930 580M530 470Q400 500 290 505" stroke="#dccb9f" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>
+<path d="M590 345Q500 420 530 470M590 345Q700 380 800 420M590 345Q480 300 420 300M590 345Q700 260 800 215M800 420Q880 500 930 580M530 470Q400 500 290 505" stroke="#dccb9f" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>`}
 ${wallArt(c.b.muraille)}<g filter="url(#ds)">${items.map(i=>i[1]).join('')}</g>${sceneFx(c,nh)}</svg>`}
 // ---- carte
 function smooth(p){const n=p.length;let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
  d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d+'Z'}
 function islPath(i,k){const n=i.pts.length;return smooth(i.pts.map((r,j)=>{const a=j/n*Math.PI*2;return[i.x+Math.cos(a)*r*k,i.y+Math.sin(a)*r*k*.85]}))}
-function islandArt(i){const r=rng(i.tree);let deco='';
+function islandArt(i){const r=rng(i.tree);let deco='';const ims=[1,2,3,4].map(n=>A('ile_'+n)).filter(x=>x);
+ if(ims.length){const w=i.r*2.5;return `<g class="isl" data-i="${i.id}">${img(ims[i.tree%ims.length],i.x-w/2,i.y-w*.45,w,w*.9,'preserveAspectRatio="xMidYMid meet"')}</g>`}
  if(i.r>58){const mx=i.x+(r()-.5)*i.r*.3,my=i.y-i.r*.15;deco+=`<path d="M${mx-26} ${my+10}l18-30 10 10 12-18 18 38z" fill="#a89a85"/><path d="M${mx-8} ${my-20}l10 10 12-18" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`}
  for(let k=0;k<Math.round(i.r/3.5);k++){const a=r()*Math.PI*2,d=Math.sqrt(r())*i.r*.62,x=i.x+Math.cos(a)*d,y=i.y+Math.sin(a)*d*.85;
   if(i.slots.some(s=>Math.hypot(s.x-x,s.y-y)<16)||i.vil.some(s=>Math.hypot(s.x-x,s.y-y)<12))continue;deco+=r()>.4?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3+r()*2.5).toFixed(1)}" fill="${r()>.5?'#4f7a35':'#5f8a3e'}"/>`:`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2" ry="5" fill="#2f5a2a"/>`}
@@ -129,7 +133,7 @@ transport:boat('#efe3c8','<rect x="14" y="38" width="8" height="6" fill="#c07a46
 bireme:boat('#efe3c8','<path d="M12 54l-4 6M20 54l-3 6M28 54l-2 6M36 54l2 6M44 54l3 6M52 54l4 6" stroke="#3a2618" stroke-width="1.5"/><circle cx="52" cy="47" r="2" fill="#fff"/>'),
 galere:boat('#c8443a','<path d="M58 48l6 3-6 3z" fill="#c8963e"/><circle cx="32" cy="26" r="5" fill="#f2c14e"/><circle cx="50" cy="47" r="2" fill="#fff"/>'),
 colon:boat('#f2c14e','<path d="M26 26l6-5 6 5v6H26z" fill="#8c5a2b"/><path d="M12 38l3-5 3 5zM46 38l3-5 3 5z" fill="#c07a46"/>')};
-function portrait(k,cls='ui'){const l=UN[k].l;return `<svg class="${cls}" viewBox="0 0 64 64" role="img" aria-label="${UN[k].n}"><rect width="64" height="64" rx="12" fill="${l?'#c9a66b':'#2f7fae'}"/><circle cx="44" cy="14" r="20" fill="#fff" opacity=".18"/><path d="M0 52h64v12H0z" fill="${l?'#8f7448':'#1c5c87'}"/>${PORT[k]}</svg>`}
+function portrait(k,cls='ui'){const im=A('u_'+k);if(im)return `<svg class="${cls}" viewBox="0 0 64 64" role="img" aria-label="${UN[k].n}"><clipPath id="pc-${k}"><rect width="64" height="64" rx="12"/></clipPath><image href="${im}" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#pc-${k})"/></svg>`;const l=UN[k].l;return `<svg class="${cls}" viewBox="0 0 64 64" role="img" aria-label="${UN[k].n}"><rect width="64" height="64" rx="12" fill="${l?'#c9a66b':'#2f7fae'}"/><circle cx="44" cy="14" r="20" fill="#fff" opacity=".18"/><path d="M0 52h64v12H0z" fill="${l?'#8f7448':'#1c5c87'}"/>${PORT[k]}</svg>`}
 // ---- vue d'île
 function ileSVG(i){const vb=[i.x-i.r*1.7,i.y-i.r*1.3,i.r*3.4,i.r*2.6];let s=`<svg id="ile" viewBox="${vb.join(' ')}" role="img" aria-label="Île ${i.id+1}"><defs>
 <radialGradient id="mgr" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#a9c76c"/><stop offset="1" stop-color="#6f9142"/></radialGradient><filter id="mbl"><feGaussianBlur stdDeviation="9"/></filter>
