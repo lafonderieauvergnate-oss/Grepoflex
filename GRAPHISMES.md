@@ -90,3 +90,18 @@ Dès que tu m'envoies des images, je :
 - les intègre et règle leur taille et leur position ;
 - vérifie le rendu par capture d'écran ;
 - ajuste le reste de l'interface (couleurs, cadres, police) pour que tout reste cohérent.
+
+---
+# Lot 2 : tout ce qui reste (8 planches)
+Mêmes réglages : x1, 2K. Le format est indiqué pour chaque planche. Fond **blanc uni**, éléments bien séparés : je découpe tout moi-même.
+
+1. **Dieux** (16:9) : Zeus, Poséidon, Héra, Athéna → `dieu_zeus`, `dieu_poseidon`, `dieu_hera`, `dieu_athena`.
+2. **Icônes de l'interface** (1:1, grille 4×4) : bois, pierre, argent, population, faveur, attaque, défense, temps, puis cité, île, carte, armée, diplomatie, classement, rapports, messages.
+3. **Pouvoirs divins et recherches** (1:1, grille 4×4) : foudre, vent porteur, marée généreuse, tempête, moisson, ferveur, égide, sagesse, puis pillage, cryptographie, phalange, bélier, cartographie, architecture, conscription, (une case libre).
+4. **Bâtiments spéciaux et décors** (16:9, grille 4×3) : thermes, bibliothèque, phare, théâtre, tour de guet, statue divine, oracle, comptoir, muraille, échafaudage, village paysan, petite cité (pour la carte).
+5. **Vue d'île** (16:9) : une grande île vue d'en haut, avec 5 emplacements de cité vides.
+6. **Illustrations des rapports** (16:9, grille 2×2) : victoire, défaite, espionnage, commerce.
+7. **Écran titre** (16:9).
+8. **Mer de la carte** (1:1) : texture qui se répète.
+
+Les consignes exactes sont données dans la conversation.
