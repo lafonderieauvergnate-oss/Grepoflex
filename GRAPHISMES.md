@@ -45,7 +45,7 @@ Les bâtiments sont posés par-dessus, à ces endroits (en % de la largeur et de
 
 Il faut donc laisser ces zones dégagées.
 
-> ✅ Fond de cité intégré (`assets/ville.webp`). Les bâtiments sont posés sur ses clairières.
+> ✅ Intégrés : fond de cité, 12 bâtiments, 11 portraits d’unités (+ un général en réserve), 4 îles. Planches découpées automatiquement.
 
 ### Priorité 2 : les bâtiments (12 images, fond transparent, environ 768 × 768)
 Consigne commune à ajouter : `single isolated building, 3/4 isometric view from above, centered, transparent background, PNG`.

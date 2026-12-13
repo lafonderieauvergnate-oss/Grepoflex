@@ -1,4 +1,33 @@
 /* Liste des illustrations disponibles : clé -> fichier dans le dossier assets/.
    Toute clé absente garde le dessin vectoriel d'origine. Voir GRAPHISMES.md. */
-
-window.ASSETS={ville:'ville.webp'};
+window.ASSETS={
+"academie": "academie.webp",
+"bois": "bois.webp",
+"carriere": "carriere.webp",
+"caserne": "caserne.webp",
+"entrepot": "entrepot.webp",
+"ferme": "ferme.webp",
+"grotte": "grotte.webp",
+"ile_1": "ile_1.webp",
+"ile_2": "ile_2.webp",
+"ile_3": "ile_3.webp",
+"ile_4": "ile_4.webp",
+"marche": "marche.webp",
+"mine": "mine.webp",
+"port": "port.webp",
+"senat": "senat.webp",
+"temple": "temple.webp",
+"u_archer": "u_archer.webp",
+"u_bireme": "u_bireme.webp",
+"u_catapulte": "u_catapulte.webp",
+"u_cavalier": "u_cavalier.webp",
+"u_char": "u_char.webp",
+"u_colon": "u_colon.webp",
+"u_epee": "u_epee.webp",
+"u_frondeur": "u_frondeur.webp",
+"u_galere": "u_galere.webp",
+"u_general": "u_general.webp",
+"u_hoplite": "u_hoplite.webp",
+"u_transport": "u_transport.webp",
+"ville": "ville.webp"
+};

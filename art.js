@@ -35,9 +35,10 @@ const SPOT={academie:[420,425,70],temple:[800,215,110],senat:[590,330,120],entre
 const A=k=>window.ASSETS&&ASSETS[k]?'assets/'+ASSETS[k]:null;
 const SPOT_V={senat:[486,387,120],temple:[453,216,110],academie:[774,90,70],caserne:[996,273,90],marche:[660,471,70],entrepot:[264,291,70],carriere:[174,189,80],bois:[339,411,90],ferme:[888,411,80],mine:[1110,369,80],grotte:[180,489,60],port:[1020,540,90],muraille:[640,300,0]};
 if(A('ville'))Object.assign(SPOT,SPOT_V);
+const BIMG={senat:1.05,temple:1.1,marche:1.1,caserne:1.05,academie:1.25,entrepot:1.15,mine:1.1,grotte:1.3,port:1.05,ferme:1.1,bois:1,carriere:1};
 const tier=l=>l<10?1:l<20?2:3;
 const img=(h,x,y,w,hh,extra='')=>`<image href="${h}" x="${x}" y="${y}" width="${w}" height="${hh}" preserveAspectRatio="xMidYMax meet" ${extra}/>`;
-function bArt(id,c){const im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){const[x,y,rr]=SPOT[id],w=(rr||60)*2.6;return img(im,x-w/2,y-w*.85,w,w)}const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
+function bArt(id,c){const im=c.b[id]&&(A(id+'_'+tier(c.b[id]))||A(id));if(im){const[x,y,rr]=SPOT[id],l=c.b[id],w=(rr||60)*2.4*(.82+Math.min(l,30)*.012)*(BIMG[id]||1);return img(im,x-w/2,y-w*.78,w,w)}const l=c.b[id],[x,y]=SPOT[id],s=.85+Math.min(l,30)*.012;
  switch(id){
  case 'temple':return temple(x,y,s,!!c.god);
  case 'academie':return house(x-50*s,y,100*s,34*s,38*s,'#2a63a8')+colonnade(x-46*s,y,92*s,30*s,6)+`<circle cx="${x-20}" cy="${y+16}" r="10" fill="#cdbf9f"/><path d="M${x-26} ${y+16}h12" stroke="#8a7a5a" stroke-width="2"/>`;
