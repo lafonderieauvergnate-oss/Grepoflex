@@ -1,33 +1,3 @@
 /* Liste des illustrations disponibles : clé -> fichier dans le dossier assets/.
    Toute clé absente garde le dessin vectoriel d'origine. Voir GRAPHISMES.md. */
-window.ASSETS={
-"academie": "academie.webp",
-"bois": "bois.webp",
-"carriere": "carriere.webp",
-"caserne": "caserne.webp",
-"entrepot": "entrepot.webp",
-"ferme": "ferme.webp",
-"grotte": "grotte.webp",
-"ile_1": "ile_1.webp",
-"ile_2": "ile_2.webp",
-"ile_3": "ile_3.webp",
-"ile_4": "ile_4.webp",
-"marche": "marche.webp",
-"mine": "mine.webp",
-"port": "port.webp",
-"senat": "senat.webp",
-"temple": "temple.webp",
-"u_archer": "u_archer.webp",
-"u_bireme": "u_bireme.webp",
-"u_catapulte": "u_catapulte.webp",
-"u_cavalier": "u_cavalier.webp",
-"u_char": "u_char.webp",
-"u_colon": "u_colon.webp",
-"u_epee": "u_epee.webp",
-"u_frondeur": "u_frondeur.webp",
-"u_galere": "u_galere.webp",
-"u_general": "u_general.webp",
-"u_hoplite": "u_hoplite.webp",
-"u_transport": "u_transport.webp",
-"ville": "ville.webp"
-};
+window.ASSETS={"academie": "academie.webp", "bois": "bois.webp", "carriere": "carriere.webp", "caserne": "caserne.webp", "dieu_athena": "dieu_athena.webp", "dieu_hera": "dieu_hera.webp", "dieu_poseidon": "dieu_poseidon.webp", "dieu_zeus": "dieu_zeus.webp", "echafaudage": "echafaudage.webp", "entrepot": "entrepot.webp", "ferme": "ferme.webp", "grotte": "grotte.webp", "ic_a": "ic_a.webp", "ic_atk": "ic_atk.webp", "ic_def": "ic_def.webp", "ic_fav": "ic_fav.webp", "ic_pop": "ic_pop.webp", "ic_s": "ic_s.webp", "ic_time": "ic_time.webp", "ic_w": "ic_w.webp", "ile_1": "ile_1.webp", "ile_2": "ile_2.webp", "ile_3": "ile_3.webp", "ile_4": "ile_4.webp", "marche": "marche.webp", "mer": "mer.webp", "mine": "mine.webp", "muraille": "muraille.webp", "nav_armee": "nav_armee.webp", "nav_cite": "nav_cite.webp", "nav_diplo": "nav_diplo.webp", "nav_ile": "nav_ile.webp", "nav_mer": "nav_mer.webp", "nav_msg": "nav_msg.webp", "nav_rang": "nav_rang.webp", "nav_rap": "nav_rap.webp", "petite_cite": "petite_cite.webp", "port": "port.webp", "pw_egide": "pw_egide.webp", "pw_ferveur": "pw_ferveur.webp", "pw_foudre": "pw_foudre.webp", "pw_maree": "pw_maree.webp", "pw_moisson": "pw_moisson.webp", "pw_sagesse": "pw_sagesse.webp", "pw_tempete": "pw_tempete.webp", "pw_vent": "pw_vent.webp", "rap_commerce": "rap_commerce.webp", "rap_defaite": "rap_defaite.webp", "rap_espion": "rap_espion.webp", "rap_victoire": "rap_victoire.webp", "rs_architecture": "rs_architecture.webp", "rs_belier": "rs_belier.webp", "rs_bonus": "rs_bonus.webp", "rs_butin": "rs_butin.webp", "rs_cartographie": "rs_cartographie.webp", "rs_conscription": "rs_conscription.webp", "rs_crypto": "rs_crypto.webp", "rs_phalange": "rs_phalange.webp", "senat": "senat.webp", "sp_bibli": "sp_bibli.webp", "sp_comptoir": "sp_comptoir.webp", "sp_oracle": "sp_oracle.webp", "sp_phare": "sp_phare.webp", "sp_statue": "sp_statue.webp", "sp_theatre": "sp_theatre.webp", "sp_thermes": "sp_thermes.webp", "sp_tour": "sp_tour.webp", "temple": "temple.webp", "titre": "titre.webp", "u_archer": "u_archer.webp", "u_bireme": "u_bireme.webp", "u_catapulte": "u_catapulte.webp", "u_cavalier": "u_cavalier.webp", "u_char": "u_char.webp", "u_colon": "u_colon.webp", "u_epee": "u_epee.webp", "u_frondeur": "u_frondeur.webp", "u_galere": "u_galere.webp", "u_general": "u_general.webp", "u_hoplite": "u_hoplite.webp", "u_transport": "u_transport.webp", "village": "village.webp", "ville": "ville.webp", "vue_ile": "vue_ile.webp"};
