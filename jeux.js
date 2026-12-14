@@ -1,7 +1,8 @@
 'use strict';
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
 const MGMAX=3;
-const MG={quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros. 3 or par bonne réponse, +5 si tout est juste.'},
+const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes).'},
+ quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros. 3 or par bonne réponse, +5 si tout est juste.'},
  char:{n:'La course de chars',img:'ic_jeux',d:'Fouettez vos chevaux au bon moment dans les cinq virages. 1er : 20 or, 2e : 10, 3e : 5.'}};
 const QZ=[
 ['Qui a volé le feu aux dieux pour le donner aux hommes ?','Prométhée','Épiméthée','Héphaïstos','Hermès'],
@@ -67,7 +68,7 @@ if(typeof document!='undefined'){
  setInterval(mgTick,30);
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-jeux')){mg.k=null;return openM('jeux')}
-  if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='quiz')quizNew();if(k=='char')charNew();return renderM()}
+  if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}if(k=='duel')return duelOpen();mg.k=k;if(k=='quiz')quizNew();if(k=='char')charNew();return renderM()}
   if(x=q('data-qz')){const q2=mg.q;if(!q2)return;if(x.dataset.qz=='next'){q2.i++;q2.pick=null;return renderM()}if(q2.pick!=null)return;q2.pick=+x.dataset.qz;if(q2.opts[q2.i][q2.pick].good){q2.ok++;sfx('bld')}else sfx('bad');return renderM()}
   if(q('data-chw'))return charWhip()});
  document.addEventListener('keydown',e=>{if(e.code=='Space'&&ui.modal&&ui.modal.kind=='jeux'&&mg.k=='char'&&mg.c&&!mg.c.over){e.preventDefault();e.stopImmediatePropagation();charWhip()}},true)}
