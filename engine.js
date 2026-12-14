@@ -71,6 +71,13 @@ const BOTN=['Démétrios','Kallias','Théano','Lysandra','Phokion','Néarque','M
 const EPI=['de Milet','de Corinthe','d’Argos','de Thèbes','de Rhodes','de Naxos','de Samos','d’Égine','de Mégare','de Délos','de Chios','de Lesbos','de Paros','d’Éphèse','de Sparte','d’Athènes','de Cnossos','de Pylos','de Mycènes','d’Olympie','de Syracuse','de Cyrène'];
 const ALP=['Ligue','Symmachie','Koinon','Confédération','Pacte','Fraternité'];
 const botName=k=>k<BOTN.length?BOTN[k]:BOTN[k%BOTN.length]+' '+EPI[(Math.floor(k/BOTN.length)-1)%EPI.length]+(k>=BOTN.length*(EPI.length+1)?' '+(Math.floor(k/BOTN.length/(EPI.length+1))+1):'');
+const BN2=['Achille','Ajax','Andromaque','Antigone','Ariane','Callisto','Cassandre','Castor','Céphée','Chloé','Cléomène','Danaé','Diomède','Électre','Évandre','Galatée','Hector','Hélios','Hermione','Iason','Ismène','Léandre','Léonidas','Médon','Ménélas','Néoptolème','Nestor','Orion','Oreste','Pélops','Pénélope','Périclès','Philon','Phryné','Polyxène','Priam','Sappho','Thalès','Thémis','Ulysse','Xanthippe','Zéphyr'];
+const TAG1=['Spartiate','Hoplite','Trireme','Poseidon','Kraken','Olympien','Minotaure','Pegase','Cyclope','Titan','Hydre','Phalange','Argonaute','Sirene','Chimere','Centaure','Oracle','Corsaire','Aigle','Loup'];
+const TAG2=['Noir','Doré','Rouge','Fou','Sage','du73','Royal','Eternel','Sauvage','Rusé'];
+function uniqName(){const used=new Set(Object.values(S.players).map(p=>p.name));for(let i=0;i<60;i++){const r=Math.random();let n;
+ if(r<.3)n=pick(BOTN.concat(BN2));else if(r<.45)n=pick(BOTN.concat(BN2))+' '+pick(EPI);else if(r<.6)n=pick(TAG1)+(Math.random()<.5?'_':'')+(rnd(1,99)|0);
+ else if(r<.72)n=pick(TAG1)+pick(TAG2);else if(r<.8)n='x'+pick(TAG1)+'x';else if(r<.9)n=pick(BOTN.concat(BN2)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()+(rnd(1,999)|0);else n='Le'+pick(TAG1)+pick(['DesMers','DuNord','Solitaire','Invaincu']);
+ if(!used.has(n))return n}return botName(Object.keys(S.players).length)}
 const alName=a=>a<6?ALN[a]:ALP[a%ALP.length]+' '+EPI[Math.floor(a/ALP.length)%EPI.length]+(a>=ALP.length*EPI.length?' '+a:'');
 const ALN=['Ligue de Délos','Ligue du Péloponnèse','Amphictyonie','Confédération béotienne','Koinon d’Achaïe','Ligue des Cyclades'];
 const CN1=['Ka','Mé','Ther','Pha','Ly','Kor','Ari','Del','Sy','Nax','Tel','Hel','Kyr','Lam','Pel','Myr','Ak','Eu','Lé','Pyl','Sa','Té','Or','Kal'];
@@ -141,7 +148,7 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
  free.sort(()=>Math.random()-.5);
  const pk=Object.keys(PERS);
  for(let k=0;k<nb&&free.length;k++){const id='b'+k,ai=pk[k%pk.length];
-  S.players[id]={id,name:botName(k),ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
+  S.players[id]={id,name:uniqName(),ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
   const [ii,si]=free.shift(),c=addCity(id,ii,si,cname());
   for(const b of['bois','carriere','mine','ferme','entrepot','senat'])c.b[b]+=Math.random()*3|0}
  const bots=Object.keys(S.players).filter(x=>x!='p0');
@@ -342,7 +349,7 @@ function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.pla
 function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t)||m.qp;if(!f||!pos||f.o!==m.o){heroHome(m);return}
  const sec=travelSec(pos,f,m.u,'ret')/(m.hspd||1);S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000,hero:m.hero||null,hurtH:m.hurtH,qp:m.qp,fav:m.fav})}
 function spyRep(c){const u=c.siege?Object.assign({},c.siege.u):addTo(Object.assign({},c.u),c.sup.reduce((s,p)=>addTo(s,p.u),{}));return{units:u,b:Object.assign({},c.b),r:Object.assign({},c.r),sp:c.sp.slice(),siege:!!c.siege}}
-function arrive(m){const c=S.cities[m.t];if(m.k=='sup'&&m.o==S.pid&&c&&c.o!=S.pid)onHelp(S.players[c.o]);
+function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&!milOn(c)&&online(S.players[c.o])&&Math.random()<.5)raiseMil(c);if(m.k=='sup'&&m.o==S.pid&&c&&c.o!=S.pid)onHelp(S.players[c.o]);
  if(m.k=='atk')return battle(m);
  if(m.k=='vatk')return vBattle(m);
  if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m,m.hurtH);return}
@@ -839,7 +846,7 @@ function botLifeTick(p){botLife(p);if(p.quit)return true;if(p.quitAt&&S.gt>=p.qu
 function newcomerTick(){if(S.gt<(S.ncT??(S.ncT=S.gt+rnd(18,36)*3600e3)))return;S.ncT=S.gt+rnd(18,36)*3600e3;
  const n=Object.values(S.players).filter(p=>!p.hum&&!p.dead&&!p.quit).length;if(n>=(S.cfg.bots||30)*1.15)return;
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(!s.city)free.push([ii,si])}));if(!free.length)return;
- const k=Object.keys(S.players).length+3,id='b'+(S.nid++),[ii,si]=pick(free);S.players[id]={id,name:botName(k),ai:pick(Object.keys(PERS)),st:'neutral',sc:R(rnd(-5,25)),next:S.gt,fav:0,intel:{},al:null,newb:1};
+ const id='n'+(S.nid++),[ii,si]=pick(free);S.players[id]={id,name:uniqName(),ai:pick(Object.keys(PERS)),st:'neutral',sc:R(rnd(-5,25)),next:S.gt,fav:0,intel:{},al:null,newb:1};
  const c=addCity(id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;news(S.players[id].name+' débarque dans le monde égéen ('+c.n+')')}
 // ils vous observent : attaques calées sur vos absences, feintes, reprise des cités perdues
 function playerUsual(h){if(!S.ph)return .5;const tot=S.ph.reduce((a,b)=>a+b,0);if(tot<1800)return .5;return S.ph[Math.floor(h)%24]/tot*24}

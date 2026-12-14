@@ -3,8 +3,8 @@
 const MGMAX=3;
 const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes), des trophées pour monter d’arène et un coffre.'},
  brawl:{n:'L’Arène des Héros',img:'br_guerrier',d:'Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : 25 or et des trophées.'},
- quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros. 3 or par bonne réponse, +5 si tout est juste.'},
- char:{n:'La course de chars',img:'ic_jeux',d:'Fouettez vos chevaux au bon moment dans les cinq virages. 1er : 20 or, 2e : 10, 3e : 5.'}};
+ quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros (60 énigmes, sans répétition avant d’avoir tout vu). 3 or par bonne réponse, +5 si tout est juste.'},
+ char:{n:'La course de chars',img:'u_char',d:'Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : 20 or, 2e : 10, 3e : 5.'}};
 const QZ=[
 ['Qui a volé le feu aux dieux pour le donner aux hommes ?','Prométhée','Épiméthée','Héphaïstos','Hermès'],
 ['Quel héros a tranché la tête de Méduse ?','Persée','Thésée','Héraclès','Jason'],
@@ -35,7 +35,37 @@ const QZ=[
 ['Combien de têtes repoussaient à l’Hydre de Lerne pour chaque tête coupée ?','Deux','Une','Trois','Sept'],
 ['Qui est l’épouse fidèle d’Ulysse ?','Pénélope','Hélène','Andromaque','Clytemnestre'],
 ['Quelle déesse est associée à la chasse et à la lune ?','Artémis','Déméter','Héra','Athéna'],
-['Qui ouvrit la jarre qui libéra les maux sur le monde ?','Pandore','Psyché','Io','Léda']];
+['Qui ouvrit la jarre qui libéra les maux sur le monde ?','Pandore','Psyché','Io','Léda'],
+['Quel dieu conduit chaque jour le char du soleil ?','Hélios','Apollon','Éos','Hypérion'],
+['Quel héros nettoya les écuries d’Augias en détournant deux fleuves ?','Héraclès','Thésée','Jason','Persée'],
+['Qui est le père de Zeus ?','Cronos','Ouranos','Océan','Japet'],
+['Quelle nymphe retint Ulysse sept ans sur son île ?','Calypso','Circé','Nausicaa','Écho'],
+['Quel instrument Hermès inventa-t-il avec une carapace de tortue ?','La lyre','La flûte de Pan','Le tambour','La cithare double'],
+['Quel géant à un œil Ulysse aveugla-t-il ?','Polyphème','Argos','Talos','Antée'],
+['Quel oiseau est associé à Athéna ?','La chouette','L’aigle','Le paon','Le corbeau'],
+['Quel oiseau est associé à Héra ?','Le paon','La colombe','Le cygne','La chouette'],
+['Quel fleuve des Enfers fait oublier sa vie passée ?','Le Léthé','Le Styx','L’Achéron','Le Cocyte'],
+['Qui fait traverser le Styx aux âmes des morts ?','Charon','Hermès','Thanatos','Minos'],
+['Quel musicien descendit aux Enfers chercher Eurydice ?','Orphée','Apollon','Linos','Amphion'],
+['Quel chasseur tomba amoureux de son propre reflet ?','Narcisse','Adonis','Actéon','Endymion'],
+['Qui offrit la pomme d’or « à la plus belle » ?','Éris','Athéna','Pâris','Héra'],
+['Quel héros troyen fut tué par Achille devant les murs de Troie ?','Hector','Énée','Pâris','Priam'],
+['Quelle cité Thésée gouverna-t-il ?','Athènes','Sparte','Thèbes','Corinthe'],
+['Quel roi de Sparte était l’époux d’Hélène ?','Ménélas','Agamemnon','Léonidas','Tyndare'],
+['Quel monstre crachait le feu, avec une tête de lion, de chèvre et un serpent ?','La Chimère','La Sphinge','L’Hydre','Typhon'],
+['Qui tua la Chimère, monté sur Pégase ?','Bellérophon','Persée','Thésée','Héraclès'],
+['Quelle magicienne aida Jason à conquérir la Toison d’or ?','Médée','Circé','Ariane','Atalante'],
+['Avec quoi Ariane aida-t-elle Thésée à sortir du Labyrinthe ?','Un fil','Une torche','Une carte','Une épée'],
+['Quel dieu est celui de la guerre brutale ?','Arès','Athéna','Héphaïstos','Hermès'],
+['Quelle déesse veille sur les moissons ?','Déméter','Hestia','Perséphone','Artémis'],
+['Qui fut condamné à rouler éternellement un rocher au sommet d’une colline ?','Sisyphe','Tantale','Ixion','Prométhée'],
+['Quelle créature changeait en pierre ceux qui la regardaient ?','Méduse','La Sphinge','Scylla','Lamia'],
+['Entre quels deux monstres Ulysse dut-il passer dans un détroit ?','Scylla et Charybde','Cerbère et Orthos','Les Grées et les Gorgones','Typhon et Échidna'],
+['Par quoi les Sirènes attiraient-elles les marins ?','Leur chant','Leur beauté','Des trésors','Des feux sur la côte'],
+['Quelle héroïne coureuse perdit une course à cause de pommes d’or ?','Atalante','Ariane','Antigone','Iphigénie'],
+['Qui est la mère d’Achille ?','Thétis','Héra','Léda','Danaé'],
+['Quel sanctuaire abritait la Pythie ?','Delphes','Dodone','Olympie','Délos'],
+['En l’honneur de quel dieu les Jeux olympiques étaient-ils célébrés ?','Zeus','Apollon','Arès','Poséidon']];
 const mgDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function mgLeft(k){S.mg=S.mg||{};if(S.mg.day!==mgDay())S.mg={day:mgDay(),n:{}};return MGMAX-(S.mg.n[k]||0)}
 function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;S.mg.n[k]=(S.mg.n[k]||0)+1;gEarn(g,why);saveW();return g}
@@ -44,32 +74,17 @@ function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return 
  return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or ${MGMAX} fois par jour ; au-delà, on joue pour la gloire.</p>
  <div class="fgrid">${Object.entries(MG).map(([k,g])=>`<div class="bc fc">${IMG(g.img,'spimg')}<b>${g.n}</b><span class="sub">${g.d}</span><span class="${mgLeft(k)?'okc':'sub'}">Parties payées restantes aujourd’hui : ${Math.max(0,mgLeft(k))} / ${MGMAX}</span><button class="up" data-mg="${k}">Jouer</button></div>`).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
-function quizNew(){const idx=QZ.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,5);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
+function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QZ.length);let pool=QZ.map((_,i)=>i).filter(i=>!S.qzSeen.includes(i));if(pool.length<5){S.qzSeen=[];pool=QZ.map((_,i)=>i)}const idx=pool.sort(()=>Math.random()-.5).slice(0,5);S.qzSeen.push(...idx);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
 function quizView(){const q=mg.q,done=q.i>=5;
  if(done){const g=q.ok*3+(q.ok==5?5:0);if(!q.paid){q.paid=1;q.gain=mgPay('quiz',g,'énigme de l’Oracle')}
   return ['L’énigme de l’Oracle',`${IMG('qu_oracle','tbprev')}<p><b>${q.ok} / 5</b> bonnes réponses. ${q.gain?`Vous gagnez <b class="okc">${q.gain} or</b>.`:mgLeft('quiz')<=0?'<span class="sub">Plus de gain aujourd’hui : la Pythie vous félicite tout de même.</span>':''}</p><div class="acts"><button class="up" data-mg="quiz">Rejouer</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
  const Q=QZ[q.idx[q.i]],op=q.opts[q.i];
  return ['L’énigme de l’Oracle · question '+(q.i+1)+' / 5',`<p class="quizq">${esc(Q[0])}</p><div class="quiz">${op.map((o,j)=>`<button class="mini ${q.pick!=null?(o.good?'good':j==q.pick?'bad':''):''}" data-qz="${j}" ${q.pick!=null?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
  ${q.pick!=null?`<p class="${op[q.pick].good?'okc':'noc'}">${op[q.pick].good?'Juste ! La Pythie approuve.':'Faux. La bonne réponse : '+esc(Q[1])+'.'}</p><button class="up" data-qz="next">${q.i<4?'Question suivante':'Résultat'}</button>`:''}<p class="sub">Bonnes réponses : ${q.ok}</p>`]}
-// ---- la course de chars : un curseur va et vient, il faut frapper dans la zone verte
-function charNew(){mg.c={lap:0,pos:[0,0,0,0],names:['Vous','Kallias','Démétria','Lykon'],zone:rnd(.2,.65),w:.22,t:0,hit:null,dir:1,x:0,over:false,v:.9}}
-function charView(){const c=mg.c;
- if(c.over){const rank=1+c.pos.slice(1).filter(p=>p>c.pos[0]).length,g=[20,10,5,0][rank-1];if(!c.paid){c.paid=1;c.gain=mgPay('char',g,'course de chars')}
-  return ['La course de chars',`${charTrack(c)}<p><b>${rank==1?'Victoire ! La foule vous acclame.':rank+'e place.'}</b> ${c.gain?`Vous gagnez <b class="okc">${c.gain} or</b>.`:mgLeft('char')<=0&&g?'<span class="sub">Plus de gain aujourd’hui.</span>':''}</p><div class="acts"><button class="up" data-mg="char">Nouvelle course</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
- return ['La course de chars · virage '+(c.lap+1)+' / 5',`${charTrack(c)}<div class="cbar"><div class="cz" style="left:${c.zone*100}%;width:${c.w*100}%"></div><div class="cc" id="ccur" style="left:${c.x*100}%"></div></div>
- <p class="sub">Cliquez sur « Fouetter » (ou appuyez sur Espace) quand le curseur est dans la zone verte. Au centre de la zone, c’est encore mieux.</p>${c.hit?`<p class="${c.hit[0]}">${c.hit[1]}</p>`:''}<div class="acts"><button class="up" data-chw>Fouetter !</button></div>`]}
-function charTrack(c){const max=Math.max(1,...c.pos);return `<div class="ctrack">${c.names.map((n,i)=>`<div class="cl ${i?'':'me'}"><span>${n}</span><div class="cp"><i style="width:${Math.min(100,c.pos[i]/(5*1.15)*100)}%"></i></div></div>`).join('')}</div>`}
-function charWhip(){const c=mg.c;if(!c||c.over)return;const mid=c.zone+c.w/2,dx=Math.abs(c.x-mid),inz=c.x>=c.zone&&c.x<=c.zone+c.w;
- const g=inz?1-dx/(c.w/2)*.4:Math.max(.15,.55-(dx-c.w/2)*2);c.hit=inz?(g>.85?['okc','Parfait ! Les chevaux s’envolent.']:['okc','Bien joué.']):['noc','Trop '+(c.x<c.zone?'tôt':'tard')+' : le char dérape.'];
- c.pos[0]+=g;for(let i=1;i<4;i++)c.pos[i]+=rnd(.62,1.02);c.lap++;if(c.lap>=5)c.over=true;else{c.zone=rnd(.08,.92-c.w);c.w=Math.max(.1,c.w-.025);c.v+=.12}sfx(inz?'click':'bad');renderM()}
-let mgT=null;
-function mgTick(){const c=mg.c,e=document.getElementById('ccur');if(!c||c.over||!e||!ui.modal||ui.modal.kind!='jeux'||mg.k!='char')return;
- c.x+=c.dir*c.v*.03;if(c.x>1){c.x=1;c.dir=-1}if(c.x<0){c.x=0;c.dir=1}e.style.left=(c.x*100)+'%'}
 if(typeof document!='undefined'){
- setInterval(mgTick,30);
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-jeux')){mg.k=null;return openM('jeux')}
-  if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='duel'||k=='brawl')return renderM();if(k=='quiz')quizNew();if(k=='char')charNew();return renderM()}
-  if(x=q('data-qz')){const q2=mg.q;if(!q2)return;if(x.dataset.qz=='next'){q2.i++;q2.pick=null;return renderM()}if(q2.pick!=null)return;q2.pick=+x.dataset.qz;if(q2.opts[q2.i][q2.pick].good){q2.ok++;sfx('bld')}else sfx('bad');return renderM()}
-  if(q('data-chw'))return charWhip()});
- document.addEventListener('keydown',e=>{if(e.code=='Space'&&ui.modal&&ui.modal.kind=='jeux'&&mg.k=='char'&&mg.c&&!mg.c.over){e.preventDefault();e.stopImmediatePropagation();charWhip()}},true)}
+  if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='duel'||k=='brawl')return renderM();if(k=='quiz')quizNew();return renderM()}
+  if(x=q('data-qz')){const q2=mg.q;if(!q2)return;if(x.dataset.qz=='next'){q2.i++;q2.pick=null;return renderM()}if(q2.pick!=null)return;q2.pick=+x.dataset.qz;if(q2.opts[q2.i][q2.pick].good){q2.ok++;sfx('bld')}else sfx('bad');return renderM()}});
+
+}
