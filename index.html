@@ -206,6 +206,11 @@ img.tbprev{width:100%;height:160px;object-fit:cover;border-radius:10px}
 .rapban.noc{filter:hue-rotate(150deg)}
 .dover .acts{justify-content:center;display:flex;gap:12px}
 .milbox{margin:6px 0;padding:8px 10px;border-radius:10px;border:2px dashed #b8902e;background:#f2c14e18;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.milbox.on{border-style:solid;border-color:var(--ok);background:#3bb27318}
+.chimg{width:96px;height:80px;object-fit:contain;filter:drop-shadow(0 3px 4px #0005)}.chimg.sm{width:40px;height:34px;vertical-align:middle}.chimg.big{width:170px;height:140px;animation:dchpop .6s cubic-bezier(.3,1.6,.5,1)}
+.dchw{display:flex;align-items:center;justify-content:center;gap:6px}
+.drev{display:flex;gap:16px;align-items:center;padding:12px;margin-bottom:10px;border-radius:12px;border:2px solid #ffd35a;background:radial-gradient(circle at 15% 50%,#ffd35a44,transparent 60%)}
+.drev h3{margin:0 0 6px}.drevl{display:flex;flex-wrap:wrap;gap:8px}.drevl span{padding:4px 10px;border-radius:8px;background:#00000014;font-weight:700;opacity:0;animation:dchin .4s var(--d) forwards}.drevl .bless{background:#3bb27330;color:#1e6b40}
+@keyframes dchpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}@keyframes dchin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style></head><body>
 <header class="top"><div class="logo">Thalassa</div><div id="cbox"></div><div id="res"></div><span id="alert" hidden></span><div class="clk"><span id="clock"></span><span id="speed"></span></div><button class="ib snd" id="snd-music" data-snd="music" aria-pressed="false" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg></button><button class="ib snd" id="snd-fx" data-snd="fx" aria-pressed="false" aria-label="Effets sonores"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="pause" data-pause aria-label="Pause"></button><button class="ib" data-menu aria-label="Mondes et sauvegardes" title="Mondes et sauvegardes">≡</button></header>
 <nav id="nav"></nav>

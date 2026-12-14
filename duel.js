@@ -206,7 +206,7 @@ function duelBar(){const el=$('#dbar');if(!el||!D)return;
   <div class="dlaur" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${D.cr[0]} – ${D.cr[1]}</b><span>couronnes</span></div>
   <div class="dres"><p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
   ${D.up!=null?`<p class="dup">Nouvelle arène : ${DTIER[D.up].n} ! Adversaires plus coriaces, meilleurs coffres.</p>`:''}
-  ${ch?`<p>${IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
+  ${ch?`<p class="dchw">${IMG('ch_'+D.chest.k,'chimg sm')||IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
   <p>${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'<span class="sub">Plus d’or de partie aujourd’hui (les coffres restent).</span>':''}</p></div>
   <div class="acts"><button class="up dbtn g" data-duel="again">Rejouer</button><button class="mini dbtn b" data-duel="quit">Vestiaire</button></div></div>`;return}
  const img=k=>A('du_'+k)||A('u_'+k)||A('t_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}" title="${esc(s.n+' — '+s.d+(s.hp?' PV '+s.hp+(s.cnt>1?' ×'+s.cnt:'')+', dégâts '+s.dmg+', portée '+(s.rng>60?'longue':'contact'):s.dmg?' Dégâts '+s.dmg:''))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><span>${s.n}</span></button>`};
@@ -228,11 +228,13 @@ if(typeof document!='undefined'){
   if(dr&&!dr.moved&&dr.was){D.sel=null;duelBar()}});
  document.addEventListener('keydown',e=>{if(!D||D.over||!$('#duel'))return;const n=+e.key;if(n>=1&&n<=4){D.sel=D.sel===n-1?null:n-1;duelBar()}if(e.key=='Escape'){D.sel=null;duelBar()}})}
 
+let dReveal=null;
 // ---- vestiaire : palier, trophées, niveaux des cartes, coffres
 function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.min(100,(P.tr-T.min)/(N.min-T.min)*100):100,now=Date.now(),busy=P.ch.some(c=>c.at&&c.at>now);
  const cards=duelDeck().concat(['cyclope','griffon'].filter(k=>!duelDeck().includes(k))),img=k=>A('du_'+k)||A('u_'+k);
- const chest=c=>{const C=DCH[c.k],rdy=c.at&&c.at<=now;return `<div class="dch ${c.k} ${rdy?'rdy':''}">${IMG('ic_tresor','spimg')}<b>${C.n}</b>${rdy?`<button class="up" data-dch="open" data-id="${c.id}">Ouvrir</button>`:c.at?`<span class="t" data-at="${S.gt+(c.at-now)}"></span><button class="mini gold" data-dch="rush" data-id="${c.id}">Ouvrir : ${dChestCost(c)} or</button>`:`<span class="sub">${C.h} h</span>${busy?'':`<button class="mini" data-dch="start" data-id="${c.id}">Déverrouiller</button>`}<button class="mini gold" data-dch="rush" data-id="${c.id}">${dChestCost(c)} or</button>`}</div>`};
- return ['Le Duel des Hérauts',`<div class="dlob">
+ const chest=c=>{const C=DCH[c.k],rdy=c.at&&c.at<=now;return `<div class="dch ${c.k} ${rdy?'rdy':''}">${IMG('ch_'+c.k+(rdy?'_o':''),'chimg')||IMG('ic_tresor','spimg')}<b>${C.n}</b>${rdy?`<button class="up" data-dch="open" data-id="${c.id}">Ouvrir</button>`:c.at?`<span class="t" data-at="${S.gt+(c.at-now)}"></span><button class="mini gold" data-dch="rush" data-id="${c.id}">Ouvrir : ${dChestCost(c)} or</button>`:`<span class="sub">${C.h} h</span>${busy?'':`<button class="mini" data-dch="start" data-id="${c.id}">Déverrouiller</button>`}<button class="mini gold" data-dch="rush" data-id="${c.id}">${dChestCost(c)} or</button>`}</div>`};
+ const rv=dReveal;dReveal=null;
+ return ['Le Duel des Hérauts',`<div class="dlob">${rv?`<div class="drev">${IMG('ch_'+rv.k+'_o','chimg big')}<div><h3>${DCH[rv.k].n} ouvert !</h3><div class="drevl"><span style="--d:0s">+${rv.g} or</span>${rv.r.map((v,i)=>`<span style="--d:${.15*(i+1)}s">${IMG('ic_'+RES[i],'ri')} +${F(v)} ${RN[RES[i]]}</span>`).join('')}${rv.b?`<span class="bless" style="--d:.6s">Bénédiction : +25 % de ${RN[rv.b]} pendant 2 h !</span>`:''}</div>${rv.city?`<p class="sub">Ressources livrées à ${esc(rv.city)}.</p>`:''}</div></div>`:''}
  <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
  <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites</p><div class="dtbar"><i style="width:${pct}%"></i></div>
  <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées.`:'Vous êtes au sommet de l’Olympe.'} Adversaire de l’arène : cartes niveau ${1+t}. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
@@ -243,4 +245,4 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
 if(typeof document!='undefined')document.addEventListener('click',e=>{const x=e.target.closest('[data-dch]');if(!x)return;const id=+x.dataset.id,k=x.dataset.dch;
  if(k=='start'){dChestStart(id);saveW();return renderM()}
  const r=dChestOpen(id,k=='rush');if(!r)return;if(r.err){note(r.err,'bad');return}sfx('bld');
- note(DCH[r.k].n+' : +'+r.g+' or, +'+r.r.map((v,i)=>F(v)+' '+RN[RES[i]]).join(', ')+(r.city?' à '+r.city:'')+(r.b?' · Bénédiction : +25 % de '+RN[r.b]+' pendant 2 h !':''),'sup');refresh();renderM()});
+ dReveal=r;refresh();renderM()});
