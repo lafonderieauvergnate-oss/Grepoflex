@@ -91,7 +91,7 @@ const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
 const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
 const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod/(S.awayF||1))*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
 const cap=c=>R(2500*1.16**(c.b.entrepot-1));
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
@@ -433,7 +433,7 @@ function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.
  for(const c of cs){botBuild(c,p);botTrain(c,p);if(c.b.academie>=10&&Math.random()<.03)p.cult=(p.cult||0)+1}
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
  botWar(p,D,P);botDiplo(p,D,P);
- p.next=S.gt+rnd(500,800)*1000/S.speed*D.think}
+ p.next=S.gt+rnd(500,800)*1000/S.speed*D.think*(S.awayF||1)}
 function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
  if(c.bq.length>=2)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c);
@@ -622,7 +622,7 @@ const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
 function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
 function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
-function fixS(x){x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
+function fixS(x){delete x.awayF;x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
  if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
@@ -705,3 +705,8 @@ function aoRes(tid,r){const t=S.cities[tid];if(!t||t.o!=S.pid||!RES.includes(r))
 const MILH=3;
 function raiseMil(c){if(!c.b.ferme)return 'Il faut une ferme';if(milOn(c))return 'La milice est déjà levée';c.mil=S.gt+MILH*3600e3/S.speed;return ''}
 function dismissMil(c){c.mil=0}
+
+// ---- absence : les autres cités jouent au ralenti, l'équivalent d'environ 1 h par jour d'absence
+const AWAYF=24;
+function awayBegin(){S.awayF=AWAYF}
+function awayEnd(){delete S.awayF;const D=DIFF[S.diff];for(const p of Object.values(S.players))if(!p.hum&&!p.dead)p.next=Math.min(p.next||0,S.gt+rnd(60,500)*1000/S.speed*D.think)}

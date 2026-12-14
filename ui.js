@@ -248,8 +248,9 @@ function worldsModal(){const ws=worlds(),DN={easy:'Facile',normal:'Normal',hard:
  return ['Mondes',`<p class="sub">Chaque monde est enregistré automatiquement dans ce navigateur. Il ne progresse que lorsqu’il est ouvert et non en pause.</p>
 <div class="wlist">${ws.map(w=>`<div class="wrow ${S&&w.id==S.wid?'on':''}"><div><b>${esc(w.n)}</b>${S&&w.id==S.wid?' <span class="okc">en cours</span>':''}${w.over?' <span class="sub">(terminé)</span>':''}<span class="sub">${esc(w.pl)} · x${w.sp} · ${DN[w.d]} · ${w.b} dirigeants · ${w.goal=='dom'?'domination '+w.gv+' %':w.goal=='time'?'fin après '+dur(w.gv*60):'sans fin'} · ${F(w.pts)} pts, ${w.c} cité${w.c>1?'s':''} · joué ${dur(w.gt/1000)} · ${new Date(w.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span></div><span class="acts">${S&&w.id==S.wid?`<button class="mini" data-savenow>Enregistrer</button>`:`<button class="up" data-loadw="${w.id}">Jouer</button>`}<button class="mini red" data-delw="${w.id}">Supprimer</button></span></div>`).join('')||'<p class="sub">Aucun monde enregistré.</p>'}</div>
 <div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-notes>Notes de version (v${VER})</button></div>`]}
-const VER='0.20';
+const VER='0.21';
 const NOTES=[
+['0.21','14 décembre 2026',['Absence : pendant que vous n’êtes pas là, les autres cités jouent au ralenti, l’équivalent d’environ 1 h par jour (constructions, recrutement, attaques et production). Fini les retours sous une avalanche d’attaques.']],
 ['0.20','14 décembre 2026',['Nouveau jeu de l’Agora : l’Arène des Héros. Action en 3 contre 3 au clavier et à la souris : six champions (Guerrier, Archère, Javelinier, Prêtresse, Colosse, Frondeur), chacun avec son super. Tenez l’autel central, cachez-vous dans les hautes herbes, ramassez les amphores de soin. Vos héros recrutés renforcent votre champion ; trophées et or à gagner.']],
 ['0.19','14 décembre 2026',['Duel : chaque arène a son décor (Bronze, Argent au clair de lune, Or au coucher du soleil, Olympe dans les nuages).']],
 ['0.18','14 décembre 2026',['Duel : vrais coffres (bois, argent, or) et ouverture animée qui révèle le contenu.']],
@@ -273,11 +274,11 @@ const AWAYMAX=3*86400e3;
 function catchUp(){if(!S)return;S.paused=false;objRoll();const now=Date.now();if(!S.rt){S.rt=now;return}const ms=Math.min(now-S.rt,AWAYMAX);S.rt=now;if(ms<15000||S.over)return;
  if(S.pend){const m=S.pend;S.pend=null;battle(m)}
  const tac=S.cfg.tac,id0=S.rep[0]&&S.rep[0].id,r0={};citiesOf(S.pid).forEach(c=>r0[c.id]=RES.map(k=>c.r[k]));const nc=citiesOf(S.pid).length;
- S.cfg.tac=false;let t=ms/1000;while(t>0&&!S.over){const d=Math.min(t,30);step(d);t-=d;if(S.pend){const m=S.pend;S.pend=null;battle(m)}}S.cfg.tac=tac;
+ S.cfg.tac=false;awayBegin();try{let t=ms/1000;while(t>0&&!S.over){const d=Math.min(t,30);step(d);t-=d;if(S.pend){const m=S.pend;S.pend=null;battle(m)}}}finally{awayEnd();S.cfg.tac=tac}
  const nr=[];for(const r of S.rep){if(r.id===id0)break;nr.push(r)}notes.length=0;
  ui.away={ms,reps:nr,nc0:nc,nc:citiesOf(S.pid).length,inc:S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&watched(m)).length};S.rt=Date.now();saveW();openM('away')}
 function awayModal(){const a=ui.away||{reps:[]},h=a.ms/36e5;
- return ['Pendant votre absence',`<p>Le monde a continué pendant <b>${h>=1?F(Math.floor(h))+' h '+String(Math.round(h%1*60)).padStart(2,'0'):Math.round(a.ms/6e4)+' min'}</b>${a.ms>=AWAYMAX?' (au plus 3 jours sont rattrapés)':''}.</p>
+ return ['Pendant votre absence',`<p>Le monde a continué pendant <b>${h>=1?F(Math.floor(h))+' h '+String(Math.round(h%1*60)).padStart(2,'0'):Math.round(a.ms/6e4)+' min'}</b>${a.ms>=AWAYMAX?' (au plus 3 jours sont rattrapés)':''}.</p><p class="sub">Les autres cités ont joué au ralenti pendant ce temps (l’équivalent d’environ 1 h par jour d’absence) ; les attaques déjà lancées sont arrivées normalement.</p>
  <p>Cités : <b>${a.nc}</b>${a.nc!=a.nc0?` <span class="${a.nc>a.nc0?'okc':'noc'}">(${a.nc>a.nc0?'+':''}${a.nc-a.nc0})</span>`:''}${a.inc?` · <span class="noc">${a.inc} attaque(s) en approche</span>`:''}</p>
  ${a.reps.length?`<h3>${a.reps.length} nouveau(x) rapport(s)</h3><div class="list">${(()=>{const g=[];for(const r of a.reps){const x=g.find(y=>y.t==r.title);if(x)x.n++;else g.push({t:r.title,w:r.win,n:1})}return g.slice(0,12).map(x=>`<p class="${x.w?'okc':'noc'}">${x.n>1?x.n+' × ':''}${esc(x.t)}</p>`).join('')+(g.length>12?'<p class="sub">…</p>':'')})()}</div>`:'<p class="sub">Rien de notable : vos cités ont produit et vos chantiers ont avancé.</p>'}
  <div class="acts"><button class="up" data-away="rap">Voir les rapports</button><button class="mini" data-away="ok">Continuer</button></div>`]}
