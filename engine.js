@@ -346,7 +346,7 @@ function arrive(m){const c=S.cities[m.t];
  if(m.k=='vatk')return vBattle(m);
  if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m,m.hurtH);return}
  if(m.k=='qst')return qArrive(m);
- if(m.k=='sup'){if(!c)return goBack(m);if(c.siege){if(c.siege.o===m.o)addTo(c.siege.u,m.u);else battle(m);return}
+ if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(c.siege){if(c.siege.o===m.o)addTo(c.siege.u,m.u);else battle(m);return}
   if(c.o===m.o){addTo(c.u,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:[F(uCount(m.u))+' unités défendent désormais votre cité.']});return}
  if(m.k=='trade'){if(!c)return;gain(c,m.r);
@@ -666,3 +666,35 @@ function objRoll(force){const now=Date.now();if(!force&&S.obj&&now-S.obj.rt<8*36
 const objProg=o=>Math.min(o.n,OBJ[o.k].m()-o.b);
 function objClaim(i){const o=S.obj&&S.obj.l[i];if(!o||o.ok)return 'Déjà réclamé';if(objProg(o)<o.n)return 'Défi non terminé';o.ok=1;gEarn(OBJ[o.k].g,'défi accompli');
  const c=S.cities[S.cur];if(c)gain(c,[300,300,300]);if(S.obj.l.every(x=>x.ok)&&!S.obj.bonus){S.obj.bonus=1;gEarn(OBJBONUS,'les 3 défis de la session')}return ''}
+
+// ---- alliance active : ordres du joueur à ses alliés bots
+const AOCD=()=>3*H*1000/S.speed,AOR=900;
+function alMates(){const a=me().al&&S.al[me().al];return a?a.m.filter(x=>x!=S.pid&&S.players[x]&&!S.players[x].dead).map(x=>S.players[x]):[]}
+const aoWait=k=>Math.max(0,((S.aoT||{})[k]||0)-S.gt);
+function aoWill(p,k){const ch=.3+p.sc/140+(k=='atk'?(PERS[p.ai].agg-1)*.25:k=='res'&&p.ai=='march'?.15:0);return Math.random()<Math.max(.08,Math.min(.95,ch))}
+const DEFK=()=>UK().filter(k=>UN[k].l&&UN[k].d&&UN[k].d.length&&(UN[k].d[0]+UN[k].d[1]+UN[k].d[2])/3>=UN[k].a);
+function aoStart(k){const ms=alMates();if(!ms.length)return 'Il vous faut une alliance avec au moins un autre membre';if(aoWait(k))return 'Vos alliés ont déjà reçu cet ordre : patientez '+dur(aoWait(k)/1000);S.aoT=S.aoT||{};S.aoT[k]=S.gt+AOCD();return ''}
+const aoNear=(p,t,r)=>citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-t.x,c.y-t.y)})).filter(x=>x.d<r&&!x.c.siege).sort((a,b)=>a.d-b.d);
+function aoAttack(tid,atSec){const t=S.cities[tid];if(!t||t.o==S.pid)return{e:'Cible invalide'};const ms=alMates();if(ms.some(p=>p.id==t.o))return{e:'C’est un membre de votre alliance'};
+ if(atSec<60)return{e:'Laissez au moins une minute à vos alliés'};const e0=aoStart('atk');if(e0)return{e:e0};const at=S.gt+atSec*1000,D=DIFF[S.diff];let ok=0;
+ for(const p of ms){const say=t2=>msg(p.id,t2);if(rel(p.id,t.o)=='ally'){say('Je ne frapperai pas '+S.players[t.o].name+' : nous sommes liés par un pacte.');continue}
+  const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
+  if(!aoWill(p,'atk')){say(pick(['Mes troupes sont épuisées, pas cette fois.','Je garde mes hommes pour défendre mes terres.','Une autre fois, ami.']));continue}
+  const e=estimate(p,t,D);let best=null;for(const{c}of cs){const u=botForce(c,t,e.nd,p);if(!u)continue;const sec=travelSec(c,t,u,'atk');const sa=at-sec*1000-rnd(40,160)*1000/S.speed;if(sa<S.gt)continue;const la=uSum(u,x=>x.a);if(!best||la>best.la)best={c,u,sec,sa,la}}
+  if(!best){say('Je ne peux pas arriver à temps devant '+t.n+' avec une armée digne de ce nom.');continue}
+  const it={at:best.sa,k:'atk',o:p.id,f:best.c.id,t:t.id,nav:e.nd,ao:1};let i=S.sched.findIndex(x=>x.at>it.at);if(i<0)i=S.sched.length;S.sched.splice(i,0,it);
+  p.sc=Math.max(-100,p.sc-2);ok++;say('Compris ! Mes troupes de '+best.c.n+' partiront à '+clock(best.sa)+' et frapperont '+t.n+' vers '+clock(best.sa+best.sec*1000)+', juste avant vous.')}
+ return{ok,n:ms.length}}
+function aoSupport(tid){const t=S.cities[tid];if(!t||t.o!=S.pid)return{e:'Choisissez une de vos cités'};const e0=aoStart('sup');if(e0)return{e:e0};const ms=alMates();let ok=0;
+ for(const p of ms){const say=t2=>msg(p.id,t2),cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
+  if(!aoWill(p,'sup')){say(pick(['Je ne peux dégarnir mes murailles en ce moment.','Mes troupes sont déjà engagées ailleurs.']));continue}
+  let sent=0;for(const{c}of cs){const u={};for(const k of DEFK())if(c.u[k]>3)u[k]=Math.floor(c.u[k]*.4);if(!uCount(u))for(const k of UK())if(UN[k].l&&c.u[k]>3&&k!='colon')u[k]=Math.floor(c.u[k]*.25);if(!uCount(u))continue;fitTransport(c,t,u,DEFK());if(needTr(c,t,u)&&!u.transport)continue;
+   if(!send('sup',c,t.id,u)){sent=uCount(u)-(u.transport||0);say('Mes '+F(sent)+' soldats de '+c.n+' marchent vers '+t.n+'.');break}}
+  if(sent){ok++;p.sc=Math.max(-100,p.sc-2)}else say('Je n’ai personne à vous envoyer, hélas.')}
+ return{ok,n:ms.length}}
+function aoRes(tid,r){const t=S.cities[tid];if(!t||t.o!=S.pid||!RES.includes(r))return{e:'Choix invalide'};const e0=aoStart('res');if(e0)return{e:e0};const ms=alMates();let ok=0;
+ for(const p of ms){const say=t2=>msg(p.id,t2),cs=aoNear(p,t,1300).sort((a,b)=>b.c.r[r]-a.c.r[r]);if(!cs.length){say('Mes marchands ne vont pas si loin.');continue}
+  if(!aoWill(p,'res')){say('Mes greniers sont vides, je regrette.');continue}const c=cs[0].c,x=Math.floor(Math.min(c.r[r]*.3,800+ppts(p.id))/100)*100;if(x<200){say('Mes réserves sont presque vides.');continue}
+  c.r[r]-=x;const rr=[0,0,0];rr[RES.indexOf(r)]=x;S.mv.push({id:S.nid++,k:'trade',o:p.id,f:c.id,t:t.id,u:{},r:rr,st:S.gt,at:S.gt+travelSec(c,t,{},'trade')*1000});
+  ok++;p.sc=Math.max(-100,p.sc-3);say('Voici '+F(x)+' '+RN[r]+' depuis '+c.n+'. Bon usage !')}
+ return{ok,n:ms.length}}
