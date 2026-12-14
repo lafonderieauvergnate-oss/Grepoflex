@@ -658,6 +658,7 @@ const OBJ={bld:{n:'Améliorer {n} bâtiment(s)',m:()=>citiesOf(S.pid).reduce((s,
  tac:{n:'Remporter une bataille commandée',m:()=>S.qf.tacw||0,N:()=>1,g:30},
  mk:{n:'Faire {n} échange(s) au marché',m:()=>S.qf.trade||0,N:()=>1+R(Math.random()*2),g:15},
  spy:{n:'Espionner une cité',m:()=>S.qf.spy||0,N:()=>1,g:15},
+ jeu:{n:'Jouer {n} partie(s) aux jeux de l’Agora',m:()=>S.qf.mg||0,N:()=>1+R(Math.random()),g:10},
  atk:{n:'Lancer {n} attaque(s)',m:()=>S.qf.atk||0,N:()=>1+R(Math.random()*2),g:20}};
 const OBJBONUS=50;
 function objRoll(force){const now=Date.now();if(!force&&S.obj&&now-S.obj.rt<8*3600e3)return false;
