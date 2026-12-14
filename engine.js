@@ -223,7 +223,7 @@ function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable
  S.mv.push(m);
  if(f.o==S.pid){if(k=='atk')qf('atk');if(k=='spy')qf('spy');if(k=='vatk')qf('vatk')}
  if(k=='atk'){const def=tc.siege&&tc.siege.o!==f.o?tc.siege.o:tc.o;
-  if(f.o==S.pid&&!S.players[def].hum){const b=S.players[def];b.sc=Math.max(-100,b.sc-30);if(b.st!='war'&&rel(S.pid,def)!='ally')setRel(S.pid,b.id,'war')}
+  if(f.o==S.pid&&!S.players[def].hum){const b=S.players[def];b.sc=Math.max(-100,b.sc-30);if(b.st!='war'&&rel(S.pid,def)!='ally'){b.prevSt=b.st;b.prevAt=S.gt;setRel(S.pid,b.id,'war')}}
   if(f.o!=S.pid&&def!=S.pid&&!hostile(f.o,def)&&rel(f.o,def)!='ally')setRel(f.o,def,'war');
   if(tc.o==S.pid)note('Attaque entrante sur '+tc.n+' !','atk');else if(tc.siege&&tc.siege.o==S.pid&&f.o!=S.pid)note(S.players[f.o].name+' attaque votre siège de '+tc.n+' : arrivée '+clock(m.at),'atk');respond(m)}
  return ''}
@@ -427,6 +427,8 @@ function tradeOffer(f,tc,give,get){const b=S.players[tc.o];if(!b||b.hum)return{o
 function answer(mid,yes){const m=S.msg.find(x=>x.id==mid);if(!m||!m.act||m.done)return'';m.done=yes?'Accepté':'Refusé';const b=S.players[m.from],a=m.act,c=S.cities[S.cur];
  if(!yes){if(a.type=='tribute')setRel(S.pid,b.id,'war');b.sc-=5;return''}
  if(a.type=='peace')setRel(S.pid,b.id,'peace');
+ if(a.type=='ransom'){const bc=S.cities[a.c];setRel(S.pid,b.id,'peace');b.sc=Math.max(b.sc,0);b.grudge=0;if(bc&&bc.o==b.id){const r=a.r.map((x,i)=>Math.min(x,Math.floor(bc.r[RES[i]])));RES.forEach((k,i)=>bc.r[k]-=r[i]);
+  S.mv.push({id:S.nid++,k:'trade',o:b.id,f:bc.id,t:c.id,u:{},r,st:S.gt,at:S.gt+travelSec(bc,c,{},'trade')*1000})}}
  if(a.type=='ally')setRel(S.pid,b.id,'ally');
  if(a.type=='join'){const e=me().al?'Quittez d’abord votre alliance':'';if(e){m.done='';return e}const al=S.al[a.al];if(!al){m.done='Alliance dissoute';return''}al.m.push(S.pid);me().al=a.al;qf('al');news(me().name+' rejoint '+al.n)}
  if(a.type=='tribute'){if(!can(c,a.r)){m.done='';return 'Ressources insuffisantes dans '+c.n}pay(c,a.r);b.sc+=20}
@@ -439,14 +441,18 @@ const OFF=['frondeur','hoplite','cavalier','char','catapulte','epee'];
 function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
  if(botLifeTick(p)){p.next=S.gt+3600e3;return}
  if(!online(p)&&!(p.alert>S.gt)){p.next=S.gt+4*60e3;return}
- for(const c of cs){botBuild(c,p);botTrain(c,p);if(c.b.academie>=10&&Math.random()<.03)p.cult=(p.cult||0)+1}
+ for(const c of cs){botBuild(c,p);botTrain(c,p);botFest(c,p)}
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
  botWar(p,D,P);botDiplo(p,D,P);botLifeThink(p,P);
  p.seen=S.gt;p.next=S.gt+rnd(70,160)*1000*D.think}
+function botFest(c,p){if(c.b.academie<10||(c.fe||0)>S.gt)return;const f=FESTS.fete.c,k=cap(c);
+ if(!RES.every((r,i)=>c.r[r]>=f[i]))return;if(!(RES.some(r=>c.r[r]>k*.85)||Math.random()<.15*skill(p)))return;
+ RES.forEach((r,i)=>c.r[r]-=f[i]);c.fe=S.gt+FESTS.fete.h*H*1000/S.speed;p.cult=(p.cult||0)+1}
+function stoNeed(c,ex){let m=ex?6000:0;for(const b of ['senat','bois','carriere','mine','caserne','port','academie','temple'])if(lvq(c,b)<BLD[b].mx&&rqOk(c,BLD[b].rq))m=Math.max(m,...bcost(c,b));return m*1.05}
 function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
  if(c.bq.length>=3)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id)&&(skill(p)>.35||P.agg>1);
- const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?99:s*1.2,entrepot:RES.some(k=>c.r[k]>cap(c)*.8)?99:s*1.1,
+ const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?Math.max(s*1.2,lvq(c,'ferme')+4):s*1.2,entrepot:cap(c)<stoNeed(c,ex)?99:s*.9,
   caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
  want.senat=s+(s<10?3:s<16?1.8:1);
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
@@ -457,6 +463,10 @@ function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)re
  if(!blunder(p,.8)&&c.uq.length<2){const dk=DEFK().filter(k=>!UN[k].g&&uOk(c,k));if(dk.length){const dp=dk.reduce((t,k)=>t+(c.u[k]||0)*UN[k].p,0)+c.uq.reduce((t,q)=>t+(dk.includes(q.k)?q.n*UN[q.k].p:0),0);
   if(dp<popMax(c)*(.06+.2*skill(p))*(PERS[p.ai].b.muraille||1)){const k=pick(dk),n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0&&!train(c,k,n))return}}}
  if(blunder(p,.5)){const all=Object.keys(UN).filter(k=>uOk(c,k)&&k!='colon');if(all.length){const k=pick(all),n=Math.floor(maxTrain(c,k)*rnd(.3,.7));if(n>0&&!train(c,k,n))return}}
+ if((p.grudge>S.gt||p.focusT>S.gt)&&!blunder(p,.6)&&free>=8){const pc=citiesOf(S.pid),nav=pc.some(x=>Object.keys(x.u).some(k=>!UN[k].l&&UN[k].d>0&&x.u[k]>0));
+  if(nav&&uOk(c,'galere')&&c.nq.length<2&&(c.u.galere||0)<12){const n=Math.min(8,Math.floor(maxTrain(c,'galere')*.6));if(n>0)train(c,'galere',n)}
+  const ok=OFF.filter(k=>uOk(c,k)&&P.mix[k]);if(ok.length&&c.uq.length<2){const k=pick(ok),n=Math.floor(maxTrain(c,k)*rnd(.5,.8));if(n>0)train(c,k,n)}
+  if(!c.u.transport&&uOk(c,'transport')&&c.nq.length<2){const n=Math.min(6,maxTrain(c,'transport'));if(n>0)train(c,'transport',n)}}
  const ks=Object.keys(P.mix).filter(k=>uOk(c,k));if(!ks.length)return;
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
   const q=UN[k].l?c.uq:c.nq;if(q.length>1)continue;const n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0)train(c,k,n)}}
@@ -477,7 +487,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   const near=srcs.filter(s=>Math.hypot(t.x-s.c.x,t.y-s.c.y)<550);if(!near.length)continue;
   const owner=t.siege&&t.siege.o!==p.id&&(t.o===p.id||rel(p.id,t.o)=='ally')?t.siege.o:t.o,breakIt=owner!==t.o;
   if(owner===p.id)continue;if(!breakIt){if(owner==S.pid&&!okP)continue;const r=rel(p.id,owner);
-   if(!(r=='war'||(r=='neutral'&&owner!=S.pid&&S.players[owner].quit&&Math.random()<.35+.4*sk)||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
+   if(!(r=='war'||(owner===p.focus&&p.focusT>S.gt&&r!='ally'&&r!='peace')||(r=='neutral'&&owner!=S.pid&&S.players[owner].quit&&Math.random()<.35+.4*sk)||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
   const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
@@ -503,8 +513,8 @@ function botConquer(p,D,c,sk){if(!cityRoom(p.id))return false;let best=null,bs=0
  const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length;
  for(const t of Object.values(S.cities)){if(t.o===p.id||t.siege)continue;const d=Math.hypot(t.x-c.x,t.y-c.y);if(d>550)continue;const o=S.players[t.o],r=rel(p.id,t.o);if(r=='ally'||r=='peace')continue;
   if(t.o==S.pid&&(pin>=D.pmax||S.diff!='hard'&&citiesOf(S.pid).length<2||S.gt<S.prot))continue;if(o&&o.al&&o.al===p.al)continue;
-  const e=estimate(p,t,D),u=botForce(c,t,e.nd,p);if(!u)continue;const la=uSum(u,x=>x.a);if(la<e.ld*(1.25+.5*sk)+150)continue;
-  const sc=(o&&o.quit?3:1)*(r=='war'?1.6:1)*(t.o==S.pid?1.2:1)*(80+pts(t))/(e.ld+200)/(1+d/250);if(sc>bs){bs=sc;best={t,u}}}
+  const e=estimate(p,t,D),u=botForce(c,t,e.nd,p);if(!u)continue;const la=uSum(u,x=>x.a);if(la<e.ld*(t.id===p.recap?1.1:1.25+.5*sk)+150)continue;
+  const sc=(o&&o.quit?3:1)*(r=='war'?1.6:1)*(t.o==S.pid?1.2:1)*(t.id===p.recap?4:1)*(80+pts(t))/(e.ld+200)/(1+d/250);if(sc>bs){bs=sc;best={t,u}}}
  if(!best)return false;best.u.colon=1;const e=send('atk',c,best.t.id,best.u);if(e)return false;if(best.t.o==S.pid)p.lpa=S.gt;p.cqT=(p.cqT||0)+1;return true}
 function nearFree(c){let best=null,bd=1e9;S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(s.city)return;const d=Math.hypot(s.x-c.x,s.y-c.y);if(d<bd){bd=d;best={id:'S'+ii+'_'+si,isl:ii}}}));return bd<600?best:null}
 function botDiplo(p,D,P){botFeud(p,P);const r=Math.random(),pp=ppts(S.pid),bp=ppts(p.id),pend=S.msg.some(m=>m.from==p.id&&m.act&&!m.done),st=rel(p.id,S.pid);
@@ -744,8 +754,8 @@ function awayEnd(){S.catching=0}
 // ---- joueurs simulés : chacun a ses habitudes (de 15 min à 3 h de jeu par jour, en 1 à 6 sessions)
 const SESH=[7,8,12,12,13,17,18,19,19,20,20,21,21,22,22,23];
 function botProfile(p){if(p.ses)return;const u=Math.random();p.hpd=+(0.25*Math.pow(12,Math.pow(u,2.5))).toFixed(2);
- const n=Math.max(1,Math.min(6,Math.round(p.hpd*2.2))),L=p.hpd/n;let h=pick(SESH)+rnd(0,1);p.ses=[];
- for(let i=0;i<n;i++){p.ses.push([+(h%24).toFixed(2),+L.toFixed(3)]);h+=rnd(2,5)}}
+ const n=Math.max(2,Math.min(7,Math.round(2.2+p.hpd*1.3+rnd(-.6,.6)))),L=p.hpd/n,g=15/n;let h=Math.random()<.75?rnd(7,10):pick(SESH)+rnd(0,1);p.ses=[];
+ for(let i=0;i<n;i++){p.ses.push([+(h%24).toFixed(2),+Math.max(L,.07).toFixed(3)]);h+=g*rnd(.6,1.4)}}
 const bornAt=()=>{if(S.born==null)S.born=Date.now()-S.gt;return S.born};
 function hourAt(t){const d=new Date(bornAt()+t);return d.getHours()+d.getMinutes()/60}
 function online(p,t=S.gt){botProfile(p);const h=hourAt(t);return p.ses.some(([a,l])=>(h-a+24)%24<l)}
@@ -842,9 +852,13 @@ const hi=p=>pick(TONE[p.ai].hi).replace(/\s*\{n\}/g,'');
 // mémoire : attaques, cités perdues, aides reçues, trahisons ; la réputation circule dans l'alliance
 function alOf(p){return p.al&&S.al[p.al]?S.al[p.al].m.map(x=>S.players[x]).filter(q=>q&&!q.hum&&q!==p):[]}
 function onBattle(m,dOwner,win){const q=S.players[dOwner],a=S.players[m.o];if(!q||!a)return;
- if(m.o==S.pid&&!q.hum){botLife(q);const was=q.st;q.mem.atk++;q.grudge=Math.max(q.grudge||0,S.gt+2*86400e3);
+ if(m.o==S.pid&&!q.hum){botLife(q);const was=q.prevSt&&S.gt-q.prevAt<3*86400e3?q.prevSt:q.st;q.prevSt=null;q.mem.atk++;q.grudge=Math.max(q.grudge||0,S.gt+2*86400e3);
   if(was=='peace'||was=='ally'){q.mem.betray++;S.pBetray=(S.pBetray||0)+1;q.sc=Math.min(q.sc,-50);setRel(S.pid,q.id,'war');for(const o of alOf(q))o.sc-=15;dm(q,pick(['Tu m’attaques alors qu’on avait un pacte ? Tout le monde va le savoir.','Belle trahison. Mon alliance s’en souviendra.','Je te faisais confiance…']),2,'betray'+q.id)}
-  else for(const o of alOf(q))o.sc-=3;
+  else{if(win&&q.ai!='conq'&&(q.mem.atk>=2||skill(q)>.6)&&!S.msg.some(x=>x.from==q.id&&x.act&&!x.done)&&Math.random()<.35+.3*skill(q)){const tc=S.cities[m.t];if(tc&&tc.o==q.id){const r=RES.map(k=>Math.floor(Math.min(tc.r[k]*.5,cap(tc)*.25)/100)*100);
+    if(r.some(x=>x>=300))msg(q.id,q.name+' : « Je ne peux pas me battre contre toi. Je t’envoie '+r.map((x,i)=>x?F(x)+' '+RN[RES[i]]:'').filter(x=>x).join(', ')+' si tu me laisses tranquille. Paix ? »',{type:'ransom',r,c:tc.id})}}
+   for(const o of alOf(q)){o.sc-=3;if(!o.hum&&!o.quit&&Math.random()<(.1+.3*skill(o))*PERS[o.ai].agg){o.focus=S.pid;o.focusT=S.gt+rnd(2,4)*86400e3/Math.sqrt(S.speed)}}if(q.mem.atk==1||Math.random()<.15){const strong=ppts(q.id)>ppts(S.pid)*1.2,T={conq:strong?['Tu viens de signer ton arrêt de mort.','Erreur. Grosse erreur.','Je vais te rendre ça au centuple.']:['Tu te crois malin ?','Ok. Tu l’auras voulu.'],
+   batis:['Pourquoi tu m’attaques ? Je ne t’ai rien fait.','Sérieusement ? Je construisais tranquille…'],march:['Mauvais calcul : la guerre coûte plus cher que le commerce.','On aurait pu s’arranger autrement, tu sais.'],garde:['Mes murs tiendront. Et je n’oublie pas.','Tu as frappé la mauvaise porte.']}[q.ai]||['Pourquoi ?'];
+   if(Math.random()<.4+.4*skill(q)||q.mem.atk==1)dm(q,pick(T),2,'hit'+q.id)}}
   for(const o of Object.values(S.players))if(!o.hum&&!o.dead&&o!==q&&rel(o.id,q.id)=='war'&&o.sc>-20)o.sc+=1.5}
  if(dOwner==S.pid&&!a.hum&&!win){botLife(a);a.mem.fail=(a.mem.fail||0)+1}}
 function onConquer(prev,now,c){const P=S.players[prev],N=S.players[now];if(P)P.foe=now;if(!P||!N||P.hum&&N.hum)return;
