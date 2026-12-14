@@ -2,6 +2,7 @@
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
 const MGMAX=3;
 const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes), des trophées pour monter d’arène et un coffre.'},
+ brawl:{n:'L’Arène des Héros',img:'br_guerrier',d:'Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : 25 or et des trophées.'},
  quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros. 3 or par bonne réponse, +5 si tout est juste.'},
  char:{n:'La course de chars',img:'ic_jeux',d:'Fouettez vos chevaux au bon moment dans les cinq virages. 1er : 20 or, 2e : 10, 3e : 5.'}};
 const QZ=[
@@ -39,7 +40,7 @@ const mgDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function mgLeft(k){S.mg=S.mg||{};if(S.mg.day!==mgDay())S.mg={day:mgDay(),n:{}};return MGMAX-(S.mg.n[k]||0)}
 function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;S.mg.n[k]=(S.mg.n[k]||0)+1;gEarn(g,why);saveW();return g}
 const mg={k:null};
-function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
+function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
  return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or ${MGMAX} fois par jour ; au-delà, on joue pour la gloire.</p>
  <div class="fgrid">${Object.entries(MG).map(([k,g])=>`<div class="bc fc">${IMG(g.img,'spimg')}<b>${g.n}</b><span class="sub">${g.d}</span><span class="${mgLeft(k)?'okc':'sub'}">Parties payées restantes aujourd’hui : ${Math.max(0,mgLeft(k))} / ${MGMAX}</span><button class="up" data-mg="${k}">Jouer</button></div>`).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
@@ -68,7 +69,7 @@ if(typeof document!='undefined'){
  setInterval(mgTick,30);
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-jeux')){mg.k=null;return openM('jeux')}
-  if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='duel')return renderM();if(k=='quiz')quizNew();if(k=='char')charNew();return renderM()}
+  if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='duel'||k=='brawl')return renderM();if(k=='quiz')quizNew();if(k=='char')charNew();return renderM()}
   if(x=q('data-qz')){const q2=mg.q;if(!q2)return;if(x.dataset.qz=='next'){q2.i++;q2.pick=null;return renderM()}if(q2.pick!=null)return;q2.pick=+x.dataset.qz;if(q2.opts[q2.i][q2.pick].good){q2.ok++;sfx('bld')}else sfx('bad');return renderM()}
   if(q('data-chw'))return charWhip()});
  document.addEventListener('keydown',e=>{if(e.code=='Space'&&ui.modal&&ui.modal.kind=='jeux'&&mg.k=='char'&&mg.c&&!mg.c.over){e.preventDefault();e.stopImmediatePropagation();charWhip()}},true)}

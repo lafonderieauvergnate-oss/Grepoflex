@@ -211,6 +211,17 @@ img.tbprev{width:100%;height:160px;object-fit:cover;border-radius:10px}
 .drev{display:flex;gap:16px;align-items:center;padding:12px;margin-bottom:10px;border-radius:12px;border:2px solid #ffd35a;background:radial-gradient(circle at 15% 50%,#ffd35a44,transparent 60%)}
 .drev h3{margin:0 0 6px}.drevl{display:flex;flex-wrap:wrap;gap:8px}.drevl span{padding:4px 10px;border-radius:8px;background:#00000014;font-weight:700;opacity:0;animation:dchin .4s var(--d) forwards}.drevl .bless{background:#3bb27330;color:#1e6b40}
 @keyframes dchpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}@keyframes dchin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#brawl{position:fixed;inset:0;z-index:60;background:#0d1b2a;display:grid;grid-template-rows:auto 1fr auto;color:#fff}
+#brawl .dhead{display:flex;gap:18px;align-items:center;padding:8px 18px}#brawl .dbar{padding:8px 18px 12px;background:#14263b}#brawl .sub{color:#c8d3e0}
+#bcv{width:100%;height:100%;object-fit:contain;min-height:0;cursor:crosshair}
+.bhud{display:flex;gap:16px;align-items:center}.bhud p{flex:1;margin:0;text-align:right}.bpor{width:64px;height:64px;object-fit:contain;background:#ffffff14;border-radius:50%;border:3px solid #3d7bd9}
+.bam{display:flex;gap:4px;margin-top:4px}.bam i{display:block;width:46px;height:12px;border-radius:4px;background:linear-gradient(90deg,#ffb347 calc(var(--f,1)*100%),#0006 0);border:1px solid #000}
+.bsup{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:conic-gradient(#ffd35a calc(var(--f,0)*360deg),#ffffff22 0);border:3px solid #8a6a3a}
+.bsup span{background:#14263b;border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:13px}.bsup.rdy{animation:dpulse .8s infinite;border-color:#ffd35a}
+.bheroes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.bhero{background:#2a3f5a center/100% 100% no-repeat;color:#fff;border:3px solid transparent;border-radius:12px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.bhero img{height:110px;object-fit:contain}.bhero span{font-size:12px;color:#ffd35a}.bhero small{font-size:11px;opacity:.9;line-height:1.3}.bhero.sel{border-color:#6ee06e;box-shadow:0 0 14px #6ee06e}
+#brawl h2{color:#fff;margin:0}
+.bhero{padding:26px 30px 24px!important}.bhero small{font-size:10.5px!important}
 </style></head><body>
 <header class="top"><div class="logo">Thalassa</div><div id="cbox"></div><div id="res"></div><span id="alert" hidden></span><div class="clk"><span id="clock"></span><span id="speed"></span></div><button class="ib snd" id="snd-music" data-snd="music" aria-pressed="false" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg></button><button class="ib snd" id="snd-fx" data-snd="fx" aria-pressed="false" aria-label="Effets sonores"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="pause" data-pause aria-label="Pause"></button><button class="ib" data-menu aria-label="Mondes et sauvegardes" title="Mondes et sauvegardes">≡</button></header>
 <nav id="nav"></nav>
@@ -221,4 +232,5 @@ img.tbprev{width:100%;height:160px;object-fit:cover;border-radius:10px}
 <div id="pausebar">Partie en pause — le monde est figé. Espace ou « Reprendre » pour continuer.</div>
 <script src="engine.js"></script><script src="assets/manifest.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="bataille.js"></script><script src="ui.js"></script>
 <script src="jeux.js"></script><script src="duel.js"></script>
+<script src="brawl.js"></script>
 </body></html>
