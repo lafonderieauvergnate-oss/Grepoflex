@@ -445,10 +445,11 @@ function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.
  p.seen=S.gt;p.next=S.gt+rnd(70,160)*1000*D.think}
 function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
- if(c.bq.length>=3)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c);
+ if(c.bq.length>=3)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id)&&(skill(p)>.35||P.agg>1);
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?99:s*1.2,entrepot:RES.some(k=>c.r[k]>cap(c)*.8)?99:s*1.1,
-  caserne:s*.9*(P.b.caserne||1),academie:s>3?s*.9:0,marche:s*.4*(P.b.marche||1),port:s>4?s*.8*(P.b.port||1):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
- const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))*(b=='senat'?.35:1)+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
+  caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
+ want.senat=s+(s<10?3:s<16?1.8:1);
+ const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
 function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)return;
  if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<.25&&can(c,UN.colon.c)){train(c,'colon',1);return}
@@ -473,7 +474,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   const near=srcs.filter(s=>Math.hypot(t.x-s.c.x,t.y-s.c.y)<550);if(!near.length)continue;
   const owner=t.siege&&t.siege.o!==p.id&&(t.o===p.id||rel(p.id,t.o)=='ally')?t.siege.o:t.o,breakIt=owner!==t.o;
   if(owner===p.id)continue;if(!breakIt){if(owner==S.pid&&!okP)continue;const r=rel(p.id,owner);
-   if(!(r=='war'||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)))continue}
+   if(!(r=='war'||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
   const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
