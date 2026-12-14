@@ -222,6 +222,12 @@ img.tbprev{width:100%;height:160px;object-fit:cover;border-radius:10px}
 .bhero img{height:110px;object-fit:contain}.bhero span{font-size:12px;color:#ffd35a}.bhero small{font-size:11px;opacity:.9;line-height:1.3}.bhero.sel{border-color:#6ee06e;box-shadow:0 0 14px #6ee06e}
 #brawl h2{color:#fff;margin:0}
 .bhero{padding:26px 30px 24px!important}.bhero small{font-size:10.5px!important}
+.seen{font-size:12px;color:#8a8a8a;margin-right:6px}.seen.on{color:#2f9e5b;font-weight:700}
+.chat{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:10px;background:#00000010;margin-bottom:6px}
+.cm{max-width:78%;padding:6px 10px;border-radius:12px}.cm p{margin:0;white-space:pre-wrap}.cm .sub{font-size:10px}
+.cm.me{align-self:flex-end;background:#3d7bd922;border-bottom-right-radius:3px}.cm.them{align-self:flex-start;background:#f2c14e30;border-bottom-left-radius:3px}
+.chatin{display:flex;gap:8px;align-items:stretch}.chatin textarea{flex:1;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #b8a27a;resize:vertical}
+.typing{font-style:italic}
 </style></head><body>
 <header class="top"><div class="logo">Thalassa</div><div id="cbox"></div><div id="res"></div><span id="alert" hidden></span><div class="clk"><span id="clock"></span><span id="speed"></span></div><button class="ib snd" id="snd-music" data-snd="music" aria-pressed="false" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg></button><button class="ib snd" id="snd-fx" data-snd="fx" aria-pressed="false" aria-label="Effets sonores"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="pause" data-pause aria-label="Pause"></button><button class="ib" data-menu aria-label="Mondes et sauvegardes" title="Mondes et sauvegardes">≡</button></header>
 <nav id="nav"></nav>

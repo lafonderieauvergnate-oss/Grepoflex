@@ -91,7 +91,7 @@ const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
 const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
 const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod/(S.awayF||1))*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
 const cap=c=>R(2500*1.16**(c.b.entrepot-1));
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
@@ -430,13 +430,14 @@ function answer(mid,yes){const m=S.msg.find(x=>x.id==mid);if(!m||!m.act||m.done)
 // ---- IA
 const OFF=['frondeur','hoplite','cavalier','char','catapulte','epee'];
 function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){p.dead=1;return}
+ if(!online(p)){p.next=S.gt+4*60e3;return}
  for(const c of cs){botBuild(c,p);botTrain(c,p);if(c.b.academie>=10&&Math.random()<.03)p.cult=(p.cult||0)+1}
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
  botWar(p,D,P);botDiplo(p,D,P);
- p.next=S.gt+rnd(500,800)*1000/S.speed*D.think*(S.awayF||1)}
+ p.seen=S.gt;p.next=S.gt+rnd(70,160)*1000*D.think}
 function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
- if(c.bq.length>=2)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c);
+ if(c.bq.length>=3)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c);
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?99:s*1.2,entrepot:RES.some(k=>c.r[k]>cap(c)*.8)?99:s*1.1,
   caserne:s*.9*(P.b.caserne||1),academie:s>3?s*.9:0,marche:s*.4*(P.b.marche||1),port:s>4?s*.8*(P.b.port||1):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))*(b=='senat'?.35:1)+rnd(0,1.5)]).sort((a,b)=>b[1]-a[1]);
@@ -466,7 +467,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id);
   const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*1.4*nt;let sum=0,set=[];for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
-  const sc=sum/(e.ld+1)*(breakIt?3:owner==S.pid?1.3:1)/(1+set.length*.3);if(sc>bs){bs=sc;best={t,set,nd:e.nd,owner}}}
+  const sc=sum/(e.ld+1)*(breakIt?3:owner==S.pid?1.3:1)*(owner===p.focus?2.5:1)/(1+set.length*.3);if(sc>bs){bs=sc;best={t,set,nd:e.nd,owner}}}
  if(!best)return;const t=best.t;
  if(D.smart&&best.owner==S.pid){const z=best.set.find(s=>s.c.god=='zeus');if(z&&p.fav>=60&&Math.random()<D.smart){lose(t.u,.1,x=>x.l);p.fav-=60}}
  const legs=best.set.map(s=>{const u=botForce(s.c,t,best.nd,p);return u?{c:s.c,u,sec:travelSec(s.c,t,u,'atk')}:null}).filter(x=>x);if(!legs.length)return;
@@ -477,7 +478,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id);
  for(const l of legs)schedule({at:arr-l.sec*1000,o:p.id,k:'atk',f:l.c.id,t:t.id,u:null,nav:best.nd});
  if(best.owner==S.pid)p.lpa=S.gt}
 function nearFree(c){let best=null,bd=1e9;S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(s.city)return;const d=Math.hypot(s.x-c.x,s.y-c.y);if(d<bd){bd=d;best={id:'S'+ii+'_'+si,isl:ii}}}));return bd<600?best:null}
-function botDiplo(p,D,P){const r=Math.random(),pp=ppts(S.pid),bp=ppts(p.id),pend=S.msg.some(m=>m.from==p.id&&m.act&&!m.done),st=rel(p.id,S.pid);
+function botDiplo(p,D,P){botFeud(p,P);const r=Math.random(),pp=ppts(S.pid),bp=ppts(p.id),pend=S.msg.some(m=>m.from==p.id&&m.act&&!m.done),st=rel(p.id,S.pid);
  p.sc+=({conq:-.6,batis:.5,march:.6,garde:.2}[p.ai])*D.drift-(S.diff=='hard'?.4:0);p.sc=Math.max(-100,Math.min(100,p.sc));
  if(p.st=='neutral'&&p.sc<-45&&S.gt>S.prot&&st!='ally'){setRel(S.pid,p.id,'war');msg(p.id,p.name+' vous déclare la guerre !')}
  else if(p.st=='war'&&(p.sc>-30||pp>bp*1.6)&&r<.15&&!pend)msg(p.id,p.name+' propose de faire la paix.',{type:'peace'});
@@ -608,7 +609,7 @@ function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;
  if(S.iq&&S.iq.length)S.iq=S.iq.filter(q=>{if(q.end>now)return true;note('Quête expirée : '+IQ[q.k].n+' (île '+(q.i+1)+')','bld');return false});
  if(now>=(S.mkT||0)){S.mkT=now+1800*1000/S.speed;mkTick()}
  if(now>=(S.iqT||0)){S.iqT=now+2*H*1000/S.speed;if(S.gt>0&&Math.random()<.6)iqSpawn()}
- for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p);
+ for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p);chatTick();
  if(S.cfg&&S.cfg.goal!='none'&&!S.over&&now-(S.lgc||0)>=4000){S.lgc=now;checkGoal()}}
 function camps(){const m={};for(const c of Object.values(S.cities)){const p=S.players[c.o],k=p.al&&S.al[p.al]?p.al:p.id;const x=m[k]||(m[k]={k,n:p.al&&S.al[p.al]?S.al[p.al].n:p.name,c:0,p:0,me:k==S.pid||k==me().al});x.c++;x.p+=pts(c)}
  return Object.values(m).sort((a,b)=>S.cfg.goal=='dom'?b.c-a.c||b.p-a.p:b.p-a.p)}
@@ -638,7 +639,7 @@ const ADV={intendant:{n:'Intendant',img:'ic_culture',g:300,d:'File de constructi
  armateur:{n:'Armateur',img:'ic_marchand',g:300,d:'Files de recrutement de 7 au lieu de 4, et recrutement 10 % plus rapide.'}};
 const GWEEK=()=>7*24*H*1000/S.speed,BOOSTG=200,GPACK=[50,1500];
 const advOn=k=>!!(S.adv&&S.adv[k]>S.gt);
-const bqMax=c=>c.o==S.pid?(advOn('intendant')?6:3):2;
+const bqMax=c=>c.o==S.pid?(advOn('intendant')?6:3):3;
 function gSpend(x){if((S.gold||0)<x)return 'Or insuffisant ('+F(S.gold||0)+' / '+F(x)+')';S.gold-=x;return ''}
 function gEarn(x,why){S.gold=(S.gold||0)+x;note('+'+x+' or : '+why,'sup')}
 function buyAdv(k){const a=ADV[k];if(!a)return 'Inconnu';const e=gSpend(a.g);if(e)return e;S.adv[k]=Math.max(S.gt,S.adv[k]||0)+GWEEK();return ''}
@@ -708,5 +709,81 @@ function dismissMil(c){c.mil=0}
 
 // ---- absence : les autres cités jouent au ralenti, l'équivalent d'environ 1 h par jour d'absence
 const AWAYF=24;
-function awayBegin(){S.awayF=AWAYF}
-function awayEnd(){delete S.awayF;const D=DIFF[S.diff];for(const p of Object.values(S.players))if(!p.hum&&!p.dead)p.next=Math.min(p.next||0,S.gt+rnd(60,500)*1000/S.speed*D.think)}
+function awayBegin(){}
+function awayEnd(){}
+
+// ---- joueurs simulés : chacun a ses habitudes (de 15 min à 3 h de jeu par jour, en 1 à 6 sessions)
+const SESH=[7,8,12,12,13,17,18,19,19,20,20,21,21,22,22,23];
+function botProfile(p){if(p.ses)return;const u=Math.random();p.hpd=+(0.25*Math.pow(12,Math.pow(u,2.5))).toFixed(2);
+ const n=Math.max(1,Math.min(6,Math.round(p.hpd*2.2))),L=p.hpd/n;let h=pick(SESH)+rnd(0,1);p.ses=[];
+ for(let i=0;i<n;i++){p.ses.push([+(h%24).toFixed(2),+L.toFixed(3)]);h+=rnd(2,5)}}
+const bornAt=()=>{if(S.born==null)S.born=Date.now()-S.gt;return S.born};
+function hourAt(t){const d=new Date(bornAt()+t);return d.getHours()+d.getMinutes()/60}
+function online(p,t=S.gt){botProfile(p);const h=hourAt(t);return p.ses.some(([a,l])=>(h-a+24)%24<l)}
+function nextOnline(p){for(let k=0;k<=24*6;k++){const t=S.gt+k*600e3;if(online(p,t))return t}return S.gt+24*3600e3}
+function seenTxt(p){if(online(p))return 'en ligne';if(p.seen==null)return 'jamais vu';const m=(S.gt-p.seen)/60e3;return 'vu il y a '+(m<60?Math.max(1,Math.round(m))+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j')}
+// querelles entre voisins : les bots se déclarent la guerre et font la paix entre eux
+function botFeud(p,P){const cs=citiesOf(p.id);if(!cs.length)return;
+ const nb=[...new Set(Object.values(S.cities).filter(c=>c.o!=p.id&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&cs.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<550)).map(c=>c.o))];
+ if(nb.length){const o=pick(nb),r=rel(p.id,o),q=S.players[o],mine=ppts(p.id),his=ppts(o),wars=nb.filter(x=>rel(p.id,x)=='war').length;
+  if(r=='war'&&o!=p.focus&&Math.random()<.05*(P.agg<1?2:1)*(his>mine*.8?1.5:.5)){setRel(p.id,o,'peace');if(rlv(p.id,o))news(p.name+' et '+q.name+' signent la paix')}
+  else if(r!='war'&&r!='ally'&&wars<2&&Math.random()<.012*P.agg*(his<mine?1.6:.5)){setRel(p.id,o,'war');if(rlv(p.id,o))news(p.name+' déclare la guerre à '+q.name)}}
+ if(p.focus&&(!S.players[p.focus]||S.players[p.focus].dead||Math.random()<.02))p.focus=null}
+// ---- conversations : écrivez à un dirigeant, il répond quand il se connecte, selon son caractère et son opinion de vous
+const TONE={conq:{hi:['Salut.','Yo.','Tiens, salut.'],yes:['Ça marche.','Ok, deal.','Va pour ça.'],no:['Non.','Même pas en rêve.','Pas question.'],smile:' 😏',bye:''},
+ batis:{hi:['Bonjour !','Salut 🙂','Hello !'],yes:['Avec plaisir !','Oui, bonne idée.','D’accord 🙂'],no:['Désolé, je préfère pas.','Hmm non, pas pour l’instant.','Je vais passer mon tour.'],smile:' 🙂',bye:' Bon jeu !'},
+ march:{hi:['Salutations.','Bonjour cher voisin.','Bien le bonjour !'],yes:['Marché conclu.','Entendu, c’est équitable.','Accepté.'],no:['Je crains que non.','Ce n’est pas dans mon intérêt.','Non, sans façon.'],smile:'',bye:' Au plaisir.'},
+ garde:{hi:['Bonjour.','Salut.','Bonsoir.'],yes:['D’accord.','Ok, je suis partant.','Ça me va.'],no:['Non, trop risqué.','Je préfère rester prudent.','Non merci.'],smile:'',bye:''}};
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function chatSend(pid,txt){const p=S.players[pid];txt=String(txt||'').trim().slice(0,500);if(!p||p.hum)return 'Destinataire introuvable';if(!txt)return 'Message vide';
+ S.chat=S.chat||{};S.chatq=S.chatq||[];(S.chat[pid]=S.chat[pid]||[]).push({f:0,t:txt,at:S.gt});
+ const q=S.chatq.find(x=>x.p==pid);if(q){q.m.push(txt);return ''}
+ const on=online(p),at=on?S.gt+rnd(30,200)*1000:nextOnline(p)+rnd(60,900)*1000;S.chatq.push({p:pid,at,m:[txt],late:!on});return ''}
+function chatTick(){if(!S.chatq||!S.chatq.length)return;S.chatq=S.chatq.filter(q=>{if(S.gt<q.at)return true;const p=S.players[q.p];if(!p||p.dead)return false;
+ const t=botReply(p,q.m,q.late);if(t){S.chat[q.p].push({f:1,t,at:S.gt});S.chatNew=S.chatNew||{};S.chatNew[q.p]=1;note('Réponse de '+p.name,'msg')}p.seen=S.gt;return false})}
+function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n '),t=norm(raw),has=re=>re.test(t),N=me().name=='Vous'?'':me().name,st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.id)||1,out=[];
+ const say=x=>out.push(x.replace(/\{n\}/g,N)),yes=()=>say(pick(T.yes)),no=()=>say(pick(T.no));
+ if(late&&Math.random()<.6)say(pick(['Dsl, j’étais pas connecté.','Désolé pour le délai.','Je viens de voir ton message.','Pardon, j’étais occupé ailleurs.']));
+ if(ms.length>4){p.sc-=3;say(pick(['Doucement avec les messages…','Tu m’as écrit un roman là.','Ça fait beaucoup de messages d’un coup.']))}
+ const other=Object.values(S.players).filter(x=>x.id!=p.id&&x.id!=S.pid&&!x.dead&&x.name.length>2&&t.includes(norm(x.name.split(' ')[0]))).sort((a,b)=>b.name.length-a.name.length)[0];
+ const greet=has(/\b(salut|bonjour|bonsoir|coucou|hello|yo|hey|slt|bjr)\b/),insult=has(/\b(nul|idiot|con|connard|noob|merde|batard|abruti|debile|bouffon|minable)\b/),
+  threat=has(/(je vais te|t'ecraser|te raser|te detruire|tu vas (le )?regretter|fais gaffe|attention a toi|t'aneantir|tu vas prendre|je viens te)/),
+  decl=has(/(je te declare la guerre|c'est la guerre|guerre entre nous)/),peace=has(/(paix|treve|cessez|on arrete|arreter la guerre|enterrer la hache)/),
+  nap=has(/(non[- ]agression|neutre|on se laisse tranquille|on ne s'attaque pas|pas d'attaque)/),ally=has(/(allian|allie|pacte|coalition)/)||has(/(ensemble|equipe)/)&&!has(/(attaqu|taper|frapper|raser)/),
+  join=has(/(rejoindre|recrut|integrer|entrer dans|une place)/),invite=has(/(rejoins|viens dans|invite|rejoindre mon|rejoindre notre)/),
+  help=has(/(aide|soutien|renfort|defend|secours|protege|a l'aide)/),atk=has(/(attaqu|taper|frapper|raser|prendre|envahi|on fonce|on y va|cibl)/),
+  trade=has(/(commerce|echange|ressource|vendre|acheter|troquer|marchand)/),res=['bois','pierre','argent'].find(r=>t.includes(r)),
+  thx=has(/\b(merci|thx|cimer)\b/),how=has(/(ca va|comment vas|tu vas bien|quoi de neuf)/),q=has(/\?/),gift=has(/(donne|file|offre|cadeau|prete|besoin)/);
+ if(greet&&!insult)say(pick(T.hi));
+ if(insult){p.sc-=15;say(pick(p.ai=='conq'?['Répète ça devant mes hoplites.','Tu parles beaucoup pour quelqu’un de ta taille.','On verra qui est le noob.']:['Pas besoin d’être insultant.','Je ne réponds pas aux insultes.','Calme-toi.']));
+  if(p.ai=='conq'&&p.sc<-30&&st!='war'){setRel(S.pid,p.id,'war');say('Tu viens de te trouver un ennemi.')}return out.join(' ')}
+ if(decl){if(st!='war'){setRel(S.pid,p.id,'war');p.sc=Math.min(p.sc,-40)}say(bp>pp*1.2?pick(['Tu vas le regretter.','Tant pis pour toi.','Viens donc.']):pick(['Si c’est ton choix…','Je me défendrai.','Dommage, j’aurais préféré l’entente.']));return out.join(' ')}
+ if(threat){p.sc-=8;if(bp>pp*1.2){say(pick(['Viens essayer.','J’ai peur, regarde je tremble.','Mes murailles t’attendent.'])+(p.ai=='conq'?T.smile:''));if(p.ai=='conq'&&st!='war'&&Math.random()<.5){setRel(S.pid,p.id,'war');say('Et puisque tu insistes : c’est la guerre.')}}
+  else if(bp<pp*.7){p.sc+=4;say(pick(['Hé, on peut s’arranger, non ?','Pas la peine d’en venir là.','Je ne cherche pas d’ennuis avec toi.']));if(st=='war'||st=='neutral'){setRel(S.pid,p.id,'peace');say('Je te propose la paix, considère-la signée de mon côté.')}}
+  else say(pick(['On verra bien.','Ça ne me fait pas peur.','Les menaces, très peu pour moi.']));return out.join(' ')}
+ if(peace||nap){if(st=='war'){if(p.sc>-60||pp>bp*1.3){setRel(S.pid,p.id,'peace');p.sc+=10;yes();say('Paix entre nous, alors.')}else{no();say(pick(['Tu m’as fait trop de mal.','Pas avant d’avoir rasé une de tes cités.','La guerre continue.']))}}
+  else if(st=='neutral'){if(p.sc>-10){setRel(S.pid,p.id,'peace');p.sc+=5;yes();say('Pacte de paix conclu.')}else{no();say('Je ne te fais pas encore confiance.')}}
+  else say(pick(['On est déjà en paix, non ?','Mais on s’entend déjà bien 🙂','Aucun souci de mon côté.']))}
+ if(join&&p.al&&S.al[p.al]){const e=joinAl(p.al);if(!e){say(pick(['Bienvenue parmi nous !','Je t’ai fait entrer, bienvenue.','C’est fait, bienvenue dans '+S.al[p.al].n+'.']))}else say(pick(['J’ai demandé aux autres, ils hésitent.','Pas pour l’instant, montre-nous ce que tu vaux.','Les autres membres ne sont pas d’accord.']))}
+ else if(invite&&me().al&&S.al[me().al]&&S.al[me().al].m[0]==S.pid&&p.al!=me().al){const r=diplo(p.id,'invite');say(r.includes('rejoint')?pick(['Ok, j’arrive !','Partant, je vous rejoins.','Va pour ton alliance.']):pick(['Je suis bien où je suis.','Pas pour le moment, merci.','Non, je reste indépendant.']))}
+ else if(ally&&!peace){if(st=='ally')say(pick(['On est déjà alliés 💪','Déjà fait, partenaire.']));else if(st=='peace'&&(p.sc>=45&&p.ai!='conq'||p.sc>=70)){setRel(S.pid,p.id,'ally');yes();say('Pacte d’assistance signé : je défendrai tes cités.')}
+  else if(st=='peace'){no();say(pick(['On se connaît pas encore assez.','Laisse-moi un peu de temps.','Prouve-le d’abord, un cadeau ou un coup de main.']))}
+  else if(st=='neutral'&&p.sc>15){setRel(S.pid,p.id,'peace');say('Commençons par un pacte de paix, on verra pour l’alliance ensuite.')}else{no();say('Je ne te connais pas assez.')}}
+ if(help&&!atk){const mc=citiesOf(S.pid),tc=mc.find(c=>S.mv.some(m=>m.k=='atk'&&m.t==c.id&&m.o!=S.pid))||cur();
+  if((st=='ally'||st=='peace'&&p.sc>=35||p.al&&p.al==me().al)&&tc){const src=citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-tc.x,c.y-tc.y)})).sort((a,b)=>a.d-b.d)[0];let u={};
+   if(src)for(const k of ['hoplite','archer','epee','frondeur','bireme'])if(src.c.u[k]>3)u[k]=Math.floor(src.c.u[k]*.35);if(src&&Object.keys(u).length){fitTransport(src.c,tc,u,Object.keys(u));const e=send('sup',src.c,tc.id,u);if(!e){p.sc-=3;say(pick(['J’envoie des renforts à '+tc.n+'.','Mes troupes partent pour '+tc.n+', tiens bon.','C’est parti, des soldats arrivent à '+tc.n+'.']))}else say('Je voudrais bien, mais je n’arrive pas à t’envoyer de troupes.')}
+   else say('Je n’ai presque plus de troupes, désolé.')}else{no();say(pick(['Débrouille-toi.','On n’est pas assez proches pour ça.','Chacun ses problèmes.']))}}
+ if(atk&&other&&other.id!=S.pid){const r2=rel(p.id,other.id);
+  if(r2=='ally')say(pick([other.name+' est mon allié, n’y compte pas.','Jamais contre '+other.name+'.']));
+  else if(st=='ally'||p.al&&p.al==me().al||p.sc>=50&&P.agg>=.8||r2=='war'){setRel(p.id,other.id,'war');p.focus=other.id;p.sc-=2;say(pick(['Ok, je m’occupe de '+other.name+'.','Avec plaisir, '+other.name+' m’agace depuis longtemps.','Je prépare mes troupes contre '+other.name+'.']))}
+  else{no();say(pick(['Je n’ai rien contre '+other.name+'.','Pourquoi je ferais ça pour toi ?','Ce n’est pas mon combat.']))}}
+ else if(other&&q&&!atk)say(rel(p.id,other.id)=='war'?pick([other.name+' ? Un ennemi, on se bat en ce moment.','On est en guerre, '+other.name+' et moi.']):rel(p.id,other.id)=='ally'?other.name+' ? Un allié fidèle.':ppts(other.id)>bp?pick([other.name+' est costaud, méfie-toi.','Plus fort que moi, '+other.name+'.']):pick([other.name+' ? Pas bien méchant.','Je le connais à peine.']));
+ if((trade||gift)&&res&&!help){if(p.sc>=50&&st!='war'){const src=citiesOf(p.id).sort((a,b)=>b.r[res]-a.r[res])[0],mc=cur(),x=src?Math.min(1500,Math.floor(src.r[res]*.25/100)*100):0;
+   if(x>=200&&mc){const g=RES.map(k=>k==res?x:0);src.r[res]-=x;S.mv.push({id:S.nid++,k:'trade',o:p.id,f:src.id,t:mc.id,u:{},r:g,st:S.gt,at:S.gt+travelSec(src,mc,{},'trade')*1000});p.sc-=6;say('Je t’envoie '+F(x)+' '+res+', c’est cadeau.'+T.bye)}else say('Je suis à sec en '+res+' moi aussi.')}
+  else say(pick(['Fais-moi une offre via « Commercer », on verra.','Propose un échange, je regarde.','Rien n’est gratuit, propose un échange.']))}
+ else if(trade&&!help)say(pick(['Fais-moi une offre via « Commercer ».','Je suis toujours ouvert au commerce.'])+(p.ai=='march'?' J’aime les bonnes affaires.':''));
+ if(thx){p.sc+=1;say(pick(['De rien !','Avec plaisir.','Pas de quoi.']))}
+ if(how)say(pick(p.sc>20?['Ça va bien, et toi ?','Tranquille, ma cité grandit 🙂','Bien, je construis.']:['Ça va.','Comme d’hab.','Occupé.']));
+ if(out.length<=(late?1:0)||out.length==1&&greet){const f=p.sc>30?['Content d’avoir de tes nouvelles.','Toujours un plaisir de discuter avec toi.','Que puis-je pour toi ?']:p.sc<-20?['Qu’est-ce que tu veux ?','Je t’écoute, fais court.','Mouais.']:['Je t’écoute.','Et donc ?','Dis-moi ce que tu veux.','Ok.'];say(pick(f))}
+ p.sc=Math.max(-100,Math.min(100,p.sc+(insult||threat?0:.5)));
+ let r=out.join(' ');if(p.hpd<.5&&Math.random()<.5)r=r.replace(/^./,c=>c.toLowerCase()).replace(/\.$/,'');return r}
