@@ -84,7 +84,7 @@ const CN1=['Ka','Mé','Ther','Pha','Ly','Kor','Ari','Del','Sy','Nax','Tel','Hel'
 const CN2=['os','ia','ène','ée','ion','ante','opolis','ysse','ade','ma','thos','ra','ké','nis'];
 let S=null;
 const R=Math.round,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
-const cname=()=>pick(CN1)+pick(CN2);
+function cname(){const used=new Set(Object.values(S.cities||{}).map(c=>c.n));for(let i=0;i<80;i++){const n=pick(CN1)+pick(CN2);if(!used.has(n))return n}let n,k=2;const b=pick(CN1)+pick(CN2);while(used.has(n=b+' '+['II','III','IV','V','VI','VII','VIII','IX','X'][Math.min(8,k-2)]+(k>10?k:'')))k++;return n}
 const F=n=>R(n).toLocaleString('fr-FR');
 const fmtR=r=>F(r[0])+' bois, '+F(r[1])+' pierre, '+F(r[2])+' argent';
 const me=()=>S.players[S.pid];
@@ -729,7 +729,7 @@ const bornAt=()=>{if(S.born==null)S.born=Date.now()-S.gt;return S.born};
 function hourAt(t){const d=new Date(bornAt()+t);return d.getHours()+d.getMinutes()/60}
 function online(p,t=S.gt){botProfile(p);const h=hourAt(t);return p.ses.some(([a,l])=>(h-a+24)%24<l)}
 function nextOnline(p){for(let k=0;k<=24*6;k++){const t=S.gt+k*600e3;if(online(p,t))return t}return S.gt+24*3600e3}
-function seenTxt(p){if(online(p))return 'en ligne';if(p.seen==null)return 'jamais vu';const m=(S.gt-p.seen)/60e3;return 'vu il y a '+(m<60?Math.max(1,Math.round(m))+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j')}
+function seenTxt(p){if(online(p))return 'en ligne';if(p.quit)return 'inactif';let ls=p.seen;if(ls==null){for(let k=1;k<=24*12;k++){const t=S.gt-k*300e3;if(online(p,t)){ls=t;break}}if(ls==null)return 'absent depuis longtemps'}const m=(S.gt-ls)/60e3;return 'vu il y a '+(m<60?Math.max(1,Math.round(m))+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' j')}
 // querelles entre voisins : les bots se déclarent la guerre et font la paix entre eux
 function botFeud(p,P){const cs=citiesOf(p.id);if(!cs.length)return;
  const nb=[...new Set(Object.values(S.cities).filter(c=>c.o!=p.id&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&cs.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<550)).map(c=>c.o))];
@@ -822,7 +822,7 @@ const hi=p=>pick(TONE[p.ai].hi).replace(/\s*\{n\}/g,'');
 function alOf(p){return p.al&&S.al[p.al]?S.al[p.al].m.map(x=>S.players[x]).filter(q=>q&&!q.hum&&q!==p):[]}
 function onBattle(m,dOwner,win){const q=S.players[dOwner],a=S.players[m.o];if(!q||!a)return;
  if(m.o==S.pid&&!q.hum){botLife(q);const was=q.st;q.mem.atk++;q.grudge=Math.max(q.grudge||0,S.gt+2*86400e3);
-  if(was=='peace'||was=='ally'){q.mem.betray++;q.sc=Math.min(q.sc,-50);setRel(S.pid,q.id,'war');for(const o of alOf(q))o.sc-=15;dm(q,pick(['Tu m’attaques alors qu’on avait un pacte ? Tout le monde va le savoir.','Belle trahison. Mon alliance s’en souviendra.','Je te faisais confiance…']),2,'betray'+q.id)}
+  if(was=='peace'||was=='ally'){q.mem.betray++;S.pBetray=(S.pBetray||0)+1;q.sc=Math.min(q.sc,-50);setRel(S.pid,q.id,'war');for(const o of alOf(q))o.sc-=15;dm(q,pick(['Tu m’attaques alors qu’on avait un pacte ? Tout le monde va le savoir.','Belle trahison. Mon alliance s’en souviendra.','Je te faisais confiance…']),2,'betray'+q.id)}
   else for(const o of alOf(q))o.sc-=3;
   for(const o of Object.values(S.players))if(!o.hum&&!o.dead&&o!==q&&rel(o.id,q.id)=='war'&&o.sc>-20)o.sc+=1.5}
  if(dOwner==S.pid&&!a.hum&&!win){botLife(a);a.mem.fail=(a.mem.fail||0)+1}}
@@ -857,7 +857,7 @@ function botAtkPlayer(p,l,t){const D=DIFF[S.diff];
 function botLifeThink(p,P){const st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.id)||1,mc=citiesOf(S.pid),cs=citiesOf(p.id);
  if(p.grudge>S.gt){p.sc=Math.min(p.sc,p.mem.lost?-40:-10);if(bp>=pp*.7&&!p.focus)p.focus=S.pid}
  if(p.sty=='diplomate')p.sc=Math.min(100,p.sc+.3);
- if(p.sty=='traitre'&&st=='ally'&&S.gt-(p.allyAt||S.gt)>86400e3&&bp>pp*.8&&Math.random()<.01){setRel(S.pid,p.id,'war');p.focus=S.pid;p.sc=-30}
+ if(p.sty=='traitre'&&st=='ally'&&S.gt-(p.allyAt||S.gt)>86400e3&&bp>pp*.8&&Math.random()<.01){setRel(S.pid,p.id,'war');p.focus=S.pid;p.sc=-30;p.betrayed=1;note(p.name+' rompt votre alliance et vous déclare la guerre !','atk')}
  if(st=='ally'&&!p.allyAt)p.allyAt=S.gt;
  // voisinage
  const nearMine=mc.filter(m=>cs.some(c=>c.isl==m.isl||Math.hypot(c.x-m.x,c.y-m.y)<350)).length;
