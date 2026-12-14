@@ -4,7 +4,7 @@ const MGMAX=3;
 const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes), des trophées pour monter d’arène et un coffre.'},
  brawl:{n:'L’Arène des Héros',img:'br_guerrier',d:'Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : 25 or et des trophées.'},
  quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros (60 énigmes, sans répétition avant d’avoir tout vu). 3 or par bonne réponse, +5 si tout est juste.'},
- char:{n:'La course de chars',img:'u_char',d:'Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : 20 or, 2e : 10, 3e : 5.'}};
+ char:{n:'La course de chars',img:'ic_char',d:'Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : 20 or, 2e : 10, 3e : 5.'}};
 const QZ=[
 ['Qui a volé le feu aux dieux pour le donner aux hommes ?','Prométhée','Épiméthée','Héphaïstos','Hermès'],
 ['Quel héros a tranché la tête de Méduse ?','Persée','Thésée','Héraclès','Jason'],

@@ -80,6 +80,9 @@ svg.ui{width:26px;height:26px;flex:none;vertical-align:middle}
 #map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none}
 #map:active{cursor:grabbing}
 #map .ml{font:700 11px "Alegreya Sans";fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#0a2a45;stroke-width:3px;pointer-events:none}
+#map .ml.hid{opacity:0;transition:opacity .15s}#map .mc:hover .ml.hid,#map .mc:focus .ml.hid{opacity:1}
+.dfilt .mini.up{background:#1d4f86;color:#fff;border-color:#1d4f86}.dfilt .mini.up .sub{color:#d6e4f5}.tbl td.acts{white-space:nowrap}.tbl td.acts .mini{padding:3px 8px;font-size:12.5px}
+.tbl details summary{cursor:pointer;list-style:none}.tbl details summary::-webkit-details-marker{display:none}.tbl details[open] summary .sub{display:none}
 #map .ml.sm{font-size:9px;fill:#f3e3c0}
 #map .mc,#map .mf,#map .mv{cursor:pointer}#map .mc:hover{filter:brightness(1.2)}
 .mapui{position:absolute;right:12px;top:12px;display:flex;gap:6px}
