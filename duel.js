@@ -20,12 +20,32 @@ const DU={
 const DBASE=['epee','hoplite','archer','frondeur','cavalier','catapulte','foudre','amphore','soin','bouclier'];
 const DCOL=['#3d7bd9','#d8432f'];
 let D=null;
+// ---- progression : trophées, paliers d'arène, niveaux de cartes, coffres
+const DTIER=[{n:'Bronze',min:0,c:'#d08a4c'},{n:'Argent',min:300,c:'#d4dde6'},{n:'Or',min:700,c:'#ffd35a'},{n:'Olympe',min:1200,c:'#9fe6ff'}];
+const DCH={bois:{n:'Coffre de bois',h:1,g:[3,6],r:[150,350],b:0},argent:{n:'Coffre d’argent',h:3,g:[6,12],r:[400,800],b:.2},or:{n:'Coffre d’or',h:8,g:[12,25],r:[900,1800],b:.5}};
+const DLVT=[0,20,100,300,1000],DCHMAX=4,dMul=lv=>1+.08*(lv-1);
+function dP(){if(!S.duel)S.duel={tr:0,best:0,w:0,l:0,ch:[],n:0};return S.duel}
+const dTier=(tr=dP().tr)=>DTIER.reduce((t,x,i)=>tr>=x.min?i:t,0);
+function dCount(k){let n=0;for(const c of citiesOf(S.pid))n+=c.u[k]||0;return n}
+function dTemple(){return Math.max(0,...citiesOf(S.pid).map(c=>c.b.temple||0))}
+// niveau d'une carte : troupes réelles de vos cités (sorts : niveau du temple) ; l'adversaire suit le palier
+function dLv(side,k){if(side)return 1+dTier();if(DU[k].spell)return Math.min(5,1+Math.floor(dTemple()/6));const n=dCount(k);return DLVT.reduce((l,t,i)=>n>=t?i+1:l,1)}
+function dNextLv(k){if(DU[k].spell){const l=dLv(0,k);return l>=5?'niveau max':'temple niv. '+(l*6)+' pour le niveau '+(l+1)}const n=dCount(k),i=DLVT.findIndex(t=>t>n);return i<0?'niveau max':F(n)+' / '+F(DLVT[i])+' '+(UN[k]?UN[k].n.toLowerCase():'')+' pour le niveau '+(i+1)}
+function dChestGive(){const P=dP();if(P.ch.length>=DCHMAX)return null;const t=dTier(),r=Math.random(),k=r<.08+t*.06?'or':r<.38+t*.08?'argent':'bois';const c={id:++P.n,k,at:0};P.ch.push(c);return c}
+function dChestStart(id){const P=dP(),c=P.ch.find(x=>x.id==id);if(!c||c.at||P.ch.some(x=>x.at&&x.at>Date.now()))return;c.at=Date.now()+DCH[c.k].h*3600e3}
+const dChestCost=c=>Math.max(1,Math.ceil(((c.at||Date.now()+DCH[c.k].h*3600e3)-Date.now())/720e3));
+function dChestOpen(id,rush){const P=dP(),i=P.ch.findIndex(x=>x.id==id);if(i<0)return null;const c=P.ch[i],T=DCH[c.k];
+ if(rush){const e=gSpend(dChestCost(c));if(e)return {err:e}}else if(!c.at||c.at>Date.now())return null;
+ P.ch.splice(i,1);const m=1+dTier()*.4,g=Math.round(rnd(T.g[0],T.g[1])*(1+dTier()*.25)),cc=cur(),r=RES.map(()=>Math.round(rnd(T.r[0],T.r[1])*m/10)*10);
+ if(cc)gain(cc,r);S.gold=(S.gold||0)+g;let b=null;if(Math.random()<T.b){b=pick(['w','s','a']);S.boost[b]=Math.max(S.gt,S.boost[b]||0)+2*3600e3}
+ saveW();return {k:c.k,g,r,b,city:cc&&cc.n}}
 function duelDeck(){const own={};for(const c of citiesOf(S.pid))for(const k in c.u)if(c.u[k]>0)own[k]=1;
  const d=DBASE.slice();if(own.cyclope)d.splice(d.indexOf('frondeur'),1,'cyclope');if(own.griffon)d.splice(d.indexOf('epee'),1,'griffon');return d}
 function duelNew(){const deck=duelDeck().sort(()=>Math.random()-.5);
  const ai=['epee','hoplite','archer','frondeur','cavalier','catapulte',pick(['cyclope','griffon']),pick(['foudre','amphore'])].sort(()=>Math.random()-.5);
  const B=(side,kind,x,y)=>({side,kind,x,y,hp:kind=='king'?2600:1500,max:kind=='king'?2600:1500,dmg:kind=='king'?68:54,rate:.85,rng:kind=='king'?285:265,cd:0,r:kind=='king'?52:38,act:kind!='king',bldg:1,lane:y<DMID?0:1,fl:0});
- D={t:DTIME,start:3.2,a:[5,5],hand:deck.slice(0,4),q:deck.slice(4),ai:{hand:ai.slice(0,4),q:ai.slice(4),cd:1.5,push:null},sel:null,drag:null,m:null,
+ const lv=[{},{}];for(const k in DU){lv[0][k]=dLv(0,k);lv[1][k]=dLv(1,k)}
+ D={lv,tier:dTier(),t:DTIME,start:3.2,a:[5,5],hand:deck.slice(0,4),q:deck.slice(4),ai:{hand:ai.slice(0,4),q:ai.slice(4),cd:1.5,push:null},sel:null,drag:null,m:null,
   u:[],pr:[],pa:[],ft:[],fx:[],shake:0,flash:0,ban:{t:'3',l:1},over:null,endT:0,cr:[0,0],x2:false,last:0,
   b:[B(0,'tow',360,DLANE[0]),B(0,'tow',360,DLANE[1]),B(0,'king',140,DMID),B(1,'tow',1240,DLANE[0]),B(1,'tow',1240,DLANE[1]),B(1,'king',1460,DMID)]}}
 const dDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -48,7 +68,7 @@ function dHit(t,dmg,fromSide){if(t.hp<=0)return;if(t.sh>0){const x=Math.min(t.sh
  else if(t.hp<=0){dPart(t.x,t.y,12,{v:70,l:.7,s:10,grow:14,c:['#d9d0c0','#b8ad9c','#efe8dc']});D.fx.push({t:'ghost',k:t.k,side:t.side,x:t.x,y:t.y,l:.5},{t:'dust',x:t.x,y:t.y,l:.5,ml:.5,s:DU[t.k].r*3.5})}}
 function dSplash(side,x,y,rad,dmg,bldMul=1){for(const z of dAlive())if(z.side!=side&&Math.hypot(z.x-x,z.y-y)<=rad+dR(z))dHit(z,z.bldg?dmg*bldMul:dmg,side)}
 // ---- sorts
-function dSpell(side,k,x,y){const s=DU[k];
+function dSpell(side,k,x,y){const s0=DU[k],lm=dMul(D.lv[side][k]),s=Object.assign({},s0,{dmg:s0.dmg&&Math.round(s0.dmg*lm),heal:s0.heal&&Math.round(s0.heal*lm),shield:s0.shield&&Math.round(s0.shield*lm)});
  if(s.heal||s.shield){for(const u of D.u)if(u.side==side&&dDist(u,{x,y})<=s.rad+DU[u.k].r){if(s.heal){u.hp=Math.min(u.max,u.hp+s.heal);dTxt(u.x,u.y-34,'+'+s.heal,'#8dff9a')}else{u.sh=s.shield;u.sht=10}}
   D.fx.push({t:k,x,y,l:1,ml:1,rad:s.rad});dPart(x,y,40,{v:s.rad*.9,l:1.1,s:5,up:70,flat:1,c:s.heal?['#fff2a8','#9dff8a','#ffe06a']:['#7ff5ee','#c8fffb','#3fd6cf']});sfx('sup');return}
  if(k=='foudre'){dSplash(side,x,y,s.rad,s.dmg,.4);D.fx.push({t:'foudre',x,y,l:.45,ml:.45,rad:s.rad});D.flash=.22;D.shake=Math.max(D.shake,12);dPart(x,y,34,{v:240,l:.5,s:4,c:['#e8f4ff','#9cc8ff','#ffffff']});sfx('atk');return}
@@ -57,7 +77,7 @@ function dLand(p){if(p.kind=='amphore'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,.4)
  dSplash(p.side,p.x1,p.y1,p.spl,p.dmg);D.fx.push({t:'dust',x:p.x1,y:p.y1,l:.55,ml:.55,s:110});dPart(p.x1,p.y1,16,{v:120,l:.6,s:6,g:200,up:60,c:['#9a8b7a','#7a6d5e','#c9b89a']});D.shake=Math.max(D.shake,5)}
 // ---- unités
 function dSpawn(side,k,x,y){const s=DU[k];if(s.spell){dSpell(side,k,x,y);return}
- for(let i=0;i<s.cnt;i++){const a=i*2*Math.PI/s.cnt+.5,o=s.cnt>1?s.r*1.35:0;D.u.push({side,k,x:x+Math.cos(a)*o,y:y+Math.sin(a)*o,hp:s.hp,max:s.hp,cd:.4,lane:y<DMID?0:1,dep:.7,ph:Math.random()*6,fl:0,lg:0,mv:0,chg:s.charge?1:0})}
+ for(let i=0;i<s.cnt;i++){const a=i*2*Math.PI/s.cnt+.5,o=s.cnt>1?s.r*1.35:0;const lm=dMul(D.lv[side][k]);D.u.push({side,k,lm,x:x+Math.cos(a)*o,y:y+Math.sin(a)*o,hp:s.hp*lm,max:s.hp*lm,cd:.4,lane:y<DMID?0:1,dep:.7,ph:Math.random()*6,fl:0,lg:0,mv:0,chg:s.charge?1:0})}
  dPart(x,y+10,14,{v:110,l:.7,s:9,grow:10,flat:1,c:['#d8c6a0','#c4b08a','#e9dcc0']});D.fx.push({t:'dust',x,y:y+14,l:.6,ml:.6,s:s.r*5});sfx('click')}
 function dTarget(u){const s=DU[u.k],en=dAlive().filter(t=>t.side!=u.side);let best=null,bd=1e9;
  for(const t of en){if(s.bld&&!t.bldg)continue;if(!t.bldg&&DU[t.k].fly&&s.rng<60&&!s.fly)continue;const d=dDist(u,t);if(!t.bldg&&d>Math.max(250,s.rng+40))continue;
@@ -72,13 +92,13 @@ function dStep(dt){const ai=D.ai;
  if(D.over){D.endT+=dt;return}
  if(D.start>0){const p=Math.ceil(D.start);D.start-=dt;const n=Math.ceil(D.start);if(n!=p)D.ban={t:n>0?String(n):'Combat !',l:n>0?1:1.2};return}
  D.t-=dt;if(D.t<60&&!D.x2){D.x2=true;D.ban={t:'Ardeur ×2 !',l:1.8,c:'#c86bff'};sfx('msg')}
- const reg=dt/DREG*(D.t<60?2:1),am={easy:.85,normal:1,hard:1.12}[S.diff]||1;D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
+ const reg=dt/DREG*(D.t<60?2:1),am=({easy:.85,normal:1,hard:1.12}[S.diff]||1)*[.9,1,1.08,1.16][D.tier];D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
  for(const u of D.u){if(u.hp<=0)continue;u.fl=Math.max(0,u.fl-dt);u.lg=Math.max(0,u.lg-dt);if(u.sht>0){u.sht-=dt;if(u.sht<=0)u.sh=0}
   if(u.dep>0){u.dep-=dt;continue}const s=DU[u.k];u.cd-=dt;const t=dTarget(u);u.mv=0;if(!t)continue;
   const d=dDist(u,t),reach=s.rng+dR(t)+s.r*.3;
   if(d<=reach){if(u.cd<=0){u.cd=s.rate;u.lgx=(t.x-u.x)/(d||1);u.lgy=(t.y-u.y)/(d||1);
-    if(s.pj)dFire(u,t,s.dmg,s.pj,s.spl);
-    else{u.lg=.16;const m=u.chg?2:1;u.chg=0;if(s.spl)dSplash(u.side,t.x,t.y,s.spl,s.dmg*m);else dHit(t,s.dmg*m,u.side);dPart(t.x-u.lgx*dR(t)*.6,t.y-u.lgy*dR(t)*.6-10,6,{v:120,l:.3,s:3,c:['#fff6c8','#ffd35a','#ffffff']});if(m>1)dTxt(u.x,u.y-40,'Charge !','#ffd35a')}}}
+    if(s.pj)dFire(u,t,s.dmg*u.lm,s.pj,s.spl);
+    else{u.lg=.16;const m=(u.chg?2:1)*u.lm;u.chg=0;if(s.spl)dSplash(u.side,t.x,t.y,s.spl,s.dmg*m);else dHit(t,s.dmg*m,u.side);dPart(t.x-u.lgx*dR(t)*.6,t.y-u.lgy*dR(t)*.6-10,6,{v:120,l:.3,s:3,c:['#fff6c8','#ffd35a','#ffffff']});if(m>1)dTxt(u.x,u.y-40,'Charge !','#ffd35a')}}}
   else{let tx=t.x,ty=t.y;const cross=!s.fly&&((u.x<DRIV[0]&&tx>DRIV[0])||(u.x>DRIV[1]&&tx<DRIV[1]));
    if(cross){const ly=DLANE[Math.abs(u.y-DLANE[0])<Math.abs(u.y-DLANE[1])?0:1];tx=800+(u.side?-60:60);ty=ly;if(Math.abs(u.x-800)>70)tx=800+(u.side?60:-60)}
    const dx=tx-u.x,dy=ty-u.y,l=Math.hypot(dx,dy)||1;u.x+=dx/l*s.spd*dt;u.y+=dy/l*s.spd*dt;u.mv=1;if(!cross)u.lane=u.y<DMID?0:1;
@@ -98,7 +118,7 @@ function dStep(dt){const ai=D.ai;
 function dPlay(side,i,x,y){const hand=side?D.ai.hand:D.hand,q=side?D.ai.q:D.q,k=hand[i];if(!k||D.a[side]<DU[k].cost||!dOk(side,k,x,y))return false;
  D.a[side]-=DU[k].cost;dSpawn(side,k,x,y);q.push(k);hand[i]=q.shift();return true}
 // ---- adversaire : défend ce qui traverse, punit les groupes, pousse quand il a de l'ardeur
-function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8);
+function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8)*[1.35,1,.85,.7][D.tier];
  const aff=A2.hand.map((k,i)=>({k,i,s:DU[k]})).filter(o=>o.s.cost<=D.a[1]),mine=D.u.filter(u=>u.side==0);if(!aff.length)return;
  // sorts de dégâts sur un groupe rentable
  for(const o of aff.filter(o=>o.s.dmg&&o.s.spell)){let best=null,bv=0;for(const u of mine){const g=mine.filter(v=>dDist(u,v)<o.s.rad*.9),val=g.reduce((n,v)=>n+DU[v.k].cost/DU[v.k].cnt,0);if(val>bv){bv=val;best=g}}
@@ -114,7 +134,9 @@ function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8);
  if(D.a[1]>=(D.t<60?7:9)){const lane=D.b.filter(b=>b.side==0&&b.kind=='tow').sort((a,b)=>(a.hp<=0)-(b.hp<=0)||a.hp-b.hp)[0].lane;
   const tank=un.filter(o=>o.s.hp>=900||o.s.bld).sort((a,b)=>b.s.hp-a.s.hp)[0]||un.sort((a,b)=>b.s.cost-a.s.cost)[0];const y=DLANE[lane]+rnd(-25,25);
   if(dPlay(1,tank.i,tank.s.spd>=100?DRIV[1]+40:1400,y))A2.push={u:D.u[D.u.length-1]}}}
-function duelEnd(){const cr=D.cr[0],g=D.over=='win'?25+(cr>=3?10:0):D.over=='draw'?8:cr?5:0;D.gain=mgPay('duel',g,'Duel des Hérauts');sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
+function duelEnd(){const cr=D.cr[0],g=D.over=='win'?25+(cr>=3?10:0):D.over=='draw'?8:cr?5:0;D.gain=mgPay('duel',g,'Duel des Hérauts');
+ const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;
+ if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
 // ---- affichage
 function duelOpen(){closeM();duelNew();let el=$('#duel');if(!el){el=document.createElement('div');el.id='duel';document.body.appendChild(el)}
  el.innerHTML=`<div class="dhead"><h2>Le Duel des Hérauts</h2><span class="sub">Glissez une carte sur l’arène, ou cliquez la carte puis l’endroit voulu · touches 1 à 4 · Échap pour annuler</span><button class="mini" data-duel="quit">Quitter</button></div><canvas id="dcv" width="${DW}" height="${DH}"></canvas><div class="dbar" id="dbar"></div>`;
@@ -130,7 +152,7 @@ function dZone(x){const s=D.sel!=null?D.hand[D.sel]:null;if(!s||DU[s].spell)retu
 function dSprite(x,k,side,cx,cy,w,alpha,flash){const im=dI(A('du_'+k));if(!im)return false;x.save();x.globalAlpha=alpha;if(flash)x.filter='brightness(2.3)';if(side){x.translate(cx,0);x.scale(-1,1);x.translate(-cx,0)}x.drawImage(im,cx-w/2,cy-w*.85,w,w);x.restore();return true}
 function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d'),T=performance.now()/1000;x.save();
  if(D.shake>0)x.translate(rnd(-D.shake,D.shake)*.6,rnd(-D.shake,D.shake)*.6);
- const bg=dI(A('duel_arena'));if(bg)x.drawImage(bg,0,0,DW,DH);else{x.fillStyle='#8fae5a';x.fillRect(0,0,DW,DH);x.fillStyle='#3aa6b9';x.fillRect(DRIV[0],0,DRIV[1]-DRIV[0],DH)}
+ const bg=dI(A('duel_arena_'+D.tier)||A('duel_arena'));if(bg)x.drawImage(bg,0,0,DW,DH);else{x.fillStyle='#8fae5a';x.fillRect(0,0,DW,DH);x.fillStyle='#3aa6b9';x.fillRect(DRIV[0],0,DRIV[1]-DRIV[0],DH)}
  dZone(x);
  // bâtiments et unités triés par profondeur
  const ents=D.b.map(b=>({b,y:b.y})).concat(D.u.map(u=>({u,y:u.y+(DU[u.k].fly?1000:0)}))).sort((a,b)=>a.y-b.y);
@@ -179,7 +201,14 @@ function dGhost(x){const k=D.sel!=null?D.hand[D.sel]:null;if(!k||!D.m||D.over)re
   if(!ok){x.strokeStyle='#ff5a4a';x.lineWidth=4;x.beginPath();x.moveTo(D.m.x-16,D.m.y-16);x.lineTo(D.m.x+16,D.m.y+16);x.moveTo(D.m.x+16,D.m.y-16);x.lineTo(D.m.x-16,D.m.y+16);x.stroke()}}
  if(!afford){x.font='bold 18px sans-serif';x.textAlign='center';x.fillStyle='#e3a6ff';x.fillText('Ardeur : '+Math.floor(D.a[0])+' / '+s.cost,D.m.x,D.m.y-s.r*3.6)}x.restore()}
 function duelBar(){const el=$('#dbar');if(!el||!D)return;
- if(D.over&&D.endT>=1.2||D.over&&!$('#dcv')){el.innerHTML=`<div class="dover ${D.over}"><h3>${D.over=='win'?'Victoire !':D.over=='draw'?'Égalité':'Défaite'}</h3><p>Couronnes ${D.cr[0]} – ${D.cr[1]}. ${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'Plus de gain aujourd’hui.':''}</p><button class="up" data-duel="again">Rejouer</button><button class="mini" data-duel="quit">Retour à la cité</button></div>`;return}
+ if(D.over&&D.endT>=1.2||D.over&&!$('#dcv')){const P=dP(),T=DTIER[dTier()],ch=D.chest&&D.chest!='full'?DCH[D.chest.k]:null;
+  el.innerHTML=`<div class="dover ${D.over}"><div class="drib" style="${A('ui_ruban')?`background-image:url(${A('ui_ruban')})`:''}"><h3>${D.over=='win'?'Victoire !':D.over=='draw'?'Égalité':'Défaite'}</h3></div>
+  <div class="dlaur" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${D.cr[0]} – ${D.cr[1]}</b><span>couronnes</span></div>
+  <div class="dres"><p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
+  ${D.up!=null?`<p class="dup">Nouvelle arène : ${DTIER[D.up].n} ! Adversaires plus coriaces, meilleurs coffres.</p>`:''}
+  ${ch?`<p>${IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
+  <p>${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'<span class="sub">Plus d’or de partie aujourd’hui (les coffres restent).</span>':''}</p></div>
+  <div class="acts"><button class="up dbtn g" data-duel="again">Rejouer</button><button class="mini dbtn b" data-duel="quit">Vestiaire</button></div></div>`;return}
  const img=k=>A('du_'+k)||A('u_'+k)||A('t_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}" title="${esc(s.n+' — '+s.d+(s.hp?' PV '+s.hp+(s.cnt>1?' ×'+s.cnt:'')+', dégâts '+s.dmg+', portée '+(s.rng>60?'longue':'contact'):s.dmg?' Dégâts '+s.dmg:''))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><span>${s.n}</span></button>`};
  el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
  ${A('dx_ardeur')?`<img class="dflask" src="${A('dx_ardeur')}" alt="Ardeur">`:''}<div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA-1},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b id="danum">${Math.floor(D.a[0])}</b></div></div>`}
@@ -190,7 +219,7 @@ function dDrop(p){if(!D||D.over||D.sel==null||D.start>0)return;const k=D.hand[D.
  if(dPlay(0,D.sel,p.x,p.y)){D.sel=null;duelBar()}}
 if(typeof document!='undefined'){
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
-  if(x=q('data-duel')){const k=x.dataset.duel;if(k=='quit'){D=null;const el=$('#duel');if(el)el.remove();refresh();return}if(k=='again'){duelNew();duelBar();dRun()}}});
+  if(x=q('data-duel')){const k=x.dataset.duel;if(k=='go')return duelOpen();if(k=='quit'){D=null;const el=$('#duel');if(el)el.remove();refresh();mg.k='duel';openM('jeux');return}if(k=='again'){duelNew();duelBar();dRun()}}});
  document.addEventListener('pointerdown',e=>{if(!D||!$('#duel'))return;const c=e.target.closest('[data-dcard]');if(!c||D.over)return;e.preventDefault();const i=+c.dataset.dcard;
   D.drag={i,was:D.sel===i,moved:false,x:e.clientX,y:e.clientY};D.sel=i;duelBar()});
  document.addEventListener('pointermove',e=>{if(!D||!$('#duel'))return;const p=dArena(e);D.m=p&&p.in?p:null;if(D.drag&&Math.hypot(e.clientX-D.drag.x,e.clientY-D.drag.y)>8)D.drag.moved=true});
@@ -198,3 +227,20 @@ if(typeof document!='undefined'){
   if(p&&p.in&&e.target.id=='dcv'){dDrop(p);return}
   if(dr&&!dr.moved&&dr.was){D.sel=null;duelBar()}});
  document.addEventListener('keydown',e=>{if(!D||D.over||!$('#duel'))return;const n=+e.key;if(n>=1&&n<=4){D.sel=D.sel===n-1?null:n-1;duelBar()}if(e.key=='Escape'){D.sel=null;duelBar()}})}
+
+// ---- vestiaire : palier, trophées, niveaux des cartes, coffres
+function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.min(100,(P.tr-T.min)/(N.min-T.min)*100):100,now=Date.now(),busy=P.ch.some(c=>c.at&&c.at>now);
+ const cards=duelDeck().concat(['cyclope','griffon'].filter(k=>!duelDeck().includes(k))),img=k=>A('du_'+k)||A('u_'+k);
+ const chest=c=>{const C=DCH[c.k],rdy=c.at&&c.at<=now;return `<div class="dch ${c.k} ${rdy?'rdy':''}">${IMG('ic_tresor','spimg')}<b>${C.n}</b>${rdy?`<button class="up" data-dch="open" data-id="${c.id}">Ouvrir</button>`:c.at?`<span class="t" data-at="${S.gt+(c.at-now)}"></span><button class="mini gold" data-dch="rush" data-id="${c.id}">Ouvrir : ${dChestCost(c)} or</button>`:`<span class="sub">${C.h} h</span>${busy?'':`<button class="mini" data-dch="start" data-id="${c.id}">Déverrouiller</button>`}<button class="mini gold" data-dch="rush" data-id="${c.id}">${dChestCost(c)} or</button>`}</div>`};
+ return ['Le Duel des Hérauts',`<div class="dlob">
+ <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
+ <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites</p><div class="dtbar"><i style="width:${pct}%"></i></div>
+ <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées.`:'Vous êtes au sommet de l’Olympe.'} Adversaire de l’arène : cartes niveau ${1+t}. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
+ <button class="up dbtn g" data-duel="go">Combattre !</button></div>
+ <h3>Coffres (${P.ch.length} / ${DCHMAX})</h3><div class="dchs">${P.ch.map(chest).join('')||'<p class="sub">Chaque victoire rapporte un coffre : or, ressources pour la cité active et parfois une bénédiction (+25 % de production pendant 2 h).</p>'}</div>
+ <h3>Vos cartes</h3><p class="sub">Une carte gagne +8 % de PV et de dégâts par niveau. Son niveau dépend des troupes réelles de vos cités (les sorts, du niveau de votre temple).</p>
+ <div class="dlv">${cards.map(k=>{const l=dLv(0,k),own=duelDeck().includes(k);return `<div class="dlc ${own?'':'lock'}" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b><span>${DU[k].n}</span><small>${own?dNextLv(k):'Possédez-en une dans une cité'}</small></div>`}).join('')}</div></div>`]}
+if(typeof document!='undefined')document.addEventListener('click',e=>{const x=e.target.closest('[data-dch]');if(!x)return;const id=+x.dataset.id,k=x.dataset.dch;
+ if(k=='start'){dChestStart(id);saveW();return renderM()}
+ const r=dChestOpen(id,k=='rush');if(!r)return;if(r.err){note(r.err,'bad');return}sfx('bld');
+ note(DCH[r.k].n+' : +'+r.g+' or, +'+r.r.map((v,i)=>F(v)+' '+RN[RES[i]]).join(', ')+(r.city?' à '+r.city:'')+(r.b?' · Bénédiction : +25 % de '+RN[r.b]+' pendant 2 h !':''),'sup');refresh();renderM()});
