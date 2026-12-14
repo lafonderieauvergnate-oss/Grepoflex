@@ -443,7 +443,7 @@ function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.
  if(!online(p)&&!(p.alert>S.gt)){p.next=S.gt+4*60e3;return}
  for(const c of cs){botBuild(c,p);botTrain(c,p);botFest(c,p)}
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
- botWar(p,D,P);botDiplo(p,D,P);botLifeThink(p,P);
+ botWar(p,D,P);botDiplo(p,D,P);botLifeThink(p,P);alFound(p);
  p.seen=S.gt;p.next=S.gt+rnd(70,160)*1000*D.think}
 function botFest(c,p){if(c.b.academie<10||(c.fe||0)>S.gt)return;const f=FESTS.fete.c,k=cap(c);
  if(!RES.every((r,i)=>c.r[r]>=f[i]))return;if(!(RES.some(r=>c.r[r]>k*.85)||Math.random()<.15*skill(p)))return;
@@ -492,12 +492,12 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
   const sc=sum/(e.ld+1)*(breakIt?3:owner==S.pid?1.3:1)*(owner===p.focus?2.5:1)*(t.id===p.recap?3:1)*(p.sty=='pilleur'&&S.players[owner]&&(S.players[owner].quit||ppts(owner)<ppts(p.id)*.5)?1.6:1)/(1+set.length*.3);if(sc>bs){bs=sc;best={t,set,nd:e.nd,owner}}}
- if(!best)return;const t=best.t;
+ if(!best){if(p.focus&&p.focusT>S.gt&&p.al)alStrike(p,D,sk);return}const t=best.t;
  if(D.smart&&best.owner==S.pid){const z=best.set.find(s=>s.c.god=='zeus');if(z&&p.fav>=60&&Math.random()<D.smart){lose(t.u,.1,x=>x.l);p.fav-=60}}
  const legs=best.set.map(s=>{const u=botForce(s.c,t,best.nd,p);return u?{c:s.c,u,sec:travelSec(s.c,t,u,'atk')}:null}).filter(x=>x);if(!legs.length)return;
  if(legs.length==1){const l=legs[0];if(l.c.god=='zeus'&&p.fav>=35){l.c.vent=1;p.fav-=35}if(!best.set[0].c.u.colon||Math.random()>.5||(t.o==S.pid&&S.diff!='hard'&&citiesOf(S.pid).length<2)){}else if(P.agg>1)l.u.colon=1;
   const hx=heroAt(l.c)&&['archelaos','alkandros','theron','nausicrate'].includes(l.c.hero.k)?{hero:l.c.hero.k}:undefined;
-  if(best.owner==S.pid&&botAtkPlayer(p,l,t))return;if(!send('atk',l.c,t.id,l.u,hx)&&best.owner==S.pid)p.lpa=S.gt;return}
+  if(best.owner==S.pid&&botAtkPlayer(p,l,t))return;if(!send('atk',l.c,t.id,l.u,hx)){if(best.owner==S.pid)p.lpa=S.gt;if(best.owner===p.focus||rel(p.id,best.owner)=='war')alJoin(p,t,S.gt+l.sec*1000)}return}
  const arr=S.gt+Math.max(...legs.map(l=>l.sec))*1000+30000;
  for(const l of legs)schedule({at:arr-l.sec*1000,o:p.id,k:'atk',f:l.c.id,t:t.id,u:null,nav:best.nd});
  if(best.owner==S.pid)p.lpa=S.gt}
@@ -505,6 +505,29 @@ function sgAlert(c){const o=S.players[c.o];if(!o)return;if(!o.hum){const a=S.pla
   const st=rel(S.pid,o.id);if(st=='ally'||st=='peace'&&o.sc>50)dm(o,pick(['Help : '+(a?a.name:'on')+' assiège '+c.n+' ! Si tu peux attaquer ses troupes avant '+clock(c.siege.end)+', tu me sauves la cité.','Ils ont débarqué un colonisateur à '+c.n+'. Le siège tombe à '+clock(c.siege.end)+', une attaque sur la ville peut le briser. Tu peux ?']),3,'siege'+c.id)}
 const L=Object.values(S.players).filter(p=>!p.hum&&!p.dead&&!p.quit&&(p===o||rel(p.id,c.o)=='ally'||(o.al&&p.al===o.al)));
  for(const p of L)if(Math.random()<(p===o?.3:.12)+.55*skill(p)){p.alert=c.siege.end;p.next=Math.min(p.next,S.gt+rnd(5,40)*60e3)}}
+function alFound(p){if(p.al||p.quit||p.hum||Math.random()>.012)return;if(skill(p)<.5&&citiesOf(p.id).length<2)return;if(Object.keys(S.al).length>=Math.max(4,Math.round((S.cfg.bots||30)/9)))return;
+ const mc=citiesOf(p.id),cand=Object.values(S.players).filter(q=>q!==p&&!q.hum&&!q.dead&&!q.al&&!q.quit&&citiesOf(q.id).some(c=>mc.some(d=>Math.hypot(c.x-d.x,c.y-d.y)<600)));if(cand.length<2)return;
+ const used=new Set(Object.values(S.al).map(a=>a.n));let n='';for(let i=0;i<30&&(!n||used.has(n));i++)n=alName(6+Math.floor(Math.random()*ALP.length*EPI.length));const id='a'+(S.nid++);S.al[id]={id,n,m:[p.id],lead:p.id};p.al=id;
+ for(const q of cand.sort(()=>Math.random()-.5).slice(0,Math.floor(rnd(2,5)))){S.al[id].m.push(q.id);q.al=id}if(rlv(p.id))news(p.name+' fonde '+n+' ('+S.al[id].m.length+' membres)')}
+function alStrike(p,D,sk){if(S.gt-(S.al[p.al].strk||-1e15)<6*H*1000/S.speed||Math.random()>.3+.5*sk)return;const fo=p.focus,ms=[p,...alOf(p)].filter(o=>!o.quit&&!o.dead&&rel(o.id,fo)!='ally'&&rel(o.id,fo)!='peace');
+ if(fo==S.pid){const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length+S.sched.filter(x=>S.cities[x.t]&&S.cities[x.t].o==S.pid).length;if(pin>=D.pmax+2)return}
+ let best=null;for(const t of citiesOf(fo)){const e=estimate(p,t,D);const legs=[];let la=0,gal=0;
+  for(const o of ms){if(o!==p&&!(online(o)||Math.random()<.5*skill(o)))continue;for(const c of citiesOf(o.id)){if(Math.hypot(c.x-t.x,c.y-t.y)>=550||S.sched.some(x=>x.f==c.id))continue;const a=uSum(Object.fromEntries(OFF.map(k=>[k,c.u[k]||0])),x=>x.a);if(a<200)continue;legs.push({o,c,sec:travelSec(c,t,c.u,'atk')});la+=a;gal+=(c.u.galere||0)}}
+  if(legs.length<2||la<e.ld*(1.05+.35*sk)+300||(e.nd>0&&gal*200<e.nd))continue;const sc=la/(e.ld+1);if(!best||sc>best.sc)best={t,legs,sc,nd:e.nd}}
+ if(!best)return;S.al[p.al].strk=S.gt;const arr=S.gt+Math.max(...best.legs.map(l=>l.sec))*1000+60000;
+ for(const l of best.legs)schedule({at:arr-l.sec*1000,o:l.o.id,k:'atk',f:l.c.id,t:best.t.id,u:null,nav:best.nd});S.joint=(S.joint||0)+best.legs.length;S.strikes=(S.strikes||0)+1;
+ if(fo==S.pid)for(const l of best.legs)l.o.lpa=S.gt;alPost(p,'Frappe groupée sur '+best.t.n+' : '+best.legs.length+' armées, arrivée vers '+clock(arr)+'.')}
+function alJoin(p,t,arr){if(!p.al||skill(p)<.3)return;let n=0;const mx=t.o==S.pid&&S.diff!='hard'?1:2;
+ for(const o of alOf(p).sort(()=>Math.random()-.5)){if(n>=mx)break;if(o.quit||!(online(o)||Math.random()<.35*skill(o)))continue;const r=rel(o.id,t.o);if(r=='ally'||r=='peace')continue;
+  const src=citiesOf(o.id).filter(c=>Math.hypot(c.x-t.x,c.y-t.y)<550&&!S.sched.some(x=>x.f==c.id)&&uSum(Object.fromEntries(OFF.map(k=>[k,c.u[k]||0])),x=>x.a)>=300)[0];if(!src)continue;
+  const sec=travelSec(src,t,src.u,'atk'),at=arr+rnd(5,90)*1000-sec*1000;if(at<S.gt)continue;schedule({at,o:o.id,k:'atk',f:src.id,t:t.id,u:null,nav:0});n++;S.joint=(S.joint||0)+1;
+  if(t.o==S.pid)o.lpa=S.gt}if(n)alPost(p,pick(['On frappe '+t.n+' ensemble, je lance.','Attaque groupée sur '+t.n+', soyez à l’heure.']))}
+function coalTick(){if(S.gt<(S.coT||0))return;S.coT=S.gt+86400e3/Math.sqrt(S.speed);const pp=ppts(S.pid),bots=Object.values(S.players).filter(p=>!p.hum&&!p.dead).map(p=>ppts(p.id)).sort((a,b)=>b-a);
+ const th={easy:2.5,normal:1.7,hard:1.3}[S.diff]||1.7;if(!bots.length||pp<bots[0]*th||citiesOf(S.pid).length<3)return;const mc=citiesOf(S.pid),my=me().al;let k=0;
+ for(const a of Object.values(S.al)){if(a.id===my||a.m.includes(S.pid))continue;const ms=a.m.map(x=>S.players[x]).filter(q=>q&&!q.quit&&!q.dead);if(!ms.some(q=>citiesOf(q.id).some(c=>mc.some(d=>Math.hypot(c.x-d.x,c.y-d.y)<700))))continue;
+  if(Math.random()>.6)continue;k++;for(const q of ms){const r=rel(q.id,S.pid);if(r=='ally'||r=='peace'&&q.sc>20)continue;q.focus=S.pid;q.focusT=S.gt+rnd(2,4)*86400e3/Math.sqrt(S.speed);if(q.sc>-20)q.sc-=10}
+  alPost(ms[0],'Il faut stopper '+me().name+' avant qu’il ne soit trop tard.');if(!S.coal||S.gt-S.coal>3*86400e3){S.coal=S.gt;news(a.n+' appelle à faire front contre '+me().name)}}
+ if(k&&!S.coalN){S.coalN=1;note('Votre puissance inquiète : des alliances voisines se liguent contre vous.','atk')}}
 function botRespawn(p){if(p.quit||p.rsp||!(Math.random()<.35+.5*skill(p)))return false;p.rsp=1;
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(!s.city&&!i.slots.some(x=>x.city&&S.cities[x.city]&&S.cities[x.city].o==p.foe))free.push([ii,si])}));if(!free.length)return false;
  const [ii,si]=pick(free),c=addCity(p.id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;c.b.carriere=1;c.b.mine=1;p.next=S.gt+rnd(1,3)*3600e3;
@@ -648,7 +671,7 @@ function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;
  if(S.iq&&S.iq.length)S.iq=S.iq.filter(q=>{if(q.end>now)return true;note('Quête expirée : '+IQ[q.k].n+' (île '+(q.i+1)+')','bld');return false});
  if(now>=(S.mkT||0)){S.mkT=now+1800*1000/S.speed;mkTick()}
  if(now>=(S.iqT||0)){S.iqT=now+2*H*1000/S.speed;if(S.gt>0&&Math.random()<.6)iqSpawn()}
- for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p);chatTick();dmTick();newcomerTick();
+ for(const p of Object.values(S.players))if(!p.hum&&!p.dead&&now>=p.next)botThink(p);chatTick();dmTick();newcomerTick();coalTick();
  if(S.cfg&&S.cfg.goal!='none'&&!S.over&&now-(S.lgc||0)>=4000){S.lgc=now;checkGoal()}}
 function camps(){const m={};for(const c of Object.values(S.cities)){const p=S.players[c.o],k=p.al&&S.al[p.al]?p.al:p.id;const x=m[k]||(m[k]={k,n:p.al&&S.al[p.al]?S.al[p.al].n:p.name,c:0,p:0,me:k==S.pid||k==me().al});x.c++;x.p+=pts(c)}
  return Object.values(m).sort((a,b)=>S.cfg.goal=='dom'?b.c-a.c||b.p-a.p:b.p-a.p)}
@@ -869,9 +892,12 @@ function onHelp(q){if(!q||q.hum)return;botLife(q);q.mem.help++;q.sc=Math.min(100
  if(q.sc>20)dm(q,pick(['Merci pour les renforts, je m’en souviendrai.','Tes troupes sont bien arrivées, merci !','Merci, ça m’a sauvé la mise.']),0,'thx'+q.id)}
 // vie d'alliance : un fil de discussion pour votre alliance, chefs qui recrutent et excluent, fusions et effondrements
 function alPost(p,t){if(!p||!p.al||p.al!=me().al)return;S.alb=S.alb||[];if(S.gt-(p.lpost??-1e15)<3600e3)return;p.lpost=S.gt;S.alb.unshift({from:p.id,t,at:S.gt});S.alb.length=Math.min(S.alb.length,30);S.albNew=1}
-function alLife(p,P){const a=p.al&&S.al[p.al];if(!a)return;const lead=a.m[0]==p.id;
+function alLife(p,P){const a=p.al&&S.al[p.al];if(!a)return;const ld=a.m.map(x=>S.players[x]).find(q=>q&&!q.quit&&!q.dead&&(q.hum||S.gt-(q.seen??S.gt)<3*86400e3)),lead=ld===p;
+ if(lead&&a.lead&&a.lead!==p.id&&!a.m.includes(S.pid)){alPost(p,'Je prends la tête de '+a.n+'. On continue.');if(rlv(p.id))news(p.name+' prend la tête de '+a.n)}if(lead)a.lead=p.id;
+ if(!lead&&a.m.length<=3&&Math.random()<.004){const o=Object.values(S.al).find(b=>b.id!=a.id&&b.m.length>=6&&b.m.length<10&&!b.m.includes(S.pid)&&S.alr[bbKey(a.id,b.id)]!='war'&&b.m.some(x=>citiesOf(x).some(c=>citiesOf(p.id).some(d=>Math.hypot(c.x-d.x,c.y-d.y)<600))));
+  if(o){leaveAl(p.id);o.m.push(p.id);p.al=o.id;if(rlv(p.id))news(p.name+' quitte '+a.n+' pour '+o.n);return}}
  if(lead&&Math.random()<.05){const idle=a.m.map(x=>S.players[x]).find(q=>q&&!q.hum&&q.id!=p.id&&(q.quit||S.gt-(q.seen??S.gt)>4*86400e3));if(idle){leaveAl(idle.id);alPost(p,idle.name+' ne se connecte plus, je le retire de l’alliance.');if(rlv(p.id))news(idle.name+' est exclu de '+a.n)}}
- if(lead&&a.m.length<10&&Math.random()<.04){const cand=Object.values(S.players).filter(q=>!q.hum&&!q.dead&&!q.al&&!q.quit&&citiesOf(q.id).length&&citiesOf(p.id).some(c=>citiesOf(q.id).some(d=>Math.hypot(c.x-d.x,c.y-d.y)<600)));if(cand.length){const q=pick(cand);a.m.push(q.id);q.al=a.id;alPost(p,'Bienvenue à '+q.name+' parmi nous !');if(rlv(p.id))news(q.name+' rejoint '+a.n)}}
+ if(lead&&a.m.length<10&&Math.random()<.04){const cand=Object.values(S.players).filter(q=>!q.hum&&!q.dead&&!q.al&&!q.quit&&S.gt-(q.seen??S.gt)<2*86400e3&&citiesOf(q.id).length&&citiesOf(p.id).some(c=>citiesOf(q.id).some(d=>Math.hypot(c.x-d.x,c.y-d.y)<600)));if(cand.length){const q=pick(cand);a.m.push(q.id);q.al=a.id;alPost(p,'Bienvenue à '+q.name+' parmi nous !');if(rlv(p.id))news(q.name+' rejoint '+a.n)}}
  if(lead&&p.focus&&S.players[p.focus]&&Math.random()<.15)alPost(p,pick(['On concentre nos attaques sur '+S.players[p.focus].name+'.','Objectif commun : '+S.players[p.focus].name+'. Tout le monde frappe.','Je veux voir les cités de '+S.players[p.focus].name+' tomber cette semaine.']));
  if(lead&&a.m.length<=2&&!a.m.includes(S.pid)&&Math.random()<.01){if(rlv(p.id))news(a.n+' est dissoute');for(const x of a.m.slice())leaveAl(x);return}
  if(lead&&a.m.length<5&&!a.m.includes(S.pid)&&Math.random()<.006){const o=Object.values(S.al).find(b=>b.id!=a.id&&b.m.length<6&&!b.m.includes(S.pid)&&S.alr[bbKey(a.id,b.id)]!='war');if(o){const mv=a.m.slice();for(const x of mv){leaveAl(x);o.m.push(x);S.players[x].al=o.id}if(rlv(p.id))news(a.n+' fusionne avec '+o.n)}}}
