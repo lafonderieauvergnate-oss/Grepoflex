@@ -61,9 +61,9 @@ function wallArt(l){if(!l||A('ville'))return '';const V=A('ville'),cx=V?640:610,
  return `<ellipse cx="${cx}" cy="${cy+4}" rx="${rx}" ry="${ry}" fill="none" stroke="#1d3b1550" stroke-width="${sw+6}"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${MAR2}" stroke-width="${sw}"/><ellipse cx="${cx}" cy="${cy-sw/2}" rx="${rx}" ry="${ry}" fill="none" stroke="${MAR}" stroke-width="2"/>${t}`}
 const HOUSES=(()=>{const r=rng(7),o=[];let k=0;while(o.length<46&&k++<3000){const a=r()*Math.PI*2,d=Math.sqrt(r()),x=610+Math.cos(a)*238*d,y=390+Math.sin(a)*140*d;
  if(Object.entries(SPOT).some(([b,[sx,sy,rr]])=>b!='muraille'&&Math.hypot(sx-x,(sy-y)*1.4)<rr+18)||o.some(([ox,oy])=>Math.hypot(ox-x,(oy-y)*1.5)<34))continue;o.push([x,y,r()])}return o.sort((a,b)=>a[1]-b[1])})();
-function scene(c){const items=[];
- for(const id in SPOT){if(id=='muraille')continue;const l=c.b[id],[x,y,rr]=SPOT[id];
-  const inner=l?bArt(id,c):`<ellipse cx="${x}" cy="${y}" rx="${rr*.7}" ry="${rr*.28}" fill="#ffffff22" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/><text class="ghost" x="${x}" y="${y+5}" text-anchor="middle">${BLD[id].n}</text>`;
+function scene(c){const items=[],ptop=id=>{const y=SPOT[id][1];return id=='temple'?y-150:id=='senat'?y-170:id=='mine'?y-125:id=='carriere'?y-110:id=='bois'?y-110:id=='port'?y-48:y-90},pl=Object.keys(SPOT).filter(k=>k!='muraille'&&c.b[k]).map(k=>[SPOT[k][0],ptop(k)]);
+ for(const id in SPOT){if(id=='muraille')continue;const l=c.b[id],[x,y0,rr]=SPOT[id],y=y0,gy=y+5+(pl.some(([px,py])=>Math.abs(px-x)<70&&Math.abs(py-(y+5))<24)?30:0);
+  const inner=l?bArt(id,c):`<ellipse cx="${x}" cy="${y}" rx="${rr*.7}" ry="${rr*.28}" fill="#ffffff22" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/><text class="ghost" x="${x}" y="${gy}" text-anchor="middle">${BLD[id].n}</text>`;
   const top=id=='temple'?y-150:id=='senat'?y-170:id=='mine'?y-125:id=='carriere'?y-110:id=='bois'?y-110:id=='port'?y-48:y-90;
   items.push([y,`<g class="bd${l?'':' empty'}" data-b="${id}" tabindex="0" role="button" aria-label="${BLD[id].n} niveau ${l}"><title>${BLD[id].n} — niveau ${l}</title>${inner}${l?plaque(x,top,l):''}</g>`])}
  const nh=Math.min(HOUSES.length,4+Math.floor(Object.values(c.b).reduce((a,b)=>a+b,0)/3));
