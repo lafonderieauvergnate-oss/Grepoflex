@@ -91,7 +91,7 @@ const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
 const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
 const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(k=='w'?1.2:1)};
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
 const cap=c=>R(2500*1.16**(c.b.entrepot-1));
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
@@ -125,7 +125,7 @@ const notes=[];const note=(t,kind)=>notes.push({t,kind});
 const qf=k=>{S.qf[k]=(S.qf[k]||0)+1};
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
- S={v:3,wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
@@ -171,12 +171,12 @@ function msg(from,t,act){if(act&&from){const p=S.players[from];if(S.gt-(p.lm??0)
 function report(o){S.rep.unshift(Object.assign({id:S.nid++,at:S.gt,read:0},o));S.rep.length=Math.min(S.rep.length,100)}
 // ---- constructions, recherches, recrutement
 function build(c,b){const d=BLD[b];if(lvq(c,b)>=d.mx)return 'Niveau maximum atteint';if(!rqOk(c,d.rq))return 'Prérequis manquants';
- if(c.bq.length>=(c.o==S.pid?3:2))return 'File de construction pleine';
+ if(c.bq.length>=bqMax(c))return 'File de construction pleine';
  const cost=bcost(c,b);if(!can(c,cost))return 'Ressources insuffisantes';
  if(d.pop&&popUsed(c)+d.pop>popMax(c))return 'Population insuffisante : agrandissez la ferme';
  const tm=btime(c,b)*1000;pay(c,cost);const st=c.bq.length?c.bq[c.bq.length-1].end:S.gt;c.bq.push({b,st,end:st+tm});return ''}
 function buildSp(c,k){const sl=SPB[k].sl;if(c.b.senat<SPQ)return 'Requiert Sénat '+SPQ;if(c.sp[sl])return 'Emplacement déjà occupé';
- if(c.bq.some(q=>q.sp!=null&&SPB[q.sp].sl==sl))return 'Déjà en construction';if(c.bq.length>=(c.o==S.pid?3:2))return 'File de construction pleine';
+ if(c.bq.some(q=>q.sp!=null&&SPB[q.sp].sl==sl))return 'Déjà en construction';if(c.bq.length>=bqMax(c))return 'File de construction pleine';
  if(!can(c,SPC))return 'Ressources insuffisantes';pay(c,SPC);const st=c.bq.length?c.bq[c.bq.length-1].end:S.gt;c.bq.push({b:'sp',sp:k,st,end:st+4*H*1000/S.speed});return ''}
 function cancelBuild(c,i){const q=c.bq[i];if(!q||i!=c.bq.length-1)return;c.bq.pop();
  if(q.b=='sp')return gain(c,SPC.map(x=>x*.9));const l=lvq(c,q.b);gain(c,BLD[q.b].c.map(x=>R(x*1.26**l*.9)))}
@@ -188,8 +188,8 @@ const favOf=(c,g)=>c.o===S.pid?S.fav[g]||0:S.players[c.o].fav||0;
 function payFav(c,g,x){if(c.o===S.pid)S.fav[g]-=x;else S.players[c.o].fav-=x}
 function maxTrain(c,k){const u=UN[k];let n=Math.floor((popMax(c)-popUsed(c))/u.p);if(u.fav)n=Math.min(n,Math.floor(favOf(c,u.g)/u.fav));ucost(c,k).forEach((x,i)=>{if(x)n=Math.min(n,Math.floor(c.r[RES[i]]/x))});return Math.max(0,n)}
 function train(c,k,n){const u=UN[k];if(!uOk(c,k))return 'Bâtiment ou recherche requis';n=Math.min(n|0,maxTrain(c,k));if(n<1)return 'Ressources ou population insuffisantes';
- const q=u.l?c.uq:c.nq;if(q.length>=7)return 'File pleine';pay(c,ucost(c,k).map(x=>x*n));if(u.fav)payFav(c,u.g,u.fav*n);
- const per=u.t*1000/S.speed/(1+.06*(u.l?c.b.caserne:c.b.port));q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
+ const q=u.l?c.uq:c.nq;if(q.length>=(c.o==S.pid&&!advOn('armateur')?4:7))return 'File pleine'+(c.o==S.pid&&!advOn('armateur')?' (l’armateur l’allonge)':'');pay(c,ucost(c,k).map(x=>x*n));if(u.fav)payFav(c,u.g,u.fav*n);
+ const per=u.t*1000/S.speed/(1+.06*(u.l?c.b.caserne:c.b.port))*(c.o==S.pid&&advOn('armateur')?.9:1);q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
 // ---- mouvements
 function needTr(f,t,u){return f.isl!==t.isl&&landPop(u)>0}
 function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable';u=Object.fromEntries(Object.entries(u||{}).filter(([x,n])=>n>0));
@@ -291,6 +291,7 @@ function bPrep(m,c){const breaking=!!(c.siege&&c.siege.o!==m.o),dOwner=breaking?
  const ah=m.hero&&heroOf(m.o,m.hero),dh=!breaking&&heroAt(c);
  if(ah){const h=ah.hero,x=hPct(h)/100;o.ah=h;if(h.k=='archelaos')o.hA=1+x;if(h.k=='alkandros'){o.hA=1+x/2;o.hL=1+x}if(h.k=='theron')o.hA=1+x/2;if(h.k=='nausicrate')o.hN=1+x}
  if(dh){const x=hPct(dh)/100;o.dh=dh;if(dh.k=='iole')o.hD=1+x;if(dh.k=='hiera')o.hD=1+x/2;if(dh.k=='nausicrate')o.hDN=1+x}
+ if(m.o==S.pid&&advOn('stratege'))o.hA=(o.hA||1)*1.2;if(dOwner==S.pid&&advOn('stratege'))o.hD=(o.hD||1)*1.2;
  return{breaking,dOwner,pools,o}}
 function modLines(o,r){const L=[];if(o.mor<1)L.push('Moral de l’attaquant : '+R(o.mor*100)+' % (cible bien plus faible)');
  L.push('Chance : '+(o.luck>=0?'+':'')+R(o.luck*100)+' %');if(o.night)L.push('Bonus de nuit : défense doublée');
@@ -305,7 +306,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(fr.d.brulot)L.push(fr.d.brulot+' brûlot(s) se jettent sur la flotte : '+fr.d.brulot+' navire(s) attaquant(s) détruit(s).');
  if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));
  addTo(lossA,lose(A,r.aLn,x=>!x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLn,x=>!x.l)));
- if(tac&&r.win&&r.hasLand){r.win=tac.win;if(tac.heroDown&&m.hero)m.hurtH=1;r.wall=tac.wall;L.push('Bataille terrestre commandée en '+tac.turns+' tour(s)'+(tac.ret?' : vous avez sonné la retraite.':'.'));
+ if(tac&&r.win&&r.hasLand){r.win=tac.win;if(tac.win&&m.o==S.pid)qf('tacw');if(tac.heroDown&&m.hero)m.hurtH=1;r.wall=tac.wall;L.push('Bataille terrestre commandée en '+tac.turns+' tour(s)'+(tac.ret?' : vous avez sonné la retraite.':'.'));
   for(const k in tac.la){const n=Math.min(A[k]||0,tac.la[k]);if(n){A[k]-=n;lossA[k]=(lossA[k]||0)+n}}
   for(const k in tac.ld){let n=Math.min(Du[k]||0,tac.ld[k]);const tot=Du[k]||0;if(!n)continue;lossD[k]=(lossD[k]||0)+n;
    pools.forEach((p,i)=>{if(!p.u[k])return;const x=i==pools.length-1?Math.min(p.u[k],n):Math.min(p.u[k],n,R(tac.ld[k]*p.u[k]/tot));p.u[k]-=x;n-=x});
@@ -592,7 +593,7 @@ function claimQuest(){if(!questDone())return 'Quête non terminée';const c=S.ci
 // ---- boucle
 function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;
  for(const c of Object.values(S.cities)){const k=cap(c);for(const r of RES)if(c.r[r]<k)c.r[r]=Math.min(k,c.r[r]+prodH(c,r)*dt/H);
-  if(c.god&&c.b.temple){const hh=heroAt(c),f=(2+c.b.temple)*S.speed*dt/H*(c.sp[1]=='statue'?1.5:1)*(hh&&hh.k=='hiera'?1+hPct(hh)/100:1);if(c.o===S.pid)S.fav[c.god]=Math.min(500,S.fav[c.god]+f);else{const p=S.players[c.o];p.fav=Math.min(500,(p.fav||0)+f)}}
+  if(c.god&&c.b.temple){const hh=heroAt(c),f=(2+c.b.temple)*S.speed*dt/H*(c.sp[1]=='statue'?1.5:1)*(hh&&hh.k=='hiera'?1+hPct(hh)/100:1)*(c.o===S.pid&&advOn('pretresse')?1.3:1);if(c.o===S.pid)S.fav[c.god]=Math.min(500,S.fav[c.god]+f);else{const p=S.players[c.o];p.fav=Math.min(500,(p.fav||0)+f)}}
   while(c.bq[0]&&c.bq[0].end<=now){const q=c.bq.shift();if(q.b=='sp'){c.sp[SPB[q.sp].sl]=q.sp;if(c.o==S.pid)note(SPB[q.sp].n+' achevé à '+c.n,'bld')}else{c.b[q.b]++;if(c.o==S.pid)note(BLD[q.b].n+' niveau '+c.b[q.b]+' à '+c.n,'bld')}}
   while(c.rq[0]&&c.rq[0].end<=now){const q=c.rq.shift();c.rs[q.k]=1;if(c.o==S.pid)note('Recherche terminée : '+RS[q.k].n,'bld')}
   for(const q of[c.uq,c.nq])while(q[0]&&q[0].next<=now){const x=q[0];c.u[x.k]++;x.n--;if(x.n<=0){q.shift();if(q[0])q[0].next=x.next+q[0].per}else x.next+=x.per}
@@ -622,9 +623,46 @@ function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
 function fixS(x){x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
- if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
+ if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
   id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);coReset();return true}}catch(e){}return false}
 function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
 
 const watched=m=>{const t=S.cities[m.t];return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};
+
+// ---- or : gagné en jouant (objectifs, mini-jeux), jamais acheté
+const ADV={intendant:{n:'Intendant',img:'ic_culture',g:300,d:'File de construction de 6 au lieu de 3.'},
+ stratege:{n:'Stratège',img:'ic_atk',g:600,d:'+20 % de force à vos troupes, en attaque comme en défense.'},
+ pretresse:{n:'Prêtresse',img:'ic_oracle',g:300,d:'+30 % de faveur divine.'},
+ armateur:{n:'Armateur',img:'ic_marchand',g:300,d:'Files de recrutement de 7 au lieu de 4, et recrutement 10 % plus rapide.'}};
+const GWEEK=()=>7*24*H*1000/S.speed,BOOSTG=200,GPACK=[50,1500];
+const advOn=k=>!!(S.adv&&S.adv[k]>S.gt);
+const bqMax=c=>c.o==S.pid?(advOn('intendant')?6:3):2;
+function gSpend(x){if((S.gold||0)<x)return 'Or insuffisant ('+F(S.gold||0)+' / '+F(x)+')';S.gold-=x;return ''}
+function gEarn(x,why){S.gold=(S.gold||0)+x;note('+'+x+' or : '+why,'sup')}
+function buyAdv(k){const a=ADV[k];if(!a)return 'Inconnu';const e=gSpend(a.g);if(e)return e;S.adv[k]=Math.max(S.gt,S.adv[k]||0)+GWEEK();return ''}
+function buyBoost(r){const e=gSpend(BOOSTG);if(e)return e;S.boost[r]=Math.max(S.gt,S.boost[r]||0)+GWEEK();return ''}
+function buyPack(c,r){const k=cap(c)-c.r[r];if(k<GPACK[1]*.5)return 'Entrepôt presque plein';const e=gSpend(GPACK[0]);if(e)return e;c.r[r]=Math.min(cap(c),c.r[r]+GPACK[1]);return ''}
+// prix d'une accélération : gratuit sous 5 min (temps réel restant)
+const gCost=ms=>ms<=300000?0:10+Math.ceil(ms/900000)*5;
+function bqTotal(c){const q=c.bq[0];return q?q.end-S.gt:0}
+function finishBuild(c){const q=c.bq[0];if(!q)return 'Rien à terminer';const ms=q.end-S.gt,e=gSpend(gCost(ms));if(e)return e;for(const x of c.bq){x.end-=ms;x.st-=ms}c.bq[0].end=S.gt;return ''}
+const uqRem=(x)=>x.next?Math.max(0,x.next-S.gt)+(x.n-1)*x.per:x.n*x.per;
+function speedUnits(c,land){const q=land?c.uq:c.nq,x=q[0];if(!x)return 'Rien à accélérer';if(x.acc)return 'Déjà accéléré';const e=gSpend(Math.ceil(gCost(uqRem(x))/2));if(e)return e;
+ x.acc=1;x.per/=2;if(x.next)x.next=S.gt+(x.next-S.gt)/2;return ''}
+// objectifs de session : 3 défis tirés au plus toutes les 8 h (temps réel)
+const OBJ={bld:{n:'Améliorer {n} bâtiment(s)',m:()=>citiesOf(S.pid).reduce((s,c)=>s+Object.values(c.b).reduce((a,b)=>a+b,0),0),N:()=>2+R(Math.random()*2),g:20},
+ trn:{n:'Recruter {n} unités',m:()=>S.qf.trained||0,N:()=>R(rnd(3,10))*10,g:15},
+ vil:{n:'Exiger ou piller {n} fois des villages',m:()=>S.qf.demand||0,N:()=>2+R(Math.random()*2),g:20},
+ bp:{n:'Gagner {n} points de combat',m:()=>S.bp||0,N:()=>R(rnd(5,20))*10,g:25},
+ tac:{n:'Remporter une bataille commandée',m:()=>S.qf.tacw||0,N:()=>1,g:30},
+ mk:{n:'Faire {n} échange(s) au marché',m:()=>S.qf.trade||0,N:()=>1+R(Math.random()*2),g:15},
+ spy:{n:'Espionner une cité',m:()=>S.qf.spy||0,N:()=>1,g:15},
+ atk:{n:'Lancer {n} attaque(s)',m:()=>S.qf.atk||0,N:()=>1+R(Math.random()*2),g:20}};
+const OBJBONUS=50;
+function objRoll(force){const now=Date.now();if(!force&&S.obj&&now-S.obj.rt<8*3600e3)return false;
+ const ks=Object.keys(OBJ).sort(()=>Math.random()-.5).slice(0,3);
+ S.obj={rt:now,l:ks.map(k=>({k,n:OBJ[k].N(),b:OBJ[k].m(),ok:0})),bonus:0};return true}
+const objProg=o=>Math.min(o.n,OBJ[o.k].m()-o.b);
+function objClaim(i){const o=S.obj&&S.obj.l[i];if(!o||o.ok)return 'Déjà réclamé';if(objProg(o)<o.n)return 'Défi non terminé';o.ok=1;gEarn(OBJ[o.k].g,'défi accompli');
+ const c=S.cities[S.cur];if(c)gain(c,[300,300,300]);if(S.obj.l.every(x=>x.ok)&&!S.obj.bonus){S.obj.bonus=1;gEarn(OBJBONUS,'les 3 défis de la session')}return ''}
