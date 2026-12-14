@@ -31,11 +31,11 @@ const bInBush=u=>BB.some(([a,b,c,d])=>u.x>a&&u.x<c&&u.y>b&&u.y<d);
 function bSeen(u,team){if(u.team==team||!u.bush||u.rev>0)return true;return B.u.some(v=>v.team==team&&v.hp>0&&Math.hypot(v.x-u.x,v.y-u.y)<170)}
 // ---- partie
 function brawlNew(hero){const P=bP(),tier=Math.min(3,Math.floor(P.tr/250)),ks=Object.keys(BHERO),nm=BNAMES.slice().sort(()=>Math.random()-.5);
- const mk=(team,i,k,me)=>{const h=BHERO[k],m=me?bMul():1+.05*tier,s=BSP[team][i];return {id:team*3+i,team,i,k,me:!!me,name:me?'Vous':nm.pop(),x:s.x,y:s.y,hp:h.hp*m,max:h.hp*m,dm:m,am:3,rlt:0,sc:0,face:team?-1:1,ax:0,ay:team?1:-1,
+ const mk=(team,i,k,me)=>{const h=BHERO[k],m=me?bMul():team?.82+.07*tier:.95,s=BSP[team][i];return {id:team*3+i,team,i,k,me:!!me,name:me?'Vous':nm.pop(),x:s.x,y:s.y,hp:h.hp*m,max:h.hp*m,dm:m,am:3,rlt:0,sc:0,face:team?-1:1,ax:0,ay:team?1:-1,
   cd:0,hurt:9,fl:0,dash:null,dead:0,bush:false,rev:0,ai:{t:0,tg:null,str:Math.random()<.5?1:-1,wt:0},kills:0}};
  const pool=ks.filter(k=>k!=hero).sort(()=>Math.random()-.5),foe=ks.slice().sort(()=>Math.random()-.5);
  B={t:BTIME,start:3.2,sc:[0,0],u:[mk(0,0,hero,1),mk(0,1,pool[0]),mk(0,2,pool[1]),mk(1,0,foe[0]),mk(1,1,foe[1]),mk(1,2,foe[2])],pr:[],fx:[],ft:[],pa:[],amph:BAMPH.map(a=>({x:a.x,y:a.y,t:6})),
-  over:null,endT:0,ban:{t:'3',l:1},mx:BW/2,my:BH/2,fire:false,shake:0,feed:[],tier,acc:[.75,.85,.92,.97][tier],last:0}}
+  over:null,endT:0,ban:{t:'3',l:1},mx:BW/2,my:BH/2,fire:false,shake:0,feed:[],tier,acc:[.5,.62,.74,.85][tier],last:0}}
 const bMe=()=>B.u.find(u=>u.me);
 function bTxt(x,y,t,c){B.ft.push({x,y,t,c,l:.8})}
 function bPart(x,y,n,o){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(o.v||100)*(.3+Math.random());B.pa.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:o.l||.5,ml:o.l||.5,s:(o.s||4)*(.6+Math.random()*.8),c:pick(o.c)})}}
@@ -73,7 +73,7 @@ function bAI(u,dt){const h=BHERO[u.k],A=u.ai;A.t-=dt;
  if(t){const d=Math.hypot(t.x-u.x,t.y-u.y),want=h.pj=='poing'?60:h.rng*.72,los=bLos({x:u.x,y:u.y-28},{x:t.x,y:t.y-28});
   let mx=0,my=0;const nx=(t.x-u.x)/(d||1),ny=(t.y-u.y)/(d||1);if(!los||d>want+40){mx=nx;my=ny}else if(d<want-60){mx=-nx;my=-ny}
   mx+=-ny*A.str*.7;my+=nx*A.str*.7;if(!bMove(u,mx,my,dt))A.str*=-1;
-  if(los&&d<=h.rng*.97&&u.am>=1&&Math.random()<dt*4){const tt=d/(h.ps||2000),px=t.x+(t.vx||0)*tt,py=t.y+(t.vy||0)*tt,er=(1-B.acc)*(u.team==0?.6:1),a=Math.atan2(py-u.y,px-u.x)+rnd(-er,er);bShoot(u,Math.cos(a),Math.sin(a))}}
+  if(los&&d<=h.rng*.97&&u.am>=(u.team?2:1)&&Math.random()<dt*(u.team?1.6+.4*B.tier:3)){const tt=d/(h.ps||2000)*(u.team?.5:1),px=t.x+(t.vx||0)*tt,py=t.y+(t.vy||0)*tt,er=(1-B.acc)*(u.team==0?.6:1),a=Math.atan2(py-u.y,px-u.x)+rnd(-er,er);bShoot(u,Math.cos(a),Math.sin(a))}}
  else{const ox=(u.i-1)*70,oy=u.team?-60:60;bMove(u,BALT.x+ox-u.x,BALT.y+oy-u.y,Math.hypot(BALT.x+ox-u.x,BALT.y+oy-u.y)>30?dt:0)}}
 // ---- pas de simulation
 function bStep(dt){B.pa=B.pa.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;return p.l>0});B.ft=B.ft.filter(f=>(f.l-=dt,f.y-=40*dt,f.l>0));B.fx=B.fx.filter(f=>(f.l-=dt)>0);

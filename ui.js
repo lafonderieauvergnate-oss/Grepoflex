@@ -250,7 +250,7 @@ function worldsModal(){const ws=worlds(),DN={easy:'Facile',normal:'Normal',hard:
 <div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-notes>Notes de version (v${VER})</button></div>`]}
 const VER='0.21';
 const NOTES=[
-['0.21','14 décembre 2026',['Absence : pendant que vous n’êtes pas là, les autres cités jouent au ralenti, l’équivalent d’environ 1 h par jour (constructions, recrutement, attaques et production). Fini les retours sous une avalanche d’attaques.']],
+['0.21','14 décembre 2026',['Absence : pendant que vous n’êtes pas là, les autres cités jouent au ralenti, l’équivalent d’environ 1 h par jour (constructions, recrutement, attaques et production). Fini les retours sous une avalanche d’attaques.','Arène des Héros : adversaires nettement moins précis et moins rapides à tirer au début ; ils se renforcent avec vos trophées.']],
 ['0.20','14 décembre 2026',['Nouveau jeu de l’Agora : l’Arène des Héros. Action en 3 contre 3 au clavier et à la souris : six champions (Guerrier, Archère, Javelinier, Prêtresse, Colosse, Frondeur), chacun avec son super. Tenez l’autel central, cachez-vous dans les hautes herbes, ramassez les amphores de soin. Vos héros recrutés renforcent votre champion ; trophées et or à gagner.']],
 ['0.19','14 décembre 2026',['Duel : chaque arène a son décor (Bronze, Argent au clair de lune, Or au coucher du soleil, Olympe dans les nuages).']],
 ['0.18','14 décembre 2026',['Duel : vrais coffres (bois, argent, or) et ouverture animée qui révèle le contenu.']],
