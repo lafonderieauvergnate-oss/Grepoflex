@@ -44,8 +44,8 @@ function dHit(t,dmg,fromSide){if(t.hp<=0)return;if(t.sh>0){const x=Math.min(t.sh
  t.hp-=dmg;t.fl=.12;if(dmg>=1)dTxt(t.x+rnd(-8,8),t.y-dR(t)-(t.bldg?50:24),'-'+Math.round(dmg),fromSide==0?'#ffe27a':'#ff8f7a');
  if(t.bldg){if(t.kind=='king')t.act=true;if(t.hp<=0){t.hp=0;const k=D.b.find(x=>x.side==t.side&&x.kind=='king');if(k)k.act=true;
    dPart(t.x,t.y-20,46,{v:260,l:1.1,s:9,c:['#ffb347','#ff7a2a','#ffd35a','#6b5b4b','#9a8b7a'],g:260,up:120});dPart(t.x,t.y,18,{v:60,l:1.6,s:22,grow:30,c:['#8c8070','#a89a88','#6e665c']});
-   D.shake=Math.max(D.shake,18);D.flash=.18;dTxt(t.x,t.y-90,'♛','#ffd35a',1);D.ban={t:t.side?'Tour ennemie détruite !':'Une de vos tours tombe !',l:1.6,c:t.side?DCOL[0]:DCOL[1]};sfx(t.side?'bld':'bad')}}
- else if(t.hp<=0){dPart(t.x,t.y,12,{v:70,l:.7,s:10,grow:14,c:['#d9d0c0','#b8ad9c','#efe8dc']});D.fx.push({t:'ghost',k:t.k,side:t.side,x:t.x,y:t.y,l:.5})}}
+   D.shake=Math.max(D.shake,18);D.flash=.18;D.fx.push({t:'boom',x:t.x,y:t.y-30,l:.8,ml:.8,s:260},{t:'crown',side:t.side,x:t.x,y:t.y-80,l:1.6,ml:1.6});D.ban={t:t.side?'Tour ennemie détruite !':'Une de vos tours tombe !',l:1.6,c:t.side?DCOL[0]:DCOL[1]};sfx(t.side?'bld':'bad')}}
+ else if(t.hp<=0){dPart(t.x,t.y,12,{v:70,l:.7,s:10,grow:14,c:['#d9d0c0','#b8ad9c','#efe8dc']});D.fx.push({t:'ghost',k:t.k,side:t.side,x:t.x,y:t.y,l:.5},{t:'dust',x:t.x,y:t.y,l:.5,ml:.5,s:DU[t.k].r*3.5})}}
 function dSplash(side,x,y,rad,dmg,bldMul=1){for(const z of dAlive())if(z.side!=side&&Math.hypot(z.x-x,z.y-y)<=rad+dR(z))dHit(z,z.bldg?dmg*bldMul:dmg,side)}
 // ---- sorts
 function dSpell(side,k,x,y){const s=DU[k];
@@ -53,12 +53,12 @@ function dSpell(side,k,x,y){const s=DU[k];
   D.fx.push({t:k,x,y,l:1,ml:1,rad:s.rad});dPart(x,y,40,{v:s.rad*.9,l:1.1,s:5,up:70,flat:1,c:s.heal?['#fff2a8','#9dff8a','#ffe06a']:['#7ff5ee','#c8fffb','#3fd6cf']});sfx('sup');return}
  if(k=='foudre'){dSplash(side,x,y,s.rad,s.dmg,.4);D.fx.push({t:'foudre',x,y,l:.45,ml:.45,rad:s.rad});D.flash=.22;D.shake=Math.max(D.shake,12);dPart(x,y,34,{v:240,l:.5,s:4,c:['#e8f4ff','#9cc8ff','#ffffff']});sfx('atk');return}
  if(k=='amphore'){const kg=D.b.find(b=>b.side==side&&b.kind=='king');D.pr.push({kind:'amphore',side,x0:kg.x,y0:kg.y-40,x1:x,y1:y,p:0,dur:.75,dmg:s.dmg,rad:s.rad,x:kg.x,y:kg.y});sfx('click')}}
-function dLand(p){if(p.kind=='amphore'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,.4);D.fx.push({t:'amphore',x:p.x1,y:p.y1,l:.6,ml:.6,rad:p.rad});dPart(p.x1,p.y1,40,{v:220,l:.9,s:7,g:120,up:80,c:['#ffb347','#ff6a1f','#ffe066','#8b4a2b']});D.shake=Math.max(D.shake,10);sfx('atk');return}
- dSplash(p.side,p.x1,p.y1,p.spl,p.dmg);dPart(p.x1,p.y1,16,{v:120,l:.6,s:6,g:200,up:60,c:['#9a8b7a','#7a6d5e','#c9b89a']});D.shake=Math.max(D.shake,5)}
+function dLand(p){if(p.kind=='amphore'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,.4);D.fx.push({t:'amphore',x:p.x1,y:p.y1,l:.6,ml:.6,rad:p.rad},{t:'boom',x:p.x1,y:p.y1,l:.6,ml:.6,s:p.rad*2.2});dPart(p.x1,p.y1,40,{v:220,l:.9,s:7,g:120,up:80,c:['#ffb347','#ff6a1f','#ffe066','#8b4a2b']});D.shake=Math.max(D.shake,10);sfx('atk');return}
+ dSplash(p.side,p.x1,p.y1,p.spl,p.dmg);D.fx.push({t:'dust',x:p.x1,y:p.y1,l:.55,ml:.55,s:110});dPart(p.x1,p.y1,16,{v:120,l:.6,s:6,g:200,up:60,c:['#9a8b7a','#7a6d5e','#c9b89a']});D.shake=Math.max(D.shake,5)}
 // ---- unités
 function dSpawn(side,k,x,y){const s=DU[k];if(s.spell){dSpell(side,k,x,y);return}
  for(let i=0;i<s.cnt;i++){const a=i*2*Math.PI/s.cnt+.5,o=s.cnt>1?s.r*1.35:0;D.u.push({side,k,x:x+Math.cos(a)*o,y:y+Math.sin(a)*o,hp:s.hp,max:s.hp,cd:.4,lane:y<DMID?0:1,dep:.7,ph:Math.random()*6,fl:0,lg:0,mv:0,chg:s.charge?1:0})}
- dPart(x,y+10,22,{v:110,l:.7,s:9,grow:10,flat:1,c:['#d8c6a0','#c4b08a','#e9dcc0']});sfx('click')}
+ dPart(x,y+10,14,{v:110,l:.7,s:9,grow:10,flat:1,c:['#d8c6a0','#c4b08a','#e9dcc0']});D.fx.push({t:'dust',x,y:y+14,l:.6,ml:.6,s:s.r*5});sfx('click')}
 function dTarget(u){const s=DU[u.k],en=dAlive().filter(t=>t.side!=u.side);let best=null,bd=1e9;
  for(const t of en){if(s.bld&&!t.bldg)continue;if(!t.bldg&&DU[t.k].fly&&s.rng<60&&!s.fly)continue;const d=dDist(u,t);if(!t.bldg&&d>Math.max(250,s.rng+40))continue;
   if(t.bldg&&!t.act&&t.kind=='king'){const tw=en.find(b=>b.bldg&&b.kind=='tow'&&b.lane==u.lane);if(tw)continue}
@@ -154,7 +154,10 @@ function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d')
   x.save();x.translate(p.x,p.y);x.rotate(p.a||0);if(p.kind=='pierre'){x.fillStyle='#8a8178';x.beginPath();x.arc(0,0,5,0,7);x.fill()}
   else{const L2=p.kind=='trait'?26:20;x.strokeStyle='#5b3a26';x.lineWidth=p.kind=='trait'?3:2.4;x.beginPath();x.moveTo(-L2,0);x.lineTo(0,0);x.stroke();x.fillStyle='#d9d9d9';x.beginPath();x.moveTo(4,0);x.lineTo(-4,-4);x.lineTo(-4,4);x.fill();x.strokeStyle='#e8e0d0';x.lineWidth=2;x.beginPath();x.moveTo(-L2,0);x.lineTo(-L2-5,-4);x.moveTo(-L2,0);x.lineTo(-L2-5,4);x.stroke()}x.restore()}
  // effets de sorts
- for(const f of D.fx){if(f.t=='ghost')continue;const im=dI(A('du_'+f.t)),p=f.l/(f.ml||1);
+ for(const f of D.fx){if(f.t=='ghost')continue;const p=f.l/(f.ml||1);
+  if(f.t=='boom'||f.t=='dust'){const im=dI(A(f.t=='boom'?'dx_explosion':'dx_poussiere'));const w=f.s*(f.t=='boom'?.45+(1-p)*.75:.55+(1-p)*.7);if(im){x.globalAlpha=f.t=='boom'?Math.min(1,p*1.8):p*.75;x.drawImage(im,f.x-w/2,f.y-w*(f.t=='boom'?.6:.55),w,w);x.globalAlpha=1}continue}
+  if(f.t=='crown'){const im=dI(A('dx_couronne_'+(f.side?'b':'r')));const w=70+(1-p)*30,y=f.y-(1-p)*70;x.globalAlpha=Math.min(1,p*2);if(im)x.drawImage(im,f.x-w/2,y-w/2,w,w*.75);x.globalAlpha=1;continue}
+  const im=dI(A('du_'+f.t));
   if(f.t=='foudre'){if(im){const w=f.rad*2.2;x.globalAlpha=Math.min(1,p*2);x.drawImage(im,f.x-w/2,f.y-w*1.2,w,w*1.35);x.globalAlpha=1}x.strokeStyle=`rgba(170,210,255,${p})`;x.lineWidth=4;x.beginPath();x.arc(f.x,f.y,f.rad*(1.2-p*.4),0,7);x.stroke()}
   else if(f.t=='amphore'){x.fillStyle=`rgba(255,150,40,${p*.5})`;x.beginPath();x.arc(f.x,f.y,f.rad*(1.3-p*.5),0,7);x.fill();if(im){const w=f.rad*1.6;x.globalAlpha=p;x.drawImage(im,f.x-w/2,f.y-w*.7,w,w);x.globalAlpha=1}}
   else if(im){const w=f.rad*2.3;x.globalAlpha=Math.min(1,p*1.5);x.drawImage(im,f.x-w/2,f.y-w*(f.t=='bouclier'?.7:.6),w,w*(f.t=='bouclier'?.8:1));x.globalAlpha=1}}
@@ -166,8 +169,8 @@ function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d')
 function dBarHp(x,cx,y,w,p,col,n){x.fillStyle='#000b';x.beginPath();x.roundRect(cx-w/2-2,y-2,w+4,n?14:9,5);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(cx-w/2,y,w*Math.max(0,p),n?10:5,4);x.fill();if(n){x.fillStyle='#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.fillText(n,cx,y+9)}}
 function dHud(x,T){const tm=Math.max(0,D.t),s=Math.floor(tm/60)+':'+String(Math.floor(tm%60)).padStart(2,'0');x.textAlign='center';
  x.fillStyle='#0009';x.beginPath();x.roundRect(DW/2-90,10,180,50,14);x.fill();x.font='bold 30px sans-serif';x.fillStyle=tm<=10&&!D.over?'#ff6a5a':D.x2?'#e3a6ff':'#fff';x.fillText(s,DW/2,46);
- const crown=(cx,n,col)=>{for(let i=0;i<3;i++){x.font='bold 30px serif';x.fillStyle=i<n?col:'#ffffff30';x.fillText('♛',cx+(i-1)*32,46)}};
- x.fillStyle='#0009';x.beginPath();x.roundRect(DW/2-300,14,190,42,12);x.roundRect(DW/2+110,14,190,42,12);x.fill();crown(DW/2-205,D.cr[0],'#8fb8ff');crown(DW/2+205,D.cr[1],'#ff8f7a');
+ const crown=(cx,n,col,side)=>{const im=dI(A('dx_couronne_'+side));for(let i=0;i<3;i++){if(im){x.globalAlpha=i<n?1:.22;x.drawImage(im,cx+(i-1)*44-20,22,40,30);x.globalAlpha=1}else{x.font='bold 30px serif';x.fillStyle=i<n?col:'#ffffff30';x.fillText('♛',cx+(i-1)*32,46)}}};
+ x.fillStyle='#0009';x.beginPath();x.roundRect(DW/2-300,14,190,42,12);x.roundRect(DW/2+110,14,190,42,12);x.fill();crown(DW/2-205,D.cr[0],'#8fb8ff','b');crown(DW/2+205,D.cr[1],'#ff8f7a','r');
  if(D.ban&&D.ban.l>0){const p=Math.min(1,D.ban.l*2),sc=1+Math.max(0,(D.ban.l>.8?0:0));x.globalAlpha=p;x.font=`bold ${D.ban.t.length<3?120:68}px sans-serif`;x.lineWidth=8;x.strokeStyle='#000c';x.strokeText(D.ban.t,DW/2,DH/2+20);x.fillStyle=D.ban.c||'#ffd35a';x.fillText(D.ban.t,DW/2,DH/2+20);x.globalAlpha=1}}
 function dGhost(x){const k=D.sel!=null?D.hand[D.sel]:null;if(!k||!D.m||D.over)return;const s=DU[k],ok=dOk(0,k,D.m.x,D.m.y),afford=D.a[0]>=s.cost;x.save();
  if(s.spell){x.strokeStyle=ok?'#ffffffcc':'#ff5a4acc';x.fillStyle=ok?'#ffffff22':'#ff5a4a22';x.lineWidth=3;x.beginPath();x.arc(D.m.x,D.m.y,s.rad,0,7);x.fill();x.stroke()}
@@ -177,9 +180,9 @@ function dGhost(x){const k=D.sel!=null?D.hand[D.sel]:null;if(!k||!D.m||D.over)re
  if(!afford){x.font='bold 18px sans-serif';x.textAlign='center';x.fillStyle='#e3a6ff';x.fillText('Ardeur : '+Math.floor(D.a[0])+' / '+s.cost,D.m.x,D.m.y-s.r*3.6)}x.restore()}
 function duelBar(){const el=$('#dbar');if(!el||!D)return;
  if(D.over&&D.endT>=1.2||D.over&&!$('#dcv')){el.innerHTML=`<div class="dover ${D.over}"><h3>${D.over=='win'?'Victoire !':D.over=='draw'?'Égalité':'Défaite'}</h3><p>Couronnes ${D.cr[0]} – ${D.cr[1]}. ${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'Plus de gain aujourd’hui.':''}</p><button class="up" data-duel="again">Rejouer</button><button class="mini" data-duel="quit">Retour à la cité</button></div>`;return}
- const img=k=>A('du_'+k)||A('u_'+k)||A('t_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" title="${esc(s.n+' — '+s.d+(s.hp?' PV '+s.hp+(s.cnt>1?' ×'+s.cnt:'')+', dégâts '+s.dmg+', portée '+(s.rng>60?'longue':'contact'):s.dmg?' Dégâts '+s.dmg:''))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><span>${s.n}</span></button>`};
+ const img=k=>A('du_'+k)||A('u_'+k)||A('t_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}" title="${esc(s.n+' — '+s.d+(s.hp?' PV '+s.hp+(s.cnt>1?' ×'+s.cnt:'')+', dégâts '+s.dmg+', portée '+(s.rng>60?'longue':'contact'):s.dmg?' Dégâts '+s.dmg:''))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><span>${s.n}</span></button>`};
  el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
- <div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA-1},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b id="danum">${Math.floor(D.a[0])}</b></div></div>`}
+ ${A('dx_ardeur')?`<img class="dflask" src="${A('dx_ardeur')}" alt="Ardeur">`:''}<div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA-1},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b id="danum">${Math.floor(D.a[0])}</b></div></div>`}
 function dArena(e){const cv=$('#dcv');if(!cv)return null;const r=cv.getBoundingClientRect(),sc=Math.min(r.width/DW,r.height/DH),ox=r.left+(r.width-DW*sc)/2,oy=r.top+(r.height-DH*sc)/2;
  const p={x:(e.clientX-ox)/sc,y:(e.clientY-oy)/sc};p.in=p.x>=0&&p.y>=0&&p.x<=DW&&p.y<=DH;return p}
 function dDrop(p){if(!D||D.over||D.sel==null||D.start>0)return;const k=D.hand[D.sel];if(D.a[0]<DU[k].cost){toast('Pas assez d’ardeur','bad');return}
