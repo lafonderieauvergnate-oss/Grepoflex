@@ -91,7 +91,7 @@ const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
 const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
 const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
 const cap=c=>R(2500*1.16**(c.b.entrepot-1));
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
@@ -254,11 +254,12 @@ function calcBattle(A,Du,o={}){const r={win:true,aLn:0,dLn:0,aLl:0,dLl:0,hasLand
  const at={c:0,t:0,j:0};for(const k in A)if(A[k]&&UN[k].l)at[UN[k].at]+=A[k]*UN[k].a*lam;r.lA=at.c+at.t+at.j;r.at=at;
  const wall=Math.max(0,(o.wall||0)-Math.floor((A.catapulte||0)/2)),tot=r.lA||1;
  let D=uSum(Du,x=>x.l?(r.lA?(x.d[0]*at.c+x.d[1]*at.t+x.d[2]*at.j)/tot:(x.d[0]+x.d[1]+x.d[2])/3):0);
- r.lD=(D*(1+.04*wall)*(o.tour?1.1:1)*(o.phal?1.1:1)+30*wall+10)*(o.egide?1.2:1)*nf*(o.hD||1);r.wall=wall;
+ r.lD=(D*(1+.04*wall)*(o.tour?1.1:1)*(o.phal?1.1:1)+30*wall+10+10*(o.mil||0))*(o.egide?1.2:1)*nf*(o.hD||1);r.wall=wall;
  const f=fight(r.lA,r.lD);if(!f.win)Object.assign(r,{win:false,aLl:1,dLl:f.dL});else Object.assign(r,{aLl:f.aL,dLl:1});return r}
 function lose(u,frac,f){const dead={};if(frac<=0)return dead;for(const k in u)if(u[k]&&f(UN[k])){const n=frac>=1?u[k]:Math.round(u[k]*frac);dead[k]=n;u[k]-=n}return dead}
 function addTo(a,b){for(const k in b)if(b[k])a[k]=(a[k]||0)+b[k];return a}
-function defOpts(c){return{wall:c.b.muraille,tour:c.sp[1]=='tour',phal:c.o==S.pid?!!c.rs.phalange:c.b.academie>=13,egide:c.egide>S.gt}}
+const milN=c=>10*(c.b.ferme||0),milOn=c=>!!(c.mil&&c.mil>S.gt);
+function defOpts(c){return{mil:milOn(c)?milN(c):0,wall:c.b.muraille,tour:c.sp[1]=='tour',phal:c.o==S.pid?!!c.rs.phalange:c.b.academie>=13,egide:c.egide>S.gt}}
 // moral, chance, nuit, brûlots, héros
 function moral(a,d){if(!S.cfg.mor||!S.players[d]||a==d)return 1;const pa=ppts(a),pd=ppts(d);return pd>=pa?1:Math.max(.3,Math.min(1,.3+3*pd/Math.max(1,pa)))}
 const hourOf=t=>Math.floor((Math.floor(t/1000)+8*H)%86400/H);
@@ -313,7 +314,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    for(const p of pools)while(n>0&&p.u[k]>0){p.u[k]--;n--}}}
  else{if(r.lA!=null)L.push('Bataille terrestre : '+F(r.lA)+' contre '+F(r.lD)+(r.wall?' (muraille '+r.wall+')':''));
   addTo(lossA,lose(A,r.aLl,x=>x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLl,x=>x.l)))}
- const win=r.win;let loot=[0,0,0],siege=false,broke=false;
+ const win=r.win;let loot=[0,0,0],siege=false,broke=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
  const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)S.bp=(S.bp||0)+kD;if(dOwner==S.pid||pools.some(p=>p.o==S.pid))S.bp=(S.bp||0)+kA;
  if(o.ah)heroXp(heroOf(m.o,o.ah.k),kD);if(o.dh)heroXp(c,kA);
  if(win&&!r.hasLand)L.push('Aucune troupe terrestre : pas de pillage.');
@@ -699,3 +700,8 @@ function aoRes(tid,r){const t=S.cities[tid];if(!t||t.o!=S.pid||!RES.includes(r))
   c.r[r]-=x;const rr=[0,0,0];rr[RES.indexOf(r)]=x;S.mv.push({id:S.nid++,k:'trade',o:p.id,f:c.id,t:t.id,u:{},r:rr,st:S.gt,at:S.gt+travelSec(c,t,{},'trade')*1000});
   ok++;p.sc=Math.max(-100,p.sc-3);say('Voici '+F(x)+' '+RN[r]+' depuis '+c.n+'. Bon usage !')}
  return{ok,n:ms.length}}
+
+// ---- lever la milice : les paysans de la ferme défendent la cité 3 h, la production est divisée par deux
+const MILH=3;
+function raiseMil(c){if(!c.b.ferme)return 'Il faut une ferme';if(milOn(c))return 'La milice est déjà levée';c.mil=S.gt+MILH*3600e3/S.speed;return ''}
+function dismissMil(c){c.mil=0}

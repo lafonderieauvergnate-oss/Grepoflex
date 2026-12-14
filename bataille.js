@@ -21,7 +21,7 @@ function tbInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
  T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.egide?1.2:1)*(o.night?2:1)*(o.hD||1);
  const order=[5,6,4,7,3,8,2,9,1,10,0,11],place=(side,ks,row)=>{let i=0;for(const k of ks){let y=row,x;
    while(true){x=order[i%12];y=row+(side=='a'?-1:1)*Math.floor(i/12);i++;if(!T.regs.some(r=>r.x==x&&r.y==y))break}
-   T.regs.push({id:T.nid++,side,k,n:side=='a'?A[k]:k=='milice'?3*w+1:Du[k],n0:side=='a'?A[k]:k=='milice'?3*w+1:Du[k],x,y,mv:0,act:0})}};
+   T.regs.push({id:T.nid++,side,k,n:side=='a'?A[k]:k=='milice'?3*w+1+(o.mil||0):Du[k],n0:side=='a'?A[k]:k=='milice'?3*w+1+(o.mil||0):Du[k],x,y,mv:0,act:0})}};
  const land=u=>Object.keys(u).filter(k=>u[k]>0&&UN[k]&&UN[k].l),rng=k=>TU[k]&&TU[k][1]>1;
  const al=land(A),dl=land(Du);
  TBH=o.ah?{k:o.ah.k,lv:o.ah.lv}:null;if(TBH){al.unshift('heros');A.heros=10}
