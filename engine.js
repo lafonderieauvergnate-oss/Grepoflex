@@ -241,7 +241,7 @@ function respond(m){const tc=S.cities[m.t],D=DIFF[S.diff],def=tc.siege&&tc.siege
   if(ownDef){const g=tc.god;if(g=='athena'&&p.fav>=55&&Math.random()<D.smart){tc.egide=Math.max(tc.egide,m.at+600*1000/S.speed);p.fav-=55}
    if(g=='poseidon'&&p.fav>=70&&Math.random()<D.smart*.6){lose(m.u,.2,x=>!x.l);p.fav-=70}}
   if(tc.siege&&tc.siege.o!==m.o)continue;
-  if(Math.random()>(ownDef?D.sup:def==S.pid?Math.max(.5,D.sup):.45))continue;
+  if(Math.random()>(ownDef?D.sup:def==S.pid?Math.max(.5,D.sup):.45)*(.4+.6*skill(p)))continue;
   for(const c of citiesOf(p.id)){if(c.id===tc.id||Math.hypot(c.x-tc.x,c.y-tc.y)>550)continue;const u={};
    for(const k of['epee','archer','hoplite','bireme','char'])if(c.u[k]>0)u[k]=Math.floor(c.u[k]*(ownDef?.5:.35));
    fitTransport(c,tc,u,['epee','archer','hoplite','char']);
@@ -349,7 +349,7 @@ function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.pla
 function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t)||m.qp;if(!f||!pos||f.o!==m.o){heroHome(m);return}
  const sec=travelSec(pos,f,m.u,'ret')/(m.hspd||1);S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000,hero:m.hero||null,hurtH:m.hurtH,qp:m.qp,fav:m.fav})}
 function spyRep(c){const u=c.siege?Object.assign({},c.siege.u):addTo(Object.assign({},c.u),c.sup.reduce((s,p)=>addTo(s,p.u),{}));return{units:u,b:Object.assign({},c.b),r:Object.assign({},c.r),sp:c.sp.slice(),siege:!!c.siege}}
-function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&!milOn(c)&&online(S.players[c.o])&&Math.random()<.5)raiseMil(c);if(m.k=='sup'&&m.o==S.pid&&c&&c.o!=S.pid)onHelp(S.players[c.o]);
+function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&!milOn(c)&&online(S.players[c.o])&&Math.random()<.15+.7*skill(S.players[c.o]))raiseMil(c);if(m.k=='sup'&&m.o==S.pid&&c&&c.o!=S.pid)onHelp(S.players[c.o]);
  if(m.k=='atk')return battle(m);
  if(m.k=='vatk')return vBattle(m);
  if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m,m.hurtH);return}
@@ -448,19 +448,21 @@ function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.bq.length>=3)return;const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c);
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?99:s*1.2,entrepot:RES.some(k=>c.r[k]>cap(c)*.8)?99:s*1.1,
   caserne:s*.9*(P.b.caserne||1),academie:s>3?s*.9:0,marche:s*.4*(P.b.marche||1),port:s>4?s*.8*(P.b.port||1):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
- const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))*(b=='senat'?.35:1)+rnd(0,1.5)]).sort((a,b)=>b[1]-a[1]);
+ const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))*(b=='senat'?.35:1)+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
 function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)return;
  if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<.25&&can(c,UN.colon.c)){train(c,'colon',1);return}
  if(c.god&&Math.random()<.2){const cr=Object.keys(UN).filter(k=>UN[k].g==c.god&&uOk(c,k));const k=cr.length&&pick(cr);if(k){const n=Math.floor(maxTrain(c,k)*.5);if(n>0&&!train(c,k,n))return}}
+ if(blunder(p,.5)){const all=Object.keys(UN).filter(k=>uOk(c,k)&&k!='colon');if(all.length){const k=pick(all),n=Math.floor(maxTrain(c,k)*rnd(.3,.7));if(n>0&&!train(c,k,n))return}}
  const ks=Object.keys(P.mix).filter(k=>uOk(c,k));if(!ks.length)return;
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
   const q=UN[k].l?c.uq:c.nq;if(q.length>1)continue;const n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0)train(c,k,n)}}
-function botForce(c,t,nav,p){const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];if(nav>0){if((c.u.galere||0)*200<nav*1.2)return null;u.galere=c.u.galere}
+function botForce(c,t,nav,p){const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];if(p&&blunder(p,.5))for(const k of ['archer','epee','hoplite'])if(c.u[k])u[k]=c.u[k];
+ if(nav>0){if((c.u.galere||0)*200<nav*1.2){if(!(p&&blunder(p,.8)))return null}else u.galere=c.u.galere}
  fitTransport(c,t,u,OFF);if(needTr(c,t,u)&&!u.transport)return null;if(uSum(u,x=>x.a)<100)return null;return u}
 function estimate(p,t,D){const it=p.intel[t.id],fresh=it&&S.gt-it.at<8*H*1000/S.speed,units=fresh?it.u:(t.siege?t.siege.u:addTo(Object.assign({},t.u),t.sup.reduce((s,x)=>addTo(s,x.u),{})));
  const nz=fresh?1:1+rnd(-D.noise,D.noise);const ld=(uSum(units,x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:0)*(1+.04*t.b.muraille)*(t.sp[1]=='tour'?1.1:1)+30*t.b.muraille)*nz,nd=uSum(units,x=>x.l?0:x.d)*nz;return{ld,nd,fresh}}
-function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id);
+function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p);
  for(const c of cs)if(c.u.colon>0&&!S.sched.some(s=>s.f==c.id)){const t=nearFree(c);if(t&&Math.random()<.5){const esc={colon:1};send('col',c,t.id,esc);return}}
  if(Math.random()>.5*P.agg*D.agg*styAgg(p))return;
  const srcs=cs.map(c=>{const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];return{c,la:uSum(u,x=>x.a)}}).filter(x=>x.la>=100&&!S.sched.some(s=>s.f==x.c.id));if(!srcs.length)return;
@@ -472,8 +474,8 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id);
   const owner=t.siege&&t.siege.o!==p.id&&(t.o===p.id||rel(p.id,t.o)=='ally')?t.siege.o:t.o,breakIt=owner!==t.o;
   if(owner===p.id)continue;if(!breakIt){if(owner==S.pid&&!okP)continue;const r=rel(p.id,owner);
    if(!(r=='war'||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)))continue}
-  const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
-  near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*1.4*nt;let sum=0,set=[];for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
+  const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
+  near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
   const sc=sum/(e.ld+1)*(breakIt?3:owner==S.pid?1.3:1)*(owner===p.focus?2.5:1)*(t.id===p.recap?3:1)*(p.sty=='pilleur'&&S.players[owner]&&(S.players[owner].quit||ppts(owner)<ppts(p.id)*.5)?1.6:1)/(1+set.length*.3);if(sc>bs){bs=sc;best={t,set,nd:e.nd,owner}}}
  if(!best)return;const t=best.t;
@@ -850,9 +852,9 @@ function newcomerTick(){if(S.gt<(S.ncT??(S.ncT=S.gt+rnd(18,36)*3600e3)))return;S
  const c=addCity(id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;news(S.players[id].name+' débarque dans le monde égéen ('+c.n+')')}
 // ils vous observent : attaques calées sur vos absences, feintes, reprise des cités perdues
 function playerUsual(h){if(!S.ph)return .5;const tot=S.ph.reduce((a,b)=>a+b,0);if(tot<1800)return .5;return S.ph[Math.floor(h)%24]/tot*24}
-function botAtkPlayer(p,l,t){const D=DIFF[S.diff];
- if(D.smart&&Math.random()<D.smart*.7){const arr=S.gt+l.sec*1000;if(playerUsual(hourAt(arr))>1.2)for(let k=1;k<=12;k++){const t2=arr+k*3600e3;if(playerUsual(hourAt(t2))<.4){schedule({at:t2-l.sec*1000,o:p.id,k:'atk',f:l.c.id,t:t.id,u:null,nav:0});p.lpa=S.gt;return true}}}
- if(D.smart&&Math.random()<.2*D.smart){const oc=citiesOf(S.pid).filter(c=>c.id!=t.id)[0],k=['epee','frondeur','archer'].find(x=>(l.c.u[x]||0)>=3);if(oc&&k&&!needTr(l.c,oc,{[k]:3})){send('atk',l.c,oc.id,{[k]:3})}}
+function botAtkPlayer(p,l,t){const D=DIFF[S.diff],sk=skill(p);
+ if(D.smart&&Math.random()<D.smart*.9*sk*sk){const arr=S.gt+l.sec*1000;if(playerUsual(hourAt(arr))>1.2)for(let k=1;k<=12;k++){const t2=arr+k*3600e3;if(playerUsual(hourAt(t2))<.4){schedule({at:t2-l.sec*1000,o:p.id,k:'atk',f:l.c.id,t:t.id,u:null,nav:0});p.lpa=S.gt;return true}}}
+if(D.smart&&Math.random()<.3*D.smart*sk*sk){const oc=citiesOf(S.pid).filter(c=>c.id!=t.id)[0],k=['epee','frondeur','archer'].find(x=>(l.c.u[x]||0)>=3);if(oc&&k&&!needTr(l.c,oc,{[k]:3})){send('atk',l.c,oc.id,{[k]:3})}}
  if(p.ai=='conq'&&Math.random()<.25)dm(p,pick(['Prépare tes murailles.','Tu aurais dû me respecter.','Je viens te rendre visite.']),1,'thr'+p.id);return false}
 function botLifeThink(p,P){const st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.id)||1,mc=citiesOf(S.pid),cs=citiesOf(p.id);
  if(p.grudge>S.gt){p.sc=Math.min(p.sc,p.mem.lost?-40:-10);if(bp>=pp*.7&&!p.focus)p.focus=S.pid}
@@ -861,7 +863,7 @@ function botLifeThink(p,P){const st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.
  if(st=='ally'&&!p.allyAt)p.allyAt=S.gt;
  // voisinage
  const nearMine=mc.filter(m=>cs.some(c=>c.isl==m.isl||Math.hypot(c.x-m.x,c.y-m.y)<350)).length;
- if(nearMine&&!p.met){p.met=nearMine;if(Math.random()<.5)dm(p,hi(p)+' '+(p.ai=='conq'?pick(['On est voisins. Reste de ton côté et tout ira bien.','Ici, c’est mon coin. Tiens-toi tranquille.']):pick(['On est voisins, j’espère qu’on va bien s’entendre.','Bienvenue dans le coin ! Si tu as besoin, fais signe.','Content d’avoir un voisin. Paix entre nous ?'])),0,'met'+p.id)}
+ if(nearMine&&!p.met){p.met=nearMine;if(Math.random()<.5)dm(p,hi(p)+' '+(p.ai=='conq'?pick(['On est voisins. Reste de ton côté et tout ira bien.','Ici, c’est mon coin. Tiens-toi tranquille.']):pick(['On est voisins, j’espère qu’on va bien s’entendre.','Bienvenue dans le coin ! Si tu as besoin, fais signe.','Content d’avoir un voisin. Paix entre nous ?','Je vois que tu t’es installé pas loin. On reste en bons termes ?','Nouveau voisin ? Si tu veux échanger du bois ou de la pierre, je suis preneur.','Salut voisin, ici on se serre les coudes contre les pirates.','Tu débutes ? Monte tes mines et ta ferme d’abord, c’est le conseil du jour 😉','Ravi de te voir dans le coin. Pas d’embrouille entre nous, ok ?'])),0,'met'+p.id)}
  else if(p.met&&nearMine>p.met){p.met=nearMine;if(p.sc<30&&cs.some(c=>mc.some(m=>m.isl==c.isl))){p.sc-=5;dm(p,pick(['Encore une cité sur mon île ? Tu commences à prendre trop de place.','Doucement avec la colonisation, c’est mon île ici.']),1,'isl'+p.id)}}
  // ennemi commun
  if(st!='war'&&p.sc>20&&Math.random()<.03){const x=Object.values(S.players).find(o=>!o.hum&&!o.dead&&o!==p&&rel(p.id,o.id)=='war'&&rel(S.pid,o.id)=='war');if(x)dm(p,pick(['On a un ennemi commun : '+x.name+'. On coordonne nos attaques ?','Toi aussi tu es en guerre contre '+x.name+' ? On s’y met à deux ?']),1,'joint'+x.id,{k:'joint',x:x.id})}
@@ -874,3 +876,8 @@ function botLifeThink(p,P){const st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.
 function botHelpAsk(m,tc,def){const q=S.players[def],a=S.players[m.o];if(!q||q.hum||!a||m.o==S.pid||m.k!='atk')return;
  alPost(q,'Attaque de '+a.name+' sur '+tc.n+', arrivée vers '+clock(m.at)+'. Du soutien svp !');
  const st=rel(S.pid,q.id);if((st=='ally'||st=='peace'&&q.sc>45)&&online(q))dm(q,pick(['Je me fais attaquer à '+tc.n+' par '+a.name+' (arrivée '+clock(m.at)+'). Tu peux m’envoyer du soutien ?','Au secours : '+a.name+' frappe '+tc.n+' vers '+clock(m.at)+'. Un coup de main ?']),2,'help'+q.id+Math.floor(S.gt/86400e3))}
+
+// ===== Niveau de jeu : les assidus jouent mieux en moyenne, mais pas toujours =====
+function skill(p){if(!p||p.hum)return 1;if(p.sk==null){botProfile(p);const t=Math.log(p.hpd/.25)/Math.log(12),g=(Math.random()+Math.random()+Math.random()-1.5)*.5;
+ p.sk=+Math.max(.08,Math.min(1,.28+.42*t+g*.85+(Math.random()<.12?.35:0)-(Math.random()<.12?.3:0))).toFixed(2)}return p.sk}
+const blunder=(p,f=1)=>Math.random()<(1-skill(p))*f;
