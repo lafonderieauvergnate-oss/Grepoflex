@@ -124,7 +124,7 @@ function vMsg(){return `<div class="card"><h2>Messages</h2>${S.msg.map(m=>`<div 
 function openM(kind,arg){ui.modal={kind,arg};renderM()}
 function closeM(){ui.modal=null;$('#modal').hidden=true;$('#modal').innerHTML=''}
 function renderM(){const m=ui.modal;if(!m)return;const el=$('#modal');el.hidden=false;el.classList.toggle('title',['new','menu','over'].includes(m.kind)&&!!A('titre'));let t='',b='';
- if(m.kind=='b')[t,b]=bModal(m.arg);else if(m.kind=='t')[t,b]=tModal(m.arg);else if(m.kind=='player')[t,b]=pModal(m.arg);else if(m.kind=='trade')[t,b]=trModal(m.arg);else if(m.kind=='new')[t,b]=newModal();else if(m.kind=='menu')[t,b]=worldsModal();else if(m.kind=='sim')[t,b]=simModal();else if(m.kind=='q')[t,b]=qModal(m.arg);else if(m.kind=='notes')[t,b]=notesModal();else if(m.kind=='bask')[t,b]=tbAsk();
+ if(m.kind=='b')[t,b]=bModal(m.arg);else if(m.kind=='t')[t,b]=tModal(m.arg);else if(m.kind=='player')[t,b]=pModal(m.arg);else if(m.kind=='trade')[t,b]=trModal(m.arg);else if(m.kind=='new')[t,b]=newModal();else if(m.kind=='menu')[t,b]=worldsModal();else if(m.kind=='sim')[t,b]=simModal();else if(m.kind=='q')[t,b]=qModal(m.arg);else if(m.kind=='notes')[t,b]=notesModal();else if(m.kind=='away')[t,b]=awayModal();else if(m.kind=='bask')[t,b]=tbAsk();
  else if(m.kind=='over'){t=S.over==2?(S.won.me?'Victoire !':'Le monde est terminé'):'Votre empire est tombé';b=(S.over==2?`<p><b>${esc(S.won.n)}</b> remporte le monde ${esc(S.wn)}${S.won.me?' : votre camp triomphe, archonte !':'.'}</p><p class="sub">Votre score final : ${F(ppts(S.pid))} points, ${citiesOf(S.pid).length} cité(s).</p>`:'<p>Votre dernière cité a été conquise. Le monde continue sans vous…</p>')+'<div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-menu>Mes mondes</button></div>'}
 
  el.innerHTML=`<div class="mod ${m.kind=='sim'?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><header><h2>${t}</h2>${m.kind=='new'&&!S||m.kind=='over'||m.kind=='bask'?'':'<button class="ib" data-close aria-label="Fermer">×</button>'}</header><div class="mb">${b}</div></div>`;
@@ -232,14 +232,28 @@ function worldsModal(){const ws=worlds(),DN={easy:'Facile',normal:'Normal',hard:
  return ['Mondes',`<p class="sub">Chaque monde est enregistré automatiquement dans ce navigateur. Il ne progresse que lorsqu’il est ouvert et non en pause.</p>
 <div class="wlist">${ws.map(w=>`<div class="wrow ${S&&w.id==S.wid?'on':''}"><div><b>${esc(w.n)}</b>${S&&w.id==S.wid?' <span class="okc">en cours</span>':''}${w.over?' <span class="sub">(terminé)</span>':''}<span class="sub">${esc(w.pl)} · x${w.sp} · ${DN[w.d]} · ${w.b} dirigeants · ${w.goal=='dom'?'domination '+w.gv+' %':w.goal=='time'?'fin après '+dur(w.gv*60):'sans fin'} · ${F(w.pts)} pts, ${w.c} cité${w.c>1?'s':''} · joué ${dur(w.gt/1000)} · ${new Date(w.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</span></div><span class="acts">${S&&w.id==S.wid?`<button class="mini" data-savenow>Enregistrer</button>`:`<button class="up" data-loadw="${w.id}">Jouer</button>`}<button class="mini red" data-delw="${w.id}">Supprimer</button></span></div>`).join('')||'<p class="sub">Aucun monde enregistré.</p>'}</div>
 <div class="acts"><button class="up" data-newgame>Nouveau monde</button><button class="mini" data-notes>Notes de version (v${VER})</button></div>`]}
-const VER='0.8';
+const VER='0.9';
 const NOTES=[
+['0.9','14 décembre 2026',['Le monde continue sans vous : à votre retour, le temps écoulé (3 jours au plus) est rattrapé en quelques secondes — constructions, recrutements, mouvements, bots, combats résolus automatiquement — puis la fenêtre « Pendant votre absence » résume ce qui s’est passé.','La pause ne fige le temps que tant que la page est ouverte.']],
 ['0.8','13 décembre 2026',['Carte : mouvements de troupes bien plus visibles (trait épais, flèche vers la cible, pastille avec icône du type de mouvement, taille adaptée au zoom).','Bots : ils sont eux aussi limités par la culture, recrutent des héros et les emmènent en attaque ; ils attaquent aussi de nuit mais avec une armée deux fois plus forte.','Créatures divines : coût en population revu à la baisse.','Bataille commandée : diviser un régiment, IA plus fine (meilleure cible, tireurs à distance), le héros combat sur le terrain et rentre blessé s’il tombe ; le rapport indique la muraille restante.','Simulateur : unités absentes masquées (bouton pour tout afficher) et case « Héros » de la cité.','Culture affichée en haut (niveau et cités permises), avis quand une quête d’île expire.','Un héros blessé rentre à pied (« Retour du héros »), et des marchands étrangers garnissent le marché quand vous avez peu de voisins.']],
 ['0.7','13 décembre 2026',['Notes de version : la version jouée s’affiche en haut à droite, et cette fenêtre s’ouvre une fois après chaque mise à jour.','Correctif : taches noires sur certains bâtiments modestes (Agora…).']],
 ['0.6','13 décembre 2026',['Bataille commandée au tour par tour quand votre attaque arrive, ou résolution automatique.','Moral, chance (±30 %), bonus de nuit en option, rapports détaillés (pertes, survivants, modificateurs).','Brûlots, trières légères et 8 créatures divines recrutées au Temple contre de la faveur.','Héros (un par cité, jusqu’au niveau 20), culture et fêtes qui limitent le nombre de cités.','Quêtes d’île : pirates, bête, épave, prophétesse, marchand, fête au village.','Marché anonyme de l’Agora : fini les propositions d’échange en message.','Simulateur : reprise des troupes de la cité en un clic.','Siège : attaques en approche affichées avec leur heure d’arrivée.','Garnison : capacité des transports face aux troupes terrestres.','Bâtiments évolutifs : trois apparences selon le niveau.']],
 ['0.5','',['Illustrations peintes : cité, carte, îles, unités, dieux, icônes, rapports, écran titre.','Icône d’onglet.']],
 ['0.4','',['Mondes réglables (vitesse, protection, sièges, fin du monde), jusqu’à 400 dirigeants, une sauvegarde par monde.','Musique grecque antique.']],
 ['0.3','',['Sièges, Académie, alliances, villages, simulateur, planificateur, quêtes, son.']]];
+// ---- le monde continue sans vous : rattrapage au retour (3 jours au plus)
+const AWAYMAX=3*86400e3;
+function catchUp(){if(!S)return;const now=Date.now();if(!S.rt){S.rt=now;return}const ms=Math.min(now-S.rt,AWAYMAX);S.rt=now;if(ms<15000||S.over)return;
+ if(S.pend){const m=S.pend;S.pend=null;battle(m)}
+ const tac=S.cfg.tac,id0=S.rep[0]&&S.rep[0].id,r0={};citiesOf(S.pid).forEach(c=>r0[c.id]=RES.map(k=>c.r[k]));const nc=citiesOf(S.pid).length;
+ S.cfg.tac=false;let t=ms/1000;while(t>0&&!S.over){const d=Math.min(t,30);step(d);t-=d;if(S.pend){const m=S.pend;S.pend=null;battle(m)}}S.cfg.tac=tac;
+ const nr=[];for(const r of S.rep){if(r.id===id0)break;nr.push(r)}notes.length=0;
+ ui.away={ms,reps:nr,nc0:nc,nc:citiesOf(S.pid).length,inc:S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&watched(m)).length};S.rt=Date.now();saveW();openM('away')}
+function awayModal(){const a=ui.away||{reps:[]},h=a.ms/36e5;
+ return ['Pendant votre absence',`<p>Le monde a continué pendant <b>${h>=1?F(Math.floor(h))+' h '+String(Math.round(h%1*60)).padStart(2,'0'):Math.round(a.ms/6e4)+' min'}</b>${a.ms>=AWAYMAX?' (au plus 3 jours sont rattrapés)':''}.</p>
+ <p>Cités : <b>${a.nc}</b>${a.nc!=a.nc0?` <span class="${a.nc>a.nc0?'okc':'noc'}">(${a.nc>a.nc0?'+':''}${a.nc-a.nc0})</span>`:''}${a.inc?` · <span class="noc">${a.inc} attaque(s) en approche</span>`:''}</p>
+ ${a.reps.length?`<h3>${a.reps.length} nouveau(x) rapport(s)</h3><div class="list">${(()=>{const g=[];for(const r of a.reps){const x=g.find(y=>y.t==r.title);if(x)x.n++;else g.push({t:r.title,w:r.win,n:1})}return g.slice(0,12).map(x=>`<p class="${x.w?'okc':'noc'}">${x.n>1?x.n+' × ':''}${esc(x.t)}</p>`).join('')+(g.length>12?'<p class="sub">…</p>':'')})()}</div>`:'<p class="sub">Rien de notable : vos cités ont produit et vos chantiers ont avancé.</p>'}
+ <div class="acts"><button class="up" data-away="rap">Voir les rapports</button><button class="mini" data-away="ok">Continuer</button></div>`]}
 function notesModal(){return ['Notes de version',`<p class="sub">Vous jouez à la version <b>${VER}</b>.</p>${NOTES.map(([v,d,l])=>`<h3>Version ${v}${d?` <span class="sub">· ${d}</span>`:""}</h3><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}`]}
 // ---- rendu global
 function view(){const c=cur();if(!c){if(S.over&&!ui.modal)openM('over');return}
@@ -257,7 +271,7 @@ const ZMAX=()=>Math.max(1400,(S.W||1000)*1.2);
 function centerOn(c){ui.vb.x=c.x-ui.vb.w/2;ui.vb.y=c.y-ui.vb.w*ui.ar/2;fitMap()}
 // ---- boucle
 let last=performance.now(),saveT=0;
-function loop(){const now=performance.now();let dt=(now-last)/1000;last=now;if(!S)return;
+function loop(){const now=performance.now();let dt=(now-last)/1000;last=now;if(!S)return;if(!document.hidden)S.rt=Date.now();
  if(!S.paused&&!S.over&&!S.pend){dt=Math.min(dt,2);while(dt>1e-6&&!S.pend){const d=Math.min(dt,5);step(d);dt-=d}}
  while(notes.length){const n=notes.shift();sfx(n.kind);if(n.kind!='bld'||ui.view!='cite')toast(n.t,n.kind)}
  if(S.over&&!ui.modal)openM('over');
@@ -272,7 +286,7 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let
  if(x=q('data-start')){const v=k=>$('#ng-'+k).value,[gk,gv]=v('goal').split(':');if(S)save();
   const o={world:v('world').trim()||'Égée',name:v('name').trim()||'Archonte',city:v('city').trim()||'Thalassa',diff:v('diff'),speed:+v('speed'),us:+v('us'),bots:+v('bots'),prot:v('prot')=='auto'?null:+v('prot'),sg:+v('sg'),res:+v('res'),al:v('al')=='1',mor:v('mor')=='1',nuit:v('nuit')=='1',tac:v('tac')=='1',goal:gk,gv:+gv||0};
   newGame(o);ui.vb.w=560;const ok=save();closeM();ui.view='cite';view();topBar();toast(ok?'Bienvenue, '+o.name+' !':'Attention : espace de sauvegarde plein, supprimez un ancien monde',ok?'':'bad');return}
- if(x=q('data-loadw')){if(S)save();if(load(x.dataset.loadw)){closeM();ui.view='cite';ui.isl=null;ui.rep=null;S.paused=false;last=performance.now();view();topBar();toast('Monde '+S.wn+' chargé')}return}
+ if(x=q('data-loadw')){if(S)save();if(load(x.dataset.loadw)){closeM();ui.view='cite';ui.isl=null;ui.rep=null;S.paused=false;last=performance.now();catchUp();view();topBar();toast('Monde '+S.wn+' chargé')}return}
  if(x=q('data-delw')){if(!confirmTwice(x))return;const id=x.dataset.delw;delWorld(id);if(S&&id==S.wid){S=null;openM('new');ngEst()}else openM('menu');return}
  if(q('data-newgame')){openM('new');ngEst();return}
  if(q('data-savenow')){done('',save()?'Partie enregistrée':'');return}
@@ -315,6 +329,7 @@ document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let
  if(x=q('data-plan')){const c=cur(),u=selU(),t=tpos(ui.modal.arg);if(!uCount(u))return toast('Choisissez des unités','bad');const at=planAt()-travelSec(c,t,u,x.dataset.plan)*1000;if(at<=S.gt)return toast('Heure trop proche : le départ serait déjà passé','bad');
   schedule({at,o:S.pid,k:x.dataset.plan,f:c.id,t:ui.modal.arg,u});closeM();return done('','Envoi programmé à '+clock(at))}
  if(x=q('data-unsched')){S.sched=S.sched.filter(s=>s.id!=x.dataset.unsched);return done('','Envoi programmé annulé')}
+ if(x=q('data-away')){closeM();if(x.dataset.away=='rap'){ui.view='rap';ui.rep=ui.away&&ui.away.reps[0]&&ui.away.reps[0].id;refresh()}return}
  if(x=q('data-simall')){e.preventDefault();ui.simAll=!ui.simAll;const a=$('#simA');if(a)a.classList.toggle('hidez',!ui.simAll);x.textContent=ui.simAll?'Masquer les unités absentes':'Afficher toutes les unités';return}
  if(x=q('data-simfill')){e.preventDefault();const c=cur(),k=x.dataset.simfill;for(const u of k=='*'?UK():[k]){const el=$('#sa-'+u);if(el)el.value=c.u[u]||''}return updSim()}
  if(q('data-notes'))return openM('notes');
@@ -355,9 +370,9 @@ document.addEventListener('pointerup',()=>{const d=ui.drag;ui.drag=null;if(d&&d.
 document.addEventListener('wheel',e=>{const m=e.target.closest('#map');if(!m)return;e.preventDefault();const r=m.getBoundingClientRect(),k=e.deltaY>0?1.15:.87,px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
  const nw=Math.max(160,Math.min(ZMAX(),ui.vb.w*k)),wx=ui.vb.x+px*ui.vb.w,wy=ui.vb.y+py*ui.vb.w*ui.ar;ui.vb.w=nw;ui.vb.x=wx-px*nw;ui.vb.y=wy-py*nw*ui.ar;fitMap()},{passive:false});
 addEventListener('resize',()=>{if(ui.view=='mer')fitMap()});
-document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){if(!S.paused){S.paused=true;ui.auto=true}save()}else if(ui.auto){S.paused=false;ui.auto=false;last=performance.now()}});
+document.addEventListener('visibilitychange',()=>{if(!S)return;if(document.hidden){if(!S.paused){S.paused=true;ui.auto=true}save()}else{catchUp();if(ui.auto){S.paused=false;ui.auto=false}last=performance.now()}});
 addEventListener('pagehide',()=>{if(S)save()});
 // démarrage
-if(load()){view();topBar()}else{openM('new');ngEst()}sndUI();
+if(load()){catchUp();view();topBar()}else{openM('new');ngEst()}sndUI();
 setInterval(loop,250);
 window.__adv=sec=>{for(let i=0;i<sec;i+=10)step(10);loop()};
