@@ -329,7 +329,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
   if(breaking){broke=true;const so=S.players[c.siege.o];c.siege=null;L.push('Le siège de '+c.n+' est brisé !');if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')')}
   else{let carry=uSum(A,x=>x.cap||0)*(m.butin?1.3:1)*(o.hL||1);const tl=RES.reduce((s,k)=>s+c.r[k],0);
    if(tl>0)RES.forEach((k,i)=>{const x=Math.min(c.r[k],R(carry*c.r[k]/tl));loot[i]=x;c.r[k]-=x});
-   if(A.colon>0){siege=true;A.colon--;heroHome(m);c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()};for(const k in A)A[k]=0;
+   if(A.colon>0){siege=true;A.colon--;heroHome(m);c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()};for(const k in A)A[k]=0;sgAlert(c);
     L.push('Le colonisateur débarque : siège de '+c.n+' jusqu’à '+clock(c.siege.end)+'. Le défenseur et ses alliés peuvent le briser d’ici là.');
     if(rlv(m.o,c.o))news(S.players[m.o].name+' assiège '+c.n+' ('+S.players[c.o].name+')');
     if(c.o==S.pid)note(c.n+' est assiégée ! Brisez le siège avant '+clock(c.siege.end),'atk')}}}
@@ -345,7 +345,7 @@ function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.pla
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
- if(!citiesOf(prev).length){if(prev==S.pid)S.over=1;else{news(pd.name+' a disparu du monde égéen.');pd.dead=1;if(pd.al){const a=S.al[pd.al];a.m=a.m.filter(x=>x!=prev)}}}}
+ if(!citiesOf(prev).length){if(prev==S.pid)S.over=1;else if(!botRespawn(pd)){news(pd.name+' a disparu du monde égéen.');pd.dead=1;if(pd.al){const a=S.al[pd.al];a.m=a.m.filter(x=>x!=prev)}}}}
 function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t)||m.qp;if(!f||!pos||f.o!==m.o){heroHome(m);return}
  const sec=travelSec(pos,f,m.u,'ret')/(m.hspd||1);S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000,hero:m.hero||null,hurtH:m.hurtH,qp:m.qp,fav:m.fav})}
 function spyRep(c){const u=c.siege?Object.assign({},c.siege.u):addTo(Object.assign({},c.u),c.sup.reduce((s,p)=>addTo(s,p.u),{}));return{units:u,b:Object.assign({},c.b),r:Object.assign({},c.r),sp:c.sp.slice(),siege:!!c.siege}}
@@ -436,9 +436,9 @@ function answer(mid,yes){const m=S.msg.find(x=>x.id==mid);if(!m||!m.act||m.done)
  return''}
 // ---- IA
 const OFF=['frondeur','hoplite','cavalier','char','catapulte','epee'];
-function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){p.dead=1;return}
+function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
  if(botLifeTick(p)){p.next=S.gt+3600e3;return}
- if(!online(p)){p.next=S.gt+4*60e3;return}
+ if(!online(p)&&!(p.alert>S.gt)){p.next=S.gt+4*60e3;return}
  for(const c of cs){botBuild(c,p);botTrain(c,p);if(c.b.academie>=10&&Math.random()<.03)p.cult=(p.cult||0)+1}
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
  botWar(p,D,P);botDiplo(p,D,P);botLifeThink(p,P);
@@ -454,6 +454,8 @@ function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
 function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)return;
  if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<.25&&can(c,UN.colon.c)){train(c,'colon',1);return}
  if(c.god&&Math.random()<.2){const cr=Object.keys(UN).filter(k=>UN[k].g==c.god&&uOk(c,k));const k=cr.length&&pick(cr);if(k){const n=Math.floor(maxTrain(c,k)*.5);if(n>0&&!train(c,k,n))return}}
+ if(!blunder(p,.8)&&c.uq.length<2){const dk=DEFK().filter(k=>!UN[k].g&&uOk(c,k));if(dk.length){const dp=dk.reduce((t,k)=>t+(c.u[k]||0)*UN[k].p,0)+c.uq.reduce((t,q)=>t+(dk.includes(q.k)?q.n*UN[q.k].p:0),0);
+  if(dp<popMax(c)*(.06+.2*skill(p))*(PERS[p.ai].b.muraille||1)){const k=pick(dk),n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0&&!train(c,k,n))return}}}
  if(blunder(p,.5)){const all=Object.keys(UN).filter(k=>uOk(c,k)&&k!='colon');if(all.length){const k=pick(all),n=Math.floor(maxTrain(c,k)*rnd(.3,.7));if(n>0&&!train(c,k,n))return}}
  const ks=Object.keys(P.mix).filter(k=>uOk(c,k));if(!ks.length)return;
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
@@ -464,8 +466,9 @@ function botForce(c,t,nav,p){const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k]
 function estimate(p,t,D){const it=p.intel[t.id],fresh=it&&S.gt-it.at<8*H*1000/S.speed,units=fresh?it.u:(t.siege?t.siege.u:addTo(Object.assign({},t.u),t.sup.reduce((s,x)=>addTo(s,x.u),{})));
  const nz=fresh?1:1+rnd(-D.noise,D.noise);const ld=(uSum(units,x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:0)*(1+.04*t.b.muraille)*(t.sp[1]=='tour'?1.1:1)+30*t.b.muraille)*nz,nd=uSum(units,x=>x.l?0:x.d)*nz;return{ld,nd,fresh}}
 function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p);
- for(const c of cs)if(c.u.colon>0&&!S.sched.some(s=>s.f==c.id)){const t=nearFree(c);if(t&&Math.random()<.5){const esc={colon:1};send('col',c,t.id,esc);return}}
- if(Math.random()>.5*P.agg*D.agg*styAgg(p))return;
+ for(const c of cs)if(c.u.colon>0&&!S.sched.some(s=>s.f==c.id)&&!S.mv.some(m=>m.f==c.id&&m.u&&m.u.colon)){const t=nearFree(c),cq=P.agg>1||p.sty=='pilleur'||sk>.65;
+  if((!t||cq&&Math.random()<.65)&&botConquer(p,D,c,sk))return;if(t&&Math.random()<.5){send('col',c,t.id,{colon:1});return}}
+ if(!(p.alert>S.gt)&&Math.random()>.5*P.agg*D.agg*styAgg(p))return;
  const srcs=cs.map(c=>{const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];return{c,la:uSum(u,x=>x.a)}}).filter(x=>x.la>=100&&!S.sched.some(s=>s.f==x.c.id));if(!srcs.length)return;
  const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length+S.sched.filter(s=>S.cities[s.t]&&S.cities[s.t].o==S.pid).length;
  const okP=pin<D.pmax&&S.gt-(p.lpa??-1e15)>D.pcd*H*1000/S.speed;
@@ -474,7 +477,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   const near=srcs.filter(s=>Math.hypot(t.x-s.c.x,t.y-s.c.y)<550);if(!near.length)continue;
   const owner=t.siege&&t.siege.o!==p.id&&(t.o===p.id||rel(p.id,t.o)=='ally')?t.siege.o:t.o,breakIt=owner!==t.o;
   if(owner===p.id)continue;if(!breakIt){if(owner==S.pid&&!okP)continue;const r=rel(p.id,owner);
-   if(!(r=='war'||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
+   if(!(r=='war'||(r=='neutral'&&owner!=S.pid&&S.players[owner].quit&&Math.random()<.35+.4*sk)||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
   const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
@@ -488,6 +491,21 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
  const arr=S.gt+Math.max(...legs.map(l=>l.sec))*1000+30000;
  for(const l of legs)schedule({at:arr-l.sec*1000,o:p.id,k:'atk',f:l.c.id,t:t.id,u:null,nav:best.nd});
  if(best.owner==S.pid)p.lpa=S.gt}
+function sgAlert(c){const o=S.players[c.o];if(!o)return;if(!o.hum){const a=S.players[c.siege.o];alPost(o,'Ma cité '+c.n+' est assiégée par '+(a?a.name:'?')+' jusqu’à '+clock(c.siege.end)+' ! Il faut briser le siège.');
+  const st=rel(S.pid,o.id);if(st=='ally'||st=='peace'&&o.sc>50)dm(o,pick(['Help : '+(a?a.name:'on')+' assiège '+c.n+' ! Si tu peux attaquer ses troupes avant '+clock(c.siege.end)+', tu me sauves la cité.','Ils ont débarqué un colonisateur à '+c.n+'. Le siège tombe à '+clock(c.siege.end)+', une attaque sur la ville peut le briser. Tu peux ?']),3,'siege'+c.id)}
+const L=Object.values(S.players).filter(p=>!p.hum&&!p.dead&&!p.quit&&(p===o||rel(p.id,c.o)=='ally'||(o.al&&p.al===o.al)));
+ for(const p of L)if(Math.random()<(p===o?.3:.12)+.55*skill(p)){p.alert=c.siege.end;p.next=Math.min(p.next,S.gt+rnd(5,40)*60e3)}}
+function botRespawn(p){if(p.quit||p.rsp||!(Math.random()<.35+.5*skill(p)))return false;p.rsp=1;
+ const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(!s.city&&!i.slots.some(x=>x.city&&S.cities[x.city]&&S.cities[x.city].o==p.foe))free.push([ii,si])}));if(!free.length)return false;
+ const [ii,si]=pick(free),c=addCity(p.id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;c.b.carriere=1;c.b.mine=1;p.next=S.gt+rnd(1,3)*3600e3;
+ if(rlv(p.id))news(p.name+' a tout perdu mais repart de zéro ('+c.n+', île '+(ii+1)+')');return true}
+function botConquer(p,D,c,sk){if(!cityRoom(p.id))return false;let best=null,bs=0;
+ const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length;
+ for(const t of Object.values(S.cities)){if(t.o===p.id||t.siege)continue;const d=Math.hypot(t.x-c.x,t.y-c.y);if(d>550)continue;const o=S.players[t.o],r=rel(p.id,t.o);if(r=='ally'||r=='peace')continue;
+  if(t.o==S.pid&&(pin>=D.pmax||S.diff!='hard'&&citiesOf(S.pid).length<2||S.gt<S.prot))continue;if(o&&o.al&&o.al===p.al)continue;
+  const e=estimate(p,t,D),u=botForce(c,t,e.nd,p);if(!u)continue;const la=uSum(u,x=>x.a);if(la<e.ld*(1.25+.5*sk)+150)continue;
+  const sc=(o&&o.quit?3:1)*(r=='war'?1.6:1)*(t.o==S.pid?1.2:1)*(80+pts(t))/(e.ld+200)/(1+d/250);if(sc>bs){bs=sc;best={t,u}}}
+ if(!best)return false;best.u.colon=1;const e=send('atk',c,best.t.id,best.u);if(e)return false;if(best.t.o==S.pid)p.lpa=S.gt;p.cqT=(p.cqT||0)+1;return true}
 function nearFree(c){let best=null,bd=1e9;S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(s.city)return;const d=Math.hypot(s.x-c.x,s.y-c.y);if(d<bd){bd=d;best={id:'S'+ii+'_'+si,isl:ii}}}));return bd<600?best:null}
 function botDiplo(p,D,P){botFeud(p,P);const r=Math.random(),pp=ppts(S.pid),bp=ppts(p.id),pend=S.msg.some(m=>m.from==p.id&&m.act&&!m.done),st=rel(p.id,S.pid);
  p.sc+=({conq:-.6,batis:.5,march:.6,garde:.2}[p.ai])*D.drift-(S.diff=='hard'?.4:0);p.sc=Math.max(-100,Math.min(100,p.sc));
@@ -829,7 +847,7 @@ function onBattle(m,dOwner,win){const q=S.players[dOwner],a=S.players[m.o];if(!q
   else for(const o of alOf(q))o.sc-=3;
   for(const o of Object.values(S.players))if(!o.hum&&!o.dead&&o!==q&&rel(o.id,q.id)=='war'&&o.sc>-20)o.sc+=1.5}
  if(dOwner==S.pid&&!a.hum&&!win){botLife(a);a.mem.fail=(a.mem.fail||0)+1}}
-function onConquer(prev,now,c){const P=S.players[prev],N=S.players[now];if(!P||!N||P.hum&&N.hum)return;
+function onConquer(prev,now,c){const P=S.players[prev],N=S.players[now];if(P)P.foe=now;if(!P||!N||P.hum&&N.hum)return;
  if(!P.hum){botLife(P);P.recap=c.id;P.focus=now;if(now==S.pid){P.mem.lost++;P.grudge=S.gt+12*86400e3;P.sc=Math.min(P.sc,-60);dm(P,pick(['Tu as pris '+c.n+'. Je n’oublierai pas.','Profite bien de '+c.n+', je reviendrai la chercher.','Tu viens de te faire un ennemi pour la vie.']),1,'lost'+P.id+c.id)}
   if(Math.random()<.3&&citiesOf(prev).length<=1)P.quitAt=Math.min(P.quitAt||1e18,S.gt+rnd(2,24)*3600e3)}
  if(now==S.pid&&!P.hum){const fr=Object.values(S.players).filter(o=>!o.hum&&!o.dead&&o!==P&&rel(o.id,prev)=='war'&&o.sc>25&&online(o));if(fr.length){const o=pick(fr);o.sc+=5;dm(o,pick(['Bien joué pour '+c.n+' ! '+P.name+' l’avait mérité.','Joli coup sur '+c.n+'.','Un ennemi de moins, merci pour '+c.n+' 😄']),0,'gg'+o.id)}}}
