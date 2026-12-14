@@ -1,7 +1,7 @@
 'use strict';
 /* Thalassa — Le Duel des Hérauts : combat de cartes en temps réel sur deux couloirs.
    Vous à gauche, l'adversaire à droite. Détruisez son temple (ou plus de tours que lui en 3 minutes). */
-const DW=1600,DH=900,DLANE=[300,600],DRIV=[770,830],DTIME=180,DMAXA=10,DREG=2.8;
+const DW=1600,DH=900,DLANE=[283,593],DRIV=[742,858],DY=[150,770],DTIME=180,DMAXA=10,DREG=2.8;
 // pv, dégâts, cadence (s), portée, vitesse (px/s), coût, nombre, rayon ; bld = ne vise que les bâtiments ; fly = vole ; spl = dégâts de zone
 const DU={
  epee:{n:'Porte-épées',hp:260,dmg:55,rate:1.1,rng:28,spd:75,cost:3,cnt:3,r:16},
@@ -13,22 +13,24 @@ const DU={
  cyclope:{n:'Cyclope',hp:2300,dmg:190,rate:1.6,rng:36,spd:45,cost:6,cnt:1,r:30,bld:1,spl:60},
  griffon:{n:'Griffon',hp:560,dmg:95,rate:1,rng:30,spd:100,cost:4,cnt:1,r:22,fly:1},
  foudre:{n:'Foudre de Zeus',spell:1,dmg:280,rad:85,cost:3},
- amphore:{n:'Amphore de feu',spell:1,dmg:400,rad:105,cost:4}};
-const DBASE=['epee','hoplite','archer','frondeur','cavalier','catapulte','foudre','amphore'];
-const dImg=k=>A('du_'+k)||A('t_'+k)||A('u_'+k);
+ amphore:{n:'Amphore de feu',spell:1,dmg:400,rad:105,cost:4},
+ soin:{n:'Soin d’Asclépios',spell:1,heal:420,rad:115,cost:3},
+ bouclier:{n:'Égide d’Athéna',spell:1,shield:300,rad:105,cost:3}};
+const DBASE=['epee','hoplite','archer','frondeur','cavalier','catapulte','foudre','amphore','soin','bouclier'];
+
 let D=null;
 function duelDeck(){const own={};for(const c of citiesOf(S.pid))for(const k in c.u)if(c.u[k]>0)own[k]=1;
  const extra=['cyclope','griffon'].filter(k=>own[k]);const d=DBASE.slice();for(const k of extra)d.splice(d.indexOf(own.hoplite?'frondeur':'epee'),1,k);return d}
-function duelNew(){const deck=duelDeck().sort(()=>Math.random()-.5),ai=Object.keys(DU).sort(()=>Math.random()-.5).slice(0,8);
+function duelNew(){const deck=duelDeck().sort(()=>Math.random()-.5),ai=Object.keys(DU).filter(k=>!DU[k].heal&&!DU[k].shield).sort(()=>Math.random()-.5).slice(0,8);
  const B=(side,kind,x,y)=>({side,kind,x,y,hp:kind=='king'?2600:1500,max:kind=='king'?2600:1500,dmg:kind=='king'?65:52,rate:.85,rng:kind=='king'?280:260,cd:0,r:kind=='king'?52:38,act:kind!='king',bldg:1,lane:y<450?0:1});
  D={t:DTIME,a:[5,5],hand:deck.slice(0,4),q:deck.slice(4),ai:{hand:ai.slice(0,4),q:ai.slice(4),cd:2},sel:null,u:[],fx:[],over:null,last:0,
-  b:[B(0,'tow',360,300),B(0,'tow',360,600),B(0,'king',150,450),B(1,'tow',1240,300),B(1,'tow',1240,600),B(1,'king',1450,450)]}}
+  b:[B(0,'tow',360,DLANE[0]),B(0,'tow',360,DLANE[1]),B(0,'king',140,438),B(1,'tow',1240,DLANE[0]),B(1,'tow',1240,DLANE[1]),B(1,'king',1460,438)]}}
 const dDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const dAlive=()=>D.u.filter(u=>u.hp>0).concat(D.b.filter(b=>b.hp>0));
 function dSpawn(side,k,x,y){const s=DU[k];if(s.spell){dSpell(side,k,x,y);return}
  for(let i=0;i<s.cnt;i++){const a=i*2*Math.PI/s.cnt,o=s.cnt>1?s.r*1.3:0;D.u.push({side,k,x:x+Math.cos(a)*o,y:y+Math.sin(a)*o,hp:s.hp,max:s.hp,cd:.6,lane:y<450?0:1,dep:.8})}}
-function dHit(t,dmg){t.hp-=dmg;if(t.bldg){if(t.kind=='king')t.act=true;if(t.hp<=0){t.hp=0;const k=D.b.find(x=>x.side==t.side&&x.kind=='king');if(k)k.act=true;D.fx.push({t:'boom',x:t.x,y:t.y,l:.8});sfx('bad')}}}
-function dSpell(side,k,x,y){const s=DU[k];for(const t of dAlive())if(t.side!=side&&dDist(t,{x,y})<=s.rad+(t.r||DU[t.k].r))dHit(t,t.bldg?s.dmg*.4:s.dmg);D.fx.push({t:k,x,y,l:.6,rad:s.rad});sfx('atk')}
+function dHit(t,dmg){if(t.sh>0){const x=Math.min(t.sh,dmg);t.sh-=x;dmg-=x}t.hp-=dmg;if(t.bldg){if(t.kind=='king')t.act=true;if(t.hp<=0){t.hp=0;const k=D.b.find(x=>x.side==t.side&&x.kind=='king');if(k)k.act=true;D.fx.push({t:'boom',x:t.x,y:t.y,l:.8});sfx('bad')}}}
+function dSpell(side,k,x,y){const s=DU[k];if(s.heal||s.shield){for(const u of D.u)if(u.side==side&&dDist(u,{x,y})<=s.rad+DU[u.k].r){if(s.heal)u.hp=Math.min(u.max,u.hp+s.heal);else u.sh=s.shield}D.fx.push({t:k,x,y,l:.8,rad:s.rad});sfx('bld');return}for(const t of dAlive())if(t.side!=side&&dDist(t,{x,y})<=s.rad+(t.r||DU[t.k].r))dHit(t,t.bldg?s.dmg*.4:s.dmg);D.fx.push({t:k,x,y,l:.6,rad:s.rad});sfx('atk')}
 function dTarget(u){const s=DU[u.k],en=dAlive().filter(t=>t.side!=u.side);let best=null,bd=1e9;
  for(const t of en){if(s.bld&&!t.bldg)continue;if(!t.bldg&&DU[t.k].fly&&s.rng<60)continue;const d=dDist(u,t);if(!t.bldg&&d>260)continue;
   if(t.bldg&&!t.act&&t.kind=='king'){const tw=en.find(b=>b.bldg&&b.kind=='tow'&&b.lane==u.lane);if(tw)continue}
@@ -68,17 +70,18 @@ function duelFrame(now){if(!D||!$('#duel'))return;const dt=Math.min(.05,(now-D.l
 const dImgs={};function dI(src){if(!src)return null;let i=dImgs[src];if(!i){i=new Image();i.src=src;dImgs[src]=i}return i.complete&&i.naturalWidth?i:null}
 function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d'),bg=dI(A('duel_arena'));
  if(bg)x.drawImage(bg,0,0,DW,DH);else{x.fillStyle='#8fae5a';x.fillRect(0,0,DW,DH);x.fillStyle='#d9c79a';for(const y of DLANE)x.fillRect(60,y-45,DW-120,90);x.fillStyle='#3aa6b9';x.fillRect(DRIV[0],0,DRIV[1]-DRIV[0],DH);x.fillStyle='#b9a37a';for(const y of DLANE)x.fillRect(DRIV[0]-10,y-50,DRIV[1]-DRIV[0]+20,100)}
- if(D.sel!=null&&!D.over){x.fillStyle='rgba(61,123,217,.16)';x.fillRect(40,90,DRIV[0]-60,DH-180);x.strokeStyle='rgba(61,123,217,.7)';x.setLineDash([10,8]);x.lineWidth=3;x.strokeRect(40,90,DRIV[0]-60,DH-180);x.setLineDash([])}
+ if(D.sel!=null&&!D.over){x.fillStyle='rgba(61,123,217,.16)';x.fillRect(40,DY[0],DRIV[0]-60,DY[1]-DY[0]);x.strokeStyle='rgba(61,123,217,.7)';x.setLineDash([10,8]);x.lineWidth=3;x.strokeRect(40,DY[0],DRIV[0]-60,DY[1]-DY[0]);x.setLineDash([])}
  for(const b of D.b){const col=b.side?'#c8412f':'#3d7bd9',im=dI(A('dt_'+b.kind+'_'+(b.side?'r':'b')));
-  if(b.hp<=0){x.fillStyle='#0005';x.beginPath();x.ellipse(b.x,b.y+10,b.r,b.r*.5,0,0,7);x.fill();continue}
-  if(im){const w=b.r*2.6;x.drawImage(im,b.x-w/2,b.y-w*.75,w,w)}else{x.fillStyle='#efe6d2';x.strokeStyle=col;x.lineWidth=6;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.stroke();x.fillStyle=col;x.font='bold 30px serif';x.textAlign='center';x.fillText(b.kind=='king'?'♛':'♜',b.x,b.y+11)}
+  if(b.hp<=0){x.globalAlpha=.35;if(im){const w=b.r*(b.kind=='king'?3.2:2.9);x.drawImage(im,b.x-w/2,b.y-w*.72,w,w)}x.globalAlpha=1;x.fillStyle='#0005';x.beginPath();x.ellipse(b.x,b.y+10,b.r,b.r*.5,0,0,7);x.fill();continue}
+  if(im){const w=b.r*(b.kind=='king'?3.2:2.9);x.drawImage(im,b.x-w/2,b.y-w*.72,w,w)}else{x.fillStyle='#efe6d2';x.strokeStyle=col;x.lineWidth=6;x.beginPath();x.arc(b.x,b.y,b.r,0,7);x.fill();x.stroke();x.fillStyle=col;x.font='bold 30px serif';x.textAlign='center';x.fillText(b.kind=='king'?'♛':'♜',b.x,b.y+11)}
   dBarHp(x,b.x,b.y-b.r-26,b.r*1.8,b.hp/b.max,col)}
  const us=D.u.slice().sort((a,b)=>(DU[a.k].fly?1:0)-(DU[b.k].fly?1:0)||a.y-b.y);
  for(const u of us){const s=DU[u.k],col=u.side?'#c8412f':'#3d7bd9',sp=dI(A('du_'+u.k)),tk=sp?null:dI(A('t_'+u.k)),r=s.r;x.globalAlpha=u.dep>0?.55:1;
   x.fillStyle=col;x.beginPath();x.ellipse(u.x,u.y+r*.7,r*1.05,r*.45,0,0,7);x.fill();
-  if(sp){const w=r*3.2;x.save();if(u.side){x.translate(u.x,0);x.scale(-1,1);x.translate(-u.x,0)}x.drawImage(sp,u.x-w/2,u.y-w*.8-(s.fly?18:0),w,w);x.restore()}
+  if(sp){const w=r*4.2;x.save();if(u.side){x.translate(u.x,0);x.scale(-1,1);x.translate(-u.x,0)}x.drawImage(sp,u.x-w/2,u.y-w*.8-(s.fly?18:0),w,w);x.restore()}
   else if(tk){x.save();x.beginPath();x.arc(u.x,u.y-(s.fly?18:0),r,0,7);x.closePath();x.clip();x.drawImage(tk,u.x-r,u.y-r-(s.fly?18:0),r*2,r*2);x.restore();x.strokeStyle=col;x.lineWidth=3;x.beginPath();x.arc(u.x,u.y-(s.fly?18:0),r,0,7);x.stroke()}
   else{x.fillStyle=col;x.beginPath();x.arc(u.x,u.y,r,0,7);x.fill()}
+  if(u.sh>0){const sh=dI(A('du_bouclier'));if(sh){const w=r*2.6;x.globalAlpha=.55;x.drawImage(sh,u.x-w/2,u.y-w*.75-(s.fly?18:0),w,w*.8)}}
   x.globalAlpha=1;if(u.hp<u.max)dBarHp(x,u.x,u.y-r-(s.fly?30:12),r*1.6,u.hp/u.max,col)}
  for(const f of D.fx){if(f.t=='shot'){x.strokeStyle='#fff8';x.lineWidth=3;x.beginPath();x.moveTo(f.x,f.y);x.lineTo(f.x2,f.y2);x.stroke()}
   else if(f.t=='boom'){x.fillStyle=`rgba(255,140,40,${f.l})`;x.beginPath();x.arc(f.x,f.y,70*(1.2-f.l),0,7);x.fill()}
@@ -86,14 +89,14 @@ function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d')
 function dBarHp(x,cx,y,w,p,col){x.fillStyle='#000a';x.fillRect(cx-w/2,y,w,8);x.fillStyle=col;x.fillRect(cx-w/2,y,w*Math.max(0,p),8)}
 function duelBar(){const el=$('#dbar');if(!el||!D)return;
  if(D.over){el.innerHTML=`<div class="dover ${D.over}"><h3>${D.over=='win'?'Victoire !':D.over=='draw'?'Égalité':'Défaite'}</h3><p>Couronnes ${D.cr[0]} – ${D.cr[1]}. ${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'Plus de gain aujourd’hui.':''}</p><button class="up" data-duel="again">Rejouer</button><button class="mini" data-duel="quit">Retour à la cité</button></div>`;return}
- const card=(k,i)=>{const s=DU[k],im=s.spell?A('du_'+k):A('u_'+k)||A('t_'+k);return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''}" data-dcard="${i}" title="${s.n}">${im?`<img src="${im}" alt="">`:`<span class="dsp">${k=='foudre'?'⚡':'🔥'}</span>`}<b>${s.cost}</b><span>${s.n}</span></button>`};
- el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${(()=>{const k=D.q[0],s=DU[k],im=s.spell?A('du_'+k):A('u_'+k)||A('t_'+k);return im?`<img src="${im}" alt="">`:s.n})()}</div></div>
+ const card=(k,i)=>{const s=DU[k],im=A('du_'+k)||A('u_'+k)||A('t_'+k);return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''}" data-dcard="${i}" title="${s.n}">${im?`<img src="${im}" alt="">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><span>${s.n}</span></button>`};
+ el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${(()=>{const k=D.q[0],s=DU[k],im=A('du_'+k)||A('u_'+k)||A('t_'+k);return im?`<img src="${im}" alt="">`:s.n})()}</div></div>
  <div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b>${Math.floor(D.a[0])}</b></div><p class="sub">Choisissez une carte (touches 1 à 4), puis cliquez dans votre moitié d’arène (zone bleue).</p>`}
 if(typeof document!='undefined'){
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-duel')){const k=x.dataset.duel;if(k=='quit'){D=null;const el=$('#duel');if(el)el.remove();refresh();return}if(k=='again'){duelNew();D.last=performance.now();duelBar();requestAnimationFrame(duelFrame)}return}
   if(x=q('data-dcard')){if(!D||D.over)return;const i=+x.dataset.dcard;D.sel=D.sel===i?null:i;duelBar();return}
   if(e.target.id=='dcv'&&D&&D.sel!=null&&!D.over){const r=e.target.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*DW,py=(e.clientY-r.top)/r.height*DH;
-   const sp=DU[D.hand[D.sel]].spell;if(!sp&&(px<40||px>DRIV[0]-20||py<90||py>DH-90)){toast('Déployez dans votre moitié d’arène','bad');return}
+   const sp=DU[D.hand[D.sel]].spell;if(!sp&&(px<40||px>DRIV[0]-20||py<DY[0]||py>DY[1])){toast('Déployez dans votre moitié d’arène','bad');return}
    if(dPlay(0,D.sel,px,py)){D.sel=null;sfx('click');duelBar()}else toast('Pas assez d’ardeur','bad')}});
  document.addEventListener('keydown',e=>{if(!D||D.over||!$('#duel'))return;const n=+e.key;if(n>=1&&n<=4){D.sel=D.sel===n-1?null:n-1;duelBar()}if(e.key=='Escape'){D.sel=null;duelBar()}})}
