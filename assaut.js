@@ -17,6 +17,7 @@ function asInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
  fireP(A,pools);const Du=pools.reduce((s,p)=>addTo(s,p.u),{}),nav=calcBattle(A,Du,o);
  const T={mid:m.id,cn:c.n,co:c.o,o,sq:[],tw:[],t:0,nid:1,over:null,fx:[],pr:[],ab:{foudre:1,bouclier:1,soin:1},log:[],dep:0,
   navalLost:nav.nD>0&&!nav.win&&nav.lA==null,nav:nav.nA>0||nav.nD>0?[nav.nA,nav.nD]:null,auto:nav};
+ {const sh=u=>{const r={};for(const k in u)if(u[k]>0&&UN[k]&&!UN[k].l)r[k]=u[k];return r},fa=nav.aLn||0,fd=nav.dLn||0;T.nv={a:sh(A),d:sh(Du)};T.nv.la=Object.fromEntries(Object.entries(T.nv.a).map(([k,n])=>[k,Math.round(n*fa)]));T.nv.ld=Object.fromEntries(Object.entries(T.nv.d).map(([k,n])=>[k,Math.round(n*fd)]));T.nv.win=!T.navalLost;T.nv.title='Bataille navale devant '+c.n}
  const w=c.b.muraille||0;T.wall0=w;
  T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.bel?1.1:1)*(o.hA||1);
  T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.egide?1.2:1)*(o.night?2:1)*(o.hD||1);
@@ -102,8 +103,8 @@ function asSprK(k,side){if(k=='heros'&&TBH){const h=HEROS[TBH.k].img,d='du_'+h.r
  const t='as_'+(side=='d'?'r':'b')+'_'+k;if(A(t))return t;if(A('du_'+k))return 'du_'+k;return AS_SPR[k]||'t_'+(k=='milice'?'epee':k)}
 const asTok=k=>/^t_|^h_/.test(k);
 function asStart(){const m=S.pend;closeM();const T=asInit(m);
- if(T.navalLost){toast('Votre flotte est vaincue avant d’accoster','bad');return tbFinish(null)}
- tb.T=T;asRun(T)}
+ const go=()=>{if(T.navalLost){toast('Votre flotte est vaincue avant d’accoster','bad');return tbFinish(null)}tb.T=T;asRun(T)};
+ if(typeof nvPlay=='function'&&T.nv&&Object.keys(T.nv.a).length&&Object.keys(T.nv.d).length)nvPlay(T.nv,go);else go()}
 function asRun(T){as.T=T;as.sel=Object.keys(T.pool)[0]||null;as.cast=null;as.spd=1;as.pause=0;
  T.log.unshift(T.nav?'Bataille navale gagnée ('+F(T.nav[0])+' contre '+F(T.nav[1])+'). Vos troupes débarquent.':'Vos troupes sont devant '+T.cn+'.');
  T.log.unshift('Choisissez une troupe en bas, puis cliquez dans la zone de débarquement.');
