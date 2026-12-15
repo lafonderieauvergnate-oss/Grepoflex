@@ -13,7 +13,7 @@ academie:{n:'Académie',c:[100,200,120],t:200,mx:30,pop:2,rq:{senat:4,caserne:1}
 marche:{n:'Agora',c:[70,60,40],t:150,mx:25,pop:1,rq:{senat:3,entrepot:3},d:'Commerce : 500 de capacité marchande par niveau.'},
 port:{n:'Port',c:[110,60,60],t:200,mx:30,pop:2,rq:{senat:5,bois:5},d:'Construit les navires ; chaque niveau accélère les chantiers navals.'},
 temple:{n:'Temple',c:[110,150,90],t:240,mx:25,pop:2,rq:{senat:5,carriere:5},d:'Génère la faveur du dieu protecteur de la cité.'},
-grotte:{n:'Grotte',c:[100,120,80],t:200,mx:10,pop:1,rq:{senat:6,marche:2},d:"Permet d'espionner ; chaque niveau protège des espions."},
+grotte:{n:'Grotte',c:[100,120,80],t:200,mx:10,pop:1,rq:{senat:10,entrepot:7,marche:4},d:"On y dépose de l’argent, sans pouvoir le reprendre. Cet argent paie vos espions et protège la cité : un espion ennemi échoue s’il a reçu moins d’argent que n’en contient votre grotte. Capacité : 1 000 par niveau, illimitée au niveau 10."},
 muraille:{n:'Muraille',c:[40,160,20],t:180,mx:25,pop:1,rq:{caserne:3},d:'+4 % de défense terrestre et une milice par niveau.'}};
 const SPB={thermes:{n:'Thermes',sl:0,d:'+10 % de population.'},bibli:{n:'Bibliothèque',sl:0,d:'+12 points de recherche.'},phare:{n:'Phare',sl:0,d:'+15 % de vitesse des navires.'},theatre:{n:'Théâtre',sl:0,d:'+8 % de production de ressources.'},
 tour:{n:'Tour',sl:1,d:'+10 % de défense terrestre.'},statue:{n:'Statue divine',sl:1,d:'+50 % de faveur générée.'},oracle:{n:'Oracle',sl:1,d:'Révèle la composition des attaques entrantes.'},comptoir:{n:'Comptoir',sl:1,d:'Double la capacité marchande et améliore les échanges avec les villages.'}};
@@ -171,7 +171,7 @@ function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot
    for(let k=0;k<s.nv;k++){const a=(k+.5)/s.nv*Math.PI*2+ph;i.vil.push({x:R(i.x+Math.cos(a)*r*.3),y:R(i.y+Math.sin(a)*r*.3),n:cname(),lv:1+(Math.random()*2|0)})}fitIsl(i)}}}
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
- S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qv2:1,fc32:1,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  if(o.isl1){let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
@@ -269,8 +269,8 @@ function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable
  if(u.colon&&k=='atk'&&!uSum(u,x=>x.l?1:0))return 'Le colonisateur doit être escorté de troupes terrestres';
  if((k=='col'||(k=='atk'&&u.colon))&&!cityRoom(f.o))return f.o!=S.pid?'Culture':'Niveau de culture insuffisant : '+cityCount()+' cité(s) sur '+maxCities()+' permises. Organisez des fêtes (Sénat).';
  const hk=extra&&extra.hero;if(hk){const hc=f.hero;if(!heroAt(f)||hc.k!==hk||k!='atk')return 'Héros indisponible'}
- const r=extra&&extra.r||[0,0,0];if(r.some((x,i)=>f.r[RES[i]]<x))return 'Ressources insuffisantes';
- for(const x in u)f.u[x]-=u[x];RES.forEach((x,i)=>f.r[x]-=r[i]);
+ const r=extra&&extra.r||[0,0,0];if(k=='spy'){if(!f.b.grotte)return 'Construisez une grotte';if(r[2]<1000)return 'Un espion coûte au moins 1 000 d’argent';if((f.cav||0)<r[2])return 'Pas assez d’argent dans la grotte'}else if(r.some((x,i)=>f.r[RES[i]]<x))return 'Ressources insuffisantes';
+ for(const x in u)f.u[x]-=u[x];if(k=='spy')f.cav-=r[2];else RES.forEach((x,i)=>f.r[x]-=r[i]);
  const hspd=hk&&hk=='theron'?1+hPct(f.hero)/100:1;if(hk)f.hero.away=1;
  const sec=travelSec(f,t,u,k)/hspd,m=Object.assign({id:S.nid++,k,o:f.o,f:f.id,t:tid,u,r,st:S.gt,at:S.gt+sec*1000},extra||{},{r,hspd});
  if(k=='atk'&&f.vent){m.vent=1;f.vent=0}
@@ -418,6 +418,8 @@ function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.pla
  if(!citiesOf(prev).length){if(prev==S.pid)S.over=1;else if(!botRespawn(pd)){news(pd.name+' a disparu du monde égéen.');pd.dead=1;if(pd.al){const a=S.al[pd.al];a.m=a.m.filter(x=>x!=prev)}}}}
 function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t)||m.qp;if(!f||!pos||f.o!==m.o){heroHome(m);return}
  const sec=travelSec(pos,f,m.u,'ret')/(m.hspd||1);S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000,hero:m.hero||null,hurtH:m.hurtH,qp:m.qp,fav:m.fav})}
+const caveCap=c=>!c.b.grotte?0:c.b.grotte>=10?Infinity:1000*c.b.grotte;
+function caveDep(c,x){x=Math.floor(Math.min(x,c.r.a,caveCap(c)-(c.cav||0)));if(!(x>0))return 'Rien à déposer';c.r.a-=x;c.cav=(c.cav||0)+x;return ''}
 function spyRep(c){const u=c.siege?Object.assign({},c.siege.u):addTo(Object.assign({},c.u),c.sup.reduce((s,p)=>addTo(s,p.u),{}));return{units:u,b:Object.assign({},c.b),r:Object.assign({},c.r),sp:c.sp.slice(),siege:!!c.siege}}
 function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&!milOn(c)&&online(S.players[c.o])&&Math.random()<.15+.7*skill(S.players[c.o]))raiseMil(c);if(m.k=='sup'&&m.o==S.pid&&c&&c.o!=S.pid)onHelp(S.players[c.o]);
  if(m.k=='atk')return battle(m);
@@ -431,9 +433,9 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
   if(m.back&&m.back.some(x=>x>0)){const back=m.back;RES.forEach((k,i)=>c.r[k]=Math.max(0,c.r[k]-back[i]));const f=S.cities[m.f];
    if(f)S.mv.push({id:S.nid++,k:'trade',o:c.o,f:c.id,t:f.id,u:{},r:back,st:S.gt,at:S.gt+travelSec(c,f,{},'trade')*1000})}
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Marchandises reçues à '+c.n,lines:[(m.mk?'Livraison du marché':'De '+S.players[m.o].name)+' : '+fmtR(m.r)]});return}
- if(m.k=='spy'){if(!c)return;const ok=m.r[2]*(m.crypto?1.2:1)>c.b.grotte*900+200;
-  if(m.o==S.pid)report({kind:'spy',win:ok,title:(ok?'Espionnage réussi : ':'Espion capturé à ')+c.n,lines:ok?['Cité de '+S.players[c.o].name]:['La grotte de la cité a démasqué votre espion.'],spy:ok?spyRep(c):null,cid:c.id});
-  else if(c.o==S.pid&&!ok)report({kind:'info',win:1,title:'Espion démasqué à '+c.n,lines:['Un espion de '+S.players[m.o].name+' a été capturé.']});
+ if(m.k=='spy'){if(!c)return;const cv=c.cav||0,ok=m.r[2]*(m.crypto?1.2:1)>cv;if(!ok)c.cav=Math.max(0,cv-m.r[2]);
+  if(m.o==S.pid)report({kind:'spy',win:ok,title:(ok?'Espionnage réussi : ':'Espion capturé à ')+c.n,lines:ok?['Cité de '+S.players[c.o].name]:['La grotte de la cité contenait plus d’argent que votre espion n’en avait reçu : il a été démasqué.','La cité perd '+F(Math.min(cv,m.r[2]))+' d’argent de sa grotte.'],spy:ok?spyRep(c):null,cid:c.id});
+  else if(c.o==S.pid&&!ok)report({kind:'info',win:1,title:'Espion démasqué à '+c.n,lines:['Un espion de '+S.players[m.o].name+' a été capturé.','Il avait reçu '+F(m.r[2])+' d’argent : votre grotte perd la même somme ('+F(c.cav)+' restants).']});
   if(ok&&m.o!=S.pid)S.players[m.o].intel[c.id]={at:S.gt,u:spyRep(c).units};
   else if(!ok&&c.o!=S.pid&&m.o==S.pid){S.players[c.o].sc-=8}
   c.r.a+=m.r[2]*(ok?0:.5);return}
@@ -531,12 +533,12 @@ function botFest(c,p){if(c.b.academie<10||(c.fe||0)>S.gt)return;const f=FESTS.fe
  if(!RES.every((r,i)=>c.r[r]>=f[i]))return;if(!(RES.some(r=>c.r[r]>k*.85)||Math.random()<.15*skill(p)))return;
  RES.forEach((r,i)=>c.r[r]-=f[i]);c.fe=S.gt+FESTS.fete.h*H*1000/S.speed;p.cult=(p.cult||0)+1}
 function stoNeed(c,ex){let m=ex?6000:0;for(const b of ['senat','bois','carriere','mine','caserne','port','academie','temple'])if(lvq(c,b)<BLD[b].mx&&rqOk(c,BLD[b].rq))m=Math.max(m,...bcost(c,b));return m*1.05}
-function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
+function botBuild(c,p){if(c.b.grotte&&c.r.a>cap(c)*.4&&(c.cav||0)<caveCap(c))caveDep(c,c.r.a*.25);if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
  if(c.bq.length>=3)return;if(popMax(c)-popUsed(c)<6&&lvq(c,'ferme')<BLD.ferme.mx&&!c.bq.some(q=>q.b=='ferme')&&!build(c,'ferme'))return;if(RES.every(r=>c.r[r]>=cap(c)*.95)&&lvq(c,'entrepot')<BLD.entrepot.mx&&!c.bq.some(q=>q.b=='entrepot')&&!build(c,'entrepot'))return;
  const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id),rdy=uOk(c,'colon');
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?Math.max(s*1.2,lvq(c,'ferme')+4):s*1.2,entrepot:cap(c)<stoNeed(c,ex)?99:s*.9,
-  caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)+(p.thr>S.gt?3:0)};
+  caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>9?3+3*DF().smart:0,muraille:s*.7*(P.b.muraille||1)+(p.thr>S.gt?3:0)};
  want.senat=s+(s<10?3:ex&&!rdy?.3:s<16?1.8:1);if(ex&&!rdy){want.port=Math.max(want.port,UN.colon.rq[1]+1);want.academie=Math.max(want.academie,RS.colon.a+1)}
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
@@ -571,7 +573,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   const owner=t.siege&&t.siege.o!==p.id&&(t.o===p.id||rel(p.id,t.o)=='ally')?t.siege.o:t.o,breakIt=owner!==t.o;
   if(owner===p.id)continue;if(!breakIt){if(owner==S.pid&&!okP)continue;const r=rel(p.id,owner);
    if(!(r=='war'||(owner===p.focus&&p.focusT>S.gt&&r!='ally'&&r!='peace')||(r=='neutral'&&owner!=S.pid&&S.players[owner].quit&&Math.random()<.35+.4*sk)||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
-  const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const sp=near.find(s=>s.c.b.grotte&&s.c.r.a>=1600);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,1500]});return}}
+  const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const tv=(t.cav||0),amt=Math.max(1000,Math.round(Math.max(tv,(t.b.grotte||0)*800)*rnd(1.05,1.4)/100)*100),sp=near.find(s=>s.c.b.grotte&&(s.c.cav||0)>=amt);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,amt]});return}}
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
   const sc=sum/(e.ld+1)*(breakIt?3:owner==S.pid?1.3:1)*(owner===p.focus?2.5:1)*(t.id===p.recap?3:1)*(p.sty=='pilleur'&&S.players[owner]&&(S.players[owner].quit||ppts(owner)<ppts(p.id)*.5)?1.6:1)/(1+set.length*.3);if(sc>bs){bs=sc;best={t,set,nd:e.nd,owner}}}
@@ -766,12 +768,12 @@ const QUESTS=[
 ['L’agora','Construisez l’Agora, puis faites un échange : avec un village ou avec un autre dirigeant (Diplomatie).',()=>(S.qf.trade||0)>=1],
 ['Prendre la mer','Construisez le Port (Sénat 5, Camp de bûcherons 5).',c=>c.b.port>=1],
 ['Transporter l’armée','Construisez un Navire de transport : sans lui, vos soldats ne quittent pas l’île.',c=>c.u.transport>=1||c.nq.some(q=>q.k=='transport')],
-['Les yeux et les oreilles','Construisez la Grotte et espionnez une cité voisine depuis la carte.',()=>(S.qf.spy||0)>=1],
 ['Le baptême du feu','Attaquez une cité ennemie. Utilisez le simulateur pour préparer votre coup.',()=>(S.qf.atk||0)>=1],
 ['La faveur des dieux','Construisez le Temple et choisissez un dieu protecteur.',c=>!!c.god],
 ['Les remparts','Montez la Muraille au niveau 5.',c=>c.b.muraille>=5],
 ['Ensemble','Rejoignez une alliance ou fondez la vôtre (Diplomatie).',()=>!!me().al],
 ['La grande cité','Montez le Sénat au niveau 10.',c=>c.b.senat>=10],
+['Les yeux et les oreilles','Construisez la Grotte (Sénat 10, Entrepôt 7, Agora 4), déposez-y de l’argent, puis espionnez une cité voisine depuis la carte.',()=>(S.qf.spy||0)>=1],
 ['Un empire','Fondez ou conquérez une deuxième cité (recherche Colonisation, Port 10).',()=>citiesOf(S.pid).length>=2]];
 const qReward=i=>{const x=250+i*180;return[x,x,x]};
 function questDone(){const q=QUESTS[S.q];if(!q)return false;return citiesOf(S.pid).some(c=>q[2](c))}
@@ -826,7 +828,9 @@ function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities
  S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
-function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(x.obj&&x.obj.l)for(const o of x.obj.l)if(o.k=='bp'&&!o.bt){o.bt=1;o.b=(x.bp||0)<o.b?x.bpT-o.n:x.bpT-((x.bp||0)-o.b)}x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
+function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
+ for(const c of Object.values(x.cities||{}))if(c.cav==null){c.cav=c.b&&c.b.grotte?Math.min(c.b.grotte>=10?1e9:1000*c.b.grotte,c.b.grotte*900+200):0}
+ if(!x.fc32){x.fc32=1;for(const q of Object.values(x.players||{}))if(!q.hum)delete q.face}if(x.obj&&x.obj.l)for(const o of x.obj.l)if(o.k=='bp'&&!o.bt){o.bt=1;o.b=(x.bp||0)<o.b?x.bpT-o.n:x.bpT-((x.bp||0)-o.b)}x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
  if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';for(const i of x.islands||[])if(!i.fit)fitIsl(i,x);return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}

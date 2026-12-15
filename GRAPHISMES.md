@@ -196,7 +196,7 @@ Original hand-painted strategy game art, ancient Greece, sixteen separate round 
 Original hand-painted game emblem sheet, ancient Greek style, sixteen separate round bronze shields seen from the front in a grid of 4 columns and 4 rows, well separated on a plain pure white background, each with a different painted emblem and a distinct dominant color, same painterly style, no text, no letters: 1 owl on blue, 2 trident on turquoise, 3 lion head on red, 4 eagle on gold, 5 dolphin on sea green, 6 bull head on black, 7 laurel wreath on white, 8 sun on orange, 9 serpent on dark green, 10 horse head on brown, 11 lightning bolt on purple, 12 crescent moon on midnight blue, 13 olive branch on pale green, 14 boar on rust, 15 galley ship on navy, 16 pegasus on sky blue.
 ```
 
-# Lot 7 : mer, messages, visages (3 planches + 1 décor) — à générer
+# Lot 7 : mer, messages, visages (3 planches + 1 décor) — intégré (v0.59–0.60 ; Q et Q bis découpés, en attente de la bataille navale)
 Mêmes réglages : x1, 2K, fond **blanc uni**, éléments bien séparés, aucun texte.
 
 ## Q. Effets navals vus de dessus (1:1, grille 4×4) → `nf_*` (phase navale jouée, avec les navires `nv_*`)
