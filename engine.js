@@ -121,7 +121,7 @@ function tpos(id){if(id==null)return null;if(id[0]=='Q'){const q=(S.iq||[]).find
  if(id[0]=='S'){const[i,s]=id.slice(1).split('_').map(Number),sl=S.islands[i].slots[s];return{x:sl.x,y:sl.y,isl:i}}
  if(id[0]=='V'){const[i,v]=id.slice(1).split('_').map(Number),vl=S.islands[i].vil[v];return{x:vl.x,y:vl.y,isl:i}}const c=S.cities[id];return c?{x:c.x,y:c.y,isl:c.isl}:null}
 function uSpeed(k,c){const u=UN[k];return u.l?u.v:u.v*(1+(c&&c.sp[0]=='phare'?.15:0)+(c&&c.rs.cartographie?.1:0))}
-function travelSec(f,t,u,k){const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y));let v=1e9;
+function travelSec(f,t,u,k){const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y)*(S.isl2?.83:1));let v=1e9;
  if(k=='spy')v=320;else if(k=='trade')v=200;else for(const x in u)if(u[x]>0)v=Math.min(v,uSpeed(x,f.b?f:null));
  if(v>=1e9)v=200;return (d/v*H+90)/S.speed/((S.cfg&&S.cfg.us)||1)}
 function clock(gt){const s=Math.floor(gt/1000)+8*H,d=Math.floor(s/86400)+1,h=Math.floor(s%86400/H),m=Math.floor(s%H/60),x=s%60;
@@ -139,10 +139,33 @@ function fitIsl(i,st=S){const[iw,ih,hx]=ILM[i.tree%4],w=i.r*2.5,bh=w*.9,k=Math.m
   while(!best&&md>2){let bd=1e9;for(const p of P){if(used.some(u=>Math.hypot(u.x-p.x,u.y-p.y)<md))continue;const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<bd){bd=d;best=p}}md*=.8}
   if(!best)best=P[0];used.push(best);o.x=R(best.x);o.y=R(best.y);if(isS&&o.city&&st.cities[o.city]){st.cities[o.city].x=o.x;st.cities[o.city].y=o.y}}
  i.fit=1}
+const ISP={"ilg_1":{"a":0.558,"b":[[0.692,0.818],[0.871,0.549],[0.127,0.276],[0.098,0.495],[0.622,0.174],[0.192,0.652],[0.81,0.762],[0.408,0.803],[0.322,0.334],[0.317,0.846],[0.643,0.949],[0.579,0.852],[0.835,0.18],[0.182,0.936],[0.053,0.64],[0.969,0.512]],"v":[[0.259,0.557],[0.783,0.367],[0.809,0.425],[0.362,0.599],[0.377,0.654],[0.698,0.461],[0.75,0.324],[0.72,0.588],[0.651,0.695],[0.688,0.384],[0.651,0.471],[0.714,0.681],[0.259,0.448],[0.76,0.507],[0.326,0.582],[0.734,0.466],[0.696,0.636],[0.785,0.629],[0.75,0.667],[0.161,0.452],[0.276,0.694],[0.232,0.489],[0.44,0.486],[0.333,0.457],[0.323,0.699],[0.45,0.608],[0.756,0.416],[0.407,0.651],[0.23,0.573],[0.684,0.55],[0.655,0.64],[0.232,0.387],[0.618,0.738],[0.271,0.636],[0.682,0.686],[0.489,0.435],[0.738,0.263],[0.703,0.324],[0.204,0.45],[0.729,0.523],[0.394,0.457],[0.779,0.575],[0.367,0.489],[0.797,0.475],[0.338,0.529],[0.296,0.489],[0.18,0.495],[0.782,0.306],[0.751,0.611],[0.203,0.534]]},"ilg_2":{"a":0.558,"b":[[0.696,0.837],[0.449,0.506],[0.21,0.811],[0.873,0.584],[0.137,0.698],[0.329,0.606],[0.135,0.413],[0.653,0.611],[0.6,0.544],[0.232,0.1],[0.806,0.789],[0.052,0.653],[0.13,0.178],[0.284,0.765],[0.791,0.24],[0.068,0.348],[0.672,0.946],[0.935,0.6],[0.247,0.94],[0.197,0.907],[0.096,0.12],[0.645,0.727],[0.032,0.577],[0.367,0.091]],"v":[[0.656,0.475],[0.232,0.269],[0.291,0.341],[0.78,0.513],[0.714,0.579],[0.331,0.375],[0.32,0.244],[0.282,0.425],[0.413,0.278],[0.735,0.701],[0.22,0.484],[0.207,0.606],[0.532,0.385],[0.832,0.439],[0.262,0.498],[0.377,0.305],[0.685,0.523],[0.259,0.561],[0.492,0.376],[0.227,0.547],[0.364,0.36],[0.26,0.353],[0.754,0.552],[0.354,0.444],[0.774,0.448],[0.572,0.401],[0.463,0.267],[0.711,0.444],[0.167,0.559],[0.312,0.418],[0.183,0.328],[0.267,0.274],[0.246,0.651],[0.204,0.213],[0.727,0.527],[0.244,0.45],[0.812,0.505],[0.395,0.21],[0.54,0.233],[0.787,0.579],[0.359,0.235],[0.745,0.477],[0.339,0.317],[0.725,0.638],[0.718,0.749],[0.301,0.473],[0.207,0.371],[0.574,0.213],[0.784,0.663],[0.202,0.28]]},"ilg_3":{"a":0.56,"b":[[0.228,0.714],[0.712,0.659],[0.106,0.314],[0.497,0.76],[0.358,0.823],[0.111,0.569],[0.084,0.717],[0.198,0.183],[0.265,0.923],[0.789,0.531],[0.951,0.332],[0.041,0.546],[0.636,0.723],[0.02,0.22],[0.178,0.861],[0.899,0.216],[0.43,0.886],[0.049,0.289],[0.885,0.388]],"v":[[0.2,0.441],[0.391,0.475],[0.486,0.63],[0.436,0.514],[0.408,0.691],[0.228,0.475],[0.166,0.35],[0.445,0.677],[0.63,0.596],[0.451,0.612],[0.16,0.445],[0.153,0.498],[0.545,0.618],[0.487,0.57],[0.212,0.538],[0.248,0.434],[0.419,0.609],[0.331,0.45],[0.215,0.393],[0.408,0.538],[0.278,0.404],[0.152,0.298]]},"ilp_1":{"a":0.631,"b":[[0.429,0.721],[0.842,0.372],[0.175,0.39],[0.81,0.589],[0.931,0.381]],"v":[[0.18,0.522],[0.377,0.292],[0.27,0.344],[0.298,0.653],[0.219,0.399],[0.255,0.448],[0.416,0.71],[0.808,0.52],[0.714,0.426],[0.341,0.369],[0.436,0.639],[0.266,0.27],[0.7,0.505],[0.37,0.683],[0.528,0.245],[0.219,0.275],[0.372,0.765],[0.273,0.517],[0.161,0.381]]}};
+// ---- îles v2 : grandes îles à criques (10 à 14 cités), îles moyennes, îlots rocheux (1 ou 2 cités)
+function fps(P,n,min,avoid=[]){const out=[];const ok=p=>avoid.every(a=>Math.hypot(a.x-p.x,a.y-p.y)>=min*.8);let pool=P.filter(ok);if(!pool.length)return out;out.push(pool[Math.random()*pool.length|0]);
+ while(out.length<n){let best=null,bd=-1;for(const p of pool){if(out.includes(p))continue;const d=Math.min(...out.map(o=>Math.hypot(o.x-p.x,o.y-p.y)));if(d>bd){bd=d;best=p}}if(!best||bd<min)break;out.push(best)}return out}
+function islRect(i){const w=i.r*2.5,h=w*(i.sk?ISP[i.sk].a:.9);return{w,h,x0:i.x-w/2,y0:i.y-h/2}}
+function islFill(i,ns,nv){const{w,h,x0,y0}=islRect(i),T=ISP[i.sk],pt=([x,y])=>({x:x0+x*w,y:y0+y*h});
+ if(i.sk=='ilp_1'){i.slots=[[.58,.6]].concat(ns>1?[[.35,.42]]:[]).map(pt).map(p=>({x:R(p.x),y:R(p.y)}));i.vil=[];return}
+ const sl=fps(T.b.map(pt),ns,w*.075);i.slots=sl.map(p=>({x:R(p.x),y:R(p.y)}));
+ i.vil=fps(T.v.map(pt),nv,w*.11,sl).map(p=>({x:R(p.x),y:R(p.y),n:cname(),lv:1+(Math.random()*2|0)}))}
+function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot=0;
+ while(tot<T){const q=Math.random();let s;
+  if(q<.3){const w=rnd(400,470);s={sk:'ilg_'+(1+(Math.random()*3|0)),w,ns:10+(Math.random()*5|0),nv:5+(Math.random()<.5?1:0)}}
+  else if(q<.68){const r=rnd(56,80);s={w:r*2.5,ns:r>72?6:r>62?5:4,nv:3}}
+  else s={sk:'ilp_1',w:rnd(88,112),ns:1+(Math.random()<.55?1:0),nv:0};
+  s.h=s.w*(s.sk?ISP[s.sk].a:.9);sp.push(s);tot+=s.ns}
+ sp.sort((a,b)=>b.w*b.h-a.w*a.h);let W=Math.max(900,Math.round(Math.sqrt(sp.reduce((a,s)=>a+(s.w+70)*(s.h+70),0)*1.9)));const G=55,P=[];
+ for(const s of sp){let p=null;for(let t=0;!p;t++){if(t&&t%600==0)W=Math.round(W*1.04);const x=rnd(s.w/2+40,W-s.w/2-40),y=rnd(s.h/2+40,W-s.h/2-40);
+   if(!P.some(o=>Math.abs(o.x-x)<(o.w+s.w)/2+G&&Math.abs(o.y-y)<(o.h+s.h)/2+G))p={x,y}}P.push(Object.assign(s,p))}
+ S.W=W;S.isl2=1;S.islands=[];
+ for(const s of P.sort(()=>Math.random()-.5)){const r=s.w/2.5,n=14,ph=rnd(0,6),pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;pts.push(+(r*(.82+.2*Math.sin(a*3+ph))).toFixed(1))}
+  const i={id:S.islands.length,x:R(s.x),y:R(s.y),r:R(r),pts,slots:[],vil:[],tree:Math.random()*1e6|0,v2:1};if(s.sk)i.sk=s.sk;S.islands.push(i);
+  if(s.sk){islFill(i,s.ns,s.nv);i.fit=1}else{for(let k=0;k<s.ns;k++){const a=(k+rnd(.1,.4))/s.ns*Math.PI*2;i.slots.push({x:R(i.x+Math.cos(a)*r*.6),y:R(i.y+Math.sin(a)*r*.5)})}
+   for(let k=0;k<s.nv;k++){const a=(k+.5)/s.nv*Math.PI*2+ph;i.vil.push({x:R(i.x+Math.cos(a)*r*.3),y:R(i.y+Math.sin(a)*r*.3),n:cname(),lv:1+(Math.random()*2|0)})}fitIsl(i)}}}
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
  S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
- let tries=0;
+ if(o.isl1){let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
   const n=14,ph=rnd(0,6),pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;pts.push(+(r*(.82+.2*Math.sin(a*3+ph)+rnd(-.07,.07))).toFixed(1))}
@@ -150,11 +173,12 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
   for(let k=0;k<ns;k++){const a=(k+rnd(.1,.4))/ns*Math.PI*2,rr=pts[Math.round(a/(Math.PI*2)*n)%n]*.68;slots.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr*.85)})}
   for(let k=0;k<2;k++){const a=(k+.5+rnd(-.1,.1))/2*Math.PI*2+ph,rr=r*.32;vil.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr),n:cname(),lv:1+(Math.random()*2|0)})}
   S.islands.push({id:S.islands.length,x:R(x),y:R(y),r:R(r),pts,slots,vil,tree:Math.random()*1e6|0});fitIsl(S.islands[S.islands.length-1])}
+ }else genIsl2(nb);
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>free.push([ii,si])));
- free.sort((a,b)=>{const A=S.islands[a[0]],B=S.islands[b[0]];return Math.hypot(A.x-W/2,A.y-W/2)-Math.hypot(B.x-W/2,B.y-W/2)});
+ {const W=S.W,isl=k=>S.islands[k].sk=='ilp_1'?1:0;free.sort((a,b)=>{const A=S.islands[a[0]],B=S.islands[b[0]];return isl(a[0])-isl(b[0])||Math.hypot(A.x-W/2,A.y-W/2)-Math.hypot(B.x-W/2,B.y-W/2)})}
  S.players.p0={id:'p0',name:o.name||'Vous',hum:1,al:null};
  const start=free.shift();addCity('p0',start[0],start[1],o.city||'Thalassa');
- free.sort(()=>Math.random()-.5);
+ free.sort(()=>Math.random()-.5);free.sort((a,b)=>(S.islands[a[0]].sk=='ilp_1')-(S.islands[b[0]].sk=='ilp_1'));
  const pk=Object.keys(PERS);
  for(let k=0;k<nb&&free.length;k++){const id='b'+k,ai=pk[k%pk.length];
   S.players[id]={id,name:uniqName(),ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
@@ -214,10 +238,13 @@ function milSum(u){const m={at:{c:0,t:0,j:0},an:{c:0,t:0,j:0},def:[0,0,0],dn:0,o
  for(const k in u){const n=u[k]||0,x=UN[k];if(!n)continue;if(x.l){m.land+=n;if(x.a){m.at[x.at]+=x.a*n;m.an[x.at]+=n}if(isOff(x))m.on+=n;else m.dn+=n;x.d.forEach((v,i)=>m.def[i]+=v*n);m.cap+=(x.cap||0)*n}
   else if(!x.hold&&k!='colon'){m.sea+=n;m.nA+=x.a*n;m.nD+=x.d*n}}return m}
 function homeOf(c){const own=citiesOf(c.o).filter(x=>x.id!==c.id);if(!own.length)return null;const f=S.cities[c.from];if(f&&f.o===c.o&&f.id!==c.id)return f;return own.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0]}
+// troupes venues d’une autre cité (escorte des colons, armée de siège) : elles restent nourries par leur cité d’origine
+function lendU(c,o,f,u){u=Object.fromEntries(Object.entries(u||{}).filter(([k,n])=>n>0));if(!uCount(u))return;const h=S.cities[f];if(h&&h.o===o&&h.id!==c.id){const x=c.sup.find(z=>z.o===o&&z.f===f&&!z.until);if(x)addTo(x.u,u);else c.sup.push({o,f,u,until:0})}else addTo(c.u,u)}
 function sendAll(c,tid){const t=S.cities[tid];if(!t||t.o!==c.o||t.id===c.id)return{e:'Choisissez une autre de vos cités'};
- const u={};for(const k in c.u)if(c.u[k]>0)u[k]=c.u[k];if(!uCount(u))return{e:'Aucune troupe à envoyer'};let left=0;
+ let home=0;c.sup=c.sup.filter(z=>{if(z.o!==c.o||!uCount(z.u))return true;if(z.f===tid){home+=uCount(z.u);goBack({k:'sup',o:z.o,f:z.f,t:c.id,u:z.u})}else addTo(c.u,z.u);return false});
+ const u={};for(const k in c.u)if(c.u[k]>0)u[k]=c.u[k];if(!uCount(u))return home?{n:home,left:0}:{e:'Aucune troupe à envoyer'};let left=0;
  if(needTr(c,t,u)){const h=hold(u),lp=landPop(u);if(lp>h){const ks=Object.keys(u).filter(k=>UN[k].l&&!UN[k].fly).sort((a,b)=>UN[b].p-UN[a].p);let need=lp-h;for(const k of ks){if(need<=0)break;const x=Math.min(u[k],Math.ceil(need/UN[k].p));u[k]-=x;left+=x;need-=x*UN[k].p}}}
- const e=send('sup',c,tid,u);return e?{e}:{n:uCount(u),left}}
+ const e=send('sup',c,tid,u);return e?(home?{n:home,left:uCount(u)}:{e}):{n:uCount(u)+home,left}}
 function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable';u=Object.fromEntries(Object.entries(u||{}).filter(([x,n])=>n>0));
  for(const x in u)if((f.u[x]||0)<u[x])return 'Troupes insuffisantes';
  if(['atk','sup','col','vatk'].includes(k)&&!uCount(u))return 'Choisissez des unités';
@@ -360,7 +387,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:kA}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
-function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=Object.assign(zeroU(),s.u);c.from=s.f;c.fromAt=S.gt;c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
@@ -387,7 +414,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
   else if(!ok&&c.o!=S.pid&&m.o==S.pid){S.players[c.o].sc-=8}
   c.r.a+=m.r[2]*(ok?0:.5);return}
  if(m.k=='col'){const[i,s]=m.t.slice(1).split('_').map(Number);if(S.islands[i].slots[s].city)return goBack(m);
-  m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:cname());nc.r={w:300,s:300,a:300};addTo(nc.u,m.u);nc.from=m.f;nc.fromAt=S.gt;
+  m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:cname());nc.r={w:300,s:300,a:300};lendU(nc,m.o,m.f,m.u);nc.from=m.f;nc.fromAt=S.gt;
   if(rlv(m.o))news(S.players[m.o].name+' a fondé '+nc.n);if(m.o==S.pid){qf('conq');report({kind:'info',win:1,title:'Nouvelle cité fondée : '+nc.n,lines:['Vos colons ont fondé une cité. Sélectionnez-la en haut de l’écran.']})}}}
 // ---- villages paysans (par joueur humain)
 const vkey=(i,v)=>i+'_'+v;
@@ -747,11 +774,13 @@ const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
 function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
 function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
+// anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
+function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
 function fixS(x){delete x.awayF;x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
  if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';for(const i of x.islands||[])if(!i.fit)fitIsl(i,x);return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
-  id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);coReset();return true}}catch(e){}return false}
+  id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);popFix();coReset();return true}}catch(e){}return false}
 function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
 
 const watched=m=>{const t=S.cities[m.t];return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};
