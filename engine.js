@@ -384,7 +384,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(fr.d.brulot)L.push(fr.d.brulot+' brûlot(s) se jettent sur la flotte : '+fr.d.brulot+' navire(s) attaquant(s) détruit(s).');
  if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));else if(o.sea===false&&uSum(Du,x=>x.l?0:x.d)>0)L.push('Attaque par la terre, sur la même île : la flotte de la cité ne combat pas.');
  addTo(lossA,lose(A,r.aLn,x=>!x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLn,x=>!x.l)));
- if(tac&&r.win&&r.hasLand){r.win=tac.win;if(tac.win&&m.o==S.pid)qf('tacw');if(tac.heroDown&&m.hero)m.hurtH=1;r.wall=tac.wall;L.push('Bataille terrestre commandée en '+tac.turns+' tour(s)'+(tac.ret?' : vous avez sonné la retraite.':'.'));
+ if(tac&&r.hasLand&&r.lA!=null&&(r.win||tac.sec)){r.win=tac.win;if(tac.win&&m.o==S.pid)qf('tacw');if(tac.heroDown&&m.hero)m.hurtH=1;r.wall=tac.wall;L.push((tac.sec?'Assaut commandé en '+Math.floor(tac.sec/60)+' min '+String(tac.sec%60).padStart(2,'0')+' s':'Bataille terrestre commandée en '+tac.turns+' tour(s)')+(tac.ret?' : vous avez sonné la retraite.':'.'));
   for(const k in tac.la){const n=Math.min(A[k]||0,tac.la[k]);if(n){A[k]-=n;lossA[k]=(lossA[k]||0)+n}}
   for(const k in tac.ld){let n=Math.min(Du[k]||0,tac.ld[k]);const tot=Du[k]||0;if(!n)continue;lossD[k]=(lossD[k]||0)+n;
    pools.forEach((p,i)=>{if(!p.u[k])return;const x=i==pools.length-1?Math.min(p.u[k],n):Math.min(p.u[k],n,R(tac.ld[k]*p.u[k]/tot));p.u[k]-=x;n-=x});

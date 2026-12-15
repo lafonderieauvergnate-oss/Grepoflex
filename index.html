@@ -342,6 +342,38 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .rs.full{border-color:#e0574088;animation:fullp 2.4s ease-in-out infinite}.rs.full b{color:#ffb3a3}@keyframes fullp{50%{box-shadow:0 0 0 2px #e0574066,0 0 12px #e0574055}}
 .diffrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.diffrow>span:first-child{font-weight:600;margin-right:4px}.diffrow .mini.on{background:var(--bronze);color:#fff;border-color:var(--bronze)}.diffrow .sub{flex-basis:100%}
 .have{display:inline-block;font-size:12px;font-weight:700;color:var(--navy);background:#e8eef4;border:1px solid #c9d6e3;border-radius:10px;padding:1px 8px;margin:0 4px 0 2px;white-space:nowrap}.have.z{color:var(--mut);background:transparent;border-color:var(--line);font-weight:600}.have i{font-style:normal;font-weight:600;color:var(--mut)}
+#tb.as{background:radial-gradient(ellipse at top,#16324f,#081625 70%)}
+#tb.as .ashead{display:flex;align-items:center;gap:14px;padding:8px 16px;flex-wrap:wrap;border-bottom:1px solid #ffffff1f}
+#tb.as .ashead h2{margin:0;font-size:22px;color:#fff}
+#tb.as .astime{font:700 22px system-ui,sans-serif;background:#0007;border:1px solid #ffffff33;border-radius:8px;padding:2px 12px;min-width:74px;text-align:center;color:#ffe9a8}
+#tb.as .astime.low{color:#ff8a73;border-color:#ff8a73}
+#tb.as .asctl{margin-left:auto;display:flex;gap:6px}
+#tb.as .asbody{flex:1;display:flex;min-height:0;gap:10px;padding:8px 12px}
+#tb.as .asfield{flex:1;position:relative;min-width:0;min-height:0}
+#tb.as canvas{width:100%;height:100%;object-fit:contain;display:block;cursor:crosshair;touch-action:none}
+#tb.as #asover{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#tb.as #asover>div{pointer-events:auto;max-width:440px;background:#0b1d31ee;border:1px solid #ffffff33;border-radius:14px;padding:18px 22px;box-shadow:0 10px 40px #000a}
+#tb.as #asover h3{margin:0 0 6px;font-size:28px}#tb.as .tbover.win h3{color:#ffd76a}#tb.as .tbover.lose h3{color:#ff8a73}
+#tb.as .asls{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}.asl{display:inline-flex;align-items:center;gap:4px;background:#ffffff14;border-radius:8px;padding:2px 8px 2px 2px;font-weight:700}.asl svg.ui,.asl img{width:28px;height:28px;border-radius:50%}
+#tb.as .asside{width:250px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#tb.as .asbar .sub{color:#c9d6e3}.asbg{height:10px;background:#ffffff1a;border-radius:6px;overflow:hidden;margin:3px 0 8px}.asbg i{display:block;height:100%;background:#3d7bd9;transition:width .3s}.asbg.d i{background:#c8412f}
+#tb.as .tblog{flex:1;overflow:auto}
+#tb.as .asdeck{padding:8px 14px 10px;border-top:1px solid #ffffff1f;background:#06111ccc}
+#tb.as .ascards{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#tb.as .ascard{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:92px;padding:6px 4px;border-radius:12px;border:2px solid #ffffff2a;background:linear-gradient(#1f3d5e,#10263d);color:#fff;cursor:pointer;font:inherit}
+#tb.as .ascard:hover{border-color:#8fc1ff}#tb.as .ascard.on{border-color:#ffd76a;box-shadow:0 0 0 3px #ffd76a55;transform:translateY(-3px)}
+#tb.as .ascard.empty{opacity:.4;cursor:default}
+#tb.as .ascard svg.ui,#tb.as .ascard img{width:54px;height:54px;border-radius:50%}
+#tb.as .ascard b{position:absolute;top:4px;right:6px;background:#0b1d31;border:1px solid #ffffff44;border-radius:9px;padding:0 6px;font-size:13px}
+#tb.as .ascard span{font-size:12px;line-height:1.1;text-align:center;color:#dfe8f1}
+#tb.as .asabs{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+#tb.as .asab{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;border-radius:22px;border:2px solid #b996ff66;background:#2a1f4a;color:#fff;cursor:pointer;font:600 14px inherit}
+#tb.as .asab img{width:34px;height:34px;object-fit:contain}#tb.as .asab.on{border-color:#ffd76a;background:#4a3a14}#tb.as .asab:disabled{opacity:.35;cursor:default}
+#tb.as .asabs .up{margin-left:auto}
+#tb.as .ashelp{margin:6px 0 0;color:#b8c7d6}#tb.as .tbover .sub{color:#b8c7d6;margin:8px 0 2px}
+#tb.as .mchip{background:#ffffff17;color:#f2f6fa;border-color:#ffffff30}#tb.as .mchip.bad{background:#c8412f33;color:#ffb3a5}#tb.as .mchip.good{background:#2f8a5533;color:#a9f0c3}#tb.as .asdeck{min-height:150px}
+@media (max-width:1100px){#tb.as .asside{display:none}}
+@media (max-height:820px){#tb.as .asdeck{min-height:0;padding:6px 12px}#tb.as .ascard{width:78px;padding:4px}#tb.as .ascard svg.ui,#tb.as .ascard img{width:42px;height:42px}#tb.as .asab img{width:26px;height:26px}#tb.as .ashelp{display:none}}
 </style></head><body>
 <header class="top"><div class="logo">Thalassa</div><div id="cbox"></div><div id="res"></div><span id="alert" hidden></span><div class="clk"><span id="clock"></span><span id="speed"></span></div><button class="ib snd" id="snd-music" data-snd="music" aria-pressed="false" aria-label="Musique"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg></button><button class="ib snd" id="snd-fx" data-snd="fx" aria-pressed="false" aria-label="Effets sonores"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 6q5 6 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="pause" data-pause aria-label="Pause"></button><button class="ib" data-menu aria-label="Mondes et sauvegardes" title="Mondes et sauvegardes">≡</button></header>
 <nav id="nav"></nav>
@@ -350,7 +382,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 <div id="modal" hidden></div>
 <div id="toasts" aria-live="polite"></div>
 <div id="pausebar">Partie en pause — le monde est figé. Espace ou « Reprendre » pour continuer.</div>
-<script src="engine.js"></script><script src="assets/manifest.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="bataille.js"></script><script src="ui.js"></script>
+<script src="engine.js"></script><script src="assets/manifest.js"></script><script src="art.js"></script><script src="audio.js"></script><script src="bataille.js"></script><script src="assaut.js"></script><script src="ui.js"></script>
 <script src="jeux.js"></script><script src="duel.js"></script>
 <script src="brawl.js"></script>
 <script src="chars.js"></script>
