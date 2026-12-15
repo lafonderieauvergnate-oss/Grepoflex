@@ -208,6 +208,16 @@ function train(c,k,n){const u=UN[k];if(!uOk(c,k))return 'Bâtiment ou recherche 
  const per=u.t*1000/S.speed/(1+.06*(u.l?c.b.caserne:c.b.port))*(c.o==S.pid&&advOn('armateur')?.9:1);q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
 // ---- mouvements
 function needTr(f,t,u){return f.isl!==t.isl&&landPop(u)>0}
+// ---- bilan militaire et rapatriement de toute une garnison
+const isOff=x=>x.l?x.a>(x.d[0]+x.d[1]+x.d[2])/3:x.a>x.d;
+function milSum(u){const m={at:{c:0,t:0,j:0},an:{c:0,t:0,j:0},def:[0,0,0],dn:0,on:0,nA:0,nD:0,cap:0,pop:uPop(u),tr:hold(u),lp:landPop(u),land:0,sea:0};
+ for(const k in u){const n=u[k]||0,x=UN[k];if(!n)continue;if(x.l){m.land+=n;if(x.a){m.at[x.at]+=x.a*n}if(isOff(x)){m.an[x.at]+=n;m.on+=n}else m.dn+=n;x.d.forEach((v,i)=>m.def[i]+=v*n);m.cap+=(x.cap||0)*n}
+  else if(!x.hold&&k!='colon'){m.sea+=n;m.nA+=x.a*n;m.nD+=x.d*n}}return m}
+function homeOf(c){const own=citiesOf(c.o).filter(x=>x.id!==c.id);if(!own.length)return null;const f=S.cities[c.from];if(f&&f.o===c.o&&f.id!==c.id)return f;return own.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0]}
+function sendAll(c,tid){const t=S.cities[tid];if(!t||t.o!==c.o||t.id===c.id)return{e:'Choisissez une autre de vos cités'};
+ const u={};for(const k in c.u)if(c.u[k]>0)u[k]=c.u[k];if(!uCount(u))return{e:'Aucune troupe à envoyer'};let left=0;
+ if(needTr(c,t,u)){const h=hold(u),lp=landPop(u);if(lp>h){const ks=Object.keys(u).filter(k=>UN[k].l&&!UN[k].fly).sort((a,b)=>UN[b].p-UN[a].p);let need=lp-h;for(const k of ks){if(need<=0)break;const x=Math.min(u[k],Math.ceil(need/UN[k].p));u[k]-=x;left+=x;need-=x*UN[k].p}}}
+ const e=send('sup',c,tid,u);return e?{e}:{n:uCount(u),left}}
 function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable';u=Object.fromEntries(Object.entries(u||{}).filter(([x,n])=>n>0));
  for(const x in u)if((f.u[x]||0)<u[x])return 'Troupes insuffisantes';
  if(['atk','sup','col','vatk'].includes(k)&&!uCount(u))return 'Choisissez des unités';
@@ -350,7 +360,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:kA}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
-function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=Object.assign(zeroU(),s.u);c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=Object.assign(zeroU(),s.u);c.from=s.f;c.fromAt=S.gt;c.sup=[];c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
@@ -377,7 +387,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
   else if(!ok&&c.o!=S.pid&&m.o==S.pid){S.players[c.o].sc-=8}
   c.r.a+=m.r[2]*(ok?0:.5);return}
  if(m.k=='col'){const[i,s]=m.t.slice(1).split('_').map(Number);if(S.islands[i].slots[s].city)return goBack(m);
-  m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:cname());nc.r={w:300,s:300,a:300};addTo(nc.u,m.u);
+  m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:cname());nc.r={w:300,s:300,a:300};addTo(nc.u,m.u);nc.from=m.f;nc.fromAt=S.gt;
   if(rlv(m.o))news(S.players[m.o].name+' a fondé '+nc.n);if(m.o==S.pid){qf('conq');report({kind:'info',win:1,title:'Nouvelle cité fondée : '+nc.n,lines:['Vos colons ont fondé une cité. Sélectionnez-la en haut de l’écran.']})}}}
 // ---- villages paysans (par joueur humain)
 const vkey=(i,v)=>i+'_'+v;
