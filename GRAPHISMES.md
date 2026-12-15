@@ -195,3 +195,26 @@ Original hand-painted strategy game art, ancient Greece, sixteen separate round 
 ```
 Original hand-painted game emblem sheet, ancient Greek style, sixteen separate round bronze shields seen from the front in a grid of 4 columns and 4 rows, well separated on a plain pure white background, each with a different painted emblem and a distinct dominant color, same painterly style, no text, no letters: 1 owl on blue, 2 trident on turquoise, 3 lion head on red, 4 eagle on gold, 5 dolphin on sea green, 6 bull head on black, 7 laurel wreath on white, 8 sun on orange, 9 serpent on dark green, 10 horse head on brown, 11 lightning bolt on purple, 12 crescent moon on midnight blue, 13 olive branch on pale green, 14 boar on rust, 15 galley ship on navy, 16 pegasus on sky blue.
 ```
+
+# Lot 7 : mer, messages, visages (3 planches + 1 décor) — à générer
+Mêmes réglages : x1, 2K, fond **blanc uni**, éléments bien séparés, aucun texte.
+
+## Q. Effets navals vus de dessus (1:1, grille 4×4) → `nf_*` (phase navale jouée, avec les navires `nv_*`)
+```
+Original hand-painted strategy game visual effects sprite sheet, naval battle in ancient Greece seen from directly above, sixteen separate isolated elements in a grid of 4 columns and 4 rows, well separated on a plain pure white background, same warm painterly style, bright readable shapes, no ships unless stated, no text: 1 long V-shaped white foam wake trail, 2 short foam wake trail, 3 white splash ring where an arrow falls in the water, 4 big water splash column from a boulder, 5 circle of foam and bubbles from a sinking ship, 6 floating broken planks and a mast, 7 floating barrels and amphoras, 8 burning oil slick with flames on the water, 9 bronze ram impact burst with wood splinters, 10 cloud of fire arrows seen from above, 11 drifting black smoke seen from above, 12 swimmer clinging to a plank, 13 small rocky reef with foam around it, 14 red marker buoy with a flag, 15 golden laurel ring floating on water (victory marker), 16 whirlpool of churning dark water.
+```
+
+## Q bis. Plan d'eau de bataille navale (16:9) → `champ_mer`
+```
+Original hand-painted strategy game art, ancient Greek sea seen from directly above, wide calm turquoise and deep blue sea with soft waves and light reflections, at the TOP edge a rocky coastline with a small harbor, a stone lighthouse and a few white houses, at the BOTTOM edge open deep blue water, a few small rocky islets with foam only on the far left and right sides, empty open water in the middle for fleets, warm afternoon sunlight, rich colors, no ships, no text.
+```
+
+## R. Icônes de messages et rapports (1:1, grille 4×5) → `mi_*`
+```
+Original hand-painted game icon sheet, ancient Greek style, twenty separate round icons in a grid of 4 columns and 5 rows, well separated on a plain pure white background, each a small painted object on a round parchment-colored disc with a thin bronze rim, bold readable at small size, same painterly style, no text, no letters: 1 chest overflowing with gold coins (tribute), 2 clenched fist holding a dagger (threat), 3 white dove with an olive branch (peace), 4 two clasped hands (alliance), 5 three spears and a shield (reinforcements), 6 balance scales with goods (trade), 7 dagger in a broken heart-shaped seal (betrayal), 8 sealed scroll with red wax (letter), 9 crossed swords (war declared), 10 broken chain (pact broken), 11 eye in a keyhole (spy report), 12 burning city tower (city attacked), 13 golden crown on a cushion (conquest), 14 sail ship with a flag (colonization), 15 hourglass (waiting), 16 laurel wreath (victory), 17 cracked helmet (defeat), 18 sack of grain and wood logs (resources), 19 temple with rays of light (god favor), 20 trumpet with sound waves (announcement).
+```
+
+## S. Seize dirigeants de plus (1:1, grille 4×4) → `ld_17`…`ld_32`
+```
+Original hand-painted strategy game art, ancient Greece, sixteen separate round portrait medallions with a thin golden rim in a grid of 4 columns and 4 rows, well separated on a plain pure white background, head and shoulders, three-quarter view, same classical oil painting style, varied ages, skin tones and temperaments, no text: 1 bald old admiral with a white beard and sea-blue cloak, 2 young huntress with a bow over her shoulder, 3 red-bearded mountain chieftain with a fur mantle, 4 elegant widow queen in black veil with gold jewels, 5 cheerful wine merchant with a grape-leaf crown, 6 one-eyed veteran with an eye patch and bronze helmet under the arm, 7 dark-skinned southern prince with gold armbands, 8 stern female general with short hair and leather armor, 9 nervous young heir biting his lip, 10 hooded oracle with glowing eyes, 11 broad-shouldered blacksmith-king with soot on his face, 12 laughing island pirate queen with a headscarf, 13 thin calculating treasurer with a coin purse, 14 grandmother matriarch with silver braids, 15 handsome athlete champion with an olive crown, 16 gloomy exiled lord with a tattered purple cloak.
+```
