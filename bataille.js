@@ -15,7 +15,7 @@ const tDist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));
 function tbInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
  const A=JSON.parse(JSON.stringify(m.u)),pools=P.pools.map(p=>({o:p.o,u:Object.assign({},p.u)}));
  fireP(A,pools);const Du=pools.reduce((s,p)=>addTo(s,p.u),{}),nav=calcBattle(A,Du,o);
- const T={mid:m.id,cn:c.n,o,regs:[],turn:1,log:[],over:null,nid:1,navalLost:!nav.win,nav:nav.nA>0||nav.nD>0?[nav.nA,nav.nD]:null};
+ const T={mid:m.id,cn:c.n,o,regs:[],turn:1,log:[],over:null,nid:1,navalLost:nav.nD>0&&!nav.win&&nav.lA==null,nav:nav.nA>0||nav.nD>0?[nav.nA,nav.nD]:null};
  const w=c.b.muraille||0;T.wall0=w;T.wallHP=w*100;
  T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.bel?1.1:1)*(o.hA||1);
  T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.egide?1.2:1)*(o.night?2:1)*(o.hD||1);

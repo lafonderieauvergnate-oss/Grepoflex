@@ -121,8 +121,9 @@ function tpos(id){if(id==null)return null;if(id[0]=='Q'){const q=(S.iq||[]).find
  if(id[0]=='S'){const[i,s]=id.slice(1).split('_').map(Number),sl=S.islands[i].slots[s];return{x:sl.x,y:sl.y,isl:i}}
  if(id[0]=='V'){const[i,v]=id.slice(1).split('_').map(Number),vl=S.islands[i].vil[v];return{x:vl.x,y:vl.y,isl:i}}const c=S.cities[id];return c?{x:c.x,y:c.y,isl:c.isl}:null}
 function uSpeed(k,c){const u=UN[k];return u.l?u.v:u.v*(1+(c&&c.sp[0]=='phare'?.15:0)+(c&&c.rs.cartographie?.1:0))}
-function travelSec(f,t,u,k){const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y)*(S.isl2?.83:1));let v=1e9;
- if(k=='spy')v=320;else if(k=='trade')v=200;else for(const x in u)if(u[x]>0)v=Math.min(v,uSpeed(x,f.b?f:null));
+function travelSec(f,t,u,k){u=u||{};const ships=Object.keys(u).some(x=>u[x]>0&&!UN[x].l),sea=ships&&(f.isl!==t.isl||hold(u)>=landPop(u)),walk=f.isl===t.isl&&!sea&&!['trade','spy'].includes(k);
+ const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y)*(S.isl2?.83:1)*(walk?.75:1));let v=1e9;
+ if(k=='spy')v=320;else if(k=='trade')v=200;else for(const x in u)if(u[x]>0&&!(sea&&UN[x].l&&!UN[x].fly))v=Math.min(v,uSpeed(x,f.b?f:null));
  if(v>=1e9)v=200;return (d/v*H+90)/S.speed/((S.cfg&&S.cfg.us)||1)}
 function clock(gt){const s=Math.floor(gt/1000)+8*H,d=Math.floor(s/86400)+1,h=Math.floor(s%86400/H),m=Math.floor(s%H/60),x=s%60;
  return 'Jour '+d+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
@@ -303,6 +304,7 @@ function fitTransport(c,t,u,cut){if(!needTr(c,t,u)){delete u.transport;return u}
 function fight(a,d){if(d<=0)return{win:a>0,aL:0,dL:a>0?1:0};if(a<=0)return{win:false,aL:1,dL:0};return a>d?{win:true,aL:(d/a)**1.5,dL:1}:{win:false,aL:1,dL:(a/d)**1.5}}
 function calcBattle(A,Du,o={}){const r={win:true,aLn:0,dLn:0,aLl:0,dLl:0,hasLand:uSum(A,x=>x.l?1:0)>0},am=(o.vent?1.1:1)*(o.mor||1)*(1+(o.luck||0)),lam=am*(o.bel?1.1:1)*(o.hA||1),nf=o.night?2:1;
  r.nA=uSum(A,x=>x.l?0:x.a)*am*(o.hN||1);r.nD=uSum(Du,x=>x.l?0:x.d)*nf*(o.hDN||1);
+ if(o.sea===false){r.nD=0;r.nA=0}
  if(r.nD>0){const f=fight(r.nA,r.nD);if(!f.win){Object.assign(r,{win:false,aLn:1,aLl:1,dLn:f.dL});return r}r.aLn=f.aL;r.dLn=1}
  else if(r.nA>0)r.dLn=1;
  if(!r.hasLand)return r;
@@ -343,7 +345,7 @@ function heroBack(m){const f=S.cities[m.f],pos=tpos(m.t)||m.qp;if(!m.hero)return
 function bPrep(m,c){const breaking=!!(c.siege&&c.siege.o!==m.o),dOwner=breaking?c.siege.o:c.o;
  const pools=breaking?[{o:c.siege.o,u:c.siege.u}]:[{o:c.o,u:c.u}].concat(c.sup);
  if(m.luck==null)m.luck=R(rnd(-.3,.3)*100)/100;
- const o=Object.assign(defOpts(c),{vent:m.vent,bel:m.bel,luck:m.luck,mor:moral(m.o,dOwner),night:isNight(m.at)});
+ const fc=S.cities[m.f],o=Object.assign(defOpts(c),{vent:m.vent,bel:m.bel,luck:m.luck,mor:moral(m.o,dOwner),night:isNight(m.at),sea:!fc||fc.isl!==c.isl||Object.keys(m.u).some(k=>m.u[k]>0&&!UN[k].l)});
  const ah=m.hero&&heroOf(m.o,m.hero),dh=!breaking&&heroAt(c);
  if(ah){const h=ah.hero,x=hPct(h)/100;o.ah=h;if(h.k=='archelaos')o.hA=1+x;if(h.k=='alkandros'){o.hA=1+x/2;o.hL=1+x}if(h.k=='theron')o.hA=1+x/2;if(h.k=='nausicrate')o.hN=1+x}
  if(dh){const x=hPct(dh)/100;o.dh=dh;if(dh.k=='iole')o.hD=1+x;if(dh.k=='hiera')o.hD=1+x/2;if(dh.k=='nausicrate')o.hDN=1+x}
@@ -360,7 +362,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  const fr=fireP(A,pools),Du=pools.reduce((s,p)=>addTo(s,p.u),{});
  const r=calcBattle(A,Du,o),lossA=Object.assign({},fr.a),lossD=Object.assign({},fr.d),L=[];
  if(fr.d.brulot)L.push(fr.d.brulot+' brûlot(s) se jettent sur la flotte : '+fr.d.brulot+' navire(s) attaquant(s) détruit(s).');
- if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));
+ if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));else if(o.sea===false&&uSum(Du,x=>x.l?0:x.d)>0)L.push('Attaque par la terre, sur la même île : la flotte de la cité ne combat pas.');
  addTo(lossA,lose(A,r.aLn,x=>!x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLn,x=>!x.l)));
  if(tac&&r.win&&r.hasLand){r.win=tac.win;if(tac.win&&m.o==S.pid)qf('tacw');if(tac.heroDown&&m.hero)m.hurtH=1;r.wall=tac.wall;L.push('Bataille terrestre commandée en '+tac.turns+' tour(s)'+(tac.ret?' : vous avez sonné la retraite.':'.'));
   for(const k in tac.la){const n=Math.min(A[k]||0,tac.la[k]);if(n){A[k]-=n;lossA[k]=(lossA[k]||0)+n}}
@@ -386,7 +388,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  const pa=S.players[m.o],pd=S.players[dOwner],involve=[m.o,dOwner,c.o].concat(pools.slice(1).map(p=>p.o));
  if(involve.includes(S.pid)){const mine=m.o==S.pid;
   report({kind:'atk',win:mine?win:!win,title:(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
-   who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,
+   who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:kA}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
 function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
@@ -431,13 +433,18 @@ function vBattle(m){const[i,v]=m.t.slice(1).split('_').map(Number),V=S.islands[i
  const lossA=lose(A,f.aL,x=>x.l),bpv=m.o==S.pid?addBp(D/12*f.dL):0;if(f.win){st.own=1;st.mood=Math.max(st.mood,70);qf('vil')}
  report({kind:'atk',win:f.win,title:(f.win?'Village '+V.n+' sous votre contrôle':'Échec contre le village '+V.n),lines:['Attaque '+F(la)+' contre milice '+F(D)],before:{a:before,d:{}},lossA,lossD:{},bp:bpv});
  if(uCount(A))goBack(m)}
+// échanges avec les villages : le taux baisse à chaque échange et remonte à 1 pour 1 en 24 h (vitesse x1)
+const VTMIN=.25,vtBase=c=>c&&c.sp[1]=='comptoir'?1.1:1,VTREG=()=>24*H*1000/S.speed;
+function vtRatio(st,c){const b=vtBase(c);return Math.min(b,(st.tr??b)+(b-VTMIN)*(S.gt-(st.trT||0))/VTREG())}
+function vtFull(st,c){const b=vtBase(c);return Math.max(0,(b-vtRatio(st,c))/(b-VTMIN)*VTREG())}
 function vAct(c,i,v,act,arg){const key=vkey(i,v),st=vst(key);if(c.isl!==i)return 'Il faut une cité sur cette île';if(!st.own)return 'Prenez d’abord le contrôle du village';
  const y=vYield(st.lv);
  if(act=='demand'||act=='loot'){if(S.gt<st.cd)return 'Le village n’a rien à donner pour l’instant';const k=act=='loot'?2:1;gain(c,[y*k,y*k,y*k]);
   st.cd=S.gt+1800*1000/S.speed;st.mood-=act=='loot'?25:3;qf('demand');
   if(st.mood<15&&Math.random()<.5){st.own=0;st.mood=40;report({kind:'info',win:0,title:'Révolte au village '+S.islands[i].vil[v].n,lines:['Pillé trop souvent, le village s’est soulevé : reprenez-le par les armes.']});return 'Le village se révolte !'}return ''}
- if(act=='trade'){const[g,r,amt]=arg;if(!amt||amt>c.r[g])return 'Ressources insuffisantes';const cm=(c.b.marche||1)*500*(c.sp[1]=='comptoir'?2:1);if(amt>cm)return 'Maximum '+F(cm)+' par échange';
-  const ratio=Math.min(1.25,.5+st.mood/200+(c.sp[1]=='comptoir'?.2:0)),got=R(amt*ratio);if(g!==r&&c.r[r]+got>cap(c)+1)return 'Pas assez de place : '+F(got)+' '+RN[r]+' ne rentreraient pas dans l’entrepôt ('+F(Math.max(0,cap(c)-c.r[r]))+' libres)';c.r[g]-=amt;gain(c,RES.map(k=>k==r?R(amt*ratio):0));st.mood=Math.min(100,st.mood+2);qf('trade');return ''}
+ if(act=='trade'){const[g,r,amt]=arg;if(!amt||amt>c.r[g])return 'Ressources insuffisantes';if(g===r)return 'Choisissez deux ressources différentes';
+  const r0=vtRatio(st,c),r1=Math.max(VTMIN,r0-amt/(3000+1500*st.lv)*.5),got=R(amt*(r0+r1)/2);if(c.r[r]+got>cap(c)+1)return 'Pas assez de place : '+F(got)+' '+RN[r]+' ne rentreraient pas dans l’entrepôt ('+F(Math.max(0,cap(c)-c.r[r]))+' libres)';
+  c.r[g]-=amt;gain(c,RES.map(k=>k==r?got:0));st.tr=r1;st.trT=S.gt;st.mood=Math.min(100,st.mood+2);qf('trade');return ''}
  if(act=='up'){if(st.lv>=6)return 'Niveau maximum';const cost=[1200*st.lv,1200*st.lv,1200*st.lv];if(!can(c,cost))return 'Ressources insuffisantes';pay(c,cost);st.lv++;return ''}}
 // ---- pouvoirs divins
 function cast(c,pw,target){const g=c.god;if(!g||!c.b.temple)return 'Aucun dieu vénéré dans cette cité';const P=GODS[g].pw[pw];if(!P)return 'Pouvoir inconnu';
@@ -719,7 +726,7 @@ function qArrive(m){const q=(S.iq||[]).find(x=>'Q'+x.id==m.t);if(!q){report({kin
  const before={a:Object.assign({},m.u),d:Object.assign({},q.u)},r=calcBattle(m.u,q.u,{luck:R(rnd(-.3,.3)*100)/100}),lossA=lose(m.u,r.aLl,x=>x.l),lossD=lose(q.u,r.dLl,x=>x.l);
  const bpq=addBp(uPop(lossD));
  if(r.win){S.iq=S.iq.filter(x=>x!==q);m.fav=q.fav||0;report({kind:'atk',win:1,title:'Victoire — '+IQ[q.k].n,lines:['Île '+(q.i+1)+' libérée. Récompense : '+fmtR(q.rw)+(q.fav?' et '+q.fav+' de faveur':'')+'.'],before,lossA,lossD,loot:q.rw,bp:bpq});goBack(m,q.rw.slice())}
- else report({kind:'atk',win:0,title:'Défaite — '+IQ[q.k].n,lines:['Vos troupes ont été repoussées. L’adversaire reste affaibli.'],before,lossA,lossD,bp:bpq})}
+ else report({kind:'atk',win:0,title:'Défaite — '+IQ[q.k].n,lines:['Vos troupes ont été repoussées. L’adversaire reste affaibli.'],before,lossA,lossD,bp:bpq,hid:1})}
 // ---- quêtes
 const QUESTS=[
 ['Le bois avant tout','Montez le Camp de bûcherons au niveau 3. Cliquez sur la forêt à gauche de la cité, puis « Améliorer ».',c=>c.b.bois>=3],
@@ -930,7 +937,7 @@ function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n ')
  const greet=has(/\b(salut|bonjour|bonsoir|coucou|hello|yo|hey|slt|bjr)\b/),insult=has(/\b(nul|idiot|con|connard|noob|merde|batard|abruti|debile|bouffon|minable)\b/),
   threat=has(/(je vais te|t'ecraser|te raser|te detruire|tu vas (le )?regretter|fais gaffe|attention a toi|t'aneantir|tu vas prendre|je viens te)/),
   decl=has(/(je te declare la guerre|c'est la guerre|guerre entre nous)/),peace=has(/(paix|treve|cessez|on arrete|arreter la guerre|enterrer la hache)/),
-  nap=has(/(non[- ]agression|neutre|on se laisse tranquille|on ne s'attaque pas|pas d'attaque)/),ally=has(/(allian|allie|pacte|coalition)/)||has(/(ensemble|equipe)/)&&!has(/(attaqu|taper|frapper|raser)/),
+  nap=has(/(non[- ]agression|neutre|on se laisse tranquille|on ne s'attaque pas|pas d'attaque)/),ally=(has(/(allian|allie|pacte|coalition)/)||has(/(ensemble|equipe)/)&&!has(/(attaqu|taper|frapper|raser)/))&&!has(/(quelle alliance|ton alliance|ta coalition|dans (ton|ta) )/),
   join=has(/(rejoindre|recrut|integrer|entrer dans|une place)/),invite=has(/(rejoins|viens dans|invite|rejoindre mon|rejoindre notre)/),
   help=has(/(aide|soutien|renfort|defend|secours|protege|a l'aide)/),atk=has(/(attaqu|taper|frapper|raser|prendre|envahi|on fonce|on y va|cibl)/),
   trade=has(/(commerce|echange|ressource|vendre|acheter|troquer|marchand)/),res=['bois','pierre','argent'].find(r=>t.includes(r)),
@@ -966,10 +973,42 @@ function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n ')
   else{no();say(pick(['Je n’ai rien contre '+other.name+'.','Pourquoi je ferais ça pour toi ?','Ce n’est pas mon combat.']))}}
  else if(other&&q&&!atk&&p.sty=='traitre'&&Math.random()<.5)say(pick([other.name+' ? Il m’a dit qu’il voulait t’attaquer.','Méfie-toi de '+other.name+', il parle mal de toi.',other.name+' est faible, fonce.']));
  else if(other&&q&&!atk)say(rel(p.id,other.id)=='war'?pick([other.name+' ? Un ennemi, on se bat en ce moment.','On est en guerre, '+other.name+' et moi.']):rel(p.id,other.id)=='ally'?other.name+' ? Un allié fidèle.':ppts(other.id)>bp?pick([other.name+' est costaud, méfie-toi.','Plus fort que moi, '+other.name+'.']):pick([other.name+' ? Pas bien méchant.','Je le connais à peine.']));
- if((trade||gift)&&res&&!help){if(p.sc>=50&&st!='war'){const src=citiesOf(p.id).sort((a,b)=>b.r[res]-a.r[res])[0],mc=cur(),x=src?Math.min(1500,Math.floor(src.r[res]*.25/100)*100):0;
+ // --- commerce chiffré : « 1000 bois contre 800 pierre », « donne-moi 500 argent pour 600 bois »
+ let tdone=false;{const am=[...t.matchAll(/(\d[\d .]*)\s*(k\b)?\s*(?:de |d')?\s*(bois|pierre|argent)/g)].map(m=>({n:Math.round(parseFloat(m[1].replace(/[ .]/g,''))*(m[2]?1000:1)),i:RES.findIndex(k=>RN[k]==m[3]),at:m.index})).filter(a=>a.n>0&&a.i>=0);
+  const cut=t.search(/\b(contre|pour|en echange)\b/);
+  if(am.length&&cut>0&&am.some(a=>a.at<cut)&&am.some(a=>a.at>cut)){tdone=true;let give=[0,0,0],get=[0,0,0];am.forEach(a=>(a.at<cut?give:get)[a.i]+=a.n);
+   if(/(donne[- ]moi|je veux|il me faut|j'ai besoin|envoie[- ]moi|tu me donnes|tu m'envoies)/.test(t.slice(0,cut)))[give,get]=[get,give];
+   const f=cur(),tc=citiesOf(p.id).sort((a,b)=>Math.hypot(a.x-f.x,a.y-f.y)-Math.hypot(b.x-f.x,b.y-f.y))[0];
+   if(!tc)say('Je n’ai plus de cité, désolé.');else if(give.some((x,i)=>f.r[RES[i]]<x))say('Tu n’as pas tout ça dans '+f.n+'.');
+   else{const r=tradeOffer(f,tc,give,get);if(r.ok){say(pick(T.yes)+' '+pick(['Mes marchands partent de '+tc.n+' dès que les tiens arrivent.','Échange accepté, les marchandises arriveront de '+tc.n+'.']))}else say(r.t.replace(p.name+' ','').replace(/^./,c=>c.toUpperCase()))}}}
+ // --- renseignements
+ const near=Object.values(S.players).filter(x=>!x.dead&&!x.hum&&x.id!=p.id&&citiesOf(x.id).some(c=>citiesOf(S.pid).some(m=>Math.hypot(c.x-m.x,c.y-m.y)<600)));
+ const talk=p.sc>=10||st=='ally'||p.al&&p.al==me().al;
+ if(has(/(qui (est|sont)? ?(le plus |la plus |les plus )?(fort|puissant|dangereux|gros)|qui (faut[- ]il|dois[- ]je) craindre)/)){const x=near.slice().sort((a,b)=>ppts(b.id)-ppts(a.id))[0];
+  say(!talk?pick(['Pourquoi je te dirais ça ?','Débrouille-toi pour le savoir.']):x?pick([x.name+', sans hésiter : '+F(ppts(x.id))+' points.','Méfie-toi de '+x.name+' ('+F(ppts(x.id))+' points).']):'Personne de bien méchant autour de toi.')}
+ if(has(/(qui (est|sont)? ?(le plus |les plus )?faible|cible facile|qui (je peux|on peut|tu me conseilles d') ?attaquer|des inactifs?|qui est inactif|qui farm)/)){const x=near.filter(y=>rel(p.id,y.id)!='ally'&&!(y.al&&y.al==p.al)).sort((a,b)=>(b.quit?1:0)-(a.quit?1:0)||ppts(a.id)-ppts(b.id))[0];
+  say(!talk?pick(['Je ne balance pas mes voisins.','Cherche toi-même.']):x?(x.quit?x.name+' ne se connecte plus, ses cités sont mal défendues.':pick([x.name+' est le plus faible du coin ('+F(ppts(x.id))+' points).','Essaie '+x.name+', il n’a que '+F(ppts(x.id))+' points.'])):'Je ne vois personne de faible près de toi.')}
+ if(has(/(en guerre|tes ennemis|contre qui tu (te bats|es)|qui sont tes ennemis)/)){const w=Object.values(S.players).filter(x=>!x.dead&&x.id!=p.id&&rel(p.id,x.id)=='war').map(x=>x.id==S.pid?'toi':x.name);say(w.length?'En guerre contre '+w.slice(0,4).join(', ')+'.':'Je ne suis en guerre contre personne en ce moment.')}
+ if(has(/(ton alliance|ta coalition|qui (est|sont) dans (ton|ta)|tu es dans quelle)/)){const a=p.al&&S.al[p.al];say(a?'Je suis dans '+a.n+' : '+a.m.length+' membres, menée par '+(S.players[a.m[0]]?S.players[a.m[0]].name:'?')+'.':'Je ne suis dans aucune alliance, je reste indépendant.')}
+ if(has(/(ou es[- ]tu|ou est ta cite|ou sont tes cites|tes coordonnees|ou habites)/)){const c0=citiesOf(p.id).sort((a,b)=>pts(b)-pts(a))[0];say(!c0?'Nulle part, hélas.':p.sc<-20?'Ça ne te regarde pas.':'Ma capitale est '+c0.n+', en ⌖ '+R(c0.x)+' | '+R(c0.y)+', île '+(c0.isl+1)+'.')}
+ if(has(/(qui m'attaque|qui a attaque|qui veut m'attaquer|qui me vise)/)){const inc=[...new Set(S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).map(m=>m.o))];
+  say(!talk?'Aucune idée.':inc.length?(inc.includes(p.id)?pick(['Ce n’est pas moi… enfin, pas que moi.','Disons que tu le sauras bientôt.']):'D’après mes éclaireurs : '+inc.map(x=>S.players[x].name).slice(0,3).join(', ')+'.'):'Personne pour l’instant, à ma connaissance.')}
+ {const nw=(S.news||[]).slice(0,10).map(n=>String(n.t||n)).filter(x=>!/vous|votre/i.test(x)&&!x.includes(me().name));if(has(/(quoi de neuf|des nouvelles|les nouvelles|il se passe quoi|ragots)/)&&nw.length)say(pick(['On raconte que ','Paraît-il que ','Tu as vu ? '])+pick(nw).replace(/\.$/,'')+'.')}
+ // --- espionnage pour un allié
+ if(other&&has(/(espionn|renseign|infos? sur|ses troupes|combien de troupes)/)){if(st=='ally'||p.al&&p.al==me().al){const c0=citiesOf(other.id).sort((a,b)=>Math.min(...citiesOf(S.pid).map(m=>Math.hypot(a.x-m.x,a.y-m.y)))-Math.min(...citiesOf(S.pid).map(m=>Math.hypot(b.x-m.x,b.y-m.y))))[0];
+   if(c0){const ln=Object.entries(c0.u).filter(([k,n])=>n>0).map(([k,n])=>F(Math.round(n*rnd(.85,1.15)))+' '+UN[k].n);report({kind:'spy',win:1,title:'Renseignements de '+p.name+' sur '+c0.n,lines:['Troupes estimées à '+c0.n+' ('+other.name+') : '+(ln.join(', ')||'aucune')+'.','Muraille '+c0.b.muraille+'.']});say('Je t’ai envoyé ce que mes espions savent sur '+c0.n+', regarde tes rapports.')}}
+  else say(pick(['Je ne partage pas mes renseignements avec n’importe qui.','Deviens mon allié et on en reparle.']))}
+ // --- politesse, excuses, rires, conseils
+ if(has(/\b(bravo|bien joue|gg|felicit|impressionn|respect)\b/)){p.sc+=2;say(pick(['Merci, ça fait plaisir.','Merci 🙂','J’apprécie.']))}
+ if(has(/\b(desole|pardon|excuse|je regrette)\b/)){if(p.grudge>S.gt){p.grudge=S.gt+(p.grudge-S.gt)/2;p.sc+=3;say(pick(['Excuses notées. Je n’oublie pas, mais je pardonne à moitié.','Hmm. Un geste concret m’aiderait à oublier.']))}else{p.sc+=2;say(pick(['Pas de souci.','Ce n’est rien.','Oublié.']))}}
+ if(has(/\b(lol|mdr|ptdr|haha|hihi|xd)\b/)&&out.length<2)say(pick(['😄','Haha.','mdr']));
+ if(has(/(conseil|astuce|tu me conseilles|comment (je|on) (fais|progresse|grandi)|des tips)/)){const tip={conq:['Attaque tôt, avant que tes voisins aient des murailles.','Frondeurs en attaque, toujours. Et ne laisse jamais ton chantier vide.'],batis:['Monte ton entrepôt avant qu’il déborde, et garde toujours 3 constructions en file.','Les villages, c’est la base : contrôle-les vite.'],march:['Échange ce que tu as en trop sur le marché, c’est de l’argent qui dort sinon.','Une Agora haute paie toujours. Et équilibre tes cités.'],garde:['Muraille et hoplites, puis seulement l’attaque.','Lève la milice quand une grosse attaque arrive, ça sauve des cités.']}[p.ai]||['Construis, recrute, et ne reste jamais inactif.'];say(pick(tip))}
+ if(has(/(pourquoi (tu )?m'?attaqu|arrete de m'attaquer|laisse[- ]moi tranquille|fiche[- ]moi la paix)/)){const why=p.mem&&p.mem.atk?'Tu m’as attaqué '+p.mem.atk+' fois, je te rends la pareille.':p.grudge>S.gt?'Tu sais très bien ce que tu as fait.':st=='war'?'Nous sommes en guerre, voilà tout.':'Je ne t’attaque pas, tu dois confondre.';say(why);
+  if(st=='war'&&!p.pend){const v=Math.ceil(Math.max(500,bp*(p.mem&&p.mem.lost?6:3)*(bp>pp?1.5:.8))/100)*100;p.pend={k:'trib',v,at:S.gt};say('Si tu veux la paix : '+F(v)+' de chaque ressource. Réponds ok.')}}
+ if(!tdone&&(trade||gift)&&res&&!help){if(p.sc>=50&&st!='war'){const src=citiesOf(p.id).sort((a,b)=>b.r[res]-a.r[res])[0],mc=cur(),x=src?Math.min(1500,Math.floor(src.r[res]*.25/100)*100):0;
    if(x>=200&&mc){const g=RES.map(k=>k==res?x:0);src.r[res]-=x;S.mv.push({id:S.nid++,k:'trade',o:p.id,f:src.id,t:mc.id,u:{},r:g,st:S.gt,at:S.gt+travelSec(src,mc,{},'trade')*1000});p.sc-=6;say('Je t’envoie '+F(x)+' '+res+', c’est cadeau.'+T.bye)}else say('Je suis à sec en '+res+' moi aussi.')}
   else say(pick(['Fais-moi une offre via « Commercer », on verra.','Propose un échange, je regarde.','Rien n’est gratuit, propose un échange.']))}
- else if(trade&&!help)say(pick(['Fais-moi une offre via « Commercer ».','Je suis toujours ouvert au commerce.'])+(p.ai=='march'?' J’aime les bonnes affaires.':''));
+ else if(!tdone&&trade&&!help)say(pick(['Fais-moi une offre via « Commercer ».','Je suis toujours ouvert au commerce.'])+(p.ai=='march'?' J’aime les bonnes affaires.':''));
  if(thx){p.sc+=1;say(pick(['De rien !','Avec plaisir.','Pas de quoi.']))}
  if(how)say(pick(p.sc>20?['Ça va bien, et toi ?','Tranquille, ma cité grandit 🙂','Bien, je construis.']:['Ça va.','Comme d’hab.','Occupé.']));
  if(out.length<=(late?1:0)||out.length==1&&greet){const f=p.sc>30?['Content d’avoir de tes nouvelles.','Toujours un plaisir de discuter avec toi.','Que puis-je pour toi ?']:p.sc<-20?['Qu’est-ce que tu veux ?','Je t’écoute, fais court.','Mouais.']:['Je t’écoute.','Et donc ?','Dis-moi ce que tu veux.','Ok.'];say(pick(f))}
