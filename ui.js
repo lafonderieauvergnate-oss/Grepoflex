@@ -439,8 +439,9 @@ function expWorld(id){let raw=null;if(S&&id==S.wid){save();}raw=localStorage.get
 function impWorld(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result),x=d.save||d;if(!x||x.v!==3||!x.players||!x.cities)throw 0;if(S)save();
   if(worlds().some(w=>w.id==x.wid))x.wid='w'+Date.now().toString(36);if(d.info&&d.info.n)x.wn=worlds().some(w=>w.n==d.info.n)?d.info.n+' (copie)':d.info.n;
   localStorage.setItem(WK(x.wid),JSON.stringify(x));if(load(x.wid)){save();closeM();ui.view='cite';ui.isl=null;S.paused=false;last=performance.now();catchUp();view();topBar();toast('Monde '+S.wn+' importé')}}catch(e){toast('Fichier de sauvegarde invalide','bad')}};rd.readAsText(file)}
-const VER='0.60';
+const VER='0.61';
 const NOTES=[
+['0.61','15 décembre 2026',['Carte dézoomée : chaque cité devient une pastille colorée qui grossit avec le dézoom — or avec étoile pour vos cités, rouge barré pour la guerre, vert pour l’alliance, bleu pour la paix, petit point pour les neutres. Les filtres (Ennemis, Alliés…) s’appliquent aussi.']],
 ['0.60','15 décembre 2026',['Grotte : on y dépose de l’argent (sans retour possible), 1 000 par niveau, illimité au niveau 10. Les espions sont payés avec cet argent (1 000 minimum) et ne réussissent que s’ils reçoivent plus que la grotte visée. Un espion démasqué coûte la même somme à la grotte qui l’a pris. Requiert Sénat 10, Entrepôt 7, Marché 4. Vos grottes actuelles gardent leur protection.','Les bots remplissent leurs grottes et dosent l’argent de leurs espions.']],
 ['0.59','15 décembre 2026',['Défis de session : une fois les 3 réussis, ils disparaissent (il ne reste que votre or et le délai avant les prochains).','32 portraits de dirigeants au lieu de 16 : beaucoup moins de sosies.','Messages illustrés : tribut, paix, alliance, guerre, renforts, commerce…','Planches navales prêtes pour la future bataille en mer.']],
 ['0.58','15 décembre 2026',['Défi « Gagner des points de combat » : il compte maintenant les points gagnés, même si vous en dépensez en défilés triomphaux (il pouvait afficher un total négatif). Un défi en cours bloqué par ce bug est validé.']],
@@ -544,7 +545,7 @@ function timers(){const g=S.gt;$$('[data-at]').forEach(e=>e.textContent=dur((+e.
  $$('[data-mvd]').forEach(e=>{const m=S.mv.find(x=>x.id==e.dataset.mvd);if(!m)return;const a=tpos(m.f),b=tpos(m.t);if(!a||!b)return;const p=Math.min(1,Math.max(0,(g-m.st)/(m.at-m.st)));
   e.setAttribute('transform',`translate(${(a.x+(b.x-a.x)*p).toFixed(1)} ${(a.y+(b.y-a.y)*p).toFixed(1)}) scale(${e.dataset.sc||1})`)})}
 function fitMap(){const m=$('#map');if(!m)return;ui.ar=m.clientHeight/Math.max(1,m.clientWidth);m.setAttribute('viewBox',`${ui.vb.x} ${ui.vb.y} ${ui.vb.w} ${ui.vb.w*ui.ar}`);
- const r=ui.rb;if(r&&(ui.vb.x<r.x0||ui.vb.y<r.y0||ui.vb.x+ui.vb.w>r.x1||ui.vb.y+ui.vb.w*ui.ar>r.y1||(ui.vb.w<1700)!=r.lod)){ui.stale=1;if(!ui.drag)requestAnimationFrame(reMap)}}
+ const r=ui.rb;if(r&&(ui.vb.x<r.x0||ui.vb.y<r.y0||ui.vb.x+ui.vb.w>r.x1||ui.vb.y+ui.vb.w*ui.ar>r.y1||(ui.vb.w<1700)!=r.lod||(ui.vb.w>=700&&Math.abs(Math.log(ui.vb.w/r.vw))>.2))){ui.stale=1;if(!ui.drag)requestAnimationFrame(reMap)}}
 function reMap(){const m=$('#map');if(!ui.stale||!m||ui.drag)return;ui.stale=0;m.outerHTML=mapSVG();fitMap()}
 const ZMAX=()=>Math.max(1400,(S.W||1000)*1.2);
 function centerOn(c){ui.vb.x=c.x-ui.vb.w/2;ui.vb.y=c.y-ui.vb.w*ui.ar/2;fitMap()}
