@@ -114,7 +114,7 @@ function dStep(dt){const ai=D.ai;
  D.u=D.u.filter(u=>u.hp>0);dAI(dt);
  const crowns=s=>D.b.filter(b=>b.side!=s&&b.hp<=0).reduce((n,b)=>n+(b.kind=='king'?3:1),0);D.cr=[Math.min(3,crowns(0)),Math.min(3,crowns(1))];
  if(D.b.some(b=>b.kind=='king'&&b.hp<=0)||D.t<=0){const hp=s=>D.b.filter(b=>b.side==s).reduce((n,b)=>n+b.hp/b.max,0);
-  D.over=D.cr[0]>D.cr[1]?'win':D.cr[0]<D.cr[1]?'lose':hp(0)>hp(1)+.05?'win':hp(1)>hp(0)+.05?'lose':'draw';D.ban={t:{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[D.over],l:99,c:D.over=='win'?'#ffd35a':'#fff'};duelEnd()}}
+  D.over=D.cr[0]>D.cr[1]?'win':D.cr[0]<D.cr[1]?'lose':hp(0)>hp(1)+.05?'win':hp(1)>hp(0)+.05?'lose':'draw';if(D.cr[0]==D.cr[1]&&!D.b.some(b=>b.kind=='king'&&b.hp<=0)){const p0=Math.round(hp(0)/3*100),p1=Math.round(hp(1)/3*100);D.why=`Couronnes à égalité (${D.cr[0]}–${D.cr[1]}) : départage aux points de vie des bâtiments, ${p0} % pour vous contre ${p1} % pour l’adversaire.`}else if(D.b.some(b=>b.kind=='king'&&b.hp<=0))D.why=D.over=='win'?'Temple adverse détruit : victoire éclatante !':'Votre temple est tombé.';else D.why='';D.ban={t:{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[D.over],l:99,c:D.over=='win'?'#ffd35a':'#fff'};duelEnd()}}
 function dPlay(side,i,x,y){const hand=side?D.ai.hand:D.hand,q=side?D.ai.q:D.q,k=hand[i];if(!k||D.a[side]<DU[k].cost||!dOk(side,k,x,y))return false;
  D.a[side]-=DU[k].cost;dSpawn(side,k,x,y);q.push(k);hand[i]=q.shift();return true}
 // ---- adversaire : défend ce qui traverse, punit les groupes, pousse quand il a de l'ardeur
@@ -191,7 +191,7 @@ function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d')
 function dBarHp(x,cx,y,w,p,col,n){x.fillStyle='#000b';x.beginPath();x.roundRect(cx-w/2-2,y-2,w+4,n?14:9,5);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(cx-w/2,y,w*Math.max(0,p),n?10:5,4);x.fill();if(n){x.fillStyle='#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.fillText(n,cx,y+9)}}
 function dHud(x,T){const tm=Math.max(0,D.t),s=Math.floor(tm/60)+':'+String(Math.floor(tm%60)).padStart(2,'0');x.textAlign='center';
  x.fillStyle='#0009';x.beginPath();x.roundRect(DW/2-90,10,180,50,14);x.fill();x.font='bold 30px sans-serif';x.fillStyle=tm<=10&&!D.over?'#ff6a5a':D.x2?'#e3a6ff':'#fff';x.fillText(s,DW/2,46);
- const crown=(cx,n,col,side)=>{const im=dI(A('dx_couronne_'+side));for(let i=0;i<3;i++){if(im){x.globalAlpha=i<n?1:.22;x.drawImage(im,cx+(i-1)*44-20,22,40,30);x.globalAlpha=1}else{x.font='bold 30px serif';x.fillStyle=i<n?col:'#ffffff30';x.fillText('♛',cx+(i-1)*32,46)}}};
+ const crown=(cx,n,col,side)=>{const im=dI(A('dx_couronne_'+side));for(let i=0;i<3;i++){if(im){x.globalAlpha=i<n?1:.32;x.drawImage(im,cx+(i-1)*44-20,22,40,30);x.globalAlpha=1}else{x.font='bold 30px serif';x.fillStyle=i<n?col:'#ffffff30';x.fillText('♛',cx+(i-1)*32,46)}}};
  x.fillStyle='#0009';x.beginPath();x.roundRect(DW/2-300,14,190,42,12);x.roundRect(DW/2+110,14,190,42,12);x.fill();crown(DW/2-205,D.cr[0],'#8fb8ff','b');crown(DW/2+205,D.cr[1],'#ff8f7a','r');
  if(D.ban&&D.ban.l>0){const p=Math.min(1,D.ban.l*2),sc=1+Math.max(0,(D.ban.l>.8?0:0));x.globalAlpha=p;x.font=`bold ${D.ban.t.length<3?120:68}px sans-serif`;x.lineWidth=8;x.strokeStyle='#000c';x.strokeText(D.ban.t,DW/2,DH/2+20);x.fillStyle=D.ban.c||'#ffd35a';x.fillText(D.ban.t,DW/2,DH/2+20);x.globalAlpha=1}}
 function dGhost(x){const k=D.sel!=null?D.hand[D.sel]:null;if(!k||!D.m||D.over)return;const s=DU[k],ok=dOk(0,k,D.m.x,D.m.y),afford=D.a[0]>=s.cost;x.save();
@@ -204,7 +204,7 @@ function duelBar(){const el=$('#dbar');if(!el||!D)return;
  if(D.over&&D.endT>=1.2||D.over&&!$('#dcv')){const P=dP(),T=DTIER[dTier()],ch=D.chest&&D.chest!='full'?DCH[D.chest.k]:null;
   el.innerHTML=`<div class="dover ${D.over}"><div class="drib" style="${A('ui_ruban')?`background-image:url(${A('ui_ruban')})`:''}"><h3>${D.over=='win'?'Victoire !':D.over=='draw'?'Égalité':'Défaite'}</h3></div>
   <div class="dlaur" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${D.cr[0]} – ${D.cr[1]}</b><span>couronnes</span></div>
-  <div class="dres"><p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
+  <div class="dres">${D.why?`<p class="dwhy">${D.why}</p>`:''}<p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
   ${D.up!=null?`<p class="dup">Nouvelle arène : ${DTIER[D.up].n} ! Adversaires plus coriaces, meilleurs coffres.</p>`:''}
   ${ch?`<p class="dchw">${IMG('ch_'+D.chest.k,'chimg sm')||IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
   <p>${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'<span class="sub">Plus d’or de partie aujourd’hui (les coffres restent).</span>':''}</p></div>
@@ -241,7 +241,7 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
  <button class="up dbtn g" data-duel="go">Combattre !</button></div>
  <h3>Coffres (${P.ch.length} / ${DCHMAX})</h3><div class="dchs">${P.ch.map(chest).join('')||'<p class="sub">Chaque victoire rapporte un coffre : or, ressources pour la cité active et parfois une bénédiction (+25 % de production pendant 2 h).</p>'}</div>
  <h3>Vos cartes</h3><p class="sub">Une carte gagne +8 % de PV et de dégâts par niveau. Son niveau dépend des troupes réelles de vos cités (les sorts, du niveau de votre temple).</p>
- <div class="dlv">${cards.map(k=>{const l=dLv(0,k),own=duelDeck().includes(k);return `<div class="dlc ${own?'':'lock'}" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b><span>${DU[k].n}</span><small>${own?dNextLv(k):'Possédez-en une dans une cité'}</small></div>`}).join('')}</div></div>`]}
+ <div class="dlv">${cards.map(k=>{const l=dLv(0,k),own=duelDeck().includes(k);return `<div class="dlc ${own?'':'lock'}"><div class="fr" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b></div><span>${DU[k].n}</span><small>${own?dNextLv(k):'Possédez-en une dans une cité'}</small></div>`}).join('')}</div></div>`]}
 if(typeof document!='undefined')document.addEventListener('click',e=>{const x=e.target.closest('[data-dch]');if(!x)return;const id=+x.dataset.id,k=x.dataset.dch;
  if(k=='start'){dChestStart(id);saveW();return renderM()}
  const r=dChestOpen(id,k=='rush');if(!r)return;if(r.err){note(r.err,'bad');return}sfx('bld');

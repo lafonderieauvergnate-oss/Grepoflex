@@ -1,10 +1,11 @@
 'use strict';
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
 const MGMAX=3;
-const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes), des trophées pour monter d’arène et un coffre.'},
- brawl:{n:'L’Arène des Héros',img:'br_guerrier',d:'Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : 25 or et des trophées.'},
- quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',d:'Cinq questions sur les dieux et les héros (60 énigmes, sans répétition avant d’avoir tout vu). 3 or par bonne réponse, +5 si tout est juste.'},
- char:{n:'La course de chars',img:'ic_char',d:'Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : 20 or, 2e : 10, 3e : 5.'}};
+const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',s:'Cartes en temps réel : abattez tours et temple adverses.',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes), des trophées pour monter d’arène et un coffre.'},
+ brawl:{n:'L’Arène des Héros',img:'br_guerrier',s:'Action 3 contre 3 : tenez l’autel central.',d:'Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : 25 or et des trophées.'},
+ quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',s:'Cinq énigmes sur les dieux et les héros, contre la montre.',d:'Cinq questions sur les dieux et les héros (60 énigmes, sans répétition avant d’avoir tout vu). 3 or par bonne réponse, +5 si tout est juste.'},
+ char:{n:'La course de chars',img:'ic_char',s:'Quatre attelages, quatre tours : corde, fouet et endurance.',d:'Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : 20 or, 2e : 10, 3e : 5.'}};
+function mgRec(k){if(k=='duel'&&S.duel)return '🏆 '+F(S.duel.tr)+' trophées · '+S.duel.w+' V / '+S.duel.l+' D';if(k=='brawl'&&S.brawl)return '🏆 '+F(S.brawl.tr)+' trophées · '+S.brawl.w+' V / '+S.brawl.l+' D';if(k=='char'&&S.chr&&S.chr.n)return S.chr.w+' victoire'+(S.chr.w>1?'s':'')+' sur '+S.chr.n+(S.chr.best?' · record '+S.chr.best.toFixed(1)+' s':'');if(k=='quiz'&&S.elo&&S.elo.quiz&&S.elo.quiz.n)return S.elo.quiz.n+' partie'+(S.elo.quiz.n>1?'s':'');return ''}
 const QZ=[
 ['Qui a volé le feu aux dieux pour le donner aux hommes ?','Prométhée','Épiméthée','Héphaïstos','Hermès'],
 ['Quel héros a tranché la tête de Méduse ?','Persée','Thésée','Héraclès','Jason'],
@@ -79,7 +80,7 @@ function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;
 const mg={k:null};
 function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
  return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or ${MGMAX} fois par jour ; au-delà, on joue pour la gloire.</p>
- <div class="fgrid">${Object.entries(MG).map(([k,g])=>`<div class="bc fc">${IMG(g.img,'spimg')}<b>${g.n}</b><span class="sub">${g.d}</span>${eloTxt(k)}<span class="${mgLeft(k)?'okc':'sub'}">Parties payées restantes aujourd’hui : ${Math.max(0,mgLeft(k))} / ${MGMAX}</span><button class="up" data-mg="${k}">Jouer</button></div>`).join('')}</div>`]}
+ <div class="mggrid">${Object.entries(MG).map(([k,g])=>{const left=Math.max(0,mgLeft(k)),rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}<span class="mgleft ${left?'okc':'sub'}">${'●'.repeat(left)}${'○'.repeat(MGMAX-left)} <span>${left?left+' partie'+(left>1?'s':'')+' payée'+(left>1?'s':''):'pour la gloire'}</span></span><button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
 function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QZ.length);let pool=QZ.map((_,i)=>i).filter(i=>!S.qzSeen.includes(i));if(pool.length<5){S.qzSeen=[];pool=QZ.map((_,i)=>i)}const idx=pool.sort(()=>Math.random()-.5).slice(0,5);S.qzSeen.push(...idx);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
 function quizView(){const q=mg.q,done=q.i>=5;
