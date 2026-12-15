@@ -146,7 +146,7 @@ Original hand-painted strategy game art, ancient Greece, six separate rectangula
 ```
 
 ---
-# Lot 4 : assaut en temps réel (6 planches) — à générer
+# Lot 4 : assaut en temps réel (6 planches) — ✅ intégré en v0.56 (navires gardés pour la future phase navale)
 Mêmes réglages : x1, 2K, fond **blanc uni**, éléments bien séparés, aucun texte. Je découpe tout moi-même.
 Style des figurines : le même que les cartes du duel (`du_*`) et du brawl (`br_*`).
 
@@ -180,8 +180,18 @@ Original hand-painted game visual effects sprite sheet, ancient Greek battle, si
 Original hand-painted strategy game art, ancient Greek warships seen from directly above, sprite sheet. Sixteen separate isolated ships pointing upward in a grid of 4 columns and 4 rows, well separated on a plain pure white background, no water, no text, same painterly style. Top two rows with BLUE sails and blue shields along the hull: 1 bireme with two rows of oars, 2 trireme, 3 fire ship loaded with burning barrels, 4 round-bellied transport ship, 5 large colonist ship with cargo, 6 light scout boat, 7 sinking ship broken in half, 8 floating wreckage. Bottom two rows: the SAME eight in RED sails and red shields.
 ```
 
-# Lot 5 : reste du jeu (1 planche) — à générer
+# Lot 5 : reste du jeu (1 planche) — ✅ intégré
 ## N. Portraits manquants (1:1, grille 2×2) → `u_bete`, `u_milice`, `t_bete`, `t_milice`
 ```
 Original hand-painted strategy game art, ancient Greece, four separate square portrait cards in a grid of 2 columns and 2 rows, well separated on a plain pure white background, each card with a painted background and thin golden border, same classical oil painting style, no text: 1 enormous wild boar with huge tusks in a forest clearing, 2 peasant militiamen with pitchforks and torches in front of a farm, 3 the same wild boar seen from directly above on a round patch of earth (round token), 4 a small group of peasant militiamen seen from directly above on a round patch of earth (round token).
+```
+
+# Lot 6 : visages et blasons (2 planches) — à générer
+## O. Dirigeants (1:1, grille 4×4) → `ld_1`…`ld_16` (messages, diplomatie, classement, carte)
+```
+Original hand-painted strategy game art, ancient Greece, sixteen separate round portrait medallions with a thin golden rim in a grid of 4 columns and 4 rows, well separated on a plain pure white background, head and shoulders, three-quarter view, same classical oil painting style, varied ages and temperaments, no text: 1 stern bearded warlord with crested helmet, 2 smiling merchant with rings and a fine cloak, 3 wise grey-haired stateswoman, 4 young ambitious prince with laurel, 5 scarred mercenary captain, 6 serene priestess with a veil, 7 cunning diplomat with a thin smile, 8 jovial fat shipowner, 9 fierce warrior queen with bronze diadem, 10 old philosopher-king with white beard, 11 young sailor-adventurer with tousled hair, 12 proud aristocrat with braided hair, 13 grim fortress commander in heavy armor, 14 charismatic orator raising a hand, 15 shy young scholar with a scroll, 16 sly pirate-turned-noble with a gold earring.
+```
+## P. Blasons d'alliance (1:1, grille 4×4) → `bl_1`…`bl_16`
+```
+Original hand-painted game emblem sheet, ancient Greek style, sixteen separate round bronze shields seen from the front in a grid of 4 columns and 4 rows, well separated on a plain pure white background, each with a different painted emblem and a distinct dominant color, same painterly style, no text, no letters: 1 owl on blue, 2 trident on turquoise, 3 lion head on red, 4 eagle on gold, 5 dolphin on sea green, 6 bull head on black, 7 laurel wreath on white, 8 sun on orange, 9 serpent on dark green, 10 horse head on brown, 11 lightning bolt on purple, 12 crescent moon on midnight blue, 13 olive branch on pale green, 14 boar on rust, 15 galley ship on navy, 16 pegasus on sky blue.
 ```
