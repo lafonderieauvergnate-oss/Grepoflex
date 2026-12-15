@@ -580,6 +580,39 @@ function botDiplo(p,D,P){botFeud(p,P);const r=Math.random(),pp=ppts(S.pid),bp=pp
  if(!p.al&&Math.random()<.02){const a=pick(Object.values(S.al).filter(a=>!a.m.includes(S.pid)||p.sc>40));if(a&&a.m.length<alCap()-1){a.m.push(p.id);p.al=a.id;if(rlv(p.id))news(p.name+' rejoint '+a.n)}}}
 // ---- marché anonyme de l'Agora
 const mkCap=c=>c.b.marche*500*(c.sp[1]=='comptoir'?2:1);
+// ---- gestion de plusieurs cités : transferts, équilibrage, recrutement groupé, plans de construction
+const mkBusy=c=>S.mv.filter(m=>m.k=='trade'&&m.f==c.id&&m.o==c.o&&m.r).reduce((a,m)=>a+m.r.reduce((x,y)=>x+y,0),0);
+const mkFree=c=>c.b.marche?Math.max(0,mkCap(c)-mkBusy(c)):0;
+const inbR=c=>RES.map((r,i)=>S.mv.filter(m=>m.k=='trade'&&m.t==c.id&&m.r).reduce((a,m)=>a+(m.r[i]||0),0));
+function shipRes(f,t,r){if(!f||!t||f.o!=S.pid||t.o!=S.pid||f.id==t.id)return 'Choisissez une autre de vos cités';if(!f.b.marche)return 'Construisez une Agora à '+f.n;
+ r=r.map(x=>Math.max(0,Math.floor(+x||0)));const g=r.reduce((a,b)=>a+b,0);if(!g)return 'Indiquez les quantités à envoyer';
+ if(g>mkFree(f))return 'Marchands disponibles à '+f.n+' : '+F(mkFree(f))+' (ils se libèrent à l’arrivée des livraisons en cours)';
+ const ib=inbR(t),bad=RES.findIndex((x,i)=>r[i]&&t.r[x]+ib[i]+r[i]>cap(t)+1);if(bad>=0)return 'L’entrepôt de '+t.n+' ne peut recevoir que '+F(Math.max(0,cap(t)-t.r[RES[bad]]-ib[bad]))+' '+RN[RES[bad]];
+ return send('trade',f,t.id,{},{r,own:1})}
+function balancePlan(){const cs=citiesOf(S.pid);if(cs.length<2)return [];const free=new Map(cs.map(c=>[c.id,mkFree(c)])),ib=new Map(cs.map(c=>[c.id,inbR(c)])),trips=new Map();
+ const ord=RES.map((r,i)=>{const fr=cs.map(c=>(c.r[r]+ib.get(c.id)[i])/cap(c));return[i,Math.max(...fr)-Math.min(...fr)]}).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ for(const i of ord){const r=RES[i],tot=cs.reduce((a,c)=>a+c.r[r]+ib.get(c.id)[i],0),k=tot/cs.reduce((a,c)=>a+cap(c),0);
+  const need=c=>k*cap(c)-(c.r[r]+ib.get(c.id)[i]),sur=new Map(cs.map(c=>[c.id,Math.max(0,-need(c))]));
+  for(const t of cs.filter(c=>need(c)>200).sort((a,b)=>need(b)-need(a))){let w=need(t);
+   for(const f of cs.filter(c=>c.id!=t.id&&sur.get(c.id)>100&&free.get(c.id)>100).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y))){
+    const a=Math.floor(Math.min(w,sur.get(f.id),free.get(f.id))/50)*50;if(a<100)continue;
+    const key=f.id+'>'+t.id;if(!trips.has(key))trips.set(key,{f,t,r:[0,0,0]});trips.get(key).r[i]+=a;
+    w-=a;sur.set(f.id,sur.get(f.id)-a);free.set(f.id,free.get(f.id)-a);if(w<100)break}}}
+ return [...trips.values()]}
+function balanceRun(){const p=balancePlan();let n=0,tot=0;for(const x of p)if(!shipRes(x.f,x.t,x.r)){n++;tot+=x.r.reduce((a,b)=>a+b,0)}return{n,tot}}
+function massPlan(k,pct){return citiesOf(S.pid).filter(c=>uOk(c,k)).map(c=>({c,n:Math.floor(maxTrain(c,k)*pct)}))}
+function massTrain(k,pct){let n=0,m=0;const err=[];for(const x of massPlan(k,pct)){if(x.n<1)continue;const e=train(x.c,k,x.n);if(e)err.push(x.c.n+' : '+e);else{n+=x.n;m++}}return{n,m,err}}
+const TPL={
+ eco:{n:'Économie',d:'Production, entrepôt et Agora d’abord : une cité qui nourrit les autres.',s:[['senat',3],['ferme',6],['bois',8],['carriere',8],['mine',8],['entrepot',8],['marche',3],['senat',8],['ferme',12],['bois',15],['carriere',15],['mine',15],['entrepot',15],['marche',10],['senat',15],['ferme',20],['bois',22],['carriere',22],['mine',22],['entrepot',22],['caserne',1],['academie',6],['marche',18],['ferme',30],['bois',30],['carriere',30],['mine',30],['entrepot',30],['senat',24],['ferme',40],['bois',35],['carriere',35],['mine',35],['marche',25]]},
+ off:{n:'Offensive',d:'Caserne et Académie poussées : une cité qui forme l’armée d’attaque.',s:[['senat',3],['ferme',6],['bois',6],['carriere',6],['mine',6],['caserne',3],['entrepot',6],['senat',6],['academie',4],['ferme',12],['caserne',10],['bois',12],['carriere',12],['mine',12],['entrepot',12],['academie',10],['senat',10],['ferme',20],['caserne',18],['port',5],['academie',16],['entrepot',18],['bois',20],['carriere',20],['mine',20],['ferme',30],['caserne',25],['academie',22],['senat',15],['ferme',40],['caserne',30],['academie',28]]},
+ def:{n:'Défensive',d:'Muraille, caserne et temple : une cité qui tient face aux assauts.',s:[['senat',3],['ferme',6],['bois',6],['carriere',8],['mine',6],['caserne',3],['muraille',5],['entrepot',8],['senat',6],['temple',3],['ferme',12],['muraille',10],['caserne',8],['carriere',14],['bois',12],['mine',12],['academie',6],['entrepot',14],['muraille',15],['temple',8],['ferme',20],['caserne',15],['grotte',3],['muraille',20],['senat',12],['ferme',30],['muraille',25],['caserne',22],['temple',15],['academie',16],['ferme',40]]},
+ nav:{n:'Navale',d:'Port et bois en priorité : une cité de flotte et de transports.',s:[['senat',3],['ferme',6],['bois',10],['carriere',6],['mine',6],['senat',5],['port',3],['entrepot',8],['caserne',1],['academie',6],['ferme',12],['port',10],['bois',16],['mine',12],['carriere',10],['entrepot',14],['academie',12],['senat',10],['ferme',20],['port',18],['bois',22],['mine',18],['entrepot',20],['academie',18],['port',25],['ferme',30],['port',30],['senat',15],['ferme',40]]}};
+function tplNext(c){const t=TPL[c.tpl];if(!t)return null;for(const[b,l]of t.s){const d=BLD[b];if(lvq(c,b)<Math.min(l,d.mx)&&rqOk(c,d.rq))return b}return null}
+function tplProg(c){const t=TPL[c.tpl];if(!t)return 0;let a=0,s=0;for(const[b,l]of t.s){const m=Math.min(l,BLD[b].mx);s+=m;a+=Math.min(m,lvq(c,b))}return s?a/s:1}
+function tplFill(c){let n=0,why='';for(let g=0;g<8&&c.bq.length<bqMax(c);g++){let b=tplNext(c);if(!b){why=TPL[c.tpl]?'plan terminé':'aucun plan';break}
+  let e=build(c,b);if(e&&/Population/.test(e)&&b!='ferme'&&lvq(c,'ferme')<BLD.ferme.mx)e=build(c,b='ferme');if(e&&/maximum/.test(e))break;
+  if(e){why=e;break}n++}return{n,why}}
+function tplAuto(){if(!advOn('intendant'))return;for(const c of citiesOf(S.pid))if(c.tpl&&c.tauto&&c.bq.length<bqMax(c)){const r=tplFill(c);if(r.n)note(c.n+' : '+r.n+' construction'+(r.n>1?'s':'')+' lancée'+(r.n>1?'s':'')+' selon le plan '+TPL[c.tpl].n,'bld')}}
 function mkTick(){S.mk=S.mk||[];S.mko=S.mko||[];const now=S.gt;S.mk=S.mk.filter(o=>o.end>now&&(o.c==null||S.cities[o.c]&&S.cities[o.c].o==o.o));
  const mc=citiesOf(S.pid);if(!mc.length)return;
  const near=Object.values(S.cities).filter(c=>c.o!=S.pid&&!S.players[c.o].dead&&rel(c.o,S.pid)!='war'&&mc.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<700));
@@ -682,7 +715,7 @@ const qReward=i=>{const x=250+i*180;return[x,x,x]};
 function questDone(){const q=QUESTS[S.q];if(!q)return false;return citiesOf(S.pid).some(c=>q[2](c))}
 function claimQuest(){if(!questDone())return 'Quête non terminée';const c=S.cities[S.cur];gain(c,qReward(S.q));S.q++;return ''}
 // ---- boucle
-function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;
+function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;if(now-(S.tplT||0)>20000){S.tplT=now;tplAuto()}
  for(const c of Object.values(S.cities)){const k=cap(c);for(const r of RES)if(c.r[r]<k)c.r[r]=Math.min(k,c.r[r]+prodH(c,r)*dt/H);
   if(c.god&&c.b.temple){const hh=heroAt(c),f=(2+c.b.temple)*S.speed*dt/H*(c.sp[1]=='statue'?1.5:1)*(hh&&hh.k=='hiera'?1+hPct(hh)/100:1)*(c.o===S.pid&&advOn('pretresse')?1.3:1);if(c.o===S.pid)S.fav[c.god]=Math.min(500,S.fav[c.god]+f);else{const p=S.players[c.o];p.fav=Math.min(500,(p.fav||0)+f)}}
   while(c.bq[0]&&c.bq[0].end<=now){const q=c.bq.shift();if(q.b=='sp'){c.sp[SPB[q.sp].sl]=q.sp;if(c.o==S.pid)note(SPB[q.sp].n+' achevé à '+c.n,'bld')}else{c.b[q.b]++;if(c.o==S.pid)note(BLD[q.b].n+' niveau '+c.b[q.b]+' à '+c.n,'bld')}}
@@ -724,7 +757,7 @@ function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,J
 const watched=m=>{const t=S.cities[m.t];return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};
 
 // ---- or : gagné en jouant (objectifs, mini-jeux), jamais acheté
-const ADV={intendant:{n:'Intendant',img:'ic_culture',g:300,d:'File de construction de 6 au lieu de 3.'},
+const ADV={intendant:{n:'Intendant',img:'ic_culture',g:300,d:'File de construction de 6 au lieu de 3, et vos cités suivent seules leur plan de construction.'},
  stratege:{n:'Stratège',img:'ic_atk',g:600,d:'+20 % de force à vos troupes, en attaque comme en défense.'},
  pretresse:{n:'Prêtresse',img:'ic_oracle',g:300,d:'+30 % de faveur divine.'},
  armateur:{n:'Armateur',img:'ic_marchand',g:300,d:'Files de recrutement de 7 au lieu de 4, et recrutement 10 % plus rapide.'}};
