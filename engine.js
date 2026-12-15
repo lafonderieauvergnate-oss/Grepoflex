@@ -7,7 +7,7 @@ bois:{n:'Camp de bûcherons',c:[45,25,10],t:60,mx:35,pop:1,d:'Produit du bois.'}
 carriere:{n:'Carrière',c:[40,35,15],t:60,mx:35,pop:1,d:'Produit de la pierre.'},
 mine:{n:"Mine d'argent",c:[45,40,25],t:70,mx:35,pop:1,d:"Produit des pièces d'argent."},
 ferme:{n:'Ferme',c:[35,45,10],t:70,mx:40,pop:0,d:'Nourrit la population : bâtiments et soldats en consomment.'},
-entrepot:{n:'Entrepôt',c:[50,50,20],t:80,mx:30,pop:0,d:'Augmente la capacité de stockage.'},
+entrepot:{n:'Entrepôt',c:[50,50,20],t:80,mx:30,pop:0,d:'Augmente la capacité de stockage ; sa cachette met 10 % de cette capacité à l’abri des pillards.'},
 caserne:{n:'Caserne',c:[80,40,50],t:150,mx:30,pop:1,rq:{senat:2,ferme:2},d:"Forme l'infanterie et la cavalerie ; chaque niveau accélère l'entraînement."},
 academie:{n:'Académie',c:[100,200,120],t:200,mx:30,pop:2,rq:{senat:4,caserne:1},d:'Chaque niveau donne 4 points de recherche et débloque de nouvelles recherches.'},
 marche:{n:'Agora',c:[70,60,40],t:150,mx:25,pop:1,rq:{senat:3,entrepot:3},d:'Commerce : 500 de capacité marchande par niveau.'},
@@ -106,6 +106,7 @@ const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)
 const RB={w:'bois',s:'carriere',a:'mine'};
 const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DF().prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
 const cap=c=>R(2500*1.16**(c.b.entrepot-1));
+const hideCap=c=>R(cap(c)*.1);
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
  for(const q of c.uq.concat(c.nq))p+=q.n*UN[q.k].p;
@@ -397,8 +398,8 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(win&&!r.hasLand)L.push('Aucune troupe terrestre : pas de pillage.');
  if(win&&r.hasLand){
   if(breaking){broke=true;const so=S.players[c.siege.o];c.siege=null;L.push('Le siège de '+c.n+' est brisé !');if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')')}
-  else{let carry=uSum(A,x=>x.cap||0)*(m.butin?1.3:1)*(o.hL||1);const tl=RES.reduce((s,k)=>s+c.r[k],0);
-   if(tl>0)RES.forEach((k,i)=>{const x=Math.min(c.r[k],R(carry*c.r[k]/tl));loot[i]=x;c.r[k]-=x});
+  else{let carry=uSum(A,x=>x.cap||0)*(m.butin?1.3:1)*(o.hL||1);const hd=hideCap(c),av=RES.map(k=>Math.max(0,c.r[k]-hd)),tl=av.reduce((s,v)=>s+v,0);
+   if(tl>0)RES.forEach((k,i)=>{const x=Math.min(av[i],R(carry*av[i]/tl));loot[i]=x;c.r[k]-=x});if(hd&&tl<carry&&RES.some(k=>c.r[k]>0))L.push('Cachette de l’entrepôt : '+F(hd)+' de chaque ressource restaient hors d’atteinte.');
    if(A.colon>0){siege=true;A.colon--;heroHome(m);c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()};for(const k in A)A[k]=0;sgAlert(c);
     L.push('Le colonisateur débarque : siège de '+c.n+' jusqu’à '+clock(c.siege.end)+'. Le défenseur et ses alliés peuvent le briser d’ici là.');
     if(rlv(m.o,c.o))news(S.players[m.o].name+' assiège '+c.n+' ('+S.players[c.o].name+')');
