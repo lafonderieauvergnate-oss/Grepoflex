@@ -826,7 +826,7 @@ function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities
  S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
-function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
+function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(x.obj&&x.obj.l)for(const o of x.obj.l)if(o.k=='bp'&&!o.bt){o.bt=1;o.b=(x.bp||0)<o.b?x.bpT-o.n:x.bpT-((x.bp||0)-o.b)}x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
  if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';for(const i of x.islands||[])if(!i.fit)fitIsl(i,x);return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
@@ -862,7 +862,7 @@ function speedUnits(c,land){const q=land?c.uq:c.nq,x=q[0];if(!x)return 'Rien à 
 const OBJ={bld:{n:'Améliorer {n} bâtiment(s)',m:()=>citiesOf(S.pid).reduce((s,c)=>s+Object.values(c.b).reduce((a,b)=>a+b,0),0),N:()=>2+R(Math.random()*2),g:20},
  trn:{n:'Recruter {n} unités',m:()=>S.qf.trained||0,N:()=>R(rnd(3,10))*10,g:15},
  vil:{n:'Exiger ou piller {n} fois des villages',m:()=>S.qf.demand||0,N:()=>2+R(Math.random()*2),g:20},
- bp:{n:'Gagner {n} points de combat',m:()=>S.bp||0,N:()=>R(rnd(5,20))*10,g:25},
+ bp:{n:'Gagner {n} points de combat',m:()=>S.bpT||0,N:()=>R(rnd(5,20))*10,g:25},
  tac:{n:'Remporter une bataille commandée',m:()=>S.qf.tacw||0,N:()=>1,g:30},
  mk:{n:'Faire {n} échange(s) au marché',m:()=>S.qf.trade||0,N:()=>1+R(Math.random()*2),g:15},
  spy:{n:'Espionner une cité',m:()=>S.qf.spy||0,N:()=>1,g:15},
@@ -871,8 +871,8 @@ const OBJ={bld:{n:'Améliorer {n} bâtiment(s)',m:()=>citiesOf(S.pid).reduce((s,
 const OBJBONUS=50;
 function objRoll(force){const now=Date.now();if(!force&&S.obj&&now-S.obj.rt<8*3600e3)return false;
  const ks=Object.keys(OBJ).sort(()=>Math.random()-.5).slice(0,3);
- S.obj={rt:now,l:ks.map(k=>({k,n:OBJ[k].N(),b:OBJ[k].m(),ok:0})),bonus:0};return true}
-const objProg=o=>Math.min(o.n,OBJ[o.k].m()-o.b);
+ S.obj={rt:now,l:ks.map(k=>({k,n:OBJ[k].N(),b:OBJ[k].m(),ok:0,bt:1})),bonus:0};return true}
+const objProg=o=>Math.max(0,Math.min(o.n,OBJ[o.k].m()-o.b));
 function objClaim(i){const o=S.obj&&S.obj.l[i];if(!o||o.ok)return 'Déjà réclamé';if(objProg(o)<o.n)return 'Défi non terminé';o.ok=1;gEarn(OBJ[o.k].g,'défi accompli');
  const c=S.cities[S.cur];if(c)gain(c,[300,300,300]);if(S.obj.l.every(x=>x.ok)&&!S.obj.bonus){S.obj.bonus=1;gEarn(OBJBONUS,'les 3 défis de la session')}return ''}
 
