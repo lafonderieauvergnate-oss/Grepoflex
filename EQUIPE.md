@@ -58,6 +58,24 @@ Méthode de travail : chaque amélioration ou correction passe par les regards d
 - Une règle de jeu peut-elle être expliquée par l'univers en une phrase ?
 - Les bots ont chacun leur caractère (conquérant, bâtisseur, marchand, gardien) et leur style.
 
+## Bêta-testeurs (5 personas)
+
+Ils jouent quand un changement touche le parcours d'un joueur : nouvelle mécanique, refonte d'écran, équilibrage, ou une autocritique générale. Chacun joue une session scriptée (Playwright) dans son style, puis rapporte ce qui l'a bloqué, agacé ou surpris. Leurs retours passent par l'équipe avant d'être corrigés.
+
+| Persona | Profil | Ce qu'il fait | Ce qu'il remonte |
+|---|---|---|---|
+| **Léa, la débutante** | N'a jamais joué à un jeu de stratégie. 20 min le soir. | Nouveau monde par défaut, suit les quêtes, clique partout, lit peu. | Mots inconnus, boutons qui ne disent pas ce qu'ils font, moments où elle ne sait pas quoi faire. |
+| **Marc, le vétéran** | Des années de jeux de stratégie en ligne, joue à x10, optimise. | Rush militaire, espionnage, simulateur, conquête, compare chiffres et temps de trajet. | Incohérences de règles, calculs faux, raccourcis manquants, trop de clics pour une action répétée. |
+| **Sofia, la diplomate** | Joue pour les relations, pas pour les batailles. | Tchat avec les bots, alliances, commerce, demandes de soutien. | Réponses de bots incohérentes ou répétitives, propositions sans suite, messages trop nombreux. |
+| **Hugo, le bâtisseur** | Aime l'économie et l'empire qui grandit. | Plusieurs cités, plans de construction, équilibrage des ressources, villages, festivals. | Gestion multi-cités pénible, ressources bloquées, informations dispersées. |
+| **Inès, la casseuse** | Testeuse dans l'âme. | Saisies absurdes, double-clics, vitesse Éclair, anciennes sauvegardes, fenêtre étroite, rechargement en plein mouvement. | Erreurs JavaScript, états impossibles (négatifs, NaN), chevauchements d'affichage, pertes de données. |
+
+Règles :
+- Chaque session produit des **constats** classés : bloquant, gênant, détail.
+- **Tous les constats vont à toute l'équipe de développement.** Chaque pôle (Direction, Game design, UX/UI, Art, Son, Technique, QA, Données, Narration) les lit avec sa propre grille et dit ce qu'ils signifient pour lui : un même retour peut cacher un problème de règle, d'écran, de texte et de code à la fois. La correction retenue doit convenir à tous les pôles concernés.
+- Un constat bloquant est corrigé avant publication ; les autres sont triés par la Direction.
+- Les bêta-testeurs ne remplacent pas la suite de régression QA : ils la complètent par le point de vue du joueur.
+
 ## Contraintes du projet (rappel)
 
 - Jeu solo, sans service payant : pas d'API ni de modèle de langage pour les bots.
