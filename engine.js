@@ -86,7 +86,7 @@ let S=null;
 const R=Math.round,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 function cname(){const used=new Set(Object.values(S.cities||{}).map(c=>c.n));for(let i=0;i<80;i++){const n=pick(CN1)+pick(CN2);if(!used.has(n))return n}let n,k=2;const b=pick(CN1)+pick(CN2);while(used.has(n=b+' '+['II','III','IV','V','VI','VII','VIII','IX','X'][Math.min(8,k-2)]+(k>10?k:'')))k++;return n}
 const F=n=>R(n).toLocaleString('fr-FR');
-const fmtR=r=>F(r[0])+' bois, '+F(r[1])+' pierre, '+F(r[2])+' argent';
+const fmtR=r=>{const p=['bois','pierre','argent'].map((n,i)=>r[i]>0?F(r[i])+' '+n:'').filter(Boolean);return p.length?p.join(', '):'rien'};
 const me=()=>S.players[S.pid];
 let _co=null;const coReset=()=>{_co=null};
 const citiesOf=o=>{if(!_co||_co.S!==S){_co={S,m:{}};for(const c of Object.values(S.cities))(_co.m[c.o]||(_co.m[c.o]=[])).push(c)}return (_co.m[o]||[]).slice()};
@@ -211,7 +211,7 @@ function needTr(f,t,u){return f.isl!==t.isl&&landPop(u)>0}
 // ---- bilan militaire et rapatriement de toute une garnison
 const isOff=x=>x.l?x.a>(x.d[0]+x.d[1]+x.d[2])/3:x.a>x.d;
 function milSum(u){const m={at:{c:0,t:0,j:0},an:{c:0,t:0,j:0},def:[0,0,0],dn:0,on:0,nA:0,nD:0,cap:0,pop:uPop(u),tr:hold(u),lp:landPop(u),land:0,sea:0};
- for(const k in u){const n=u[k]||0,x=UN[k];if(!n)continue;if(x.l){m.land+=n;if(x.a){m.at[x.at]+=x.a*n}if(isOff(x)){m.an[x.at]+=n;m.on+=n}else m.dn+=n;x.d.forEach((v,i)=>m.def[i]+=v*n);m.cap+=(x.cap||0)*n}
+ for(const k in u){const n=u[k]||0,x=UN[k];if(!n)continue;if(x.l){m.land+=n;if(x.a){m.at[x.at]+=x.a*n;m.an[x.at]+=n}if(isOff(x))m.on+=n;else m.dn+=n;x.d.forEach((v,i)=>m.def[i]+=v*n);m.cap+=(x.cap||0)*n}
   else if(!x.hold&&k!='colon'){m.sea+=n;m.nA+=x.a*n;m.nD+=x.d*n}}return m}
 function homeOf(c){const own=citiesOf(c.o).filter(x=>x.id!==c.id);if(!own.length)return null;const f=S.cities[c.from];if(f&&f.o===c.o&&f.id!==c.id)return f;return own.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0]}
 function sendAll(c,tid){const t=S.cities[tid];if(!t||t.o!==c.o||t.id===c.id)return{e:'Choisissez une autre de vos cités'};
