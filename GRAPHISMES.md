@@ -144,3 +144,44 @@ Original hand-painted game UI icon sheet, ancient Greek style, sixteen separate 
 ```
 Original hand-painted strategy game art, ancient Greece, six separate rectangular illustration cards in a grid of 3 columns and 2 rows, well separated on a plain pure white background, thin golden border, same classical painterly style: 1 pirate camp on a rocky beach with black-sailed ship, 2 oracle priestess in a misty cave above a smoking tripod, 3 traveling merchant ship unloading goods on a pier, 4 shipwreck with a treasure chest on a sandy shore, 5 wild boar terrorizing farmers in an olive grove, 6 village festival with dancers and musicians around a fire. No text, no labels, no numbers.
 ```
+
+---
+# Lot 4 : assaut en temps réel (6 planches) — à générer
+Mêmes réglages : x1, 2K, fond **blanc uni**, éléments bien séparés, aucun texte. Je découpe tout moi-même.
+Style des figurines : le même que les cartes du duel (`du_*`) et du brawl (`br_*`).
+
+## H. Figurines manquantes (1:1, grille 4×4) → `du_char`, `du_centaure`, `du_taureau`, `du_aigle`, `du_colosse`, `du_bete`, `du_milice`, `du_belier`, `du_h1`…`du_h6`, `du_porteur`, `du_tambour`
+```
+Original stylized hand-painted 3D game figurines, ancient Greek mythology, character sprite sheet. Sixteen separate full-body figurines in a grid of 4 columns and 4 rows, well separated on a plain pure white background, no ground, no shadow, no text, three-quarter front view, slightly oversized heads and hands, bold readable silhouettes, warm painterly shading, same style for all: 1 two-horse bronze war chariot with a driver and a spearman, 2 centaur archer drawing a bow, 3 huge sacred white bull with golden horns charging, 4 giant golden eagle crackling with lightning, 5 bronze colossus warrior statue come to life, 6 enormous wild boar with tusks, 7 peasant militiaman with a pitchfork and straw hat, 8 battering ram on wheels pushed by two soldiers, 9 veteran general with grey beard and crested helmet, 10 young champion with sword and laurel, 11 heroine archer with a long bow, 12 strategist holding a rolled map and a spear, 13 ship captain with a cutlass and cloak, 14 priestess with a glowing staff, 15 standard bearer holding a tall banner, 16 war horn player blowing a curved horn.
+```
+
+## I. Unités en couleurs d'équipe (1:1, grille 4×4) → `as_b_*` (bleu, vos troupes) et `as_r_*` (rouge, défenseurs)
+```
+Original stylized hand-painted 3D game figurines, ancient Greek soldiers, team colors sprite sheet. Sixteen separate full-body figurines in a grid of 4 columns and 4 rows, well separated on a plain pure white background, no ground, no shadow, no text, three-quarter front view, slightly oversized heads, bold readable silhouettes, same painterly style. Top two rows: BLUE team (deep blue cloaks, blue shield emblems): 1 swordsman with round shield, 2 archer, 3 slinger, 4 hoplite with spear and big round shield, 5 horseman, 6 catapult with crew, 7 peasant militiaman, 8 light skirmisher with javelins. Bottom two rows: the SAME eight figures in RED team colors (crimson cloaks, red shield emblems): 9 swordsman, 10 archer, 11 slinger, 12 hoplite, 13 horseman, 14 catapult with crew, 15 peasant militiaman, 16 light skirmisher.
+```
+
+## J. Champ de bataille côtier (16:9) → `champ_cote`
+```
+Original hand-painted strategy game art, ancient Greece, battlefield seen from above at a steep three-quarter angle: at the TOP edge a long thick stone city wall with a central wooden gate and two square towers with red roofs, white houses and temples visible behind the wall; in the middle a wide open dusty and grassy plain with a few rocks and olive trees on the far sides only; at the BOTTOM edge a sandy beach and shallow turquoise sea with three war galleys pulled onto the sand; empty space in the middle for armies, warm afternoon sunlight, rich colors, no soldiers, no text.
+```
+
+## K. Muraille en morceaux (16:9, grille 4×2) → `as_tour`, `as_tour_abimee`, `as_tour_ruine`, `as_porte`, `as_porte_brisee`, `as_breche`, `as_archers_mur`, `as_feu`
+```
+Original hand-painted 2.5D strategy game art, ancient Greece, game asset sprite sheet, eight separate isolated elements in a grid of 4 columns and 2 rows, well separated on a plain pure white background, front three-quarter view from slightly above, same warm painterly style, no text: 1 square stone defensive tower with red tile roof and blue banner, 2 the same tower damaged with cracks and missing stones, 3 the same tower collapsed into a pile of rubble with smoke, 4 heavy wooden city gate in a stone arch, closed, 5 the same gate smashed open with broken planks, 6 a breach in a stone wall with fallen blocks, 7 three archers standing on a wall walkway behind crenellations, 8 burning debris with flames and black smoke.
+```
+
+## L. Effets de combat (1:1, grille 4×4) → `fx_*`
+```
+Original hand-painted game visual effects sprite sheet, ancient Greek battle, sixteen separate isolated effects in a grid of 4 columns and 4 rows, well separated on a plain pure white background, bright readable shapes, painterly style, no text, no gore: 1 volley of five arrows flying diagonally, 2 single flaming arrow, 3 round sling stone with motion streak, 4 big catapult boulder with motion streak, 5 burst of dust from an impact, 6 golden sparks of clashing swords, 7 white impact flash star, 8 small fire burst, 9 column of grey smoke, 10 blue magic shield ripple ring, 11 green healing sparkles rising, 12 lightning strike hitting the ground, 13 golden laurel victory burst, 14 broken shield and spear (defeat), 15 bronze war horn with sound waves, 16 banner planted in the ground.
+```
+
+## M. Bataille navale, navires vus de dessus (1:1, grille 4×4) → `nv_b_*`, `nv_r_*` (pour une future phase navale jouée)
+```
+Original hand-painted strategy game art, ancient Greek warships seen from directly above, sprite sheet. Sixteen separate isolated ships pointing upward in a grid of 4 columns and 4 rows, well separated on a plain pure white background, no water, no text, same painterly style. Top two rows with BLUE sails and blue shields along the hull: 1 bireme with two rows of oars, 2 trireme, 3 fire ship loaded with burning barrels, 4 round-bellied transport ship, 5 large colonist ship with cargo, 6 light scout boat, 7 sinking ship broken in half, 8 floating wreckage. Bottom two rows: the SAME eight in RED sails and red shields.
+```
+
+# Lot 5 : reste du jeu (1 planche) — à générer
+## N. Portraits manquants (1:1, grille 2×2) → `u_bete`, `u_milice`, `t_bete`, `t_milice`
+```
+Original hand-painted strategy game art, ancient Greece, four separate square portrait cards in a grid of 2 columns and 2 rows, well separated on a plain pure white background, each card with a painted background and thin golden border, same classical oil painting style, no text: 1 enormous wild boar with huge tusks in a forest clearing, 2 peasant militiamen with pitchforks and torches in front of a farm, 3 the same wild boar seen from directly above on a round patch of earth (round token), 4 a small group of peasant militiamen seen from directly above on a round patch of earth (round token).
+```
