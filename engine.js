@@ -514,14 +514,14 @@ function stoNeed(c,ex){let m=ex?6000:0;for(const b of ['senat','bois','carriere'
 function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
  if(c.bq.length>=3)return;if(popMax(c)-popUsed(c)<6&&lvq(c,'ferme')<BLD.ferme.mx&&!c.bq.some(q=>q.b=='ferme')&&!build(c,'ferme'))return;if(RES.every(r=>c.r[r]>=cap(c)*.95)&&lvq(c,'entrepot')<BLD.entrepot.mx&&!c.bq.some(q=>q.b=='entrepot')&&!build(c,'entrepot'))return;
- const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id)&&(skill(p)>.35||P.agg>1);
+ const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id),rdy=uOk(c,'colon');
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?Math.max(s*1.2,lvq(c,'ferme')+4):s*1.2,entrepot:cap(c)<stoNeed(c,ex)?99:s*.9,
   caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
- want.senat=s+(s<10?3:s<16?1.8:1);
+ want.senat=s+(s<10?3:ex&&!rdy?.3:s<16?1.8:1);if(ex&&!rdy){want.port=Math.max(want.port,UN.colon.rq[1]+1);want.academie=Math.max(want.academie,RS.colon.a+1)}
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
 function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)return;
- if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<.25&&can(c,UN.colon.c)){train(c,'colon',1);return}
+ if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<(cityRoom(p.id)?.6:.25)&&can(c,UN.colon.c)){train(c,'colon',1);return}
  if(c.god&&Math.random()<.2){const cr=Object.keys(UN).filter(k=>UN[k].g==c.god&&uOk(c,k));const k=cr.length&&pick(cr);if(k){const n=Math.floor(maxTrain(c,k)*.5);if(n>0&&!train(c,k,n))return}}
  if(!blunder(p,.8)&&c.uq.length<2){const dk=DEFK().filter(k=>!UN[k].g&&uOk(c,k));if(dk.length){const dp=dk.reduce((t,k)=>t+(c.u[k]||0)*UN[k].p,0)+c.uq.reduce((t,q)=>t+(dk.includes(q.k)?q.n*UN[q.k].p:0),0);
   if(dp<popMax(c)*(.06+.2*skill(p))*(PERS[p.ai].b.muraille||1)){const k=pick(dk),n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0&&!train(c,k,n))return}}}
