@@ -100,7 +100,8 @@ function asImg(k){if(as.img[k]!==undefined)return as.img[k];const u=A(k);if(!u){
 function asSprK(k){return k=='heros'&&TBH?HEROS[TBH.k].img:AS_SPR[k]||'t_'+(k=='milice'?'epee':k)}
 function asStart(){const m=S.pend;closeM();const T=asInit(m);
  if(T.navalLost){toast('Votre flotte est vaincue avant d’accoster','bad');return tbFinish(null)}
- as.T=T;tb.T=T;as.sel=Object.keys(T.pool)[0]||null;as.cast=null;as.spd=1;as.pause=0;
+ tb.T=T;asRun(T)}
+function asRun(T){as.T=T;as.sel=Object.keys(T.pool)[0]||null;as.cast=null;as.spd=1;as.pause=0;
  T.log.unshift(T.nav?'Bataille navale gagnée ('+F(T.nav[0])+' contre '+F(T.nav[1])+'). Vos troupes débarquent.':'Vos troupes sont devant '+T.cn+'.');
  T.log.unshift('Choisissez une troupe en bas, puis cliquez dans la zone de débarquement.');
  ['champ','dx_poussiere','dx_explosion','dx_rocher','dx_ruine','br_fleche','br_javelot','du_foudre','du_bouclier','du_soin'].forEach(asImg);for(const s of T.sq)asImg(asSprK(s.k));for(const k in T.pool)asImg(asSprK(k));
@@ -166,7 +167,7 @@ function asDraw(){const T=as.T,cv=$('#ascv');if(!T||!cv)return;const g=cv.getCon
  if(as.pause&&!T.over){g.fillStyle='rgba(8,22,37,.45)';g.fillRect(0,0,ASW,ASH);g.fillStyle='#fff';g.font='700 54px system-ui,sans-serif';g.textAlign='center';g.fillText('Pause',ASW/2,ASH/2)}}
 function asStop(){cancelAnimationFrame(as.raf);as.T=null}
 if(typeof document!='undefined')document.addEventListener('click',e=>{const T=as.T;if(!T||!e.target.closest('#tb'))return;const q=a=>e.target.closest('['+a+']');let x;
- if((x=q('data-tb'))&&x.dataset.tb=='done'){e.stopPropagation();return tbFinish(asResult(T))}
+ if((x=q('data-tb'))&&x.dataset.tb=='done'){e.stopPropagation();return T.train?asTrainEnd(T):tbFinish(asResult(T))}
  if(x=q('data-ask')){as.sel=x.dataset.ask;as.cast=null;return asHud()}
  if(x=q('data-asab')){as.cast=as.cast==x.dataset.asab?null:x.dataset.asab;return asHud()}
  if(x=q('data-as')){const k=x.dataset.as;
@@ -181,3 +182,26 @@ if(typeof document!='undefined'){tbStart=asStart;const f0=tbFinish;tbFinish=res=
 <div class="units">${unitsH(Object.fromEntries(land.map(k=>[k,m.u[k]])))}</div><div class="mods">${modChips(o)}</div>
 <div class="acts"><button class="up" data-tb="cmd">⚔ Mener l’assaut</button><button class="mini" data-tb="auto">Résoudre automatiquement</button></div>
 <p class="sub">Assaut en temps réel : vous débarquez vos troupes par vagues, elles combattent seules, vous gardez trois ordres (foudre, bouclier, soin). Bien mené, l’assaut coûte moins de pertes et rapporte plus de butin ; il ne renverse pas une bataille perdue d’avance. La bataille navale éventuelle se joue d’abord automatiquement.</p>`]}}
+
+// ---------- assauts d’entraînement : rien n’est perdu, le monde est en pause ----------
+const ASX=[
+ {id:'decouverte',n:'Premier assaut',d:'Facile, pour prendre en main le débarquement et les ordres.',A:{hoplite:120,frondeur:180,cavalier:30},D:{epee:60,archer:40},w:4,q:2.2},
+ {id:'serre',n:'Bataille serrée',d:'En automatique, vous gagnez de justesse et perdez presque tout. Faites mieux.',A:{hoplite:200,frondeur:220,cavalier:40,catapulte:8},D:{epee:120,archer:100,hoplite:40},w:10,q:1.08},
+ {id:'muraille',n:'Grande muraille',d:'Muraille 20 et deux tours : vos catapultes doivent les abattre.',A:{frondeur:300,hoplite:150,catapulte:25},D:{archer:150,epee:100},w:20,q:1.25},
+ {id:'cavalerie',n:'Charge de cavalerie',d:'Cavaliers et chars contre des tireurs postés devant les murs.',A:{cavalier:120,char:40,hoplite:60},D:{archer:200,frondeur:80},w:6,q:1.3},
+ {id:'defi',n:'Défi : perdue d’avance ?',d:'Perdue en automatique, gagnable seulement bien menée : formation, bouclier, foudre et soin.',A:{hoplite:180,frondeur:200,cavalier:50},D:{epee:150,archer:120,hoplite:60},w:8,q:.9}];
+function asxModal(){const best=S.asx||{};return ['Assauts d’entraînement',`<p>Rejouez l’assaut autant que vous voulez : <b>rien n’est perdu</b>, le temps du monde est suspendu pendant l’entraînement. À la fin, vos pertes sont comparées à la résolution automatique.</p>
+ <div class="asxl">${ASX.map(x=>`<div class="asx"><div><b>${x.n}</b><p class="sub">${x.d}</p><div class="units">${unitsH(x.A)}</div><p class="sub">Contre ${Object.entries(x.D).map(([k,n])=>F(n)+' '+UN[k].n.toLowerCase()+(n>1&&!/s$/.test(UN[k].n)?'s':'')).join(', ')}*, muraille ${x.w}${best[x.id]?` · <b>meilleur : ${best[x.id]}</b>`:''}</p></div><button class="up" data-asx="${x.id}">Lancer</button></div>`).join('')}</div>
+ <p class="sub">* effectifs ajustés pour que le rapport de force soit toujours le même, quelle que soit votre cité.</p>`]}
+function asTrain(id){const x=ASX.find(z=>z.id==id);if(!x||!S)return;const me=cur()||citiesOf(S.pid)[0],base=Object.values(S.cities).find(c=>c.o!=S.pid&&c.isl!==me.isl)||Object.values(S.cities).find(c=>c.o!=S.pid);if(!base)return toast('Aucune cité adverse sur la carte','bad');
+ const f=JSON.parse(JSON.stringify(base));Object.assign(f,{id:'TRAIN',n:'Cité d’entraînement',sup:[],siege:null,dg:null,egide:0,mil:0,sp:[null,null],u:{}});f.b.muraille=x.w;
+ const A=Object.assign({transport:60},x.A),D=Object.assign({},x.D);S.cities.TRAIN=f;
+ const m={id:-1,k:'atk',o:S.pid,f:me.id,t:'TRAIN',u:A,st:S.gt,at:S.gt,luck:0};
+ try{for(let i=0;i<8;i++){f.u=Object.assign({},D);const r=calcBattle(A,f.u,bPrep(m,f).o);const q=r.lA/r.lD,k=q/x.q;for(const u in D)D[u]=Math.max(5,Math.round(D[u]*k))}f.u=Object.assign({},D);
+  var T=asInit(m)}finally{delete S.cities.TRAIN}
+ T.train=x.id;T.cn=x.n;as.trP=S.paused;S.paused=true;closeM();asRun(T)}
+function asTrainEnd(T){const r=asResult(T),ks=Object.keys(T.n0A).filter(k=>k!='heros'),a=k=>tuStat(k).a,tot=ks.reduce((t,k)=>t+T.n0A[k]*a(k),0)||1,lo=ks.reduce((t,k)=>t+(r.la[k]||0)*a(k),0)/tot,au=T.auto.win?T.auto.aLl:1;
+ asStop();tb.T=null;const el=$('#tb');if(el)el.remove();S.paused=as.trP;if(typeof last!='undefined')last=performance.now();
+ const sc=r.win?Math.round(100*lo)+' % de pertes':'défaite';S.asx=S.asx||{};if(r.win&&(!S.asx[T.train]||parseInt(S.asx[T.train])>Math.round(100*lo)||S.asx[T.train]=='défaite'))S.asx[T.train]=sc;else if(!S.asx[T.train])S.asx[T.train]=sc;
+ openM('asx');toast(r.win?'Victoire avec '+Math.round(100*lo)+' % de pertes (en automatique : '+(T.auto.win?Math.round(100*au)+' %':'défaite')+')':'Défaite'+(T.ret?' (retraite)':'')+(T.auto.win?' : l’automatique aurait gagné':' : l’automatique perd aussi'),r.win?'':'bad')}
+if(typeof document!='undefined')document.addEventListener('click',e=>{const x=e.target.closest('[data-asx]');if(x)asTrain(x.dataset.asx);const y=e.target.closest('[data-asxopen]');if(y)openM('asx')});
