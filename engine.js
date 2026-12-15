@@ -103,7 +103,7 @@ const cap=c=>R(2500*1.16**(c.b.entrepot-1));
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
  for(const q of c.uq.concat(c.nq))p+=q.n*UN[q.k].p;
- for(const m of S.mv)if((m.k=='ret'?m.t:m.f)===c.id&&m.o===c.o)p+=uPop(m.u);
+ for(const m of S.mv)if((m.k=='ret'?m.t:(m.h??m.f))===c.id&&m.o===c.o)p+=uPop(m.u);
  for(const id in S.cities){const x=S.cities[id];for(const s of x.sup)if(s.f===c.id)p+=uPop(s.u);if(x.siege&&x.siege.f===c.id)p+=uPop(x.siege.u)}return p}
 const can=(c,cost)=>RES.every((k,i)=>c.r[k]>=cost[i]);
 const pay=(c,cost)=>RES.forEach((k,i)=>c.r[k]-=cost[i]);
@@ -240,8 +240,10 @@ function milSum(u){const m={at:{c:0,t:0,j:0},an:{c:0,t:0,j:0},def:[0,0,0],dn:0,o
 function homeOf(c){const own=citiesOf(c.o).filter(x=>x.id!==c.id);if(!own.length)return null;const f=S.cities[c.from];if(f&&f.o===c.o&&f.id!==c.id)return f;return own.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y))[0]}
 // troupes venues d’une autre cité (escorte des colons, armée de siège) : elles restent nourries par leur cité d’origine
 function lendU(c,o,f,u){u=Object.fromEntries(Object.entries(u||{}).filter(([k,n])=>n>0));if(!uCount(u))return;const h=S.cities[f];if(h&&h.o===o&&h.id!==c.id){const x=c.sup.find(z=>z.o===o&&z.f===f&&!z.until);if(x)addTo(x.u,u);else c.sup.push({o,f,u,until:0})}else addTo(c.u,u)}
+function recallAll(c,dir){let n=0;if(dir=='in'){for(const z of c.sup.splice(0)){n+=uCount(z.u);goBack({k:'sup',o:z.o,f:z.f,t:c.id,u:z.u})}}
+ else for(const x of Object.values(S.cities))x.sup=x.sup.filter(z=>{if(z.f!==c.id||z.o!==c.o)return true;n+=uCount(z.u);goBack({k:'sup',o:z.o,f:z.f,t:x.id,u:z.u});return false});return n}
 function sendAll(c,tid){const t=S.cities[tid];if(!t||t.o!==c.o||t.id===c.id)return{e:'Choisissez une autre de vos cités'};
- let home=0;c.sup=c.sup.filter(z=>{if(z.o!==c.o||!uCount(z.u))return true;if(z.f===tid){home+=uCount(z.u);goBack({k:'sup',o:z.o,f:z.f,t:c.id,u:z.u})}else addTo(c.u,z.u);return false});
+ let home=0;c.sup=c.sup.filter(z=>{if(z.o!==c.o||!uCount(z.u))return true;home+=uCount(z.u);goBack({k:'sup',o:z.o,f:z.f,t:c.id,u:z.u});return false});
  const u={};for(const k in c.u)if(c.u[k]>0)u[k]=c.u[k];if(!uCount(u))return home?{n:home,left:0}:{e:'Aucune troupe à envoyer'};let left=0;
  if(needTr(c,t,u)){const h=hold(u),lp=landPop(u);if(lp>h){const ks=Object.keys(u).filter(k=>UN[k].l&&!UN[k].fly).sort((a,b)=>UN[b].p-UN[a].p);let need=lp-h;for(const k of ks){if(need<=0)break;const x=Math.min(u[k],Math.ceil(need/UN[k].p));u[k]-=x;left+=x;need-=x*UN[k].p}}}
  const e=send('sup',c,tid,u);return e?(home?{n:home,left:uCount(u)}:{e}):{n:uCount(u)+home,left}}
@@ -368,7 +370,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  else{if(r.lA!=null)L.push('Bataille terrestre : '+F(r.lA)+' contre '+F(r.lD)+(r.wall?' (muraille '+r.wall+')':''));
   addTo(lossA,lose(A,r.aLl,x=>x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLl,x=>x.l)))}
  const win=r.win;let loot=[0,0,0],siege=false,broke=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
- const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)S.bp=(S.bp||0)+kD;if(dOwner==S.pid||pools.some(p=>p.o==S.pid))S.bp=(S.bp||0)+kA;
+ const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);if(dOwner==S.pid||pools.some(p=>p.o==S.pid))addBp(kA);
  if(o.ah)heroXp(heroOf(m.o,o.ah.k),kD);if(o.dh)heroXp(c,kA);
  if(win&&!r.hasLand)L.push('Aucune troupe terrestre : pas de pillage.');
  if(win&&r.hasLand){
@@ -401,7 +403,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
  if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m,m.hurtH);return}
  if(m.k=='qst')return qArrive(m);
  if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(c.siege){if(c.siege.o===m.o)addTo(c.siege.u,m.u);else battle(m);return}
-  if(c.o===m.o){addTo(c.u,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
+  if(c.o===m.o){const h=m.h??m.f,hc=S.cities[h];if(h===c.id||!hc||hc.o!==m.o){addTo(c.u,m.u);return}lendU(c,m.o,h,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:[F(uCount(m.u))+' unités défendent désormais votre cité.']});return}
  if(m.k=='trade'){if(!c)return;gain(c,m.r);
   if(m.back&&m.back.some(x=>x>0)){const back=m.back;RES.forEach((k,i)=>c.r[k]=Math.max(0,c.r[k]-back[i]));const f=S.cities[m.f];
@@ -421,10 +423,13 @@ const vkey=(i,v)=>i+'_'+v;
 function vst(key){if(!S.vs[key]){const[i,v]=key.split('_').map(Number);S.vs[key]={own:0,mood:80,lv:S.islands[i].vil[v].lv,cd:0}}return S.vs[key]}
 const vDef=lv=>R(60*lv**1.7+40);
 const vYield=lv=>R((90+70*lv)*(1+(S.speed-1)*.25));
+function renameCity(c,n){n=String(n||'').replace(/\s+/g,' ').trim();if(!c||c.o!==S.pid)return 'Cité invalide';if(n.length<2)return 'Au moins 2 caractères';if(n.length>20)return '20 caractères au maximum';
+ if(citiesOf(S.pid).some(x=>x!==c&&x.n.toLowerCase()==n.toLowerCase()))return 'Vous avez déjà une cité de ce nom';c.n=n;return ''}
+const addBp=x=>{x=Math.max(0,R(x));if(!x)return 0;S.bp=(S.bp||0)+x;S.bpT=(S.bpT||0)+x;return x};
 function vBattle(m){const[i,v]=m.t.slice(1).split('_').map(Number),V=S.islands[i].vil[v],st=vst(vkey(i,v)),A=m.u;
  let la=0;for(const k in A)if(A[k]&&UN[k].l)la+=A[k]*UN[k].a*(m.bel?1.1:1);const D=st.own?0:vDef(st.lv),f=fight(la,D),before=Object.assign({},A);
- const lossA=lose(A,f.aL,x=>x.l);if(f.win){st.own=1;st.mood=Math.max(st.mood,70);qf('vil')}
- report({kind:'atk',win:f.win,title:(f.win?'Village '+V.n+' sous votre contrôle':'Échec contre le village '+V.n),lines:['Attaque '+F(la)+' contre milice '+F(D)],before:{a:before,d:{}},lossA,lossD:{}});
+ const lossA=lose(A,f.aL,x=>x.l),bpv=m.o==S.pid?addBp(D/12*f.dL):0;if(f.win){st.own=1;st.mood=Math.max(st.mood,70);qf('vil')}
+ report({kind:'atk',win:f.win,title:(f.win?'Village '+V.n+' sous votre contrôle':'Échec contre le village '+V.n),lines:['Attaque '+F(la)+' contre milice '+F(D)],before:{a:before,d:{}},lossA,lossD:{},bp:bpv});
  if(uCount(A))goBack(m)}
 function vAct(c,i,v,act,arg){const key=vkey(i,v),st=vst(key);if(c.isl!==i)return 'Il faut une cité sur cette île';if(!st.own)return 'Prenez d’abord le contrôle du village';
  const y=vYield(st.lv);
@@ -712,9 +717,9 @@ function sendQ(c,q,u){if(!q||c.isl!=q.i)return 'Il faut partir d’une cité de 
 function qArrive(m){const q=(S.iq||[]).find(x=>'Q'+x.id==m.t);if(!q){report({kind:'info',win:0,title:'Quête expirée',lines:['Vos troupes arrivent trop tard et rentrent.']});return goBack(m)}
  if(q.k=='epave'){iqDone(q,'Vos navires rapportent la cargaison de l’épave : '+fmtR(q.rw)+'.');return goBack(m,q.rw.slice())}
  const before={a:Object.assign({},m.u),d:Object.assign({},q.u)},r=calcBattle(m.u,q.u,{luck:R(rnd(-.3,.3)*100)/100}),lossA=lose(m.u,r.aLl,x=>x.l),lossD=lose(q.u,r.dLl,x=>x.l);
- S.bp=(S.bp||0)+uPop(lossD);
- if(r.win){S.iq=S.iq.filter(x=>x!==q);m.fav=q.fav||0;report({kind:'atk',win:1,title:'Victoire — '+IQ[q.k].n,lines:['Île '+(q.i+1)+' libérée. Récompense : '+fmtR(q.rw)+(q.fav?' et '+q.fav+' de faveur':'')+'.'],before,lossA,lossD,loot:q.rw});goBack(m,q.rw.slice())}
- else report({kind:'atk',win:0,title:'Défaite — '+IQ[q.k].n,lines:['Vos troupes ont été repoussées. L’adversaire reste affaibli.'],before,lossA,lossD})}
+ const bpq=addBp(uPop(lossD));
+ if(r.win){S.iq=S.iq.filter(x=>x!==q);m.fav=q.fav||0;report({kind:'atk',win:1,title:'Victoire — '+IQ[q.k].n,lines:['Île '+(q.i+1)+' libérée. Récompense : '+fmtR(q.rw)+(q.fav?' et '+q.fav+' de faveur':'')+'.'],before,lossA,lossD,loot:q.rw,bp:bpq});goBack(m,q.rw.slice())}
+ else report({kind:'atk',win:0,title:'Défaite — '+IQ[q.k].n,lines:['Vos troupes ont été repoussées. L’adversaire reste affaibli.'],before,lossA,lossD,bp:bpq})}
 // ---- quêtes
 const QUESTS=[
 ['Le bois avant tout','Montez le Camp de bûcherons au niveau 3. Cliquez sur la forêt à gauche de la cité, puis « Améliorer ».',c=>c.b.bois>=3],
@@ -774,13 +779,26 @@ const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
 function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
 function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
+// anciens mondes : passage aux nouvelles îles (grandes îles à criques, îlots), en gardant ensemble les cités d’une même île
+function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities),np=Object.keys(S.players).length;
+ genIsl2(Math.max(np-1,Math.ceil((cs.length*1.5-8)/2.1)-1));const NI=S.islands,map={},free=NI.map(i=>i.slots.map((_,k)=>k).sort(()=>Math.random()-.5));
+ const groups=old.map((i,ii)=>({ii,c:cs.filter(c=>c.isl===ii)})).filter(g=>g.c.length).sort((a,b)=>(b.c.some(c=>c.o==S.pid)-a.c.some(c=>c.o==S.pid))||b.c.length-a.c.length);
+ for(const g of groups){let left=g.c.slice();while(left.length){const cand=NI.filter(i=>free[i.id].length>=Math.min(left.length,3)&&(i.sk!='ilp_1'||left.length<=2)).sort((a,b)=>(free[b.id].length>=left.length)-(free[a.id].length>=left.length)||Math.random()-.5);
+   const i=cand[0]||NI.filter(i=>free[i.id].length).sort((a,b)=>free[b.id].length-free[a.id].length)[0];if(!i)break;if(map[g.ii]==null)map[g.ii]=i.id;
+   while(left.length&&free[i.id].length){const c=left.shift(),k=free[i.id].shift(),sl=i.slots[k];sl.city=c.id;c.isl=i.id;c.sl=k;c.x=sl.x;c.y=sl.y}}}
+ const vs={};for(const key in S.vs){const[i,v]=key.split('_').map(Number),ni=map[i];if(ni!=null&&v<NI[ni].vil.length)vs[ni+'_'+v]=S.vs[key]}S.vs=vs;
+ S.iq=(S.iq||[]).filter(q=>map[q.i]!=null).map(q=>Object.assign(q,{i:map[q.i]}));
+ for(const m of S.mv.slice()){if(typeof m.t!='string'||!/^[SV]/.test(m.t))continue;const[i,v]=m.t.slice(1).split('_').map(Number),ni=map[i];
+  if(m.t[0]=='V'&&ni!=null&&v<NI[ni].vil.length)m.t='V'+ni+'_'+v;else{S.mv=S.mv.filter(x=>x!==m);m.t=Object.keys(S.cities).find(id=>S.cities[id].id===m.f)||m.f;const f=S.cities[m.f];if(f&&f.o===m.o)addTo(f.u,m.u)}}
+ for(const m of S.mv)if(m.qp&&typeof m.t=='string'&&m.t[0]=='Q'){const p=tpos(m.t);if(p)m.qp=p}
+ S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
 function fixS(x){delete x.awayF;x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
  if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';for(const i of x.islands||[])if(!i.fit)fitIsl(i,x);return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
-  id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);popFix();coReset();return true}}catch(e){}return false}
+  id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);islMig();popFix();coReset();return true}}catch(e){}return false}
 function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
 
 const watched=m=>{const t=S.cities[m.t];return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};
