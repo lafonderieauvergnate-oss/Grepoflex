@@ -76,6 +76,10 @@ Siège : 8 h / vitesse chez nous ; l'ordre de grandeur de la référence est d'e
 - v0.60 : grotte au fonctionnement de la référence (dépôt, coût de l'espion, perte en cas d'échec, prérequis Sénat 10, Entrepôt 7, Agora 4) ; migration des grottes existantes.
 - v0.63 : cachette d'entrepôt (10 % de la capacité à l'abri du pillage).
 
-## 5. À décider
+- v0.64 : les 4 recommandations, validées :
+  1. **Entrepôt** × (1 + 0,5 × (vitesse − 1)) : à ×10, 5,5 fois plus grand (≈ 4-7 h de production au lieu de < 1 h). La cachette suit (10 %).
+  2. **Production** : identique jusqu'au niveau 20, puis +650/h par niveau (niveau 35 : 15 200 au lieu de 44 000 à ×1).
+  3. **Population** : ferme = 90 + 2 610 × (niveau/40)^1,45 (≈ 2 700 au niveau 40, ×1,1 avec les thermes) ; population par niveau : Sénat 4, Port 4, Temple 4, Académie 3, production 2,5, Agora 2,5, Muraille 2,5, Caserne 2, Grotte 1. Armée d'une cité pleine : ≈ 1 800 au lieu de 4 780.
+  4. **Villages** : plafond journalier par village = (5 000 + 1 250 × niveau) × vitesse, de chaque ressource.
 
-Les recommandations 1 à 4 changent le ressenti de partie : à valider une par une avant de les appliquer.
+Mesure sur ton monde x10 (+24 h simulées) : 98 cités de bots dépassent la nouvelle limite au départ, 6 après 6 h (elles agrandissent leur ferme) ; 56 bots ont plusieurs cités à +24 h ; le meilleur bot passe de 2 062 à 6 840 points.

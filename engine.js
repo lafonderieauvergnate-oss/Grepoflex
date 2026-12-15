@@ -2,19 +2,19 @@
 /* Thalassa — moteur : règles, monde, bots. Temps en ms de jeu (S.gt), n'avance que si la partie tourne. */
 const SAVE='thalassa_v3',H=3600,RES=['w','s','a'],RN={w:'bois',s:'pierre',a:'argent'};
 const BLD={
-senat:{n:'Sénat',c:[90,60,40],t:120,mx:25,pop:1,d:'Cœur politique de la cité : chaque niveau accélère les constructions.'},
-bois:{n:'Camp de bûcherons',c:[45,25,10],t:60,mx:35,pop:1,d:'Produit du bois.'},
-carriere:{n:'Carrière',c:[40,35,15],t:60,mx:35,pop:1,d:'Produit de la pierre.'},
-mine:{n:"Mine d'argent",c:[45,40,25],t:70,mx:35,pop:1,d:"Produit des pièces d'argent."},
+senat:{n:'Sénat',c:[90,60,40],t:120,mx:25,pop:4,d:'Cœur politique de la cité : chaque niveau accélère les constructions.'},
+bois:{n:'Camp de bûcherons',c:[45,25,10],t:60,mx:35,pop:2.5,d:'Produit du bois.'},
+carriere:{n:'Carrière',c:[40,35,15],t:60,mx:35,pop:2.5,d:'Produit de la pierre.'},
+mine:{n:"Mine d'argent",c:[45,40,25],t:70,mx:35,pop:2.5,d:"Produit des pièces d'argent."},
 ferme:{n:'Ferme',c:[35,45,10],t:70,mx:40,pop:0,d:'Nourrit la population : bâtiments et soldats en consomment.'},
 entrepot:{n:'Entrepôt',c:[50,50,20],t:80,mx:30,pop:0,d:'Augmente la capacité de stockage ; sa cachette met 10 % de cette capacité à l’abri des pillards.'},
-caserne:{n:'Caserne',c:[80,40,50],t:150,mx:30,pop:1,rq:{senat:2,ferme:2},d:"Forme l'infanterie et la cavalerie ; chaque niveau accélère l'entraînement."},
-academie:{n:'Académie',c:[100,200,120],t:200,mx:30,pop:2,rq:{senat:4,caserne:1},d:'Chaque niveau donne 4 points de recherche et débloque de nouvelles recherches.'},
-marche:{n:'Agora',c:[70,60,40],t:150,mx:25,pop:1,rq:{senat:3,entrepot:3},d:'Commerce : 500 de capacité marchande par niveau.'},
-port:{n:'Port',c:[110,60,60],t:200,mx:30,pop:2,rq:{senat:5,bois:5},d:'Construit les navires ; chaque niveau accélère les chantiers navals.'},
-temple:{n:'Temple',c:[110,150,90],t:240,mx:25,pop:2,rq:{senat:5,carriere:5},d:'Génère la faveur du dieu protecteur de la cité.'},
+caserne:{n:'Caserne',c:[80,40,50],t:150,mx:30,pop:2,rq:{senat:2,ferme:2},d:"Forme l'infanterie et la cavalerie ; chaque niveau accélère l'entraînement."},
+academie:{n:'Académie',c:[100,200,120],t:200,mx:30,pop:3,rq:{senat:4,caserne:1},d:'Chaque niveau donne 4 points de recherche et débloque de nouvelles recherches.'},
+marche:{n:'Agora',c:[70,60,40],t:150,mx:25,pop:2.5,rq:{senat:3,entrepot:3},d:'Commerce : 500 de capacité marchande par niveau.'},
+port:{n:'Port',c:[110,60,60],t:200,mx:30,pop:4,rq:{senat:5,bois:5},d:'Construit les navires ; chaque niveau accélère les chantiers navals.'},
+temple:{n:'Temple',c:[110,150,90],t:240,mx:25,pop:4,rq:{senat:5,carriere:5},d:'Génère la faveur du dieu protecteur de la cité.'},
 grotte:{n:'Grotte',c:[100,120,80],t:200,mx:10,pop:1,rq:{senat:10,entrepot:7,marche:4},d:"On y dépose de l’argent, sans pouvoir le reprendre. Cet argent paie vos espions et protège la cité : un espion ennemi échoue s’il a reçu moins d’argent que n’en contient votre grotte. Capacité : 1 000 par niveau, illimitée au niveau 10."},
-muraille:{n:'Muraille',c:[40,160,20],t:180,mx:25,pop:1,rq:{caserne:3},d:'+4 % de défense terrestre et une milice par niveau.'}};
+muraille:{n:'Muraille',c:[40,160,20],t:180,mx:25,pop:2.5,rq:{caserne:3},d:'+4 % de défense terrestre et une milice par niveau.'}};
 const SPB={thermes:{n:'Thermes',sl:0,d:'+10 % de population.'},bibli:{n:'Bibliothèque',sl:0,d:'+12 points de recherche.'},phare:{n:'Phare',sl:0,d:'+15 % de vitesse des navires.'},theatre:{n:'Théâtre',sl:0,d:'+8 % de production de ressources.'},
 tour:{n:'Tour',sl:1,d:'+10 % de défense terrestre.'},statue:{n:'Statue divine',sl:1,d:'+50 % de faveur générée.'},oracle:{n:'Oracle',sl:1,d:'Révèle la composition des attaques entrantes.'},comptoir:{n:'Comptoir',sl:1,d:'Double la capacité marchande et améliore les échanges avec les villages.'}};
 const SPC=[6000,6500,5500],SPQ=12;
@@ -104,10 +104,12 @@ const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
 const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
 const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DF().prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
-const cap=c=>R(2500*1.16**(c.b.entrepot-1));
+const prodBase=l=>l<=20?100+40*l*1.1**l:5482+650*(l-20);
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?prodBase(l):20)*S.speed*(c.o===S.pid?1:DF().prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
+const capK=()=>1+.5*((S&&S.speed||1)-1);
+const cap=c=>R(2500*1.16**(c.b.entrepot-1)*capK());
 const hideCap=c=>R(cap(c)*.1);
-const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
+const popMax=c=>R((90+2610*(c.b.ferme/40)**1.45)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
  for(const q of c.uq.concat(c.nq))p+=q.n*UN[q.k].p;
  for(const m of S.mv)if((m.k=='ret'?m.t:(m.h??m.f))===c.id&&m.o===c.o)p+=uPop(m.u);
@@ -448,6 +450,7 @@ const vkey=(i,v)=>i+'_'+v;
 function vst(key){if(!S.vs[key]){const[i,v]=key.split('_').map(Number);S.vs[key]={own:0,mood:80,lv:S.islands[i].vil[v].lv,cd:0}}return S.vs[key]}
 const vDef=lv=>R(60*lv**1.7+40);
 const vYield=lv=>R((90+70*lv)*(1+(S.speed-1)*.25));
+const vDay=lv=>R((5000+1250*lv)*S.speed),vLeft=st=>{const d=Math.floor(S.gt/864e5);if(st.dd!==d){st.dd=d;st.got=0}return Math.max(0,vDay(st.lv)-(st.got||0))};
 function renameCity(c,n){n=String(n||'').replace(/\s+/g,' ').trim();if(!c||c.o!==S.pid)return 'Cité invalide';if(n.length<2)return 'Au moins 2 caractères';if(n.length>20)return '20 caractères au maximum';
  if(citiesOf(S.pid).some(x=>x!==c&&x.n.toLowerCase()==n.toLowerCase()))return 'Vous avez déjà une cité de ce nom';c.n=n;return ''}
 const addBp=x=>{x=Math.max(0,R(x));if(!x)return 0;S.bp=(S.bp||0)+x;S.bpT=(S.bpT||0)+x;return x};
@@ -462,7 +465,7 @@ function vtRatio(st,c){const b=vtBase(c);return Math.min(b,(st.tr??b)+(b-VTMIN)*
 function vtFull(st,c){const b=vtBase(c);return Math.max(0,(b-vtRatio(st,c))/(b-VTMIN)*VTREG())}
 function vAct(c,i,v,act,arg){const key=vkey(i,v),st=vst(key);if(c.isl!==i)return 'Il faut une cité sur cette île';if(!st.own)return 'Prenez d’abord le contrôle du village';
  const y=vYield(st.lv);
- if(act=='demand'||act=='loot'){if(S.gt<st.cd)return 'Le village n’a rien à donner pour l’instant';const k=act=='loot'?2:1;gain(c,[y*k,y*k,y*k]);
+ if(act=='demand'||act=='loot'){if(S.gt<st.cd)return 'Le village n’a rien à donner pour l’instant';const lf=vLeft(st);if(lf<1)return 'Le village a déjà donné tout ce qu’il pouvait aujourd’hui ('+F(vDay(st.lv))+' de chaque ressource) : revenez demain';const k=act=='loot'?2:1,g=Math.min(lf,y*k);st.got=(st.got||0)+g;gain(c,[g,g,g]);
   st.cd=S.gt+1800*1000/S.speed;st.mood-=act=='loot'?25:3;qf('demand');
   if(st.mood<15&&Math.random()<.5){st.own=0;st.mood=40;report({kind:'info',win:0,title:'Révolte au village '+S.islands[i].vil[v].n,lines:['Pillé trop souvent, le village s’est soulevé : reprenez-le par les armes.']});return 'Le village se révolte !'}return ''}
  if(act=='trade'){const[g,r]=arg,amt=Math.floor(+arg[2]||0);if(!(amt>0)||amt>c.r[g])return 'Ressources insuffisantes';if(g===r)return 'Choisissez deux ressources différentes';
