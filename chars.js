@@ -13,7 +13,7 @@ function cP(){return S.chr=S.chr||{w:0,n:0,best:0}}
 const CIMG={};function ci(k){if(!A(k))return null;let i=CIMG[k];if(!i){i=CIMG[k]=new Image();i.src=A(k)}return i.complete&&i.naturalWidth?i:null}
 const CSPR=['cr_bleu','cr_rouge','cr_vert','cr_jaune'],COBS=['roue','amphore','pierre','bouclier'];
 let C=null,cGen=0;const cKeys={};
-function charsNew(){const P=cP(),sk=Math.min(.98,.87+.022*Math.min(5,P.w)),names=['Vous'].concat(Object.values(S.players).filter(p=>!p.hum&&!p.dead).sort(()=>Math.random()-.5).slice(0,3).map(p=>p.name));
+function charsNew(){const P=cP(),sk=.84+.14*eloD('char'),names=['Vous'].concat(Object.values(S.players).filter(p=>!p.hum&&!p.dead).sort(()=>Math.random()-.5).slice(0,3).map(p=>p.name));
  const lanes=[2,0,1,3];
  C={t:-3.2,over:false,endT:0,fx:[],msg:null,obs:[],shake:0,
   cs:names.map((n,i)=>({i,n,me:!i,s:CSTART-12-(i%2)*30,l:lanes[i],tl:lanes[i],v:0,st:100,whip:0,skid:0,hitT:0,fin:0,sk:i?sk-rnd(0,.08):1,pref:i?pick([0,.2,.6,1.4]):0,col:CCOL[i]}))};
@@ -50,7 +50,7 @@ function cStep(dt){C.t+=dt;C.shake=Math.max(0,C.shake-dt*20);if(C.t<0)return;
  for(const f of C.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}C.fx=C.fx.filter(f=>f.t>0);if(C.msg&&(C.msg[1]-=dt)<=0)C.msg=null;
  const me=C.cs[0];if(!C.over&&(me.fin&&(C.cs.every(c=>c.fin)||C.t-me.fin>6))){C.over=true;cEnd()}}
 function cRank(){return C.cs.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.s-a.s)}
-function cEnd(){const P=cP(),r=cRank().indexOf(C.cs[0])+1,g=[20,10,5,0][r-1],tm=C.cs[0].fin;P.n++;if(r==1)P.w++;if(!P.best||tm<P.best)P.best=tm;C.rk=r;C.gain=mgPay('char',g,'course de chars');saveW();cBar()}
+function cEnd(){const P=cP(),r=cRank().indexOf(C.cs[0])+1,g=[20,10,5,0][r-1],tm=C.cs[0].fin;P.n++;if(r==1)P.w++;if(!P.best||tm<P.best)P.best=tm;C.rk=r;C.delo=eloUpd('char',[1,.62,.3,0][r-1]);C.gain=mgPay('char',g,'course de chars');saveW();cBar()}
 let cBg=null;
 function cBgReady(){return ['cr_obelisque','cr_cheval','cr_socle','cr_laurier'].every(k=>!A(k)||ci(k))}
 function cBgDraw(){const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const g=cv.getContext('2d');
@@ -98,7 +98,7 @@ function cBar(){const e=$('#cbar');if(!e)return;if(C&&C.over){const r=C.rk;e.inn
 function charsOpen(){closeM();charsNew();['cr_obelisque','cr_cheval','cr_socle','cr_laurier','cr_dauphins','cr_poussiere'].concat(CSPR,COBS.map(k=>'cr_'+k)).forEach(ci);let el=$('#chr');if(!el){el=document.createElement('div');el.id='chr';document.body.appendChild(el)}
  el.innerHTML=`<div class="dhead"><h2>La course de chars</h2><span class="sub">4 tours de l’hippodrome. Coupez à la corde dans les virages, fouettez dans les lignes droites.</span><button class="mini" data-chr="quit">Quitter</button></div><canvas id="ccv" width="${CW}" height="${CH}"></canvas><div class="dbar" id="cbar"></div>`;
  cBar();const g=++cGen;let last=performance.now();const f=now=>{if(g!==cGen||!C||!$('#chr'))return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden)cStep(dt);charsDraw();if(!C.over)cHud();if(!C.over||C.t-C.cs[0].fin<10)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function charView(){const P=cP();return ['La course de chars',`<div class="dlob"><p>${IMG(A('ic_char')?'ic_char':'u_char','tbprev')}</p><p>Quatre attelages, quatre tours de l’hippodrome. Le couloir intérieur est le plus court, mais il faut y ralentir dans les virages sous peine de déraper. Fouettez vos chevaux dans les lignes droites, sans épuiser leur endurance, et évitez les débris sur la piste.</p>
+function charView(){const P=cP();return ['La course de chars',`<div class="dlob"><p>${IMG(A('ic_char')?'ic_char':'u_char','tbprev')}</p><p>Quatre attelages, quatre tours de l’hippodrome. Le couloir intérieur est le plus court, mais il faut y ralentir dans les virages sous peine de déraper. Fouettez vos chevaux dans les lignes droites, sans épuiser leur endurance, et évitez les débris sur la piste.</p><p>${eloTxt('char')} <span class="sub">· les autres auriges s’adaptent à votre niveau</span></p>
  <p>🏆 ${P.w} victoires sur ${P.n} courses${P.best?` · meilleur temps ${P.best.toFixed(1)} s`:''} · 1er : 20 or, 2e : 10, 3e : 5 (parties payées restantes : ${Math.max(0,mgLeft('char'))} / ${MGMAX}). Les adversaires progressent avec vos victoires.</p>
  <div class="acts"><button class="up" data-chr="go">Lancer la course</button><button class="mini" data-mg="menu">Autres jeux</button></div></div>`]}
 if(typeof document!='undefined'){

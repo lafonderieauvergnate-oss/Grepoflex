@@ -23,11 +23,11 @@ archer:{n:'Archer',a:1,rp:4,c:[300,200,300],u:1},frondeur:{n:'Frondeur',a:1,rp:4
 butin:{n:'Pillage',a:4,rp:3,c:[800,800,800],d:'+30 % de capacité de butin.'},crypto:{n:'Cryptographie',a:7,rp:3,c:[1200,1000,1500],d:'+20 % de force d’espionnage.'},
 bireme:{n:'Birème',a:7,rp:4,c:[1500,1000,800],u:1},cavalier:{n:'Cavalier',a:10,rp:4,c:[2000,1500,2500],u:1},
 phalange:{n:'Phalange',a:13,rp:9,c:[3000,4000,3000],d:'+10 % de défense terrestre.'},belier:{n:'Bélier',a:13,rp:10,c:[3000,3000,4000],d:'+10 % d’attaque terrestre.'},
-galere:{n:"Galère d'assaut",a:13,rp:4,c:[3000,2000,3000],u:1},colon:{n:'Colonisation',a:13,rp:0,c:[5000,5000,5000],u:1},
+galere:{n:'Bateau-feu',a:13,rp:4,c:[3000,2000,3000],u:1},colon:{n:'Colonisation',a:13,rp:0,c:[5000,5000,5000],u:1},
 char:{n:'Char',a:16,rp:4,c:[4000,5000,4000],u:1},cartographie:{n:'Cartographie',a:16,rp:8,c:[4000,4000,4000],d:'+10 % de vitesse des navires.'},
 architecture:{n:'Architecture',a:19,rp:6,c:[5000,6000,5000],d:'−15 % sur le coût des bâtiments.'},conscription:{n:'Conscription',a:22,rp:4,c:[6000,5000,6000],d:'−10 % sur le coût des unités.'},
 catapulte:{n:'Catapulte',a:25,rp:4,c:[8000,8000,8000],u:1},
-leger:{n:'Trière légère',a:7,rp:3,c:[1500,1200,1200],u:1},brulot:{n:'Brûlot',a:10,rp:4,c:[2500,2500,2000],u:1}};
+leger:{n:'Trière',a:7,rp:3,c:[1500,1200,1200],u:1},brulot:{n:'Brûlot',a:10,rp:4,c:[2500,2500,2000],u:1}};
 const UN={
 epee:{n:'Porte-épée',l:1,a:5,at:'c',d:[14,8,30],c:[95,0,85],p:1,t:120,v:80,cap:16,rq:['caserne',1]},
 archer:{n:'Archer',l:1,a:8,at:'j',d:[7,25,13],c:[120,0,75],p:1,t:140,v:120,cap:24,rq:['caserne',1],rs:'archer'},
@@ -38,9 +38,9 @@ char:{n:'Char',l:1,a:56,at:'t',d:[76,16,56],c:[200,440,320],p:4,t:600,v:180,cap:
 catapulte:{n:'Catapulte',l:1,a:100,at:'j',d:[30,30,30],c:[700,700,700],p:15,t:1200,v:40,cap:0,rq:['caserne',15],rs:'catapulte'},
 transport:{n:'Navire de transport',l:0,a:0,d:0,hold:26,c:[500,500,400],p:7,t:500,v:160,rq:['port',1]},
 bireme:{n:'Birème',l:0,a:24,d:160,c:[800,700,180],p:8,t:600,v:220,rq:['port',1],rs:'bireme'},
-galere:{n:"Galère d'assaut",l:0,a:200,d:60,c:[1300,300,800],p:10,t:700,v:260,rq:['port',1],rs:'galere'},
+galere:{n:'Bateau-feu',l:0,a:200,d:60,c:[1300,300,800],p:10,t:700,v:260,rq:['port',1],rs:'galere'},
 colon:{n:'Navire colonisateur',l:0,a:0,d:0,c:[6000,6000,6000],p:80,t:6000,v:60,rq:['port',10],rq2:['senat',10],rs:'colon'},
-leger:{n:'Trière légère',l:0,a:80,d:80,c:[450,350,250],p:5,t:350,v:340,rq:['port',3],rs:'leger'},
+leger:{n:'Trière',l:0,a:80,d:80,c:[450,350,250],p:5,t:350,v:340,rq:['port',3],rs:'leger'},
 brulot:{n:'Brûlot',l:0,a:0,d:20,fire:1,c:[500,750,150],p:8,t:500,v:150,rq:['port',5],rs:'brulot'},
 aigle:{n:'Aigle de foudre',l:1,a:70,at:'j',d:[40,40,70],c:[400,300,600],fav:18,g:'zeus',p:3,t:500,v:300,cap:20,rq:['temple',4],fly:1},
 cyclope:{n:'Cyclope',l:1,a:180,at:'c',d:[130,70,100],c:[1200,1600,900],fav:45,g:'zeus',p:8,t:1400,v:70,cap:60,rq:['temple',10]},
@@ -130,6 +130,15 @@ function parseClock(d,h,m,s){return ((d-1)*86400+h*H+m*60+s-8*H)*1000}
 function dur(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/H),m=Math.floor(sec%H/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 const notes=[];const note=(t,kind)=>notes.push({t,kind});
 const qf=k=>{S.qf[k]=(S.qf[k]||0)+1};
+// ---- emplacements calés sur la terre ferme des images d'île (grille 32×32 de cases « intérieures »)
+const ILM=[[502, 520, "000000000000000000000000000e0000001f0000001fc000003fe000007ff80003fffc4003ffffe007ffffe00ffffff00f3ffff0003ffff0003fff80003fff00007ffc0001fff80001fff00007ffe0000fffc0001fffc0001fffc0000fffe0000fffe00000ffc000007fc000003e000000000000000000000000000000000000"], [406, 421, "000000000000000000000000000000000007000000070000000ff800000ffe00007fff0000ffff8000ffff8001ffff8001ffff8003ffffc007ffffe00ffffff007fffff003fffff007fffff007ffffc007fffe000ffffc000ffff80007fff80003fff800007fe000003c00000000000000000000000000000000000000000000"], [470, 519, "00000000000000000000000000000000000001e000001fc000007f000000ff000001fe000003fe000007fe00000ff80000fff00001fff00001ff800001ff80000fff00000fff00000fff00000fff800007ffc00001fffc0000ffe000007fe000001ff000000fe0000007e0000003c00000000000000000000000000000000000"], [473, 447, "000000000000000000000000000000000000e7800001fe000003ff000007ff80000fffc0007fffc001ffff8001ffff80007fffc000ffffe000fffff000fffff800fffff00ffffff007fffff0007fffe00007ffc00007ffc00003ff000001fe000001fc000001f800000070000000000000000000000000000000000000000000"]];
+function fitIsl(i,st=S){const[iw,ih,hx]=ILM[i.tree%4],w=i.r*2.5,bh=w*.9,k=Math.min(w/iw,bh/ih),rw=iw*k,rh=ih*k,x0=i.x-rw/2,y0=i.y-w*.45+(bh-rh)/2,P=[];
+ for(let y=0;y<32;y++){const row=parseInt(hx.substr(y*8,8),16);for(let x=0;x<32;x++)if(row>>>(31-x)&1)P.push({x:x0+(x+.5)*rw/32,y:y0+(y+.5)*rh/32})}
+ if(!P.length)return;const used=[],objs=[...i.slots.map(s=>[s,1]),...i.vil.map(v=>[v,0])];
+ for(const[o,isS]of objs){let md=w*(isS?.2:.15),best=null;
+  while(!best&&md>2){let bd=1e9;for(const p of P){if(used.some(u=>Math.hypot(u.x-p.x,u.y-p.y)<md))continue;const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<bd){bd=d;best=p}}md*=.8}
+  if(!best)best=P[0];used.push(best);o.x=R(best.x);o.y=R(best.y);if(isS&&o.city&&st.cities[o.city]){st.cities[o.city].x=o.x;st.cities[o.city].y=o.y}}
+ i.fit=1}
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
  S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,diff:o.diff,nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
@@ -140,7 +149,7 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
   const ns=r>70?5:r>55?4:3,slots=[],vil=[];
   for(let k=0;k<ns;k++){const a=(k+rnd(.1,.4))/ns*Math.PI*2,rr=pts[Math.round(a/(Math.PI*2)*n)%n]*.68;slots.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr*.85)})}
   for(let k=0;k<2;k++){const a=(k+.5+rnd(-.1,.1))/2*Math.PI*2+ph,rr=r*.32;vil.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr),n:cname(),lv:1+(Math.random()*2|0)})}
-  S.islands.push({id:S.islands.length,x:R(x),y:R(y),r:R(r),pts,slots,vil,tree:Math.random()*1e6|0})}
+  S.islands.push({id:S.islands.length,x:R(x),y:R(y),r:R(r),pts,slots,vil,tree:Math.random()*1e6|0});fitIsl(S.islands[S.islands.length-1])}
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>free.push([ii,si])));
  free.sort((a,b)=>{const A=S.islands[a[0]],B=S.islands[b[0]];return Math.hypot(A.x-W/2,A.y-W/2)-Math.hypot(B.x-W/2,B.y-W/2)});
  S.players.p0={id:'p0',name:o.name||'Vous',hum:1,al:null};
@@ -386,7 +395,7 @@ function vAct(c,i,v,act,arg){const key=vkey(i,v),st=vst(key);if(c.isl!==i)return
   st.cd=S.gt+1800*1000/S.speed;st.mood-=act=='loot'?25:3;qf('demand');
   if(st.mood<15&&Math.random()<.5){st.own=0;st.mood=40;report({kind:'info',win:0,title:'Révolte au village '+S.islands[i].vil[v].n,lines:['Pillé trop souvent, le village s’est soulevé : reprenez-le par les armes.']});return 'Le village se révolte !'}return ''}
  if(act=='trade'){const[g,r,amt]=arg;if(!amt||amt>c.r[g])return 'Ressources insuffisantes';const cm=(c.b.marche||1)*500*(c.sp[1]=='comptoir'?2:1);if(amt>cm)return 'Maximum '+F(cm)+' par échange';
-  const ratio=Math.min(1.25,.5+st.mood/200+(c.sp[1]=='comptoir'?.2:0));c.r[g]-=amt;gain(c,RES.map(k=>k==r?R(amt*ratio):0));st.mood=Math.min(100,st.mood+2);qf('trade');return ''}
+  const ratio=Math.min(1.25,.5+st.mood/200+(c.sp[1]=='comptoir'?.2:0)),got=R(amt*ratio);if(g!==r&&c.r[r]+got>cap(c)+1)return 'Pas assez de place : '+F(got)+' '+RN[r]+' ne rentreraient pas dans l’entrepôt ('+F(Math.max(0,cap(c)-c.r[r]))+' libres)';c.r[g]-=amt;gain(c,RES.map(k=>k==r?R(amt*ratio):0));st.mood=Math.min(100,st.mood+2);qf('trade');return ''}
  if(act=='up'){if(st.lv>=6)return 'Niveau maximum';const cost=[1200*st.lv,1200*st.lv,1200*st.lv];if(!can(c,cost))return 'Ressources insuffisantes';pay(c,cost);st.lv++;return ''}}
 // ---- pouvoirs divins
 function cast(c,pw,target){const g=c.god;if(!g||!c.b.temple)return 'Aucun dieu vénéré dans cette cité';const P=GODS[g].pw[pw];if(!P)return 'Pouvoir inconnu';
@@ -697,7 +706,7 @@ function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
 function fixS(x){delete x.awayF;x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
- if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';return x}
+ if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';for(const i of x.islands||[])if(!i.fit)fitIsl(i,x);return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
   id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);coReset();return true}}catch(e){}return false}
 function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
@@ -716,11 +725,14 @@ function gSpend(x){if((S.gold||0)<x)return 'Or insuffisant ('+F(S.gold||0)+' / '
 function gEarn(x,why){S.gold=(S.gold||0)+x;note('+'+x+' or : '+why,'sup')}
 function buyAdv(k){const a=ADV[k];if(!a)return 'Inconnu';const e=gSpend(a.g);if(e)return e;S.adv[k]=Math.max(S.gt,S.adv[k]||0)+GWEEK();return ''}
 function buyBoost(r){const e=gSpend(BOOSTG);if(e)return e;S.boost[r]=Math.max(S.gt,S.boost[r]||0)+GWEEK();return ''}
+const GRATE=30,resPrice=a=>Math.max(3,Math.ceil(a/GRATE));
+function buyRes(c,r,a){const free=Math.floor(cap(c)-c.r[r]);a=Math.min(Math.floor(a),free);if(a<100)return 'Entrepôt plein pour cette ressource';const e=gSpend(resPrice(a));if(e)return e;c.r[r]+=a;return ''}
 function buyPack(c,r){const k=cap(c)-c.r[r];if(k<GPACK[1]*.5)return 'Entrepôt presque plein';const e=gSpend(GPACK[0]);if(e)return e;c.r[r]=Math.min(cap(c),c.r[r]+GPACK[1]);return ''}
 // prix d'une accélération : gratuit sous 5 min (temps réel restant)
 const gCost=ms=>ms<=300000?0:10+Math.ceil(ms/900000)*5;
 function bqTotal(c){const q=c.bq[0];return q?q.end-S.gt:0}
 function finishBuild(c){const q=c.bq[0];if(!q)return 'Rien à terminer';const ms=q.end-S.gt,e=gSpend(gCost(ms));if(e)return e;for(const x of c.bq){x.end-=ms;x.st-=ms}c.bq[0].end=S.gt;return ''}
+function finishRes(c){const q=c.rq[0];if(!q)return 'Aucune recherche en cours';const ms=Math.max(0,q.end-S.gt),e=gSpend(gCost(ms));if(e)return e;for(const x of c.rq){x.end-=ms;if(x.st)x.st-=ms}c.rq[0].end=S.gt;return ''}
 const uqRem=(x)=>x.next?Math.max(0,x.next-S.gt)+(x.n-1)*x.per:x.n*x.per;
 function speedUnits(c,land){const q=land?c.uq:c.nq,x=q[0];if(!x)return 'Rien à accélérer';if(x.acc)return 'Déjà accéléré';const e=gSpend(Math.ceil(gCost(uqRem(x))/2));if(e)return e;
  x.acc=1;x.per/=2;if(x.next)x.next=S.gt+(x.next-S.gt)/2;return ''}
@@ -743,12 +755,13 @@ function objClaim(i){const o=S.obj&&S.obj.l[i];if(!o||o.ok)return 'Déjà récla
  const c=S.cities[S.cur];if(c)gain(c,[300,300,300]);if(S.obj.l.every(x=>x.ok)&&!S.obj.bonus){S.obj.bonus=1;gEarn(OBJBONUS,'les 3 défis de la session')}return ''}
 
 // ---- alliance active : ordres du joueur à ses alliés bots
-const AOCD=()=>3*H*1000/S.speed,AOR=900;
+const AOCD=k=>(k=='res'?6:k=='sup'?4:3)*H*1000/S.speed,AOR=900,AOMAX=2;
+const dAvg=x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:x.d||0;
 function alMates(){const a=me().al&&S.al[me().al];return a?a.m.filter(x=>x!=S.pid&&S.players[x]&&!S.players[x].dead).map(x=>S.players[x]):[]}
 const aoWait=k=>Math.max(0,((S.aoT||{})[k]||0)-S.gt);
 function aoWill(p,k){const ch=.3+p.sc/140+(k=='atk'?(PERS[p.ai].agg-1)*.25:k=='res'&&p.ai=='march'?.15:0);return Math.random()<Math.max(.08,Math.min(.95,ch))}
 const DEFK=()=>UK().filter(k=>UN[k].l&&UN[k].d&&UN[k].d.length&&(UN[k].d[0]+UN[k].d[1]+UN[k].d[2])/3>=UN[k].a);
-function aoStart(k){const ms=alMates();if(!ms.length)return 'Il vous faut une alliance avec au moins un autre membre';if(aoWait(k))return 'Vos alliés ont déjà reçu cet ordre : patientez '+dur(aoWait(k)/1000);S.aoT=S.aoT||{};S.aoT[k]=S.gt+AOCD();return ''}
+function aoStart(k){const ms=alMates();if(!ms.length)return 'Il vous faut une alliance avec au moins un autre membre';if(aoWait(k))return 'Vos alliés ont déjà reçu cet ordre : patientez '+dur(aoWait(k)/1000);S.aoT=S.aoT||{};S.aoT[k]=S.gt+AOCD(k);return ''}
 const aoNear=(p,t,r)=>citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-t.x,c.y-t.y)})).filter(x=>x.d<r&&!x.c.siege).sort((a,b)=>a.d-b.d);
 function aoAttack(tid,atSec){const t=S.cities[tid];if(!t||t.o==S.pid)return{e:'Cible invalide'};const ms=alMates();if(ms.some(p=>p.id==t.o))return{e:'C’est un membre de votre alliance'};
  if(atSec<60)return{e:'Laissez au moins une minute à vos alliés'};const e0=aoStart('atk');if(e0)return{e:e0};const at=S.gt+atSec*1000,D=DIFF[S.diff];let ok=0;
@@ -756,20 +769,26 @@ function aoAttack(tid,atSec){const t=S.cities[tid];if(!t||t.o==S.pid)return{e:'C
   const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
   if(!aoWill(p,'atk')){say(pick(['Mes troupes sont épuisées, pas cette fois.','Je garde mes hommes pour défendre mes terres.','Une autre fois, ami.']));continue}
   const e=estimate(p,t,D);let best=null;for(const{c}of cs){const u=botForce(c,t,e.nd,p);if(!u)continue;const sec=travelSec(c,t,u,'atk');const sa=at-sec*1000-rnd(40,160)*1000/S.speed;if(sa<S.gt)continue;const la=uSum(u,x=>x.a);if(!best||la>best.la)best={c,u,sec,sa,la}}
-  if(!best){say('Je ne peux pas arriver à temps devant '+t.n+' avec une armée digne de ce nom.');continue}
-  const it={at:best.sa,k:'atk',o:p.id,f:best.c.id,t:t.id,nav:e.nd,ao:1};let i=S.sched.findIndex(x=>x.at>it.at);if(i<0)i=S.sched.length;S.sched.splice(i,0,it);
+  if(ok>=AOMAX){say('D’autres alliés sont déjà en route vers '+t.n+' : je garde mes forces en réserve.');continue}
+  if(best){const myA=citiesOf(S.pid).reduce((a,x)=>a+uSum(x.u,u=>u.a),0),lim=Math.max(1500,myA*.5)/AOMAX,la=uSum(best.u,x=>x.a),f=Math.min(.65,lim/Math.max(1,la));for(const k in best.u)if(k!='transport')best.u[k]=Math.floor(best.u[k]*f)}
+  if(!best||uSum(best.u,x=>x.a)<100){say('Je ne peux pas arriver à temps devant '+t.n+' avec une armée digne de ce nom.');continue}
+  const it={at:best.sa,k:'atk',o:p.id,f:best.c.id,t:t.id,nav:e.nd,u:best.u,ao:1};let i=S.sched.findIndex(x=>x.at>it.at);if(i<0)i=S.sched.length;S.sched.splice(i,0,it);
   p.sc=Math.max(-100,p.sc-2);ok++;say('Compris ! Mes troupes de '+best.c.n+' partiront à '+clock(best.sa)+' et frapperont '+t.n+' vers '+clock(best.sa+best.sec*1000)+', juste avant vous.')}
  return{ok,n:ms.length}}
 function aoSupport(tid){const t=S.cities[tid];if(!t||t.o!=S.pid)return{e:'Choisissez une de vos cités'};const e0=aoStart('sup');if(e0)return{e:e0};const ms=alMates();let ok=0;
+ let bud=Math.max(1500,.5*uSum(t.u,dAvg));
  for(const p of ms){const say=t2=>msg(p.id,t2),cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
   if(!aoWill(p,'sup')){say(pick(['Je ne peux dégarnir mes murailles en ce moment.','Mes troupes sont déjà engagées ailleurs.']));continue}
-  let sent=0;for(const{c}of cs){const u={};for(const k of DEFK())if(c.u[k]>3)u[k]=Math.floor(c.u[k]*.4);if(!uCount(u))for(const k of UK())if(UN[k].l&&c.u[k]>3&&k!='colon')u[k]=Math.floor(c.u[k]*.25);if(!uCount(u))continue;fitTransport(c,t,u,DEFK());if(needTr(c,t,u)&&!u.transport)continue;
-   if(!send('sup',c,t.id,u)){sent=uCount(u)-(u.transport||0);say('Mes '+F(sent)+' soldats de '+c.n+' marchent vers '+t.n+'.');break}}
+  if(ok>=AOMAX||bud<300){say('Vos autres alliés vous envoient déjà du renfort : je reste prêt si besoin.');continue}
+  let sent=0;for(const{c}of cs){let u={};for(const k of DEFK())if(c.u[k]>3)u[k]=Math.floor(c.u[k]*.2);if(!uCount(u))for(const k of UK())if(UN[k].l&&c.u[k]>3&&k!='colon')u[k]=Math.floor(c.u[k]*.12);if(!uCount(u))continue;
+   const dv=uSum(u,dAvg),sh=bud/(AOMAX-ok);if(dv>sh){const f=sh/dv;for(const k in u)u[k]=Math.floor(u[k]*f)}u=Object.fromEntries(Object.entries(u).filter(([,n])=>n>0));if(!uCount(u))continue;fitTransport(c,t,u,DEFK());if(needTr(c,t,u)&&!u.transport)continue;
+   if(!send('sup',c,t.id,u)){sent=uCount(u)-(u.transport||0);bud-=uSum(u,dAvg);say('Mes '+F(sent)+' soldats de '+c.n+' marchent vers '+t.n+'.');break}}
   if(sent){ok++;p.sc=Math.max(-100,p.sc-2)}else say('Je n’ai personne à vous envoyer, hélas.')}
  return{ok,n:ms.length}}
-function aoRes(tid,r){const t=S.cities[tid];if(!t||t.o!=S.pid||!RES.includes(r))return{e:'Choix invalide'};const e0=aoStart('res');if(e0)return{e:e0};const ms=alMates();let ok=0;
+function aoRes(tid,r){const t=S.cities[tid];if(!t||t.o!=S.pid||!RES.includes(r))return{e:'Choix invalide'};const inb=S.mv.filter(m=>m.k=='trade'&&m.t==t.id).reduce((a,m)=>a+(m.r?m.r[RES.indexOf(r)]:0),0),free=cap(t)-t.r[r]-inb;if(free<300)return{e:'Votre entrepôt de '+t.n+' est déjà presque plein en '+RN[r]};
+ const e0=aoStart('res');if(e0)return{e:e0};const ms=alMates();let ok=0,bud=Math.min(free,Math.round(cap(t)*.2));
  for(const p of ms){const say=t2=>msg(p.id,t2),cs=aoNear(p,t,1300).sort((a,b)=>b.c.r[r]-a.c.r[r]);if(!cs.length){say('Mes marchands ne vont pas si loin.');continue}
-  if(!aoWill(p,'res')){say('Mes greniers sont vides, je regrette.');continue}const c=cs[0].c,x=Math.floor(Math.min(c.r[r]*.3,800+ppts(p.id))/100)*100;if(x<200){say('Mes réserves sont presque vides.');continue}
+  if(!aoWill(p,'res')){say('Mes greniers sont vides, je regrette.');continue}if(ok>=AOMAX||bud<200){say('D’autres alliés vous ont déjà envoyé de quoi tenir.');continue}const c=cs[0].c,x=Math.floor(Math.min(c.r[r]*.15,bud/(AOMAX-ok))/100)*100;if(x<200){say('Mes réserves sont presque vides.');continue}bud-=x;
   c.r[r]-=x;const rr=[0,0,0];rr[RES.indexOf(r)]=x;S.mv.push({id:S.nid++,k:'trade',o:p.id,f:c.id,t:t.id,u:{},r:rr,st:S.gt,at:S.gt+travelSec(c,t,{},'trade')*1000});
   ok++;p.sc=Math.max(-100,p.sc-3);say('Voici '+F(x)+' '+RN[r]+' depuis '+c.n+'. Bon usage !')}
  return{ok,n:ms.length}}

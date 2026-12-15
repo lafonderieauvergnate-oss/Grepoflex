@@ -67,24 +67,31 @@ const QZ=[
 ['Quel sanctuaire abritait la Pythie ?','Delphes','Dodone','Olympie','Délos'],
 ['En l’honneur de quel dieu les Jeux olympiques étaient-ils célébrés ?','Zeus','Apollon','Arès','Poséidon']];
 const mgDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+// classement Elo par mini-jeu : la difficulté suit votre niveau (montée rapide au début, descente quand vous perdez)
+function elo(k){S.elo=S.elo||{};return S.elo[k]||(S.elo[k]={r:1000,n:0,best:1000})}
+const eloD=k=>Math.max(0,Math.min(1,(elo(k).r-800)/1000));
+function eloUpd(k,sc){const e=elo(k),K=e.n<5?90:e.n<15?55:32,d=Math.round(K*(sc-.5));e.r=Math.max(400,Math.min(2400,e.r+d));e.n++;e.best=Math.max(e.best,e.r);e.last=d;return d}
+const ELOT=[[0,'Novice'],[900,'Apprenti'],[1100,'Initié'],[1300,'Vétéran'],[1500,'Champion'],[1700,'Héros'],[1900,'Légende']];
+const eloRank=r=>ELOT.reduce((t,x)=>r>=x[0]?x[1]:t,'Novice');
+const eloTxt=k=>{const e=elo(k);return `<span class="elo" title="Votre niveau dans ce jeu. Il monte quand vous gagnez et descend quand vous perdez ; la difficulté s’y adapte.">Elo <b>${e.r}</b> · ${eloRank(e.r)}${e.last?` <i class="${e.last>0?'okc':'noc'}">${e.last>0?'+':''}${e.last}</i>`:''}</span>`};
 function mgLeft(k){S.mg=S.mg||{};if(S.mg.day!==mgDay())S.mg={day:mgDay(),n:{}};return MGMAX-(S.mg.n[k]||0)}
 function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;S.mg.n[k]=(S.mg.n[k]||0)+1;gEarn(g,why);saveW();return g}
 const mg={k:null};
 function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
  return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or ${MGMAX} fois par jour ; au-delà, on joue pour la gloire.</p>
- <div class="fgrid">${Object.entries(MG).map(([k,g])=>`<div class="bc fc">${IMG(g.img,'spimg')}<b>${g.n}</b><span class="sub">${g.d}</span><span class="${mgLeft(k)?'okc':'sub'}">Parties payées restantes aujourd’hui : ${Math.max(0,mgLeft(k))} / ${MGMAX}</span><button class="up" data-mg="${k}">Jouer</button></div>`).join('')}</div>`]}
+ <div class="fgrid">${Object.entries(MG).map(([k,g])=>`<div class="bc fc">${IMG(g.img,'spimg')}<b>${g.n}</b><span class="sub">${g.d}</span>${eloTxt(k)}<span class="${mgLeft(k)?'okc':'sub'}">Parties payées restantes aujourd’hui : ${Math.max(0,mgLeft(k))} / ${MGMAX}</span><button class="up" data-mg="${k}">Jouer</button></div>`).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
 function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QZ.length);let pool=QZ.map((_,i)=>i).filter(i=>!S.qzSeen.includes(i));if(pool.length<5){S.qzSeen=[];pool=QZ.map((_,i)=>i)}const idx=pool.sort(()=>Math.random()-.5).slice(0,5);S.qzSeen.push(...idx);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
 function quizView(){const q=mg.q,done=q.i>=5;
- if(done){const g=q.ok*3+(q.ok==5?5:0);if(!q.paid){q.paid=1;q.gain=mgPay('quiz',g,'énigme de l’Oracle')}
-  return ['L’énigme de l’Oracle',`${IMG('qu_oracle','tbprev')}<p><b>${q.ok} / 5</b> bonnes réponses. ${q.gain?`Vous gagnez <b class="okc">${q.gain} or</b>.`:mgLeft('quiz')<=0?'<span class="sub">Plus de gain aujourd’hui : la Pythie vous félicite tout de même.</span>':''}</p><div class="acts"><button class="up" data-mg="quiz">Rejouer</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
- const Q=QZ[q.idx[q.i]],op=q.opts[q.i];
- return ['L’énigme de l’Oracle · question '+(q.i+1)+' / 5',`<p class="quizq">${esc(Q[0])}</p><div class="quiz">${op.map((o,j)=>`<button class="mini ${q.pick!=null?(o.good?'good':j==q.pick?'bad':''):''}" data-qz="${j}" ${q.pick!=null?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
- ${q.pick!=null?`<p class="${op[q.pick].good?'okc':'noc'}">${op[q.pick].good?'Juste ! La Pythie approuve.':'Faux. La bonne réponse : '+esc(Q[1])+'.'}</p><button class="up" data-qz="next">${q.i<4?'Question suivante':'Résultat'}</button>`:''}<p class="sub">Bonnes réponses : ${q.ok}</p>`]}
+ if(done){const g=q.ok*3+(q.ok==5?5:0);if(!q.paid){q.paid=1;q.gain=mgPay('quiz',g,'énigme de l’Oracle');eloUpd('quiz',q.ok/5)}
+  return ['L’énigme de l’Oracle',`${IMG('qu_oracle','tbprev')}<p><b>${q.ok} / 5</b> bonnes réponses. ${eloTxt('quiz')} ${q.gain?`Vous gagnez <b class="okc">${q.gain} or</b>.`:mgLeft('quiz')<=0?'<span class="sub">Plus de gain aujourd’hui : la Pythie vous félicite tout de même.</span>':''}</p><div class="acts"><button class="up" data-mg="quiz">Rejouer</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
+ const Q=QZ[q.idx[q.i]],op=q.opts[q.i],L=Math.round(30-20*eloD('quiz'));if(q.pick==null&&q.ti!==q.i){q.ti=q.i;q.t0=Date.now();clearTimeout(q.tm);const i0=q.i;q.tm=setTimeout(()=>{if(mg.q===q&&q.i===i0&&q.pick==null){q.pick=-1;sfx('bad');if(ui.modal&&ui.modal.kind=='jeux')renderM()}},L*1000)}
+ return ['L’énigme de l’Oracle · question '+(q.i+1)+' / 5',`<p class="quizq">${esc(Q[0])}</p><div class="quiz">${op.map((o,j)=>`<button class="mini ${q.pick!=null?(o.good?'good':j===q.pick?'bad':''):''}" data-qz="${j}" ${q.pick!=null?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
+ ${q.pick==null?`<div class="qtime"><i style="animation-duration:${L}s"></i></div>`:''}${q.pick!=null?`<p class="${q.pick>=0&&op[q.pick].good?'okc':'noc'}">${q.pick>=0&&op[q.pick].good?'Juste ! La Pythie approuve.':(q.pick<0?'Trop tard ! ':'Faux. ')+'La bonne réponse : '+esc(Q[1])+'.'}</p><button class="up" data-qz="next">${q.i<4?'Question suivante':'Résultat'}</button>`:''}<p class="sub">Bonnes réponses : ${q.ok} · ${L} s par question · ${eloTxt('quiz')}</p>`]}
 if(typeof document!='undefined'){
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-jeux')){mg.k=null;return openM('jeux')}
   if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='duel'||k=='brawl')return renderM();if(k=='quiz')quizNew();return renderM()}
-  if(x=q('data-qz')){const q2=mg.q;if(!q2)return;if(x.dataset.qz=='next'){q2.i++;q2.pick=null;return renderM()}if(q2.pick!=null)return;q2.pick=+x.dataset.qz;if(q2.opts[q2.i][q2.pick].good){q2.ok++;sfx('bld')}else sfx('bad');return renderM()}});
+  if(x=q('data-qz')){const q2=mg.q;if(!q2)return;if(x.dataset.qz=='next'){q2.i++;q2.pick=null;return renderM()}if(q2.pick!=null)return;q2.pick=+x.dataset.qz;clearTimeout(q2.tm);if(Date.now()-q2.t0>(Math.round(30-20*eloD('quiz'))+.3)*1000){q2.pick=-1;sfx('bad');return renderM()}if(q2.opts[q2.i][q2.pick].good){q2.ok++;sfx('bld')}else sfx('bad');return renderM()}});
 
 }

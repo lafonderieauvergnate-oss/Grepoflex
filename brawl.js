@@ -30,12 +30,12 @@ function bLos(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/14);for(let
 const bInBush=u=>BB.some(([a,b,c,d])=>u.x>a&&u.x<c&&u.y>b&&u.y<d);
 function bSeen(u,team){if(u.team==team||!u.bush||u.rev>0)return true;return B.u.some(v=>v.team==team&&v.hp>0&&Math.hypot(v.x-u.x,v.y-u.y)<170)}
 // ---- partie
-function brawlNew(hero){const P=bP(),tier=Math.min(3,Math.floor(P.tr/250)),ks=Object.keys(BHERO),nm=BNAMES.slice().sort(()=>Math.random()-.5);
+function brawlNew(hero){const P=bP(),tier=3*eloD('brawl'),ks=Object.keys(BHERO),nm=BNAMES.slice().sort(()=>Math.random()-.5);
  const mk=(team,i,k,me)=>{const h=BHERO[k],m=me?bMul():team?.82+.07*tier:.95,s=BSP[team][i];return {id:team*3+i,team,i,k,me:!!me,name:me?'Vous':nm.pop(),x:s.x,y:s.y,hp:h.hp*m,max:h.hp*m,dm:m,am:3,rlt:0,sc:0,face:team?-1:1,ax:0,ay:team?1:-1,
   cd:0,hurt:9,fl:0,dash:null,dead:0,bush:false,rev:0,ai:{t:0,tg:null,str:Math.random()<.5?1:-1,wt:0},kills:0}};
  const pool=ks.filter(k=>k!=hero).sort(()=>Math.random()-.5),foe=ks.slice().sort(()=>Math.random()-.5);
  B={t:BTIME,start:3.2,sc:[0,0],u:[mk(0,0,hero,1),mk(0,1,pool[0]),mk(0,2,pool[1]),mk(1,0,foe[0]),mk(1,1,foe[1]),mk(1,2,foe[2])],pr:[],fx:[],ft:[],pa:[],amph:BAMPH.map(a=>({x:a.x,y:a.y,t:6})),
-  over:null,endT:0,ban:{t:'3',l:1},mx:BW/2,my:BH/2,fire:false,shake:0,feed:[],tier,acc:[.5,.62,.74,.85][tier],last:0}}
+  over:null,endT:0,ban:{t:'3',l:1},mx:BW/2,my:BH/2,fire:false,shake:0,feed:[],tier,acc:.5+.35*tier/3,last:0}}
 const bMe=()=>B.u.find(u=>u.me);
 function bTxt(x,y,t,c){B.ft.push({x,y,t,c,l:.8})}
 function bPart(x,y,n,o){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(o.v||100)*(.3+Math.random());B.pa.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:o.l||.5,ml:o.l||.5,s:(o.s||4)*(.6+Math.random()*.8),c:pick(o.c)})}}
@@ -109,7 +109,7 @@ function bStep(dt){B.pa=B.pa.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=
  if(B.ctl>=0)B.sc[B.ctl]=Math.min(BWIN,B.sc[B.ctl]+BRATE*dt);
  if(B.sc[0]>=BWIN||B.sc[1]>=BWIN||B.t<=0){B.over=B.sc[0]>B.sc[1]+.5?'win':B.sc[1]>B.sc[0]+.5?'lose':'draw';B.ban={t:{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[B.over],l:99,c:B.over=='win'?'#ffd35a':'#fff'};brawlEnd()}}
 function brawlEnd(){const P=bP(),me=bMe(),g=B.over=='win'?25:B.over=='draw'?8:me.kills?5:0;B.gain=mgPay('brawl',g,'Arène des Héros');
- const dt=B.over=='win'?24+Math.min(6,me.kills*2):B.over=='lose'?-Math.min(12,P.tr):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(B.over=='win')P.w++;if(B.over=='lose')P.l++;B.dtr=dt;sfx(B.over=='win'?'bld':'bad');saveW();setTimeout(brawlBar,1300)}
+ const dt=B.over=='win'?24+Math.min(6,me.kills*2):B.over=='lose'?-Math.min(12,P.tr):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(B.over=='win')P.w++;if(B.over=='lose')P.l++;B.dtr=dt;B.delo=eloUpd('brawl',B.over=='win'?1:B.over=='lose'?0:.5);sfx(B.over=='win'?'bld':'bad');saveW();setTimeout(brawlBar,1300)}
 // ---- dessin
 const bImgs={};function bI(k){const s=A(k);if(!s)return null;let i=bImgs[s];if(!i){i=new Image();i.src=s;bImgs[s]=i}return i.complete&&i.naturalWidth?i:null}
 function brawlDraw(){const cv=$('#bcv');if(!cv)return;const x=cv.getContext('2d'),me=bMe();x.save();if(B.shake)x.translate(rnd(-B.shake,B.shake)*.4,rnd(-B.shake,B.shake)*.4);
@@ -169,7 +169,7 @@ function brawlOpen(){closeM();const P=bP();brawlNew(P.hero);let el=$('#brawl');i
 function bArena(e){const cv=$('#bcv');if(!cv)return null;const r=cv.getBoundingClientRect(),s=Math.min(r.width/BW,r.height/BH),ox=r.left+(r.width-BW*s)/2,oy=r.top+(r.height-BH*s)/2;return {x:(e.clientX-ox)/s,y:(e.clientY-oy)/s}}
 function brawlLobby(){const P=bP(),lv=bHeroLv();
  return ['L’Arène des Héros',`<div class="dlob"><div class="dtier" style="--tc:#ffd35a"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${F(P.tr)}</b></div>
- <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites</p><p class="sub">3 contre 3 : vous et deux alliés contre trois adversaires. Tenez l’autel central pour marquer. ${lv?`Vos héros recrutés (niveau ${lv}) donnent <b>+${lv*4} %</b> de PV et de dégâts à votre champion.`:'Recrutez un héros au Sénat : son niveau renforcera votre champion.'} Les adversaires se renforcent avec vos trophées.</p></div>
+ <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('brawl')}</p><p class="sub">3 contre 3 : vous et deux alliés contre trois adversaires. Tenez l’autel central pour marquer. ${lv?`Vos héros recrutés (niveau ${lv}) donnent <b>+${lv*4} %</b> de PV et de dégâts à votre champion.`:'Recrutez un héros au Sénat : son niveau renforcera votre champion.'} Les adversaires se renforcent avec vos trophées.</p></div>
  <button class="up dbtn g" data-brawl="go">Combattre !</button></div><h3>Choisissez votre champion</h3>
  <div class="bheroes">${Object.entries(BHERO).map(([k,h])=>`<button class="bhero ${P.hero==k?'sel':''}" data-bhero="${k}" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}">${A('br_'+k)?`<img src="${A('br_'+k)}" alt="">`:''}<b>${h.n}</b><span>PV ${F(h.hp)} · dégâts ${F(h.dmg)}${h.pel>1?' ×'+h.pel:''} · portée ${h.rng>400?'longue':h.rng>200?'moyenne':'courte'}</span><small>${h.d}</small></button>`).join('')}</div></div>`]}
 if(typeof document!='undefined'){

@@ -29,7 +29,7 @@ const dTier=(tr=dP().tr)=>DTIER.reduce((t,x,i)=>tr>=x.min?i:t,0);
 function dCount(k){let n=0;for(const c of citiesOf(S.pid))n+=c.u[k]||0;return n}
 function dTemple(){return Math.max(0,...citiesOf(S.pid).map(c=>c.b.temple||0))}
 // niveau d'une carte : troupes réelles de vos cités (sorts : niveau du temple) ; l'adversaire suit le palier
-function dLv(side,k){if(side)return 1+dTier();if(DU[k].spell)return Math.min(5,1+Math.floor(dTemple()/6));const n=dCount(k);return DLVT.reduce((l,t,i)=>n>=t?i+1:l,1)}
+function dLv(side,k){if(side)return 1+Math.round(3*eloD('duel'));if(DU[k].spell)return Math.min(5,1+Math.floor(dTemple()/6));const n=dCount(k);return DLVT.reduce((l,t,i)=>n>=t?i+1:l,1)}
 function dNextLv(k){if(DU[k].spell){const l=dLv(0,k);return l>=5?'niveau max':'temple niv. '+(l*6)+' pour le niveau '+(l+1)}const n=dCount(k),i=DLVT.findIndex(t=>t>n);return i<0?'niveau max':F(n)+' / '+F(DLVT[i])+' '+(UN[k]?UN[k].n.toLowerCase():'')+' pour le niveau '+(i+1)}
 function dChestGive(){const P=dP();if(P.ch.length>=DCHMAX)return null;const t=dTier(),r=Math.random(),k=r<.08+t*.06?'or':r<.38+t*.08?'argent':'bois';const c={id:++P.n,k,at:0};P.ch.push(c);return c}
 function dChestStart(id){const P=dP(),c=P.ch.find(x=>x.id==id);if(!c||c.at||P.ch.some(x=>x.at&&x.at>Date.now()))return;c.at=Date.now()+DCH[c.k].h*3600e3}
@@ -45,7 +45,7 @@ function duelNew(){const deck=duelDeck().sort(()=>Math.random()-.5);
  const ai=['epee','hoplite','archer','frondeur','cavalier','catapulte',pick(['cyclope','griffon']),pick(['foudre','amphore'])].sort(()=>Math.random()-.5);
  const B=(side,kind,x,y)=>({side,kind,x,y,hp:kind=='king'?2600:1500,max:kind=='king'?2600:1500,dmg:kind=='king'?68:54,rate:.85,rng:kind=='king'?285:265,cd:0,r:kind=='king'?52:38,act:kind!='king',bldg:1,lane:y<DMID?0:1,fl:0});
  const lv=[{},{}];for(const k in DU){lv[0][k]=dLv(0,k);lv[1][k]=dLv(1,k)}
- D={lv,tier:dTier(),t:DTIME,start:3.2,a:[5,5],hand:deck.slice(0,4),q:deck.slice(4),ai:{hand:ai.slice(0,4),q:ai.slice(4),cd:1.5,push:null},sel:null,drag:null,m:null,
+ D={lv,tier:dTier(),ed:eloD('duel'),t:DTIME,start:3.2,a:[5,5],hand:deck.slice(0,4),q:deck.slice(4),ai:{hand:ai.slice(0,4),q:ai.slice(4),cd:1.5,push:null},sel:null,drag:null,m:null,
   u:[],pr:[],pa:[],ft:[],fx:[],shake:0,flash:0,ban:{t:'3',l:1},over:null,endT:0,cr:[0,0],x2:false,last:0,
   b:[B(0,'tow',360,DLANE[0]),B(0,'tow',360,DLANE[1]),B(0,'king',140,DMID),B(1,'tow',1240,DLANE[0]),B(1,'tow',1240,DLANE[1]),B(1,'king',1460,DMID)]}}
 const dDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -92,7 +92,7 @@ function dStep(dt){const ai=D.ai;
  if(D.over){D.endT+=dt;return}
  if(D.start>0){const p=Math.ceil(D.start);D.start-=dt;const n=Math.ceil(D.start);if(n!=p)D.ban={t:n>0?String(n):'Combat !',l:n>0?1:1.2};return}
  D.t-=dt;if(D.t<60&&!D.x2){D.x2=true;D.ban={t:'Ardeur ×2 !',l:1.8,c:'#c86bff'};sfx('msg')}
- const reg=dt/DREG*(D.t<60?2:1),am=({easy:.85,normal:1,hard:1.12}[S.diff]||1)*[.9,1,1.08,1.16][D.tier];D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
+ const reg=dt/DREG*(D.t<60?2:1),am=({easy:.85,normal:1,hard:1.12}[S.diff]||1)*(.85+.35*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
  for(const u of D.u){if(u.hp<=0)continue;u.fl=Math.max(0,u.fl-dt);u.lg=Math.max(0,u.lg-dt);if(u.sht>0){u.sht-=dt;if(u.sht<=0)u.sh=0}
   if(u.dep>0){u.dep-=dt;continue}const s=DU[u.k];u.cd-=dt;const t=dTarget(u);u.mv=0;if(!t)continue;
   const d=dDist(u,t),reach=s.rng+dR(t)+s.r*.3;
@@ -118,7 +118,7 @@ function dStep(dt){const ai=D.ai;
 function dPlay(side,i,x,y){const hand=side?D.ai.hand:D.hand,q=side?D.ai.q:D.q,k=hand[i];if(!k||D.a[side]<DU[k].cost||!dOk(side,k,x,y))return false;
  D.a[side]-=DU[k].cost;dSpawn(side,k,x,y);q.push(k);hand[i]=q.shift();return true}
 // ---- adversaire : défend ce qui traverse, punit les groupes, pousse quand il a de l'ardeur
-function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8)*[1.35,1,.85,.7][D.tier];
+function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8)*(1.45-.8*D.ed);
  const aff=A2.hand.map((k,i)=>({k,i,s:DU[k]})).filter(o=>o.s.cost<=D.a[1]),mine=D.u.filter(u=>u.side==0);if(!aff.length)return;
  // sorts de dégâts sur un groupe rentable
  for(const o of aff.filter(o=>o.s.dmg&&o.s.spell)){let best=null,bv=0;for(const u of mine){const g=mine.filter(v=>dDist(u,v)<o.s.rad*.9),val=g.reduce((n,v)=>n+DU[v.k].cost/DU[v.k].cnt,0);if(val>bv){bv=val;best=g}}
@@ -135,7 +135,7 @@ function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8)*[1.
   const tank=un.filter(o=>o.s.hp>=900||o.s.bld).sort((a,b)=>b.s.hp-a.s.hp)[0]||un.sort((a,b)=>b.s.cost-a.s.cost)[0];const y=DLANE[lane]+rnd(-25,25);
   if(dPlay(1,tank.i,tank.s.spd>=100?DRIV[1]+40:1400,y))A2.push={u:D.u[D.u.length-1]}}}
 function duelEnd(){const cr=D.cr[0],g=D.over=='win'?25+(cr>=3?10:0):D.over=='draw'?8:cr?5:0;D.gain=mgPay('duel',g,'Duel des Hérauts');
- const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;
+ const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5);
  if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
 // ---- affichage
 function duelOpen(){closeM();duelNew();let el=$('#duel');if(!el){el=document.createElement('div');el.id='duel';document.body.appendChild(el)}
@@ -236,8 +236,8 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
  const rv=dReveal;dReveal=null;
  return ['Le Duel des Hérauts',`<div class="dlob">${rv?`<div class="drev">${IMG('ch_'+rv.k+'_o','chimg big')}<div><h3>${DCH[rv.k].n} ouvert !</h3><div class="drevl"><span style="--d:0s">+${rv.g} or</span>${rv.r.map((v,i)=>`<span style="--d:${.15*(i+1)}s">${IMG('ic_'+RES[i],'ri')} +${F(v)} ${RN[RES[i]]}</span>`).join('')}${rv.b?`<span class="bless" style="--d:.6s">Bénédiction : +25 % de ${RN[rv.b]} pendant 2 h !</span>`:''}</div>${rv.city?`<p class="sub">Ressources livrées à ${esc(rv.city)}.</p>`:''}</div></div>`:''}
  <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
- <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites</p><div class="dtbar"><i style="width:${pct}%"></i></div>
- <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées.`:'Vous êtes au sommet de l’Olympe.'} Adversaire de l’arène : cartes niveau ${1+t}. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
+ <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('duel')}</p><div class="dtbar"><i style="width:${pct}%"></i></div>
+ <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées.`:'Vous êtes au sommet de l’Olympe.'} Adversaire : cartes niveau ${dLv(1)}, réglé sur votre Elo. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
  <button class="up dbtn g" data-duel="go">Combattre !</button></div>
  <h3>Coffres (${P.ch.length} / ${DCHMAX})</h3><div class="dchs">${P.ch.map(chest).join('')||'<p class="sub">Chaque victoire rapporte un coffre : or, ressources pour la cité active et parfois une bénédiction (+25 % de production pendant 2 h).</p>'}</div>
  <h3>Vos cartes</h3><p class="sub">Une carte gagne +8 % de PV et de dégâts par niveau. Son niveau dépend des troupes réelles de vos cités (les sorts, du niveau de votre temple).</p>
