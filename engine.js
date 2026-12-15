@@ -61,6 +61,12 @@ athena:{n:'Athéna',pw:{egide:{n:'Égide',c:55,tg:'self',d:'+20 % de défense pe
 const DIFF={easy:{n:'Facile',prod:.8,think:1.6,agg:.4,noise:.4,sup:.2,pcd:12,pmax:1,drift:.3,smart:0},
 normal:{n:'Normal',prod:1,think:1,agg:1,noise:.25,sup:.6,pcd:6,pmax:2,drift:.6,smart:.6},
 hard:{n:'Difficile',prod:1.3,think:.6,agg:1.7,noise:.1,sup:1,pcd:2.5,pmax:4,drift:1,smart:1}};
+// échelle 1 à 10 : 3 = Facile, 5 = Normal, 8 = Difficile ; les autres niveaux sont interpolés
+const DLV={1:{prod:.6,think:2.2,agg:.15,noise:.5,sup:.05,pcd:20,pmax:1,drift:.2,smart:0},3:DIFF.easy,5:DIFF.normal,8:DIFF.hard,10:{prod:1.65,think:.4,agg:2.4,noise:.03,sup:1,pcd:1.5,pmax:6,drift:1.3,smart:1}};
+const DLN=['','Très facile','Très facile','Facile','Assez facile','Normal','Soutenu','Exigeant','Difficile','Très difficile','Impitoyable'];
+const dKey=l=>l<=3?'easy':l>=8?'hard':'normal',diffLv=x=>x&&x.lv?x.lv:{easy:3,hard:8}[x&&x.diff]||5;
+function DF(l=diffLv(S)){l=Math.max(1,Math.min(10,Math.round(+l||5)));const ks=[1,3,5,8,10];let i=0;while(ks[i+1]<l)i++;const a=ks[i],b=ks[i+1],t=(l-a)/(b-a),A=DLV[a],B=DLV[b],o={n:DLN[l]+' ('+l+'/10)',lv:l};
+ for(const k in DLV[1])o[k]=A[k]+(B[k]-A[k])*t;o.pmax=Math.round(o.pmax);return o}
 const PERS={
 conq:{n:'Conquérant',agg:1.6,b:{caserne:1.3,port:1,muraille:.5},mix:{frondeur:3,hoplite:3,cavalier:3,char:2,catapulte:.2,transport:2.2,galere:2,epee:1,archer:1,bireme:1,leger:1}},
 batis:{n:'Bâtisseur',agg:.5,b:{caserne:.7,port:.7,muraille:1},mix:{epee:3,archer:3,hoplite:1,bireme:2,transport:1,frondeur:1}},
@@ -98,7 +104,7 @@ const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
 const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
 const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DIFF[S.diff].prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?100+40*l*1.1**l:20)*S.speed*(c.o===S.pid?1:DF().prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
 const cap=c=>R(2500*1.16**(c.b.entrepot-1));
 const popMax=c=>R((90+14*c.b.ferme*1.06**c.b.ferme)*(c.sp[0]=='thermes'?1.1:1));
 function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
@@ -165,7 +171,7 @@ function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot
    for(let k=0;k<s.nv;k++){const a=(k+.5)/s.nv*Math.PI*2+ph;i.vil.push({x:R(i.x+Math.cos(a)*r*.3),y:R(i.y+Math.sin(a)*r*.3),n:cname(),lv:1+(Math.random()*2|0)})}fitIsl(i)}}}
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
- S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,diff:DIFF[o.diff]?o.diff:'normal',nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  if(o.isl1){let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
@@ -284,7 +290,7 @@ function runSched(s){const f=S.cities[s.f];if(!f||f.o!==s.o)return;const t=S.cit
  if(s.o!=S.pid){const p=S.players[s.o];if(f.god=='zeus'&&p.fav>=35){f.vent=1;p.fav-=35}}
  const e=send(s.k,f,s.t,u,s.r?{r:s.r}:undefined);if(e&&s.o==S.pid)report({kind:'info',win:0,title:'Envoi programmé échoué depuis '+f.n,lines:[e]});else if(!e&&s.o==S.pid)note('Envoi programmé parti de '+f.n,'sup')}
 // renforts automatiques : propre défense, alliés et membres d'alliance
-function respond(m){const tc=S.cities[m.t],D=DIFF[S.diff],def=tc.siege&&tc.siege.o!==m.o?tc.siege.o:tc.o;botHelpAsk(m,tc,def);
+function respond(m){const tc=S.cities[m.t],D=DF(),def=tc.siege&&tc.siege.o!==m.o?tc.siege.o:tc.o;botHelpAsk(m,tc,def);botBrace(m,tc,def,D);
  for(const p of Object.values(S.players)){if(p.hum||p.dead)continue;const ownDef=p.id===def,ally=!ownDef&&rel(p.id,def)=='ally';
   if(!ownDef&&!ally)continue;
   if(ownDef){const g=tc.god;if(g=='athena'&&p.fav>=55&&Math.random()<D.smart){tc.egide=Math.max(tc.egide,m.at+600*1000/S.speed);p.fav-=55}
@@ -297,6 +303,20 @@ function respond(m){const tc=S.cities[m.t],D=DIFF[S.diff],def=tc.siege&&tc.siege
    if(uCount(u)<3)continue;if(S.gt+travelSec(c,tc,u,'sup')*1000>=m.at)continue;
    send('sup',c,tc.id,u,{auto:1,until:m.at+1800*1000/S.speed});
    if(def==S.pid)note(p.name+' envoie des renforts à '+tc.n,'sup')}}}
+// un bot attentif voit l’attaque arriver : il esquive ses troupes offensives, recrute des défenseurs qui seront prêts à temps, lève la milice
+function botBrace(m,tc,def,D){const p=S.players[def];if(!p||p.hum||p.dead||tc.o!==def||tc.siege||m.k!='atk'||!uSum(m.u,x=>x.l?1:0))return;const sk=skill(p);
+ p.alert=Math.max(p.alert||0,m.at);p.thr=Math.max(p.thr||0,S.gt+12*3600e3/S.speed);p.next=Math.min(p.next||Infinity,S.gt+rnd(1,6)*60e3);
+ if(Math.random()>D.smart*(.25+.75*sk)+.1)return;
+ const left=m.at-S.gt,nz=1+rnd(-D.noise,D.noise),A=Object.fromEntries(Object.entries(m.u).map(([k,n])=>[k,Math.round(n*nz)]));
+ const dg=tc.dg&&!tc.dg.out?tc.dg:{o:def,u:{}};dg.go=Math.min(dg.go||Infinity,m.at-60e3/S.speed);dg.back=Math.max(dg.back||0,m.at+600e3/S.speed);
+ const home=()=>{const d=addTo(Object.assign({},tc.u),tc.sup.reduce((x,y)=>addTo(x,y.u),{}));for(const k of OFF)if(dg.dodge&&isOff(UN[k]))delete d[k];return d};
+ const offN=OFF.reduce((t,k)=>t+(isOff(UN[k])?tc.u[k]||0:0),0);if(offN>=10&&sk>.3){dg.dodge=1}
+ let r=calcBattle(A,home(),defOpts(tc));
+ if(r.win&&r.hasLand){const dk=DEFK().filter(k=>!UN[k].g&&uOk(tc,k));if(dk.length){const at=r.at||{c:1,t:1,j:1},tot=at.c+at.t+at.j||1,val=k=>(UN[k].d[0]*at.c+UN[k].d[1]*at.t+UN[k].d[2]*at.j)/tot/(UN[k].c[0]+UN[k].c[1]+UN[k].c[2]);
+   const k=dk.sort((a,b)=>val(b)-val(a))[0],per=UN[k].t*1000/S.speed/(1+.06*tc.b.caserne),busy=tc.uq.reduce((t,q)=>t+q.n*q.per,0),n=Math.min(maxTrain(tc,k),Math.floor((left-busy)/per));
+   if(n>=3&&!train(tc,k,n))dg.tr=(dg.tr||0)+n}
+  r=calcBattle(A,home(),Object.assign(defOpts(tc),{mil:milN(tc)}));if(!milOn(tc)&&tc.b.ferme&&(r.win?sk>.6:true)&&left<MILH*3600e3/S.speed)dg.mil=1}
+ if(dg.dodge||dg.mil||dg.tr)tc.dg=dg}
 function fitTransport(c,t,u,cut){if(!needTr(c,t,u)){delete u.transport;return u}const h=(c.u.transport||0)*UN.transport.hold;let need=landPop(u);
  if(need>h)for(const k of cut)if(u[k]&&need>h){const x=Math.min(u[k],Math.ceil((need-h)/UN[k].p));u[k]-=x;need-=x*UN[k].p}
  if(landPop(u))u.transport=Math.min(c.u.transport||0,Math.ceil(landPop(u)/UN.transport.hold));return u}
@@ -371,7 +391,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    for(const p of pools)while(n>0&&p.u[k]>0){p.u[k]--;n--}}}
  else{if(r.lA!=null)L.push('Bataille terrestre : '+F(r.lA)+' contre '+F(r.lD)+(r.wall?' (muraille '+r.wall+')':''));
   addTo(lossA,lose(A,r.aLl,x=>x.l));pools.forEach(p=>addTo(lossD,lose(p.u,r.dLl,x=>x.l)))}
- const win=r.win;let loot=[0,0,0],siege=false,broke=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
+ if(c.dg&&c.dg.out&&uCount(c.dg.u)&&c.dg.o===dOwner)L.push('Le défenseur vous a vu venir : ses troupes offensives ont quitté la cité avant l’assaut.');const win=r.win;let loot=[0,0,0],siege=false,broke=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
  const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);if(dOwner==S.pid||pools.some(p=>p.o==S.pid))addBp(kA);
  if(o.ah)heroXp(heroOf(m.o,o.ah.k),kD);if(o.dh)heroXp(c,kA);
  if(win&&!r.hasLand)L.push('Aucune troupe terrestre : pas de pillage.');
@@ -499,7 +519,7 @@ function answer(mid,yes){const m=S.msg.find(x=>x.id==mid);if(!m||!m.act||m.done)
 // ---- IA
 const OFF=['frondeur','hoplite','cavalier','char','catapulte','epee'];
 const BOT_OFF=globalThis.BOT_OFF_T??.6;
-function botThink(p){const D=DIFF[S.diff],P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
+function botThink(p){const D=DF(),P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
  if(botLifeTick(p)){p.next=S.gt+3600e3;return}
  // hors ligne : comme un vrai joueur qui a rempli ses files avant de partir, l'économie continue (plus lentement), mais ni guerre, ni diplomatie, ni tchat
  if(!online(p)&&!(p.alert>S.gt)){if(Math.random()<BOT_OFF)for(const c of cs){botBuild(c,p);if(Math.random()<.5)botTrain(c,p)}p.next=S.gt+rnd(8,16)*60e3*Math.min(2,Math.max(.5,Math.sqrt(3/S.speed)));return}
@@ -516,7 +536,7 @@ function botBuild(c,p){if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.bq.length>=3)return;if(popMax(c)-popUsed(c)<6&&lvq(c,'ferme')<BLD.ferme.mx&&!c.bq.some(q=>q.b=='ferme')&&!build(c,'ferme'))return;if(RES.every(r=>c.r[r]>=cap(c)*.95)&&lvq(c,'entrepot')<BLD.entrepot.mx&&!c.bq.some(q=>q.b=='entrepot')&&!build(c,'entrepot'))return;
  const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id),rdy=uOk(c,'colon');
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?Math.max(s*1.2,lvq(c,'ferme')+4):s*1.2,entrepot:cap(c)<stoNeed(c,ex)?99:s*.9,
-  caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)};
+  caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>6?3:0,muraille:s*.7*(P.b.muraille||1)+(p.thr>S.gt?3:0)};
  want.senat=s+(s<10?3:ex&&!rdy?.3:s<16?1.8:1);if(ex&&!rdy){want.port=Math.max(want.port,UN.colon.rq[1]+1);want.academie=Math.max(want.academie,RS.colon.a+1)}
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
@@ -524,7 +544,7 @@ function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)re
  if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<(cityRoom(p.id)?.6:.25)&&can(c,UN.colon.c)){train(c,'colon',1);return}
  if(c.god&&Math.random()<.2){const cr=Object.keys(UN).filter(k=>UN[k].g==c.god&&uOk(c,k));const k=cr.length&&pick(cr);if(k){const n=Math.floor(maxTrain(c,k)*.5);if(n>0&&!train(c,k,n))return}}
  if(!blunder(p,.8)&&c.uq.length<2){const dk=DEFK().filter(k=>!UN[k].g&&uOk(c,k));if(dk.length){const dp=dk.reduce((t,k)=>t+(c.u[k]||0)*UN[k].p,0)+c.uq.reduce((t,q)=>t+(dk.includes(q.k)?q.n*UN[q.k].p:0),0);
-  if(dp<popMax(c)*(.06+.2*skill(p))*(PERS[p.ai].b.muraille||1)){const k=pick(dk),n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0&&!train(c,k,n))return}}}
+  if(dp<popMax(c)*(.06+.2*skill(p))*(PERS[p.ai].b.muraille||1)*(p.thr>S.gt?1.8:1)){const k=pick(dk),n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0&&!train(c,k,n))return}}}
  if(blunder(p,.5)){const all=Object.keys(UN).filter(k=>uOk(c,k)&&k!='colon');if(all.length){const k=pick(all),n=Math.floor(maxTrain(c,k)*rnd(.3,.7));if(n>0&&!train(c,k,n))return}}
  if((p.grudge>S.gt||p.focusT>S.gt)&&!blunder(p,.6)&&free>=8){const pc=citiesOf(S.pid),nav=pc.some(x=>Object.keys(x.u).some(k=>!UN[k].l&&UN[k].d>0&&x.u[k]>0));
   if(nav&&uOk(c,'galere')&&c.nq.length<2&&(c.u.galere||0)<12){const n=Math.min(8,Math.floor(maxTrain(c,'galere')*.6));if(n>0)train(c,'galere',n)}
@@ -592,7 +612,7 @@ function domFront(){if(S.cfg.goal!='dom')return;const g=goalInfo(),L=g.lead;if(!
    if(best&&bd<700&&rel(q.id,best)!='peace'){q.focus=best;q.focusT=S.gt+rnd(2,4)*86400e3/Math.sqrt(S.speed)}}}
  if(!S.frontN||S.gt-S.frontN>3*86400e3){S.frontN=S.gt;news('Les cités grecques s’unissent contre '+L.n+', qui approche de la domination.');if(L.me)note('Votre domination inquiète : les autres alliances se liguent contre vous.','atk')}}
 function coalTick(){if(S.gt<(S.coT||0))return;S.coT=S.gt+86400e3/Math.sqrt(S.speed);domFront();const pp=ppts(S.pid),bots=Object.values(S.players).filter(p=>!p.hum&&!p.dead).map(p=>ppts(p.id)).sort((a,b)=>b-a);
- const th={easy:2.5,normal:1.7,hard:1.3}[S.diff]||1.7;if(!bots.length||pp<bots[0]*th||citiesOf(S.pid).length<3)return;const mc=citiesOf(S.pid),my=me().al;let k=0;
+ const th=2.9-.2*diffLv(S);if(!bots.length||pp<bots[0]*th||citiesOf(S.pid).length<3)return;const mc=citiesOf(S.pid),my=me().al;let k=0;
  for(const a of Object.values(S.al)){if(a.id===my||a.m.includes(S.pid))continue;const ms=a.m.map(x=>S.players[x]).filter(q=>q&&!q.quit&&!q.dead);if(!ms.some(q=>citiesOf(q.id).some(c=>mc.some(d=>Math.hypot(c.x-d.x,c.y-d.y)<700))))continue;
   if(Math.random()>.6)continue;k++;for(const q of ms){const r=rel(q.id,S.pid);if(r=='ally'||r=='peace'&&q.sc>20)continue;q.focus=S.pid;q.focusT=S.gt+rnd(2,4)*86400e3/Math.sqrt(S.speed);if(q.sc>-20)q.sc-=10}
   alPost(ms[0],'Il faut stopper '+me().name+' avant qu’il ne soit trop tard.');if(!S.coal||S.gt-S.coal>3*86400e3){S.coal=S.gt;news(a.n+' appelle à faire front contre '+me().name)}}
@@ -764,6 +784,8 @@ function step(dt){if(S.pend)return;S.gt+=dt*1000;const now=S.gt;if(now-(S.tplT||
   while(c.rq[0]&&c.rq[0].end<=now){const q=c.rq.shift();c.rs[q.k]=1;if(c.o==S.pid)note('Recherche terminée : '+RS[q.k].n,'bld')}
   for(const q of[c.uq,c.nq])while(q[0]&&q[0].next<=now){const x=q[0];c.u[x.k]++;x.n--;if(x.n<=0){q.shift();if(q[0])q[0].next=x.next+q[0].per}else x.next+=x.per}
   if(c.sup.length)c.sup=c.sup.filter(s=>{if(s.until&&now>s.until&&uCount(s.u)){goBack({k:'sup',o:s.o,f:s.f,t:c.id,u:s.u});return false}return uCount(s.u)>0});
+  if(c.dg){const g=c.dg;if(!g.out&&now>=g.go){g.out=1;if(g.mil&&c.o===g.o&&!milOn(c))raiseMil(c);if(g.dodge&&c.o===g.o)for(const k of OFF)if(isOff(UN[k])&&c.u[k]){g.u[k]=c.u[k];c.u[k]=0}}
+   else if(g.out&&now>=g.back){delete c.dg;const h=c.o===g.o?c:citiesOf(g.o)[0];if(h)addTo(h.u,g.u)}}
   if(c.siege&&now>=c.siege.end)conquer(c)}
  for(const k in S.vs){const v=S.vs[k];if(v.mood<100)v.mood=Math.min(100,v.mood+4*S.speed*dt/H)}
  while(S.sched[0]&&S.sched[0].at<=now)runSched(S.sched.shift());
@@ -787,7 +809,7 @@ function checkGoal(){const g=goalInfo();let w=null;
  if(w){S.over=2;S.won={n:w.n,me:!!w.me,ally:!!w.me&&w.k!==S.pid&&S.cfg.goal=='time'};news(w.n+' remporte le monde '+S.wn+' !')}}
 const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
 function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
-function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:S.diff,b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
+function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:diffLv(S),b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
 // anciens mondes : passage aux nouvelles îles (grandes îles à criques, îlots), en gardant ensemble les cités d’une même île
 function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities),np=Object.keys(S.players).length;
@@ -804,7 +826,7 @@ function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities
  S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
-function fixS(x){delete x.awayF;x.bpT=Math.max(x.bpT||0,x.bp||0);x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
+function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
  if(x.cult==null){const n=Object.values(x.cities).filter(c=>c.o==x.pid).length,l=Math.max(1,n-1);x.cult=3*(l-1)*l/2}x.bp=x.bp||0;if(x.gold==null)x.gold=100;x.adv=x.adv||{};x.boost=x.boost||{};for(const p of Object.values(x.players||{}))if(!p.hum&&p.cult==null){const n=Object.values(x.cities).filter(c=>c.o==p.id).length,l=Math.max(1,n-1);p.cult=3*(l-1)*l/2}x.fest=x.fest||[];x.mk=x.mk||[];x.mko=x.mko||[];x.iq=x.iq||[];x.iqT=x.iqT||0;x.W=x.W||1000;x.wn=x.wn||'Égée';for(const i of x.islands||[])if(!i.fit)fitIsl(i,x);return x}
 function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.parse(old);if(x&&x.v===3){S=fixS(x);S.wid='w_ancien';S.wn='Mon premier monde';if(save())localStorage.removeItem(SAVE)}}
@@ -864,7 +886,7 @@ const DEFK=()=>UK().filter(k=>UN[k].l&&UN[k].d&&UN[k].d.length&&(UN[k].d[0]+UN[k
 function aoStart(k){const ms=alMates();if(!ms.length)return 'Il vous faut une alliance avec au moins un autre membre';if(aoWait(k))return 'Vos alliés ont déjà reçu cet ordre : patientez '+dur(aoWait(k)/1000);S.aoT=S.aoT||{};S.aoT[k]=S.gt+AOCD(k);return ''}
 const aoNear=(p,t,r)=>citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-t.x,c.y-t.y)})).filter(x=>x.d<r&&!x.c.siege).sort((a,b)=>a.d-b.d);
 function aoAttack(tid,atSec){const t=S.cities[tid];if(!t||t.o==S.pid)return{e:'Cible invalide'};const ms=alMates();if(ms.some(p=>p.id==t.o))return{e:'C’est un membre de votre alliance'};
- if(atSec<60)return{e:'Laissez au moins une minute à vos alliés'};const e0=aoStart('atk');if(e0)return{e:e0};const at=S.gt+atSec*1000,D=DIFF[S.diff];let ok=0;
+ if(atSec<60)return{e:'Laissez au moins une minute à vos alliés'};const e0=aoStart('atk');if(e0)return{e:e0};const at=S.gt+atSec*1000,D=DF();let ok=0;
  for(const p of ms){const say=t2=>msg(p.id,t2);if(rel(p.id,t.o)=='ally'){say('Je ne frapperai pas '+S.players[t.o].name+' : nous sommes liés par un pacte.');continue}
   const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
   if(!aoWill(p,'atk')){say(pick(['Mes troupes sont épuisées, pas cette fois.','Je garde mes hommes pour défendre mes terres.','Une autre fois, ami.']));continue}
@@ -1093,7 +1115,7 @@ function newcomerTick(){if(S.gt<(S.ncT??(S.ncT=S.gt+rnd(18,36)*3600e3)))return;S
  const c=addCity(id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;news(S.players[id].name+' débarque dans le monde égéen ('+c.n+')')}
 // ils vous observent : attaques calées sur vos absences, feintes, reprise des cités perdues
 function playerUsual(h){if(!S.ph)return .5;const tot=S.ph.reduce((a,b)=>a+b,0);if(tot<1800)return .5;return S.ph[Math.floor(h)%24]/tot*24}
-function botAtkPlayer(p,l,t){const D=DIFF[S.diff],sk=skill(p);
+function botAtkPlayer(p,l,t){const D=DF(),sk=skill(p);
  if(D.smart&&Math.random()<D.smart*.9*sk*sk){const arr=S.gt+l.sec*1000;if(playerUsual(hourAt(arr))>1.2)for(let k=1;k<=12;k++){const t2=arr+k*3600e3;if(playerUsual(hourAt(t2))<.4){schedule({at:t2-l.sec*1000,o:p.id,k:'atk',f:l.c.id,t:t.id,u:null,nav:0});p.lpa=S.gt;return true}}}
 if(D.smart&&Math.random()<.3*D.smart*sk*sk){const oc=citiesOf(S.pid).filter(c=>c.id!=t.id)[0],k=['epee','frondeur','archer'].find(x=>(l.c.u[x]||0)>=3);if(oc&&k&&!needTr(l.c,oc,{[k]:3})){send('atk',l.c,oc.id,{[k]:3})}}
  if(p.ai=='conq'&&Math.random()<.25)dm(p,pick(['Prépare tes murailles.','Tu aurais dû me respecter.','Je viens te rendre visite.']),1,'thr'+p.id);return false}

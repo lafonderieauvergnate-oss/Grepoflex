@@ -92,7 +92,7 @@ function dStep(dt){const ai=D.ai;
  if(D.over){D.endT+=dt;return}
  if(D.start>0){const p=Math.ceil(D.start);D.start-=dt;const n=Math.ceil(D.start);if(n!=p)D.ban={t:n>0?String(n):'Combat !',l:n>0?1:1.2};return}
  D.t-=dt;if(D.t<60&&!D.x2){D.x2=true;D.ban={t:'Ardeur ×2 !',l:1.8,c:'#c86bff'};sfx('msg')}
- const reg=dt/DREG*(D.t<60?2:1),am=({easy:.85,normal:1,hard:1.12}[S.diff]||1)*(.85+.35*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
+ const reg=dt/DREG*(D.t<60?2:1),am=(.8+.04*diffLv(S))*(.85+.35*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
  for(const u of D.u){if(u.hp<=0)continue;u.fl=Math.max(0,u.fl-dt);u.lg=Math.max(0,u.lg-dt);if(u.sht>0){u.sht-=dt;if(u.sht<=0)u.sh=0}
   if(u.dep>0){u.dep-=dt;continue}const s=DU[u.k];u.cd-=dt;const t=dTarget(u);u.mv=0;if(!t)continue;
   const d=dDist(u,t),reach=s.rng+dR(t)+s.r*.3;
