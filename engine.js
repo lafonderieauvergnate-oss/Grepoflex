@@ -89,17 +89,42 @@ const botName=k=>k<BOTN.length?BOTN[k]:BOTN[k%BOTN.length]+' '+EPI[(Math.floor(k
 const BN2=['Achille','Ajax','Andromaque','Antigone','Ariane','Callisto','Cassandre','Castor','Céphée','Chloé','Cléomène','Danaé','Diomède','Électre','Évandre','Galatée','Hector','Hélios','Hermione','Iason','Ismène','Léandre','Léonidas','Médon','Ménélas','Néoptolème','Nestor','Orion','Oreste','Pélops','Pénélope','Périclès','Philon','Phryné','Polyxène','Priam','Sappho','Thalès','Thémis','Ulysse','Xanthippe','Zéphyr'];
 const TAG1=['Spartiate','Hoplite','Trireme','Poseidon','Kraken','Olympien','Minotaure','Pegase','Cyclope','Titan','Hydre','Phalange','Argonaute','Sirene','Chimere','Centaure','Oracle','Corsaire','Aigle','Loup'];
 const TAG2=['Noir','Doré','Rouge','Fou','Sage','du73','Royal','Eternel','Sauvage','Rusé'];
-function uniqName(){const used=new Set(Object.values(S.players).map(p=>p.name));for(let i=0;i<60;i++){const r=Math.random();let n;
+// pseudos à la manière des joueurs francophones : mot + département, préfixes, majuscules collées…
+const PSW=['loup','faucon','ombre','dragon','chevalier','barbare','guerrier','titan','corsaire','spartiate','hoplite','zeus','hades','ares','kronos','poseidon','athena','apollon','hermes','achille','ulysse','leonidas','pegase','phenix','kraken','viking','gladiateur','centurion','tigre','aigle','lion','sphinx','minotaure','cyclope','medusa','hydre','triton','nemesis','orion','atlas'];
+const PSA=['Dark','Lord','Mr','King','Sir','Le','Captain','Little','Big','Mister','Saint','Docteur','Black','Red'];
+const DEP=()=>pick(['13','33','59','62','69','75','77','83','92','93','06','31','44','57','67','74','971','2A','01','38']);
+const cap1=w=>w[0].toUpperCase()+w.slice(1);
+function psName(){const w=pick(PSW),r=Math.random();
+ if(r<.22)return w+DEP();if(r<.36)return pick(PSA)+(Math.random()<.5?' ':'')+cap1(w);if(r<.46)return cap1(w)+'-du-'+DEP();if(r<.56)return 'xX'+cap1(w)+'Xx';
+ if(r<.66)return cap1(w)+(rnd(1,9999)|0);if(r<.74)return cap1(w)+pick(['Noir','Fou','Sage','Rusé','Royal','Eternel','DuNord','DesMers','Solitaire','Invaincu']);if(r<.82)return w+'.'+pick(['grec','fr','off','def','78','42']);
+ if(r<.9)return pick(['Seigneur ','Reine ','Prince ','Baron ','Dame '])+cap1(pick(PSW));return w+'_'+w.slice(0,2)+(rnd(1,99)|0)}
+function uniqName(){const used=new Set(Object.values(S.players).map(p=>p.name));for(let i=0;i<60;i++){let r=Math.random();let n;
+ if(r<.45){n=psName();if(!used.has(n))return n;continue}r=(r-.45)/.55;
  if(r<.3)n=pick(BOTN.concat(BN2));else if(r<.45)n=pick(BOTN.concat(BN2))+' '+pick(EPI);else if(r<.6)n=pick(TAG1)+(Math.random()<.5?'_':'')+(rnd(1,99)|0);
  else if(r<.72)n=pick(TAG1)+pick(TAG2);else if(r<.8)n='x'+pick(TAG1)+'x';else if(r<.9)n=pick(BOTN.concat(BN2)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()+(rnd(1,999)|0);else n='Le'+pick(TAG1)+pick(['DesMers','DuNord','Solitaire','Invaincu']);
  if(!used.has(n))return n}return botName(Object.keys(S.players).length)}
-const alName=a=>a<6?ALN[a]:ALP[a%ALP.length]+' '+EPI[Math.floor(a/ALP.length)%EPI.length]+(a>=ALP.length*EPI.length?' '+a:'');
+// alliances à la manière des serveurs francophones
+const ALS=['Les Immortels','Les Spartiates','La Garde Noire','Les Fils d’Arès','Phénix','Olympus','Némésis','L’Ordre du Trident','Les Loups de l’Égée','Les Titans','Les Argonautes','La Phalange','Les Myrmidons','Hellas','Les Seigneurs de la Mer','Les Chevaliers d’Athéna','Pandémonium','Les Hoplites Libres','Le Cercle d’Or','Les Faucons','Kraken','Les Barbares','La Confrérie','Les Oubliés','Les Damnés','Thunder','Les Rois du Large','Ostracisme','Les Gardiens du Temple','Chaos','Les Indomptables','Les Insoumis','Alliance Égéenne','Les Vétérans','Odyssée','Dynastie','Les Éphores','Atlantis','La Horde','Les Corsaires'];
+const alName=a=>{const b=ALS[a%ALS.length];return a<ALS.length?b:a<ALS.length*2?b+' Académie':a<ALS.length*3?b+' II':ALP[a%ALP.length]+' '+EPI[Math.floor(a/ALP.length)%EPI.length]+' '+a};
 const ALN=['Ligue de Délos','Ligue du Péloponnèse','Amphictyonie','Confédération béotienne','Koinon d’Achaïe','Ligue des Cyclades'];
 const CN1=['Ka','Mé','Ther','Pha','Ly','Kor','Ari','Del','Sy','Nax','Tel','Hel','Kyr','Lam','Pel','Myr','Ak','Eu','Lé','Pyl','Sa','Té','Or','Kal'];
 const CN2=['os','ia','ène','ée','ion','ante','opolis','ysse','ade','ma','thos','ra','ké','nis'];
 let S=null;
 const R=Math.round,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 function cname(){const used=new Set(Object.values(S.cities||{}).map(c=>c.n));for(let i=0;i<80;i++){const n=pick(CN1)+pick(CN2);if(!used.has(n))return n}let n,k=2;const b=pick(CN1)+pick(CN2);while(used.has(n=b+' '+['II','III','IV','V','VI','VII','VIII','IX','X'][Math.min(8,k-2)]+(k>10?k:'')))k++;return n}
+// noms de cités à la manière des joueurs de Grepolis : les débutants gardent « Ville de … », les joueurs organisés numérotent selon le rôle
+const CFUN=['Atlantide','Olympe','Nid d’aigle','La Tanière','Valhalla','Kaliméra','Mon village','Forteresse','Le Rempart','Paradis','Port-Royal','Nouvelle Sparte','Nouvelle Athènes','Ithaque','Mykonos','Santorin','Le Phare','La Citadelle','Acropole','Le Repaire','Écume','Bastion','Hespérie','Poséidonia','Petite Troie','Mon île','Dernier Rempart','Sanctuaire','Olympie','Belle Vue','Le Port','Fort Hoplite','Cité d’Or','Terre Promise','Refuge','Kraken City','Arcadie','Elysion','Le Nid','Plage Bleue'];
+const ROLETAG={ot:'OFF',dt:'DEF',bf:'BF',bir:'BIR'};
+const cAbbr=n=>{const w=n.replace(/^xX|Xx$/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z]+/g,' ').trim().split(' ').filter(x=>x.length>1&&!/^(du|de|des|le|la|mr|sir|lord|king|dark|big|little|mister|saint|docteur|black|red|captain|seigneur|reine|prince|baron|dame)$/i.test(x));if(!w.length)return 'X';return (w.length>=3?w.map(x=>x[0]).join(''):w[0].slice(0,3)).toUpperCase().slice(0,4)};
+function uniqC(n,me){const used=new Set(Object.values(S.cities||{}).filter(c=>c!==me).map(c=>c.n));if(!used.has(n))return n;for(let k=2;k<999;k++)if(!used.has(n+' '+k))return n+' '+k;return n+' '+S.nid}
+const cUsed=n=>Object.values(S.cities||{}).some(c=>c.n==n);
+const pickF=()=>{for(let i=0;i<12;i++){const n=pick(CFUN);if(!cUsed(n))return n}return pick(CFUN)};
+function botCName(p,first){if(!p)return cname();const sk=skill(p),k=citiesOf(p.id).length+1,r=Math.random();
+ if(sk<.3)return uniqC(first?'Ville de '+p.name:r<.6?'Colonie de '+p.name:pick(CFUN));
+ if(sk<.6)return uniqC(first&&r<.35?'Ville de '+p.name:r<.45?p.name+' '+String(k).padStart(2,'0'):r<.8?pickF():pick(CN1)+pick(CN2));
+ return uniqC(first&&r<.5?pickF():cAbbr(p.name)+' '+String(k).padStart(3,'0'))}
+function roleRename(c,p){if(c.rn||!ROLETAG[c.role]||c.o==S.pid)return;c.rn=1;const sk=skill(p);if(sk<.45||Math.random()>.4+.6*sk)return;
+ const n=citiesOf(p.id).filter(x=>x.role==c.role).length;const ab=cAbbr(p.name);for(let k=n;k<n+60;k++){const b=ROLETAG[c.role]+' '+String(k).padStart(2,'0');if(sk<=.7&&!cUsed(b)){c.n=b;return}if(!cUsed(ab+' '+b)){c.n=ab+' '+b;return}}c.n=uniqC(ab+' '+ROLETAG[c.role],c)}
 const F=n=>R(n).toLocaleString('fr-FR');
 const fmtR=r=>{const p=['bois','pierre','argent'].map((n,i)=>r[i]>0?F(r[i])+' '+n:'').filter(Boolean);return p.length?p.join(', '):'rien'};
 const me=()=>S.players[S.pid];
@@ -205,10 +230,10 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
  const pk=Object.keys(PERS);
  for(let k=0;k<nb&&free.length;k++){const id='b'+k,ai=pk[k%pk.length];
   S.players[id]={id,name:uniqName(),ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
-  const [ii,si]=free.shift(),c=addCity(id,ii,si,cname());
+  const [ii,si]=free.shift(),c=addCity(id,ii,si,botCName(S.players[id],true));
   for(const b of['bois','carriere','mine','ferme','entrepot','senat'])c.b[b]+=Math.random()*3|0}
  const bots=Object.keys(S.players).filter(x=>x!='p0');
- if(S.cfg.al){const nal=Math.max(5,Math.round(nb/12));for(let a=0;a<nal;a++)S.al['a'+a]={id:'a'+a,n:alName(a),m:[]};
+ if(S.cfg.al){const nal=Math.max(5,Math.round(nb/12));const ao=ALS.map((_,i)=>i).sort(()=>Math.random()-.5);for(let a=0;a<nal;a++)S.al['a'+a]={id:'a'+a,n:alName(a<ALS.length?ao[a]:a),m:[]};
   bots.sort(()=>Math.random()-.5).slice(0,Math.round(nb*.7)).forEach((b,i)=>{const a='a'+(i%nal);S.al[a].m.push(b);S.players[b].al=a});
   for(let k=0;k<Math.max(2,Math.floor(nal/2.5));k++){const a=k*2,b=k*2+1;if(b<nal)S.alr[bbKey('a'+a,'a'+b)]='war'}}
  for(let k=0;k<Math.round(8*nb/30);k++){const a=pick(bots),b=pick(bots);if(a!=b&&rel(a,b)!='ally')S.bb[bbKey(a,b)]='war'}
@@ -470,7 +495,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
   else if(!ok&&c.o!=S.pid&&m.o==S.pid){S.players[c.o].sc-=8}
   c.r.a+=m.r[2]*(ok?0:.5);return}
  if(m.k=='col'){const[i,s]=m.t.slice(1).split('_').map(Number);if(S.islands[i].slots[s].city)return goBack(m);
-  m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:cname());nc.r={w:300,s:300,a:300};lendU(nc,m.o,m.f,m.u);nc.from=m.f;nc.fromAt=S.gt;
+  m.u.colon--;const nc=addCity(m.o,i,s,m.o==S.pid?'Colonie '+citiesOf(m.o).length:botCName(S.players[m.o],false));nc.r={w:300,s:300,a:300};lendU(nc,m.o,m.f,m.u);nc.from=m.f;nc.fromAt=S.gt;
   if(rlv(m.o))news(S.players[m.o].name+' a fondé '+nc.n);if(m.o==S.pid){qf('conq');report({kind:'info',win:1,title:'Nouvelle cité fondée : '+nc.n,lines:['Vos colons ont fondé une cité. Sélectionnez-la en haut de l’écran.']})}}}
 // ---- villages paysans (par joueur humain)
 const vkey=(i,v)=>i+'_'+v;
@@ -586,7 +611,7 @@ function cityRole(c,p){const cs=citiesOf(p.id),sk=skill(p);if(cs.length<2)return
  const have=cs.filter(x=>x!==c&&x.role&&x.role!='mix').map(x=>x.role),cnt=k=>have.filter(x=>x==k).length;
  const off=uSum(c.u,(x,k)=>x.l&&OFF.includes(k)&&k!='epee'?x.p:0),def=uSum(c.u,(x,k)=>x.l&&['epee','archer','hoplite'].includes(k)?x.p:0)-off*0,nv=(c.u.galere||0)*10,bi=(c.u.bireme||0)*8;
  const fit={ot:off,dt:def*.8,bf:nv*1.5,bir:bi*1.5};
- const sc=k=>-cnt(k)*1e5+fit[k]+(ord.length-ord.indexOf(k));return c.role=ord.slice().sort((a,b)=>sc(b)-sc(a))[0]}
+ const sc=k=>-cnt(k)*1e5+fit[k]+(ord.length-ord.indexOf(k));c.role=ord.slice().sort((a,b)=>sc(b)-sc(a))[0];roleRename(c,p);return c.role}
 function roleMix(c,role){const av=k=>uOk(c,k);
  if(role=='bf')return av('galere')?{galere:1}:null;
  if(role=='bir')return av('bireme')?{bireme:1}:null;
@@ -656,7 +681,7 @@ const L=Object.values(S.players).filter(p=>!p.hum&&!p.dead&&!p.quit&&(p===o||rel
  for(const p of L)if(Math.random()<(p===o?.3:.12)+.55*skill(p)){p.alert=c.siege.end;p.next=Math.min(p.next,S.gt+rnd(5,40)*60e3)}}
 function alFound(p){if(p.al||p.quit||p.hum||Math.random()>.012)return;if(skill(p)<.5&&citiesOf(p.id).length<2)return;if(Object.keys(S.al).length>=Math.max(4,Math.round((S.cfg.bots||30)/9)))return;
  const mc=citiesOf(p.id),cand=Object.values(S.players).filter(q=>q!==p&&!q.hum&&!q.dead&&!q.al&&!q.quit&&citiesOf(q.id).some(c=>mc.some(d=>Math.hypot(c.x-d.x,c.y-d.y)<600)));if(cand.length<2)return;
- const used=new Set(Object.values(S.al).map(a=>a.n));let n='';for(let i=0;i<30&&(!n||used.has(n));i++)n=alName(6+Math.floor(Math.random()*ALP.length*EPI.length));const id='a'+(S.nid++);S.al[id]={id,n,m:[p.id],lead:p.id};p.al=id;
+ const used=new Set(Object.values(S.al).map(a=>a.n));let n='';for(let i=0;i<30&&(!n||used.has(n));i++)n=alName(Math.floor(Math.random()*ALS.length*3));const id='a'+(S.nid++);S.al[id]={id,n,m:[p.id],lead:p.id};p.al=id;
  for(const q of cand.sort(()=>Math.random()-.5).slice(0,Math.min(alCap()-1,Math.floor(rnd(2,5))))){S.al[id].m.push(q.id);q.al=id}if(rlv(p.id))news(p.name+' fonde '+n+' ('+S.al[id].m.length+' membres)')}
 function alStrike(p,D,sk){if(S.gt-(S.al[p.al].strk||-1e15)<6*H*1000/S.speed||Math.random()>.3+.5*sk)return;const fo=p.focus,ms=[p,...alOf(p)].filter(o=>!o.quit&&!o.dead&&rel(o.id,fo)!='ally'&&rel(o.id,fo)!='peace');
  if(fo==S.pid){const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length+S.sched.filter(x=>S.cities[x.t]&&S.cities[x.t].o==S.pid).length;if(pin>=D.pmax+2)return}
@@ -685,7 +710,7 @@ function coalTick(){if(S.gt<(S.coT||0))return;S.coT=S.gt+86400e3/Math.sqrt(S.spe
  if(k&&!S.coalN){S.coalN=1;note('Votre puissance inquiète : des alliances voisines se liguent contre vous.','atk')}}
 function botRespawn(p){if(p.quit||p.rsp||!(Math.random()<.35+.5*skill(p)))return false;p.rsp=1;
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(!s.city&&!i.slots.some(x=>x.city&&S.cities[x.city]&&S.cities[x.city].o==p.foe))free.push([ii,si])}));if(!free.length)return false;
- const [ii,si]=pick(free),c=addCity(p.id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;c.b.carriere=1;c.b.mine=1;p.next=S.gt+rnd(1,3)*3600e3;
+ const [ii,si]=pick(free),c=addCity(p.id,ii,si,botCName(p,true));c.b.senat=2;c.b.bois=2;c.b.ferme=2;c.b.carriere=1;c.b.mine=1;p.next=S.gt+rnd(1,3)*3600e3;
  if(rlv(p.id))news(p.name+' a tout perdu mais repart de zéro ('+c.n+', île '+(ii+1)+')');return true}
 function botConquer(p,D,c,sk){if(!cityRoom(p.id)||!hasRs(c,'conquete'))return false;let best=null,bs=0;
  const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length;
@@ -861,7 +886,7 @@ const qReward=i=>{const x=250+i*180;return[x,x,x]};
 function questDone(){const q=QUESTS[S.q];if(!q)return false;return citiesOf(S.pid).some(c=>q[2](c))}
 function claimQuest(){if(!questDone())return 'Quête non terminée';const c=S.cities[S.cur];gain(c,qReward(S.q));S.q++;return ''}
 // ---- boucle
-function step(dt){if(S.pend)return;if(!S.bndOk)bndInit();S.gt+=dt*1000;const now=S.gt;if(now-(S.tplT||0)>20000){S.tplT=now;tplAuto()}
+function step(dt){if(S.pend)return;if(!S.bndOk)bndInit();if(!S.nm1){S.nm1=1;for(const c of Object.values(S.cities)){const p=S.players[c.o];if(p&&!p.hum&&ROLETAG[c.role]&&!c.rn)roleRename(c,p)}}S.gt+=dt*1000;const now=S.gt;if(now-(S.tplT||0)>20000){S.tplT=now;tplAuto()}
  for(const c of Object.values(S.cities)){const k=cap(c);for(const r of RES)if(c.r[r]<k)c.r[r]=Math.min(k,c.r[r]+prodH(c,r)*dt/H);
   if(c.god&&c.b.temple){const hh=heroAt(c),f=(2+c.b.temple)*S.speed*dt/H*(c.sp[1]=='statue'?1.5:1)*(hh&&hh.k=='hiera'?1+hPct(hh)/100:1)*(c.o===S.pid&&advOn('pretresse')?1.3:1);if(c.o===S.pid)S.fav[c.god]=Math.min(500,S.fav[c.god]+f);else{const p=S.players[c.o];p.fav=Math.min(500,(p.fav||0)+f)}}
   while(c.bq[0]&&c.bq[0].end<=now){const q=c.bq.shift();if(q.b=='sp'){c.sp[SPB[q.sp].sl]=q.sp;if(c.o==S.pid)note(SPB[q.sp].n+' achevé à '+c.n,'bld')}else{c.b[q.b]++;if(c.o==S.pid)note(BLD[q.b].n+' niveau '+c.b[q.b]+' à '+c.n,'bld')}}
@@ -1198,7 +1223,7 @@ function newcomerTick(){if(S.gt<(S.ncT??(S.ncT=S.gt+rnd(18,36)*3600e3)))return;S
  const n=Object.values(S.players).filter(p=>!p.hum&&!p.dead&&!p.quit).length;if(n>=(S.cfg.bots||30)*1.15)return;
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(!s.city)free.push([ii,si])}));if(!free.length)return;
  const id='n'+(S.nid++),[ii,si]=pick(free);S.players[id]={id,name:uniqName(),ai:pick(Object.keys(PERS)),st:'neutral',sc:R(rnd(-5,25)),next:S.gt,fav:0,intel:{},al:null,newb:1};
- const c=addCity(id,ii,si,cname());c.b.senat=2;c.b.bois=2;c.b.ferme=2;news(S.players[id].name+' débarque dans le monde égéen ('+c.n+')')}
+ const c=addCity(id,ii,si,botCName(S.players[id],true));c.b.senat=2;c.b.bois=2;c.b.ferme=2;news(S.players[id].name+' débarque dans le monde égéen ('+c.n+')')}
 // ils vous observent : attaques calées sur vos absences, feintes, reprise des cités perdues
 function playerUsual(h){if(!S.ph)return .5;const tot=S.ph.reduce((a,b)=>a+b,0);if(tot<1800)return .5;return S.ph[Math.floor(h)%24]/tot*24}
 function botAtkPlayer(p,l,t){const D=DF(),sk=skill(p);
