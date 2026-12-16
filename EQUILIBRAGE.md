@@ -84,6 +84,12 @@ Siège : 8 h / vitesse chez nous ; l'ordre de grandeur de la référence est d'e
 
 Mesure sur ton monde x10 (+24 h simulées) : 98 cités de bots dépassent la nouvelle limite au départ, 6 après 6 h (elles agrandissent leur ferme) ; 56 bots ont plusieurs cités à +24 h ; le meilleur bot passe de 2 062 à 6 840 points.
 
+## v0.70 — Percée, bandits, bots conquérants
+
+- Percée (a25, 8000/8000/9000, 6 pts) : attaque navale ×0,5 ; flotte battue → transports perdus (D−A)/(D+3A), le reste débarque. Sans Percée : (D−A)/(D+A), le reste rentre (wiki, Système de combat).
+- Bandits (wiki Camps de bandits) : butin plafonné par la capacité de butin ; renforts offerts vagues impaires ≤ 19, faveur toutes les 5 ; attente 120 s × 1,055^vague (8 h max) ; points de combat = population tuée.
+- Bots : Académie 28 visée dès Sénat 15 (agressifs ou habiles), 180 pop réservés au colonisateur dans les OT. Sim ×10 : premiers sièges J9, 15 au J14.
+
 ## v0.69 — Recherches, villages, bandits
 
 - 41 recherches de l’académie avec leurs effets Grepolis (Conquête a28 obligatoire pour poser un siège, Démocratie siège ×1,1, Grêle, Pillage du temple ×5 faveur par unité mythique, Expérience +10 % de ses pertes en points de combat, Vin fort fêtes 20 h, Couchettes +6 places, Bélier navires +10 %, Phalange, Sélection ×1,1 mythiques…).

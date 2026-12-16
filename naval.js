@@ -3,7 +3,7 @@
    Montre le résultat déjà calculé par le moteur : elle ne change rien aux pertes.
    nvPlay({a,d,la,ld,win,title},done) : a/d = navires engagés {clé:nombre}, la/ld = pertes. */
 const NVW=1280,NVH=720;
-const NVS={transport:'transport',bireme:'bireme',galere:'brulot',brulot:'brulot',colon:'colon',leger:'trireme',hippocampe:'leger',serpent:'trireme'};
+const NVS={transport:'transport',rapide:'rapide',bireme:'bireme',galere:'brulot',brulot:'brulot',colon:'colon',leger:'trireme',hippocampe:'leger',serpent:'trireme'};
 const nvIm={};function nvImg(k){if(!A(k))return null;let i=nvIm[k];if(!i){i=nvIm[k]=new Image();i.src=A(k)}return i.complete&&i.naturalWidth?i:null}
 const nvShips=u=>Object.keys(u||{}).filter(k=>UN[k]&&!UN[k].l&&u[k]>0);
 // répartit au plus 12 icônes par camp, proportionnellement à la population de chaque type
@@ -39,7 +39,7 @@ function nvDraw(){const x=nv.x,t=nv.t;const bg=nvImg('champ_mer');if(bg){const s
  nvDI('nf_recif',90,400,150,.95);nvDI('nf_recif',1190,330,130,.95,1.2);nvDI('nf_tourbillon',1150,600,140,.8,t*.6);
  const all=[...nv.a,...nv.d].sort((p,q)=>p.y-q.y);
  for(const s of all){if(s.dead)continue;const up=s.side=='a';const mv=t<3.4;nvDI(mv?'nf_sillage':'nf_sillage_court',s.x,s.y+(up?70:-70),mv?110:80,.75,up?0:Math.PI)}
- for(const s of all){const up=s.side=='a',w=s.k=='transport'||s.k=='colon'?100:s.k=='hippocampe'?80:92;
+ for(const s of all){const up=s.side=='a',w=s.k=='transport'||s.k=='colon'?100:s.k=='rapide'?84:s.k=='hippocampe'?80:92;
   if(s.dead){const dt=t-s.dead;if(dt<1.6){nvDI(nvSpr(s,'coule'),s.x,s.y,w*1.05,1-dt/3,up?0:Math.PI)}else{nvDI(nvSpr(s,'epave'),s.x,s.y,w,.9,up?.2:Math.PI+.2);if(s.k=='transport'||s.k=='colon')nvDI('nf_tonneaux',s.x+40,s.y+30,60,.9);if(s.side=='a'&&s===nv.a.find(q=>q.dead))nvDI('nf_naufrage',s.x-60,s.y+20,70,.95)}continue}
   if(!nvDI(nvSpr(s),s.x,s.y,w,1,up?0:Math.PI)){x.fillStyle=up?'#2f6fd6':'#d0453a';x.beginPath();x.ellipse(s.x,s.y,18,40,0,0,7);x.fill()}}
  for(const p of nv.pr){const k=p.t/p.d,px=p.x0+(p.x1-p.x0)*k,py=p.y0+(p.y1-p.y0)*k-Math.sin(k*Math.PI)*60;nvDI(p.fire?'nf_fleches_feu':'br_fleche',px,py,p.fire?70:34,1,Math.atan2(p.y1-p.y0,p.x1-p.x0)+(p.fire?-.6:0))}
