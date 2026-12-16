@@ -1,55 +1,59 @@
 'use strict';
 /* Thalassa — moteur : règles, monde, bots. Temps en ms de jeu (S.gt), n'avance que si la partie tourne. */
 const SAVE='thalassa_v3',H=3600,RES=['w','s','a'],RN={w:'bois',s:'pierre',a:'argent'};
+const GP={"senat":{"mx":25,"c":[[0,0,0],[5,2,2],[25,12,10],[70,40,29],[152,93,64],[283,186,123],[394,275,176],[525,385,239],[676,519,313],[848,678,399],[1040,862,497],[1254,1075,607],[1490,1316,730],[1747,1588,865],[2027,1890,1014],[2328,2226,1176],[2652,2595,1352],[2999,2998,1542],[3369,3439,1746],[3762,3914,1965],[4178,4428,2199],[4617,4981,2447],[5080,5574,2710],[5567,6208,2989],[6077,6884,3283]],"pop":[1.0,3.0,6.0,9.0,13.0,17.0,21.0,25.0,30.0,35.0,40.0,46.0,52.0,58.0,64.0,70.0,77.0,84.0,91.0,98.0,106.0,113.0,131.0,139.0,147.0],"t":[1,3,5,8,128,316,570,1119,4675,10322,16144,20413,24401,26620,28637,31089,33453,35705,37817,39767,41527,43073,44379,45421,46114],"pts":[110,121,133,146,161,177,195,214,236,259,285,314,345,380,418,459,505,556,612,673,740,814,895,985,1083]},"bois":{"mx":40,"c":[[3,2,1],[10,9,6],[21,20,15],[36,37,27],[55,59,44],[78,86,64],[105,119,89],[135,158,117],[169,202,150],[207,252,188],[248,308,229],[292,369,275],[340,437,325],[391,510,380],[446,590,440],[504,676,503],[566,767,572],[631,865,645],[699,969,722],[771,1079,804],[846,1196,891],[924,1319,982],[1005,1448,1078],[1090,1583,1179],[1178,1725,1285],[1269,1873,1395],[1363,2027,1510],[1461,2188,1630],[1561,2355,1755],[1665,2529,1884],[1772,2710,2019],[1883,2896,2158],[1996,3090,2302],[2112,3290,2451],[2232,3496,2605],[2355,3709,2763],[2481,3929,2927],[2610,4155,3096],[2742,4388,3269],[2877,4628,3448]],"pop":[1.0,2.4,3.9,5.7,7.5,9.4,11.4,13.5,15.6,17.8,20.0,22.3,24.7,27.1,29.5,32.0,34.5,37.1,39.7,42.3,45.0,47.6,50.4,53.1,55.9,58.7,61.5,64.4,67.3,70.2,73.1,76.1,79.1,82.1,85.1,88.2,91.3,94.3,97.4,100.6],"t":[2,3,5,8,33,87,171,373,1764,4572,7258,9435,11612,13064,14515,16408,18416,20525,22745,25073,27508,30051,32699,35453,38312,41276,44345,47517,50793,54172,57655,61240,64927,68716,72607,76599,80692,84886,89181,93576],"pts":[22,24,27,29,32,35,39,43,47,52,57,63,69,76,84,92,101,111,122,145,158,173,189,197,217,238,262,288,317,349,384,422,465,511,562,618,680,748,823,905]},"carriere":{"mx":40,"c":[[1,3,2],[6,10,10],[13,21,24],[24,36,44],[38,55,70],[56,78,103],[77,105,143],[102,135,189],[131,169,242],[164,207,302],[200,248,369],[240,292,443],[284,340,524],[332,391,612],[383,446,708],[439,504,811],[499,566,921],[562,631,1038],[630,699,1163],[702,771,1295],[777,846,1435],[857,924,1582],[941,1005,1737],[1029,1090,1900],[1121,1178,2070],[1217,1269,2247],[1318,1363,2433],[1422,1461,2626],[1531,1561,2826],[1644,1665,3035],[1761,1772,3251],[1883,1883,3476],[2008,1996,3708],[2138,2112,3947],[2272,2232,4195],[2411,2355,4451],[2556,2482,4714],[2701,2610,4986],[2852,2742,5266],[3008,2877,5553]],"pop":[1.0,2.4,3.9,5.7,7.5,9.4,11.4,13.5,15.6,17.8,20.0,22.3,24.7,27.1,29.5,32.0,34.5,37.1,39.7,42.3,45.0,47.6,50.4,53.1,55.9,58.7,61.5,64.4,67.3,70.2,73.1,76.1,79.1,82.1,85.1,88.2,91.3,94.3,97.5,100.6],"t":[2,3,5,8,38,102,201,437,2066,5355,8500,11050,13600,15300,17001,18874,20822,22842,24932,27093,29321,31617,33977,36402,38891,41442,44055,46729,49462,52255,55106,58014,60979,64001,67078,70210,73397,76637,79931,83277],"pts":[22,24,27,29,32,35,39,43,47,52,57,63,69,76,84,92,101,111,122,135,148,163,179,197,217,238,262,288,317,349,384,422,465,511,562,618,680,748,823,905]},"mine":{"mx":40,"c":[[5,2,4],[19,8,14],[40,18,29],[70,32,49],[106,50,72],[150,72,101],[202,98,133],[260,128,169],[325,162,209],[397,200,252],[476,242,300],[562,288,350],[654,338,405],[753,392,462],[858,450,524],[970,512,588],[1088,578,656],[1213,648,727],[1345,722,801],[1482,800,879],[1626,882,960],[1777,968,1043],[1933,1058,1130],[2096,1152,1220],[2265,1250,1313],[2440,1352,1409],[2622,1458,1508],[2809,1568,1610],[3003,1682,1715],[3203,1800,1823],[3408,1922,1934],[3620,2048,2028],[3838,2178,2165],[4062,2312,2284],[4292,2450,2406],[4528,2592,2532],[4770,2738,2660],[5018,2888,2790],[5272,3042,2924],[5532,3200,3060]],"pop":[1.0,2.4,3.9,5.7,7.5,9.4,11.4,13.5,15.6,17.8,20.0,22.3,24.7,27.1,29.5,32.0,34.5,37.1,39.7,42.3,45.0,47.6,50.4,53.1,55.9,58.7,61.5,64.4,67.3,70.2,73.1,76.1,79.1,82.1,85.1,88.2,91.3,94.3,97.5,100.6],"t":[2,3,5,8,58,149,280,578,2552,6065,9627,12514,15402,17328,19253,21088,22969,24897,26870,28885,30942,33040,35177,37352,38700,41815,44100,46420,48775,51164,53585,56037,58522,61039,63585,66161,68767,71403,74066,76758],"pts":[22,24,27,29,32,35,39,43,47,52,57,63,69,76,84,92,101,111,122,135,148,163,179,197,217,238,262,288,317,349,384,422,465,511,562,618,680,748,823,905]},"ferme":{"mx":40,"c":[[0,0,0],[5,4,1],[24,18,5],[64,49,16],[129,104,38],[228,190,74],[304,260,107],[391,341,147],[487,433,195],[593,536,251],[709,650,316],[834,776,389],[969,913,471],[1113,1061,563],[1266,1220,665],[1428,1391,776],[1600,1573,898],[1780,1767,1030],[1970,1972,1172],[2168,2188,1326],[2375,2416,1490],[2591,2655,1667],[2815,2906,1854],[3048,3168,2054],[3290,3442,2265],[3541,3727,2488],[3800,4024,2724],[4067,4332,2973],[4343,4652,3234],[4627,4983,3508],[4920,5326,3795],[5221,5681,4096],[5530,6047,4410],[5847,6425,4738],[6173,6814,5079],[6507,7215,5434],[6849,7628,5803],[7199,8052,6187],[7558,8489,6585],[7924,8936,6998]],"pop":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"t":[1,125,250,315,320,360,1752,3203,6606,12010,16607,20166,23724,26690,29655,33095,36687,40432,44324,48362,52544,56869,61332,65935,70673,75546,80551,85689,90956,96353,101876,107526,113301,119198,125219,131362,137626,144008,150511,157730],"pts":[17,19,21,24,26,30,33,37,42,47,52,58,65,73,82,92,103,115,129,145,162,182,203,228,255,286,320,358,401,449,503,564,631,707,792,887,993,1113,1246,1396],"pm":[114,121,134,152,175,206,245,291,343,399,458,520,584,651,720,790,863,938,1015,1094,1174,1257,1341,1426,1514,1602,1693,1785,1878,1973,2070,2168,2267,2368,2470,2573,2678,2784,2891,3000]},"entrepot":{"mx":35,"c":[[0,0,0],[10,15,4],[37,58,18],[115,180,60],[242,381,130],[426,670,235],[674,1059,379],[826,1297,473],[987,1552,576],[1159,1821,686],[1340,2105,803],[1529,2403,928],[1727,2714,1060],[1933,3037,1199],[2146,3373,1344],[2368,3721,1496],[2596,4080,1654],[2832,4450,1819],[3074,4831,1990],[3324,5223,2167],[3580,5625,2349],[3842,6037,2538],[4110,6459,2732],[4385,6891,2933],[4666,7332,3138],[4953,7783,3349],[5245,8242,3566],[5543,8710,3788],[5847,9188,4015],[6156,9674,4247],[6470,10168,4485],[6790,10671,4728],[7116,11182,4975],[7446,11701,5228],[7781,12228,5486]],"pop":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"t":[1,3,5,8,114,290,541,1101,4789,11175,17738,23059,28380,31928,35475,38407,41380,44394,47447,50536,53662,56823,60016,63241,66497,69784,73100,76444,79816,83215,86639,90089,93565,97064,100587],"pts":[15,17,19,21,24,28,32,36,41,47,54,62,70,80,92,105,120,136,156,178,203,231,264,301,343,391,446,509,580,661,754,860,960,1118,1274],"cap":[300,711,1185,1706,2267,2862,3487,4140,4818,5518,6241,6984,7746,8526,9324,10138,10969,11815,12675,13550,14439,15341,16257,17185,18125,19077,20041,21016,22003,23000,24008,25026,26055,27093,28142]},"caserne":{"mx":30,"c":[[70,20,40],[163,64,116],[267,125,217],[380,203,338],[499,294,477],[623,399,632],[752,516,801],[885,644,984],[1022,785,1179],[1162,935,1387],[1305,1097,1606],[1451,1268,1837],[1600,1450,2077],[1751,1641,2329],[1905,1841,2590],[2061,2051,2860],[2219,2269,3140],[2380,2497,3429],[2542,2732,3727],[2706,2977,4033],[2872,3230,4348],[3040,3490,4671],[3209,3759,5002],[3380,4036,5341],[3553,4321,5687],[3727,4614,6041],[3903,4914,6403],[4080,5221,6771],[4258,5536,7147],[4438,5859,7531]],"pop":[1.0,2.5,4.2,6.1,8.1,10.3,12.5,14.9,17.4,20.0,22.6,25.3,28.1,30.9,33.8,36.8,39.8,42.8,46.0,49.1,52.3,55.6,58.9,62.3,65.7,69.1,72.6,76.1,79.6,83.2],"t":[634,1508,2504,3588,4742,5956,7222,8534,9888,11280,12706,14167,15657,17178,18725,20298,21896,23517,25162,26828,28515,30223,31950,33695,35459,37241,39040,40855,42688,44535],"pts":[33,37,41,46,51,57,64,71,79,88,98,109,122,136,152,169,189,211,235,263,293,327,365,407,454,506,565,630,703,784]},"academie":{"mx":36,"c":[[100,200,120],[231,429,276],[378,670,448],[535,919,633],[701,1175,828],[874,1435,1030],[1053,1701,1240],[1238,1970,1455],[1428,2242,1676],[1622,2518,1902],[1820,2796,2132],[2022,3077,2367],[2228,3360,2606],[2437,3646,2848],[2649,3933,3094],[2864,4222,3343],[3082,4514,3595],[3303,4807,3850],[3526,5101,4109],[3752,5397,4369],[3980,5695,4633],[4210,5994,4899],[4443,6294,5167],[4678,6596,5438],[4915,6899,5711],[5154,7203,5986],[5394,7508,6264],[5637,7815,6543],[5882,8122,6824],[6128,8431,7108],[6376,8740,7393],[6626,9051,7680],[6877,9363,7969],[7130,9675,8260],[7385,9989,8552],[7641,10303,8846]],"pop":[3.0,6.0,9.0,12.0,15.0,18.0,21.0,24.0,27.0,30.0,33.0,36.0,39.0,42.0,45.0,48.0,51.0,54.0,57.0,60.0,63.0,66.0,69.0,72.0,75.0,78.0,81.0,84.0,87.0,90.0,93.0,96.0,99.0,102.0,105.0,108.0],"t":[107,509,1266,2419,3997,6024,8522,11508,15000,19013,23799,26533,29326,32172,35070,38016,41009,44046,47126,50246,53407,56603,59838,63108,66411,69748,73117,76518,79949,83410,86900,90418,93964,97536,101135,104760],"pts":[67,75,84,94,106,118,133,149,166,186,209,234,262,293,328,368,412,461,517,579,648,726,813,911,1020,1142,1279,1433,1605,1798,2013,2255,2525,2829,3168,3548]},"marche":{"mx":30,"c":[[50,20,5],[139,61,20],[254,119,44],[389,189,78],[541,271,121],[709,364,174],[891,468,236],[1085,581,307],[1292,703,388],[1510,834,477],[1739,973,577],[1978,1120,685],[2226,1275,803],[2485,1438,930],[2752,1608,1066],[3027,1785,1211],[3312,1970,1365],[3604,2161,1529],[3904,2358,1702],[4212,2563,1884],[4527,2773,2075],[4850,2991,2275],[5180,3214,2484],[5517,3443,2703],[5860,3679,2930],[6211,3920,3167],[6567,4167,3412],[6930,4420,3667],[7300,4679,3931],[7676,4943,4204]],"pop":[2.0,4.3,6.7,9.2,11.7,14.4,17.0,19.7,22.4,25.2,28.0,30.8,33.6,36.5,39.3,42.2,45.1,48.1,51.0,54.0,56.9,59.9,62.9,66.0,69.0,72.0,75.1,78.1,81.2,84.3],"t":[25,158,477,1062,2006,3418,5432,8217,11988,17026,22034,25326,28786,32411,36192,40130,44217,48452,52830,57349,62005,66796,71721,76775,81956,87264,92696,98250,103923,109716],"pts":[108,117,126,136,147,159,171,185,200,216,233,252,272,294,317,343,370,400,432,466,503,544,587,634,685,740,799,863,932,1006]},"port":{"mx":30,"c":[[400,200,100],[746,394,214],[1075,587,335],[1393,775,459],[1703,968,587],[2006,1158,718],[2305,1347,850],[2599,1535,985],[2890,1723,1121],[3177,1910,1259],[3462,2097,1398],[3744,2284,1539],[4024,2470,1680],[4301,2656,1823],[4577,2842,1967],[4850,3027,2111],[5122,3213,2257],[5393,3398,2403],[5662,3583,2551],[5929,3767,2699],[6195,3952,2847],[6460,4136,2997],[6724,4320,3147],[6986,4504,3298],[7248,4688,3449],[7508,4872,3601],[7768,5056,3754],[8026,5239,3907],[8284,5422,4061],[8540,5605,4215]],"pop":[4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100,104,108,112,116,120],"t":[95,408,956,1749,2794,4097,5664,7497,9601,11979,14780,19271,17762,19271,20790,22320,23859,25407,26923,28529,30029,31608,33270,34831,36466,38074,38074,41308,42934,44565],"pts":[66,73,80,88,97,106,117,129,141,156,171,188,207,228,251,276,303,334,367,404,444,488,537,591,650,715,787,865,952,1047]},"temple":{"mx":30,"c":[[25,45,30],[94,146,105],[193,291,221],[331,475,374],[804,1110,898],[1413,1893,1564],[2152,2811,2367],[3021,3858,3301],[3345,4190,3636],[3664,4511,3964],[3979,4822,4286],[4290,5125,4603],[4598,5420,4916],[4902,5709,5224],[5203,5991,5528],[5502,6268,5828],[5798,6540,6125],[6092,6807,6419],[6384,7069,6710],[6674,7328,6998],[6961,7582,7284],[7247,7833,7567],[7531,8081,7848],[7814,8325,8127],[8094,8566,8404],[8374,8805,8678],[8652,9041,8951],[8928,9274,9222],[9203,9504,9491],[9477,9733,9759]],"pop":[5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0,125.0,130.0,135.0,140.0,145.0,150.0],"t":[200,305,310,315,320,360,1746,3990,8337,17101,29293,41960,53836,66503,79170,85242,91370,97550,103780,110057,116380,122747,129156,135606,142095,148622,155184,161783,168416,175082],"pts":[216,233,252,272,294,317,343,370,400,432,466,504,544,587,634,685,740,799,863,932,1007,1087,1174,1268,1370,1479,1598,1725,1863,2013]},"grotte":{"mx":10,"c":[[200,400,700],[492,800,1306],[834,1200,1882],[1213,1600,2438],[1621,2000,2980],[2054,2400,3511],[2510,2800,4034],[2986,3200,4549],[3480,3600,5057],[3991,4000,5560]],"pop":[3.0,4.2,5.2,6.0,6.7,7.3,7.9,8.5,9.0,9.5],"t":[37,205,556,1127,1949,3050,4453,6182,8256,10694],"pts":[60,72,86,104,124,149,179,205,248,300]},"muraille":{"mx":25,"c":[[400,350,200],[400,700,429],[400,1050,670],[400,1400,919],[400,1750,1175],[400,2100,1435],[400,2450,1701],[400,2800,1970],[400,3150,2242],[400,3500,2518],[400,3850,2796],[400,4200,3077],[400,4550,3360],[400,4900,3646],[400,5250,3933],[400,5600,4222],[400,5950,4514],[400,6300,4807],[400,6650,5101],[400,7000,5397],[400,7350,5695],[400,7700,5994],[400,8050,6294],[400,8400,6596],[400,8750,6899]],"pop":[2.0,4.5,7.2,10.0,12.9,16.0,19.1,22.3,25.6,28.9,32.3,35.7,39.2,42.7,46.3,49.9,53.5,57.2,60.9,64.6,68.4,72.2,76.0,79.8,83.7],"t":[80,395,1003,1945,3249,4942,7045,9577,12557,16000,20123,22532,25003,27533,30116,32752,35437,38170,40950,43774,46641,49549,52496,55482,58506],"pts":[34,38,42,47,53,59,66,74,83,93,104,117,131,147,164,184,206,231,258,289,324,363,407,455,510]}};
+const GPROD=[7, 8, 12, 18, 24, 30, 37, 43, 51, 58, 66, 73, 81, 89, 98, 106, 114, 123, 132, 141, 150, 159, 168, 178, 187, 197, 206, 216, 226, 236, 246, 256, 266, 276, 286, 297, 307, 318, 328, 339, 350],GSEN=[100.0, 98.6, 97.0, 95.3, 93.5, 91.5, 89.5, 87.4, 85.2, 83.0, 80.8, 78.5, 76.1, 73.7, 71.2, 68.5, 66.1, 63.6, 62.0, 58.4, 56.1, 53.7, 50.2, 47.6, 45.0],GUNIT=[100.0, 99.0, 97.9, 96.7, 95.4, 94.1, 92.8, 91.5, 90.1, 88.8, 87.4, 86.0, 84.6, 83.2, 81.8, 80.3, 78.9, 77.4, 76.0, 74.5, 73.0, 71.5, 70.0, 68.5, 67.0, 65.5, 64.0, 61.7, 60.9, 59.4],GWALL=[3.7, 7.5, 11.4, 15.5, 19.7, 24.1, 28.5, 33.3, 38.0, 43.0, 48.1, 53.5, 59.0, 64.7, 70.5, 76.7, 82.9, 89.5, 96.2, 103.3, 110.4, 117.9, 125.6, 133.6, 141.9];
 const BLD={
-senat:{n:'Sénat',c:[90,60,40],t:120,mx:25,pop:4,d:'Cœur politique de la cité : chaque niveau accélère les constructions.'},
-bois:{n:'Camp de bûcherons',c:[45,25,10],t:60,mx:35,pop:2.5,d:'Produit du bois.'},
-carriere:{n:'Carrière',c:[40,35,15],t:60,mx:35,pop:2.5,d:'Produit de la pierre.'},
-mine:{n:"Mine d'argent",c:[45,40,25],t:70,mx:35,pop:2.5,d:"Produit des pièces d'argent."},
-ferme:{n:'Ferme',c:[35,45,10],t:70,mx:40,pop:0,d:'Nourrit la population : bâtiments et soldats en consomment.'},
-entrepot:{n:'Entrepôt',c:[50,50,20],t:80,mx:30,pop:0,d:'Augmente la capacité de stockage ; sa cachette met 10 % de cette capacité à l’abri des pillards.'},
-caserne:{n:'Caserne',c:[80,40,50],t:150,mx:30,pop:2,rq:{senat:2,ferme:2},d:"Forme l'infanterie et la cavalerie ; chaque niveau accélère l'entraînement."},
-academie:{n:'Académie',c:[100,200,120],t:200,mx:30,pop:3,rq:{senat:4,caserne:1},d:'Chaque niveau donne 4 points de recherche et débloque de nouvelles recherches.'},
-marche:{n:'Agora',c:[70,60,40],t:150,mx:25,pop:2.5,rq:{senat:3,entrepot:3},d:'Commerce : 500 de capacité marchande par niveau.'},
-port:{n:'Port',c:[110,60,60],t:200,mx:30,pop:4,rq:{senat:5,bois:5},d:'Construit les navires ; chaque niveau accélère les chantiers navals.'},
-temple:{n:'Temple',c:[110,150,90],t:240,mx:25,pop:4,rq:{senat:5,carriere:5},d:'Génère la faveur du dieu protecteur de la cité.'},
-grotte:{n:'Grotte',c:[100,120,80],t:200,mx:10,pop:1,rq:{senat:10,entrepot:7,marche:4},d:"On y dépose de l’argent, sans pouvoir le reprendre. Cet argent paie vos espions et protège la cité : un espion ennemi échoue s’il a reçu moins d’argent que n’en contient votre grotte. Capacité : 1 000 par niveau, illimitée au niveau 10."},
-muraille:{n:'Muraille',c:[40,160,20],t:180,mx:25,pop:2.5,rq:{caserne:3},d:'+4 % de défense terrestre et une milice par niveau.'}};
+senat:{n:'Sénat',rq:null,d:'Cœur politique de la cité : chaque niveau accélère les constructions.'},
+bois:{n:'Camp de bûcherons',d:'Produit du bois.'},
+carriere:{n:'Carrière',rq:{senat:1},d:'Produit de la pierre.'},
+mine:{n:"Mine d'argent",d:"Produit des pièces d'argent."},
+ferme:{n:'Ferme',d:'Nourrit la population : bâtiments et soldats en consomment. Chaque niveau donne aussi 10 miliciens (250 au plus).'},
+entrepot:{n:'Entrepôt',d:'Augmente la capacité de stockage ; sa cachette met 100 de chaque ressource par niveau à l’abri des pillards.'},
+caserne:{n:'Caserne',rq:{senat:2,ferme:3,mine:1},d:"Forme l'infanterie et la cavalerie ; chaque niveau accélère l'entraînement."},
+academie:{n:'Académie',rq:{senat:8,ferme:6,caserne:5},d:'Chaque niveau donne 4 points de recherche et débloque de nouvelles recherches.'},
+marche:{n:'Agora',rq:{senat:3,entrepot:5},d:'Commerce : 500 de capacité marchande par niveau.'},
+port:{n:'Port',rq:{senat:14,bois:15,mine:10},d:'Construit les navires ; chaque niveau accélère les chantiers navals.'},
+temple:{n:'Temple',rq:{senat:1,carriere:1},d:'Génère la faveur du dieu protecteur de la cité.'},
+grotte:{n:'Grotte',rq:{senat:10,entrepot:7,marche:4},d:"On y dépose de l’argent, sans pouvoir le reprendre. Cet argent paie vos espions et protège la cité : un espion ennemi échoue s’il a reçu moins d’argent que n’en contient votre grotte. Capacité : 1 000 par niveau, illimitée au niveau 10."},
+muraille:{n:'Muraille',rq:{caserne:3},d:'Augmente la défense de base et la défense des troupes terrestres de la cité.'}};
+for(const b in BLD){BLD[b].mx=GP[b].mx;BLD[b].pop=GP[b].pop[GP[b].mx-1]>0?1:0}
 const SPB={thermes:{n:'Thermes',sl:0,d:'+10 % de population.'},bibli:{n:'Bibliothèque',sl:0,d:'+12 points de recherche.'},phare:{n:'Phare',sl:0,d:'+15 % de vitesse des navires.'},theatre:{n:'Théâtre',sl:0,d:'+8 % de production de ressources.'},
 tour:{n:'Tour',sl:1,d:'+10 % de défense terrestre.'},statue:{n:'Statue divine',sl:1,d:'+50 % de faveur générée.'},oracle:{n:'Oracle',sl:1,d:'Révèle la composition des attaques entrantes.'},comptoir:{n:'Comptoir',sl:1,d:'Double la capacité marchande et améliore les échanges avec les villages.'}};
-const SPC=[6000,6500,5500],SPQ=12;
+const SPCOST={thermes:[9000,6000,9000],bibli:[9500,7500,7000],phare:[6000,10000,8000],theatre:[8000,8000,8000],tour:[8000,10000,6000],statue:[6000,9000,7500],oracle:[6500,7000,9500],comptoir:[9000,8000,7000]},SPC=[9000,9000,9000],SPQ=21,SPQL=24,SPPOP=60,SPPTS=500;
+const spCost=k=>SPCOST[k]||SPC,spSen=k=>SPB[k].sl?SPQ:SPQL;
 const RS={
-archer:{n:'Archer',a:1,rp:4,c:[300,200,300],u:1},frondeur:{n:'Frondeur',a:1,rp:4,c:[300,500,200],u:1},hoplite:{n:'Hoplite',a:4,rp:4,c:[600,800,600],u:1},
-butin:{n:'Pillage',a:4,rp:3,c:[800,800,800],d:'+30 % de capacité de butin.'},crypto:{n:'Cryptographie',a:7,rp:3,c:[1200,1000,1500],d:'+20 % de force d’espionnage.'},
-bireme:{n:'Birème',a:7,rp:4,c:[1500,1000,800],u:1},cavalier:{n:'Cavalier',a:10,rp:4,c:[2000,1500,2500],u:1},
-phalange:{n:'Phalange',a:13,rp:9,c:[3000,4000,3000],d:'+10 % de défense terrestre.'},belier:{n:'Bélier',a:13,rp:10,c:[3000,3000,4000],d:'+10 % d’attaque terrestre.'},
-galere:{n:'Bateau-feu',a:13,rp:4,c:[3000,2000,3000],u:1},colon:{n:'Colonisation',a:13,rp:0,c:[5000,5000,5000],u:1},
-char:{n:'Char',a:16,rp:4,c:[4000,5000,4000],u:1},cartographie:{n:'Cartographie',a:16,rp:8,c:[4000,4000,4000],d:'+10 % de vitesse des navires.'},
-architecture:{n:'Architecture',a:19,rp:6,c:[5000,6000,5000],d:'−15 % sur le coût des bâtiments.'},conscription:{n:'Conscription',a:22,rp:4,c:[6000,5000,6000],d:'−10 % sur le coût des unités.'},
-catapulte:{n:'Catapulte',a:25,rp:4,c:[8000,8000,8000],u:1},
-leger:{n:'Trière',a:7,rp:3,c:[1500,1200,1200],u:1},brulot:{n:'Brûlot',a:10,rp:4,c:[2500,2500,2000],u:1}};
+archer:{n:'Archer',l:1,a:8,at:'j',d:[7,25,13],c:[120,0,75],p:1,t:1140,v:132,cap:24,rq:['caserne',1],rs:'archer'},frondeur:{n:'Frondeur',a:1,rp:4,c:[300,500,200],u:1},hoplite:{n:'Hoplite',a:4,rp:8,c:[600,200,850],u:1},
+butin:{n:'Pillage',a:7,rp:3,c:[1200,1200,1200],d:'+30 % de capacité de butin.'},crypto:{n:'Cryptographie',a:7,rp:3,c:[900,900,1100],d:'+20 % de force d’espionnage.'},
+bireme:{n:'Birème',l:0,a:24,d:160,c:[800,700,180],p:8,t:9900,v:165,rq:['port',1],rs:'bireme'},cavalier:{n:'Cavalier',a:10,rp:8,c:[1400,700,1800],u:1},
+phalange:{n:'Phalange',a:25,rp:9,c:[4000,4000,15000],d:'+10 % de défense terrestre.'},belier:{n:'Bélier',a:28,rp:10,c:[7900,9200,14000],d:'+10 % d’attaque terrestre.'},
+galere:{n:'Bateau-feu',l:0,a:200,d:60,c:[1300,300,800],p:10,t:14400,v:143,rq:['port',1],rs:'galere'},colon:{n:'Colonisation',a:13,rp:0,c:[7500,7500,9500],u:1},
+char:{n:'Char',l:1,a:56,at:'t',d:[76,16,56],c:[200,440,320],p:4,t:5760,v:198,cap:64,rq:['caserne',15],rs:'char'},cartographie:{n:'Cartographie',a:28,rp:8,c:[10000,6700,12500],d:'+10 % de vitesse des navires.'},
+architecture:{n:'Architecture',a:10,rp:6,c:[1900,2100,1300],d:'−15 % sur le coût des bâtiments.'},conscription:{n:'Conscription',a:16,rp:4,c:[3800,4200,6000],d:'−10 % sur le coût des unités.'},
+catapulte:{n:'Catapulte',l:1,a:100,at:'j',d:[30,30,30],c:[700,700,700],p:15,t:21600,v:22,cap:400,rq:['caserne',15],rs:'catapulte'},
+leger:{n:'Trière',l:0,a:250,d:250,c:[2000,1300,1300],p:16,t:14400,v:165,rq:['port',1],rs:'leger'},brulot:{n:'Brûlot',a:19,rp:8,c:[5300,2600,2700],u:1}};
 const UN={
-epee:{n:'Porte-épée',l:1,a:5,at:'c',d:[14,8,30],c:[95,0,85],p:1,t:120,v:80,cap:16,rq:['caserne',1]},
+epee:{n:'Porte-épée',l:1,a:5,at:'c',d:[14,8,30],c:[95,0,85],p:1,t:1080,v:88,cap:16,rq:['caserne',1]},
 archer:{n:'Archer',l:1,a:8,at:'j',d:[7,25,13],c:[120,0,75],p:1,t:140,v:120,cap:24,rq:['caserne',1],rs:'archer'},
-frondeur:{n:'Frondeur',l:1,a:23,at:'j',d:[7,8,2],c:[55,100,40],p:1,t:150,v:140,cap:8,rq:['caserne',1],rs:'frondeur'},
-hoplite:{n:'Hoplite',l:1,a:16,at:'t',d:[18,12,7],c:[0,75,150],p:1,t:160,v:100,cap:8,rq:['caserne',1],rs:'hoplite'},
-cavalier:{n:'Cavalier',l:1,a:60,at:'c',d:[18,1,24],c:[240,120,360],p:3,t:400,v:260,cap:72,rq:['caserne',10],rs:'cavalier'},
+frondeur:{n:'Frondeur',l:1,a:23,at:'j',d:[7,8,2],c:[55,100,40],p:1,t:1200,v:154,cap:8,rq:['caserne',1],rs:'frondeur'},
+hoplite:{n:'Hoplite',l:1,a:16,at:'t',d:[18,12,7],c:[0,75,150],p:1,t:1380,v:66,cap:8,rq:['caserne',1],rs:'hoplite'},
+cavalier:{n:'Cavalier',l:1,a:60,at:'c',d:[18,1,24],c:[240,120,360],p:3,t:4320,v:242,cap:72,rq:['caserne',10],rs:'cavalier'},
 char:{n:'Char',l:1,a:56,at:'t',d:[76,16,56],c:[200,440,320],p:4,t:600,v:180,cap:64,rq:['caserne',15],rs:'char'},
 catapulte:{n:'Catapulte',l:1,a:100,at:'j',d:[30,30,30],c:[700,700,700],p:15,t:1200,v:40,cap:0,rq:['caserne',15],rs:'catapulte'},
-transport:{n:'Navire de transport',l:0,a:0,d:0,hold:26,c:[500,500,400],p:7,t:500,v:160,rq:['port',1]},
+transport:{n:'Navire de transport',l:0,a:0,d:0,hold:26,c:[500,500,400],p:7,t:9600,v:88,rq:['port',1]},
 bireme:{n:'Birème',l:0,a:24,d:160,c:[800,700,180],p:8,t:600,v:220,rq:['port',1],rs:'bireme'},
 galere:{n:'Bateau-feu',l:0,a:200,d:60,c:[1300,300,800],p:10,t:700,v:260,rq:['port',1],rs:'galere'},
-colon:{n:'Navire colonisateur',l:0,a:0,d:0,c:[6000,6000,6000],p:80,t:6000,v:60,rq:['port',10],rq2:['senat',10],rs:'colon'},
+colon:{n:'Navire colonisateur',l:0,a:0,d:0,c:[10000,10000,10000],p:170,t:64800,v:33,rq:['port',10],rq2:['senat',10],rs:'colon'},
 leger:{n:'Trière',l:0,a:80,d:80,c:[450,350,250],p:5,t:350,v:340,rq:['port',3],rs:'leger'},
-brulot:{n:'Brûlot',l:0,a:0,d:20,fire:1,c:[500,750,150],p:8,t:500,v:150,rq:['port',5],rs:'brulot'},
-aigle:{n:'Aigle de foudre',l:1,a:70,at:'j',d:[40,40,70],c:[400,300,600],fav:18,g:'zeus',p:3,t:500,v:300,cap:20,rq:['temple',4],fly:1},
-cyclope:{n:'Cyclope',l:1,a:180,at:'c',d:[130,70,100],c:[1200,1600,900],fav:45,g:'zeus',p:8,t:1400,v:70,cap:60,rq:['temple',10]},
-hippocampe:{n:'Hippocampe',l:0,a:160,d:160,c:[700,500,900],fav:35,g:'poseidon',p:6,t:800,v:380,rq:['temple',5]},
-serpent:{n:'Serpent des abysses',l:0,a:600,d:450,c:[3000,2000,3000],fav:90,g:'poseidon',p:20,t:2400,v:160,rq:['temple',12]},
-taureau:{n:'Taureau sacré',l:1,a:110,at:'c',d:[70,60,60],c:[700,500,600],fav:28,g:'hera',p:4,t:700,v:170,cap:40,rq:['temple',5]},
-griffon:{n:'Griffon',l:1,a:200,at:'t',d:[80,150,90],c:[1500,1000,1800],fav:55,g:'hera',p:8,t:1500,v:320,cap:180,rq:['temple',12],fly:1},
-centaure:{n:'Centaure',l:1,a:95,at:'j',d:[50,75,95],c:[600,500,700],fav:28,g:'athena',p:4,t:700,v:240,cap:35,rq:['temple',5]},
-colosse:{n:'Colosse de bronze',l:1,a:50,at:'c',d:[240,220,180],c:[1400,2200,1000],fav:50,g:'athena',p:10,t:1400,v:60,cap:10,rq:['temple',10]},
+brulot:{n:'Brûlot',l:0,a:20,d:1,fire:1,c:[500,750,150],p:8,t:4000,v:55,rq:['port',1],rs:'brulot'},
+aigle:{n:'Aigle de foudre',l:1,a:295,at:'j',d:[105,70,1],c:[2000,500,1700],fav:85,g:'zeus',p:14,t:12600,v:308,cap:340,rq:['temple',4],fly:1},
+cyclope:{n:'Cyclope',l:1,a:650,at:'c',d:[750,330,640],c:[2500,1050,5450],fav:180,g:'zeus',p:30,t:27000,v:110,cap:480,rq:['temple',10]},
+hippocampe:{n:'Hippocampe',l:0,a:180,d:170,c:[1700,1300,2200],fav:110,g:'poseidon',p:16,t:14400,v:242,rq:['temple',5]},
+serpent:{n:'Serpent des abysses',l:0,a:1310,d:1400,c:[6750,3500,4750],fav:300,g:'poseidon',p:50,t:45000,v:88,rq:['temple',12]},
+taureau:{n:'Taureau sacré',l:1,a:180,at:'c',d:[700,700,100],c:[2900,1500,1600],fav:120,g:'hera',p:20,t:18000,v:176,cap:240,rq:['temple',5]},
+griffon:{n:'Griffon',l:1,a:900,at:'t',d:[320,330,100],c:[4100,2100,5200],fav:230,g:'hera',p:35,t:31500,v:198,cap:350,rq:['temple',12],fly:1},
+centaure:{n:'Centaure',l:1,a:134,at:'j',d:[195,585,80],c:[2300,400,900],fav:70,g:'athena',p:12,t:10800,v:198,cap:200,rq:['temple',5]},
+colosse:{n:'Colosse de bronze',l:1,a:210,at:'c',d:[825,300,1575],c:[1950,2350,4700],fav:180,g:'athena',p:30,t:27000,v:44,cap:240,rq:['temple',10]},
 bete:{n:'Bête sauvage',l:1,a:0,at:'c',d:[30,24,36],c:[0,0,0],p:1,t:1,v:1,cap:0,rq:['senat',99],npc:1}};
 const UK=()=>Object.keys(UN).filter(k=>!UN[k].npc);
 const ATN={c:'contondant',t:'tranchant',j:'de jet'};
@@ -101,16 +105,19 @@ const uPop=u=>uSum(u,x=>x.p),uCount=u=>uSum(u,()=>1),landPop=u=>uSum(u,x=>x.l&&!
 const hold=u=>(u.transport||0)*UN.transport.hold;
 const zeroU=()=>Object.fromEntries(Object.keys(UN).map(k=>[k,0]));
 const lvq=(c,b)=>c.b[b]+c.bq.filter(q=>q.b==b).length;
-const bcost=(c,b)=>BLD[b].c.map(x=>R(x*1.26**lvq(c,b)*(c.rs.architecture?.85:1)));
-const btime=(c,b)=>{const l=lvq(c,b);return BLD[b].t*1.21**l*Math.min(1,(l+2)/8)/(1+.04*c.b.senat)/S.speed};
+const bpop=(b,l)=>l>0?GP[b].pop[Math.min(l,GP[b].mx)-1]:0,bpts=(b,l)=>l>0?GP[b].pts[Math.min(l,GP[b].mx)-1]:0;
+const bcostL=(c,b,l)=>GP[b].c[Math.min(l,GP[b].mx)-1].map(x=>R(x*(c.rs.architecture?.85:1)));
+const bcost=(c,b)=>bcostL(c,b,lvq(c,b)+1),bpopN=(c,b)=>Math.max(0,R((bpop(b,lvq(c,b)+1)-bpop(b,lvq(c,b)))*10)/10);
+const senPct=l=>GSEN[Math.max(0,Math.min(24,(l||1)-1))]/100,unitPct=l=>GUNIT[Math.max(0,Math.min(29,(l||1)-1))]/100;
+const btime=(c,b)=>{const l=Math.min(lvq(c,b)+1,GP[b].mx);return Math.max(1,GP[b].t[l-1]/.712*senPct(c.b.senat))/S.speed};
 const RB={w:'bois',s:'carriere',a:'mine'};
-const prodBase=l=>l<=20?100+40*l*1.1**l:5482+650*(l-20);
-const prodH=(c,k)=>{const l=c.b[RB[k]];return (l?prodBase(l):20)*S.speed*(c.o===S.pid?1:DF().prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(k=='w'?1.2:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
-const capK=()=>1+.5*((S&&S.speed||1)-1);
-const cap=c=>R(2500*1.16**(c.b.entrepot-1)*capK());
-const hideCap=c=>R(cap(c)*.1);
-const popMax=c=>R((90+2610*(c.b.ferme/40)**1.45)*(c.sp[0]=='thermes'?1.1:1));
-function popUsed(c){let p=0;for(const b in BLD)p+=c.b[b]*BLD[b].pop;p+=uPop(c.u);
+const prodBase=l=>GPROD[Math.max(0,Math.min(40,l|0))];
+const botVil=c=>{const p=c.o!==S.pid&&S.players[c.o];return p&&!p.hum?50+450*skill(p):0};
+const prodH=(c,k)=>{const l=c.b[RB[k]];return (prodBase(l)+botVil(c))*S.speed*(c.o===S.pid?1:DF().prod)*(c.sp[0]=='theatre'?1.08:1)*(c.mil&&c.mil>S.gt?.5:1)*(c.o===S.pid&&S.boost&&S.boost[k]>S.gt?1.25:1)};
+const cap=c=>GP.entrepot.cap[Math.max(1,Math.min(35,c.b.entrepot|0))-1];
+const hideCap=c=>100*(c.b.entrepot|0);
+const popMax=c=>R(GP.ferme.pm[Math.max(1,Math.min(40,c.b.ferme|0))-1]*(c.sp[0]=='thermes'?1.1:1));
+function popUsed(c){let p=0;for(const b in BLD)p+=bpop(b,c.b[b]);p+=c.sp.filter(x=>x).length*SPPOP;p+=uPop(c.u);
  for(const q of c.uq.concat(c.nq))p+=q.n*UN[q.k].p;
  for(const m of S.mv)if((m.k=='ret'?m.t:(m.h??m.f))===c.id&&m.o===c.o)p+=uPop(m.u);
  for(const id in S.cities){const x=S.cities[id];for(const s of x.sup)if(s.f===c.id)p+=uPop(s.u);if(x.siege&&x.siege.f===c.id)p+=uPop(x.siege.u)}return p}
@@ -121,19 +128,19 @@ const rqOk=(c,rq)=>!rq||Object.entries(rq).every(([b,l])=>c.b[b]>=l);
 const rsOk=(c,k)=>c.o===S.pid?!!c.rs[k]:c.b.academie>=RS[k].a;
 const uOk=(c,k)=>{const u=UN[k];return (!u.g||c.god==u.g)&&c.b[u.rq[0]]>=u.rq[1]&&(!u.rq2||c.b[u.rq2[0]]>=u.rq2[1])&&(!u.rs||rsOk(c,u.rs))};
 const ucost=(c,k)=>UN[k].c.map(x=>R(x*(c.rs.conscription?.9:1)));
-const pts=c=>Object.keys(BLD).reduce((s,b)=>s+c.b[b]*(b=='senat'?14:b=='temple'||b=='academie'?12:8),0)+c.sp.filter(x=>x).length*120;
+const pts=c=>Object.keys(BLD).reduce((s,b)=>s+bpts(b,c.b[b]),0)+c.sp.filter(x=>x).length*SPPTS;
 const ppts=o=>citiesOf(o).reduce((s,c)=>s+pts(c),0);
 const rpMax=c=>c.b.academie*4+(c.sp[0]=='bibli'?12:0);
 const rpUsed=c=>Object.keys(c.rs).reduce((s,k)=>s+RS[k].rp,0)+c.rq.reduce((s,q)=>s+RS[q.k].rp,0);
-const SIEGE=()=>8*H*1000/S.speed*((S.cfg&&S.cfg.sg)||1);
+const SIEGE=()=>24*H*1000/S.speed*((S.cfg&&S.cfg.sg)||1);
 function tpos(id){if(id==null)return null;if(id[0]=='Q'){const q=(S.iq||[]).find(x=>'Q'+x.id==id);if(!q)return null;const i=S.islands[q.i];return{x:i.x,y:i.y,isl:q.i}}
  if(id[0]=='S'){const[i,s]=id.slice(1).split('_').map(Number),sl=S.islands[i].slots[s];return{x:sl.x,y:sl.y,isl:i}}
  if(id[0]=='V'){const[i,v]=id.slice(1).split('_').map(Number),vl=S.islands[i].vil[v];return{x:vl.x,y:vl.y,isl:i}}const c=S.cities[id];return c?{x:c.x,y:c.y,isl:c.isl}:null}
 function uSpeed(k,c){const u=UN[k];return u.l?u.v:u.v*(1+(c&&c.sp[0]=='phare'?.15:0)+(c&&c.rs.cartographie?.1:0))}
 function travelSec(f,t,u,k){u=u||{};const ships=Object.keys(u).some(x=>u[x]>0&&!UN[x].l),sea=ships&&(f.isl!==t.isl||hold(u)>=landPop(u)),walk=f.isl===t.isl&&!sea&&!['trade','spy'].includes(k);
  const d=Math.max(12,Math.hypot(f.x-t.x,f.y-t.y)*(S.isl2?.83:1)*(walk?.75:1));let v=1e9;
- if(k=='spy')v=320;else if(k=='trade')v=200;else for(const x in u)if(u[x]>0&&!(sea&&UN[x].l&&!UN[x].fly))v=Math.min(v,uSpeed(x,f.b?f:null));
- if(v>=1e9)v=200;return (d/v*H+90)/S.speed/((S.cfg&&S.cfg.us)||1)}
+ if(k=='spy')v=176;else if(k=='trade')v=110;else for(const x in u)if(u[x]>0&&!(sea&&UN[x].l&&!UN[x].fly))v=Math.min(v,uSpeed(x,f.b?f:null));
+ if(v>=1e9)v=110;return (d/v*H+90)/S.speed/((S.cfg&&S.cfg.us)||1)}
 function clock(gt){const s=Math.floor(gt/1000)+8*H,d=Math.floor(s/86400)+1,h=Math.floor(s%86400/H),m=Math.floor(s%H/60),x=s%60;
  return 'Jour '+d+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
 function parseClock(d,h,m,s){return ((d-1)*86400+h*H+m*60+s-8*H)*1000}
@@ -174,7 +181,7 @@ function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot
    for(let k=0;k<s.nv;k++){const a=(k+.5)/s.nv*Math.PI*2+ph;i.vil.push({x:R(i.x+Math.cos(a)*r*.3),y:R(i.y+Math.sin(a)*r*.3),n:cname(),lv:1+(Math.random()*2|0)})}fitIsl(i)}}}
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
- S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qv2:1,sgc:1,fc32:1,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qv2:1,sgc:1,gp1:1,fc32:1,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  if(o.isl1){let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
@@ -223,23 +230,23 @@ function report(o){S.rep.unshift(Object.assign({id:S.nid++,at:S.gt,read:0},o));S
 function build(c,b){const d=BLD[b];if(!d)return 'Bâtiment inconnu';if(lvq(c,b)>=d.mx)return 'Niveau maximum atteint';if(!rqOk(c,d.rq))return 'Prérequis manquants';
  if(c.bq.length>=bqMax(c))return 'File de construction pleine';
  const cost=bcost(c,b);if(!can(c,cost))return 'Ressources insuffisantes';
- if(d.pop&&popUsed(c)+d.pop>popMax(c))return 'Population insuffisante : agrandissez la ferme';
+ const dp=bpop(b,lvq(c,b)+1)-bpop(b,lvq(c,b));if(dp>0&&popUsed(c)+dp>popMax(c))return 'Population insuffisante : agrandissez la ferme';
  const tm=btime(c,b)*1000;pay(c,cost);const st=c.bq.length?c.bq[c.bq.length-1].end:S.gt;c.bq.push({b,st,end:st+tm});return ''}
-function buildSp(c,k){const sl=SPB[k].sl;if(c.b.senat<SPQ)return 'Requiert Sénat '+SPQ;if(c.sp[sl])return 'Emplacement déjà occupé';
+function buildSp(c,k){const sl=SPB[k].sl;if(c.b.senat<spSen(k))return 'Requiert Sénat '+spSen(k);if(c.sp[sl])return 'Emplacement déjà occupé';
  if(c.bq.some(q=>q.sp!=null&&SPB[q.sp].sl==sl))return 'Déjà en construction';if(c.bq.length>=bqMax(c))return 'File de construction pleine';
- if(!can(c,SPC))return 'Ressources insuffisantes';pay(c,SPC);const st=c.bq.length?c.bq[c.bq.length-1].end:S.gt;c.bq.push({b:'sp',sp:k,st,end:st+4*H*1000/S.speed});return ''}
+ if(!can(c,spCost(k)))return 'Ressources insuffisantes';if(popUsed(c)+SPPOP>popMax(c))return 'Population insuffisante : il faut '+SPPOP+' habitants libres';pay(c,spCost(k));const st=c.bq.length?c.bq[c.bq.length-1].end:S.gt;c.bq.push({b:'sp',sp:k,st,end:st+12*H*1000*senPct(c.b.senat)/S.speed});return ''}
 function cancelBuild(c,i){const q=c.bq[i];if(!q||i!=c.bq.length-1)return;c.bq.pop();
- if(q.b=='sp')return gain(c,SPC.map(x=>x*.9));const l=lvq(c,q.b);gain(c,BLD[q.b].c.map(x=>R(x*1.26**l*.9)))}
+ if(q.b=='sp')return gain(c,spCost(q.sp).map(x=>x*.9));const l=lvq(c,q.b);gain(c,bcostL(c,q.b,l+1).map(x=>R(x*.9)))}
 function research(c,k){const r=RS[k];if(c.rs[k]||c.rq.some(q=>q.k==k))return 'Déjà recherché';if(c.b.academie<r.a)return 'Requiert Académie '+r.a;
  if(c.rq.length)return 'Une recherche est déjà en cours';if(rpUsed(c)+r.rp>rpMax(c))return 'Points de recherche insuffisants';if(!can(c,r.c))return 'Ressources insuffisantes';
- pay(c,r.c);c.rq.push({k,end:S.gt+900*(1+r.a/5)*1000/S.speed/(1+.03*c.b.academie)});return ''}
+ pay(c,r.c);c.rq.push({k,end:S.gt+H*(1+r.a/3)*1000/S.speed});return ''}
 function unresearch(c,k){if(!c.rs[k])return '';delete c.rs[k];return ''}
 const favOf=(c,g)=>c.o===S.pid?S.fav[g]||0:S.players[c.o].fav||0;
 function payFav(c,g,x){if(c.o===S.pid)S.fav[g]-=x;else S.players[c.o].fav-=x}
 function maxTrain(c,k){const u=UN[k];let n=Math.floor((popMax(c)-popUsed(c))/u.p);if(u.fav)n=Math.min(n,Math.floor(favOf(c,u.g)/u.fav));ucost(c,k).forEach((x,i)=>{if(x)n=Math.min(n,Math.floor(c.r[RES[i]]/x))});return Math.max(0,n)}
 function train(c,k,n){const u=UN[k];if(!uOk(c,k))return 'Bâtiment ou recherche requis';n=Math.min(n|0,maxTrain(c,k));if(n<1)return 'Ressources ou population insuffisantes';
  const q=u.l?c.uq:c.nq;if(q.length>=(c.o==S.pid&&!advOn('armateur')?4:7))return 'File pleine'+(c.o==S.pid&&!advOn('armateur')?' (l’armateur l’allonge)':'');pay(c,ucost(c,k).map(x=>x*n));if(u.fav)payFav(c,u.g,u.fav*n);
- const per=u.t*1000/S.speed/(1+.06*(u.l?c.b.caserne:c.b.port))*(c.o==S.pid&&advOn('armateur')?.9:1);q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
+ const per=u.t*1000/S.speed*unitPct(u.l?c.b.caserne:c.b.port)*(c.o==S.pid&&advOn('armateur')?.9:1);q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
 // ---- mouvements
 function needTr(f,t,u){return f.isl!==t.isl&&landPop(u)>0}
 // ---- bilan militaire et rapatriement de toute une garnison
@@ -316,7 +323,7 @@ function botBrace(m,tc,def,D){const p=S.players[def];if(!p||p.hum||p.dead||tc.o!
  const offN=OFF.reduce((t,k)=>t+(isOff(UN[k])?tc.u[k]||0:0),0);if(offN>=10&&sk>.3){dg.dodge=1}
  let r=calcBattle(A,home(),defOpts(tc));
  if(r.win&&r.hasLand){const dk=DEFK().filter(k=>!UN[k].g&&uOk(tc,k));if(dk.length){const at=r.at||{c:1,t:1,j:1},tot=at.c+at.t+at.j||1,val=k=>(UN[k].d[0]*at.c+UN[k].d[1]*at.t+UN[k].d[2]*at.j)/tot/(UN[k].c[0]+UN[k].c[1]+UN[k].c[2]);
-   const k=dk.sort((a,b)=>val(b)-val(a))[0],per=UN[k].t*1000/S.speed/(1+.06*tc.b.caserne),busy=tc.uq.reduce((t,q)=>t+q.n*q.per,0),n=Math.min(maxTrain(tc,k),Math.floor((left-busy)/per));
+   const k=dk.sort((a,b)=>val(b)-val(a))[0],per=UN[k].t*1000/S.speed*unitPct(tc.b.caserne),busy=tc.uq.reduce((t,q)=>t+q.n*q.per,0),n=Math.min(maxTrain(tc,k),Math.floor((left-busy)/per));
    if(n>=3&&!train(tc,k,n))dg.tr=(dg.tr||0)+n}
   r=calcBattle(A,home(),Object.assign(defOpts(tc),{mil:milN(tc)}));if(!milOn(tc)&&tc.b.ferme&&(r.win?sk>.6:true)&&left<MILH*3600e3/S.speed)dg.mil=1}
  if(dg.dodge||dg.mil||dg.tr)tc.dg=dg}
@@ -334,11 +341,11 @@ function calcBattle(A,Du,o={}){const r={win:true,aLn:0,dLn:0,aLl:0,dLl:0,hasLand
  const at={c:0,t:0,j:0};for(const k in A)if(A[k]&&UN[k].l)at[UN[k].at]+=A[k]*UN[k].a*lam;r.lA=at.c+at.t+at.j;r.at=at;
  const wall=Math.max(0,(o.wall||0)-Math.floor((A.catapulte||0)/2)),tot=r.lA||1;
  let D=uSum(Du,x=>x.l?(r.lA?(x.d[0]*at.c+x.d[1]*at.t+x.d[2]*at.j)/tot:(x.d[0]+x.d[1]+x.d[2])/3):0);
- r.lD=(D*(1+.04*wall)*(o.tour?1.1:1)*(o.phal?1.1:1)+30*wall+10+10*(o.mil||0))*(o.egide?1.2:1)*nf*(o.hD||1);r.wall=wall;
+ r.lD=(D*(1+(wall?GWALL[Math.min(25,wall)-1]/100:0))*(o.tour?1.1:1)*(o.phal?1.1:1)+10+10*wall+6*(o.mil||0))*(o.egide?1.2:1)*nf*(o.hD||1);r.wall=wall;
  const f=fight(r.lA,r.lD);if(!f.win)Object.assign(r,{win:false,aLl:1,dLl:f.dL});else Object.assign(r,{aLl:f.aL,dLl:1});return r}
 function lose(u,frac,f){const dead={};if(frac<=0)return dead;for(const k in u)if(u[k]&&f(UN[k])){const n=frac>=1?u[k]:Math.round(u[k]*frac);dead[k]=n;u[k]-=n}return dead}
 function addTo(a,b){for(const k in b)if(b[k])a[k]=(a[k]||0)+b[k];return a}
-const milN=c=>10*(c.b.ferme||0),milOn=c=>!!(c.mil&&c.mil>S.gt);
+const milN=c=>Math.min(250,10*(c.b.ferme||0)),milOn=c=>!!(c.mil&&c.mil>S.gt);
 function defOpts(c){return{mil:milOn(c)?milN(c):0,wall:c.b.muraille,tour:c.sp[1]=='tour',phal:c.o==S.pid?!!c.rs.phalange:c.b.academie>=13,egide:c.egide>S.gt}}
 // moral, chance, nuit, brûlots, héros
 function moral(a,d){if(!S.cfg.mor||!S.players[d]||a==d)return 1;const pa=ppts(a),pd=ppts(d);return pd>=pa?1:Math.max(.3,Math.min(1,.3+3*pd/Math.max(1,pa)))}
@@ -401,7 +408,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(sunk){broke=true;const sg=c.siege,so=S.players[sg.o];c.siege=null;delete sg.u.colon;L.push('Le navire colonisateur est coulé : le siège de '+c.n+' est levé !'+(uCount(sg.u)?' Les assiégeants survivants rentrent chez eux.':''));
   if(uCount(sg.u))goBack({o:sg.o,f:sg.f,t:c.id,u:sg.u});if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')');if(c.o==S.pid&&m.o!=S.pid)note('Le siège de '+c.n+' est levé !','sup')}
  if(c.dg&&c.dg.out&&uCount(c.dg.u)&&c.dg.o===dOwner)L.push('Le défenseur vous a vu venir : ses troupes offensives ont quitté la cité avant l’assaut.');const win=r.win;let loot=[0,0,0],siege=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
- const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);if(dOwner==S.pid||pools.some(p=>p.o==S.pid))addBp(kA);
+ const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);else if(S.players[m.o])S.players[m.o].bpt=(S.players[m.o].bpt||0)+kD;if(dOwner!=S.pid&&S.players[dOwner])S.players[dOwner].bpt=(S.players[dOwner].bpt||0)+kA;if(dOwner==S.pid||pools.some(p=>p.o==S.pid))addBp(kA);
  if(o.ah)heroXp(heroOf(m.o,o.ah.k),kD);if(o.dh)heroXp(c,kA);
  if(win&&!r.hasLand&&!breaking)L.push('Aucune troupe terrestre : pas de pillage.');
  if(win&&r.hasLand){
@@ -455,7 +462,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
 const vkey=(i,v)=>i+'_'+v;
 function vst(key){if(!S.vs[key]){const[i,v]=key.split('_').map(Number);S.vs[key]={own:0,mood:80,lv:S.islands[i].vil[v].lv,cd:0}}return S.vs[key]}
 const vDef=lv=>R(60*lv**1.7+40);
-const vYield=lv=>R((90+70*lv)*(1+(S.speed-1)*.25));
+const vYield=lv=>R((26+6*lv)*S.speed);
 const vDay=lv=>R((5000+1250*lv)*S.speed),vLeft=st=>{const d=Math.floor(S.gt/864e5);if(st.dd!==d){st.dd=d;st.got=0}return Math.max(0,vDay(st.lv)-(st.got||0))};
 function renameCity(c,n){n=String(n||'').replace(/\s+/g,' ').trim();if(!c||c.o!==S.pid)return 'Cité invalide';if(n.length<2)return 'Au moins 2 caractères';if(n.length>20)return '20 caractères au maximum';
  if(citiesOf(S.pid).some(x=>x!==c&&x.n.toLowerCase()==n.toLowerCase()))return 'Vous avez déjà une cité de ce nom';c.n=n;return ''}
@@ -539,22 +546,47 @@ function botThink(p){const D=DF(),P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
  botWar(p,D,P);botDiplo(p,D,P);botLifeThink(p,P);alFound(p);
  p.seen=S.gt;p.next=S.gt+rnd(70,160)*1000*D.think}
-function botFest(c,p){if(c.b.academie<10||(c.fe||0)>S.gt)return;const f=FESTS.fete.c,k=cap(c);
+function botFest(c,p){if((p.bpt||0)>=300&&Math.random()<.3+.7*skill(p)){p.bpt-=300;p.cult=(p.cult||0)+1;return}if(c.b.academie<30||(c.fe||0)>S.gt)return;const f=FESTS.fete.c,k=cap(c);
  if(!RES.every((r,i)=>c.r[r]>=f[i]))return;if(!(RES.some(r=>c.r[r]>k*.85)||Math.random()<.15*skill(p)))return;
  RES.forEach((r,i)=>c.r[r]-=f[i]);c.fe=S.gt+FESTS.fete.h*H*1000/S.speed;p.cult=(p.cult||0)+1}
-function stoNeed(c,ex){let m=ex?6000:0;for(const b of ['senat','bois','carriere','mine','caserne','port','academie','temple'])if(lvq(c,b)<BLD[b].mx&&rqOk(c,BLD[b].rq))m=Math.max(m,...bcost(c,b));return m*1.05}
+function stoNeed(c,ex){let m=ex?UN.colon.c[0]+500:0;for(const b of ['senat','bois','carriere','mine','caserne','port','academie','temple'])if(lvq(c,b)<BLD[b].mx&&rqOk(c,BLD[b].rq))m=Math.max(m,...bcost(c,b));return m*1.05}
 function botBuild(c,p){if(c.b.grotte&&c.r.a>cap(c)*.4&&(c.cav||0)<caveCap(c))caveDep(c,c.r.a*.25);if(c.b.temple&&!c.god)c.god=pick(Object.keys(GODS));
  if(c.b.senat>=SPQ+3&&c.bq.length<2&&Math.random()<.2){const sl=c.sp[0]?1:0;if(!c.sp[sl])buildSp(c,pick(Object.keys(SPB).filter(k=>SPB[k].sl==sl)))}
- if(c.bq.length>=3)return;if(popMax(c)-popUsed(c)<6&&lvq(c,'ferme')<BLD.ferme.mx&&!c.bq.some(q=>q.b=='ferme')&&!build(c,'ferme'))return;if(RES.every(r=>c.r[r]>=cap(c)*.95)&&lvq(c,'entrepot')<BLD.entrepot.mx&&!c.bq.some(q=>q.b=='entrepot')&&!build(c,'entrepot'))return;
+ if(c.bq.length>=3)return;if(popMax(c)-popUsed(c)<6&&lvq(c,'ferme')<BLD.ferme.mx&&!c.bq.some(q=>q.b=='ferme')&&!build(c,'ferme'))return;if(RES.every(r=>c.r[r]>=cap(c)*.95)&&cap(c)<stoNeed(c,true)*1.6&&lvq(c,'entrepot')<BLD.entrepot.mx&&!c.bq.some(q=>q.b=='entrepot')&&!build(c,'entrepot'))return;
  const P=PERS[p.ai],s=c.b.senat,pm=popMax(c),pu=popUsed(c),ex=s>=9&&cityRoom(p.id),rdy=uOk(c,'colon');
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?Math.max(s*1.2,lvq(c,'ferme')+4):s*1.2,entrepot:cap(c)<stoNeed(c,ex)?99:s*.9,
   caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>9?3+3*DF().smart:0,muraille:s*.7*(P.b.muraille||1)+(p.thr>S.gt?3:0)};
- want.senat=s+(s<10?3:ex&&!rdy?.3:s<16?1.8:1);if(ex&&!rdy){want.port=Math.max(want.port,UN.colon.rq[1]+1);want.academie=Math.max(want.academie,RS.colon.a+1)}
+ want.senat=s+(s<10?3:ex&&!rdy?1:s<20?2.2:1.2)*(.6+.8*skill(p));if(ex&&!rdy){want.port=Math.max(want.port,UN.colon.rq[1]+1);want.academie=Math.max(want.academie,RS.colon.a+1)}
+ if(c.role=='bf'||c.role=='bir'){want.port=Math.max(want.port,s*.9,12);want.academie=Math.max(want.academie,(c.role=='bf'?RS.galere.a:RS.bireme.a)+1)}if(c.role=='ot'){want.caserne=Math.max(want.caserne,s*1.05);if(rqOk(c,BLD.port.rq))want.port=Math.max(want.port,6)}
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
+// ---- rôles des cités (comme les joueurs de Grepolis : OT, BF, birèmes, DT)
+const ROLEN={ot:'offensive terrestre',bf:'bateaux-feu',bir:'birèmes',dt:'défense terrestre',mix:'mixte'};
+const OTPAIRS=[['frondeur','cavalier'],['hoplite','char'],['frondeur','hoplite'],['cavalier','char'],['frondeur','char']];
+function cityRole(c,p){const cs=citiesOf(p.id),sk=skill(p);if(cs.length<2)return c.role='mix';if(c.role&&c.role!='mix')return c.role;
+ const ord=sk>.55?['ot','bf','dt','bir']:sk>.3?['ot','dt']:null;if(!ord)return c.role='mix';
+ if(!c.otp){const ok=OTPAIRS.filter(x=>x.every(k=>uOk(c,k)));c.otp=pick(ok.length?ok:OTPAIRS)}
+ const have=cs.filter(x=>x!==c&&x.role&&x.role!='mix').map(x=>x.role),cnt=k=>have.filter(x=>x==k).length;
+ const off=uSum(c.u,(x,k)=>x.l&&OFF.includes(k)&&k!='epee'?x.p:0),def=uSum(c.u,(x,k)=>x.l&&['epee','archer','hoplite'].includes(k)?x.p:0)-off*0,nv=(c.u.galere||0)*10,bi=(c.u.bireme||0)*8;
+ const fit={ot:off,dt:def*.8,bf:nv*1.5,bir:bi*1.5};
+ const sc=k=>-cnt(k)*1e5+fit[k]+(ord.length-ord.indexOf(k));return c.role=ord.slice().sort((a,b)=>sc(b)-sc(a))[0]}
+function roleMix(c,role){const av=k=>uOk(c,k);
+ if(role=='bf')return av('galere')?{galere:1}:null;
+ if(role=='bir')return av('bireme')?{bireme:1}:null;
+ const tr=av('transport')?7/26:0;
+ if(role=='dt'){const d=['epee','archer','hoplite'].filter(av);if(!d.length)return null;const w={epee:.45,archer:.4,hoplite:.25},t=d.reduce((s,k)=>s+w[k],0),L=1/(1+tr),m={};for(const k of d)m[k]=L*w[k]/t;if(tr)m.transport=L*tr;return m}
+ if(role=='ot'){let pr=(c.otp||OTPAIRS[0]).filter(av);if(!pr.length)pr=['frondeur','hoplite','cavalier','char'].filter(av).slice(0,2);if(!pr.length)return null;const F=av('galere')?.07:0,L=(1-F)/(1+tr),m={};
+  pr.forEach((k,i)=>m[k]=L*(pr.length>1?(i?.4:.6):1));if(tr)m.transport=L*tr;if(F)m.galere=F;return m}
+ return null}
+function roleTrain(c,p,role){const m=roleMix(c,role);if(!m)return false;const tot=popMax(c);let best=null,gap=0;
+ for(const k in m){const have=((c.u[k]||0)+c.uq.concat(c.nq).filter(q=>q.k==k).reduce((t,q)=>t+q.n,0))*UN[k].p,g=m[k]*tot*.85-have;if(g>gap){gap=g;best=k}}
+ if(!best)return true;const q=UN[best].l?c.uq:c.nq;if(q.length>1)return true;const n=Math.min(Math.floor(gap/UN[best].p),Math.floor(maxTrain(c,best)*rnd(.4,.7)));if(n>0)train(c,best,n);return true}
 function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)return;
- if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')&&Math.random()<(cityRoom(p.id)?.6:.25)&&can(c,UN.colon.c)){train(c,'colon',1);return}
+ const armyP=uPop(c.u)+c.uq.concat(c.nq).reduce((t,q)=>t+q.n*UN[q.k].p,0),early=c.b.senat<15&&citiesOf(p.id).length<2;if(!(p.thr>S.gt)&&armyP>popMax(c)*(early?.2+.25*(1-skill(p)):.8))return;
+ if(uOk(c,'colon')&&!c.u.colon&&!c.nq.some(q=>q.k=='colon')){if(Math.random()<(cityRoom(p.id)?.6:.25)&&can(c,UN.colon.c)){train(c,'colon',1);return}
+  if(cityRoom(p.id)&&!(p.thr>S.gt)&&Math.random()<.3+.6*skill(p)&&cap(c)>=UN.colon.c[0])return}
  if(c.god&&Math.random()<.2){const cr=Object.keys(UN).filter(k=>UN[k].g==c.god&&uOk(c,k));const k=cr.length&&pick(cr);if(k){const n=Math.floor(maxTrain(c,k)*.5);if(n>0&&!train(c,k,n))return}}
+ {const ro=cityRole(c,p);if(ro!='mix'&&roleTrain(c,p,ro))return;if((ro=='bf'||ro=='bir')&&armyP>popMax(c)*.25)return}
  if(!blunder(p,.8)&&c.uq.length<2){const dk=DEFK().filter(k=>!UN[k].g&&uOk(c,k));if(dk.length){const dp=dk.reduce((t,k)=>t+(c.u[k]||0)*UN[k].p,0)+c.uq.reduce((t,q)=>t+(dk.includes(q.k)?q.n*UN[q.k].p:0),0);
   if(dp<popMax(c)*(.06+.2*skill(p))*(PERS[p.ai].b.muraille||1)*(p.thr>S.gt?1.8:1)){const k=pick(dk),n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0&&!train(c,k,n))return}}}
  if(blunder(p,.5)){const all=Object.keys(UN).filter(k=>uOk(c,k)&&k!='colon');if(all.length){const k=pick(all),n=Math.floor(maxTrain(c,k)*rnd(.3,.7));if(n>0&&!train(c,k,n))return}}
@@ -565,15 +597,20 @@ function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)re
  const ks=Object.keys(P.mix).filter(k=>uOk(c,k));if(!ks.length)return;
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
   const q=UN[k].l?c.uq:c.nq;if(q.length>1)continue;const n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0)train(c,k,n)}}
-function botForce(c,t,nav,p){const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];if(p&&blunder(p,.5))for(const k of ['archer','epee','hoplite'])if(c.u[k])u[k]=c.u[k];
+function botForce(c,t,nav,p){const u={};if(c.role=='bf'||c.role=='bir'||c.role=='dt')return null;for(const k of OFF)if(c.u[k])u[k]=c.u[k];if(c.role=='ot'&&c.u.galere)u.galere=c.u.galere;if(p&&blunder(p,.5))for(const k of ['archer','epee','hoplite'])if(c.u[k])u[k]=c.u[k];
  if(nav>0){if((c.u.galere||0)*200<nav*1.2){if(!(p&&blunder(p,.8)))return null}else u.galere=c.u.galere}
  fitTransport(c,t,u,OFF);if(needTr(c,t,u)&&!u.transport)return null;if(uSum(u,x=>x.a)<100)return null;return u}
 function estimate(p,t,D){const it=p.intel[t.id],fresh=it&&S.gt-it.at<8*H*1000/S.speed,units=fresh?it.u:(t.siege?t.siege.u:addTo(Object.assign({},t.u),t.sup.reduce((s,x)=>addTo(s,x.u),{})));
  const nz=fresh?1:1+rnd(-D.noise,D.noise);const ld=(uSum(units,x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:0)*(1+.04*t.b.muraille)*(t.sp[1]=='tour'?1.1:1)+30*t.b.muraille)*nz,nd=uSum(units,x=>x.l?0:x.d)*nz;return{ld,nd,fresh}}
+function botNaval(p,D,sk){const bf=citiesOf(p.id).filter(c=>c.role=='bf'&&(c.u.galere||0)>=10&&!S.mv.some(m=>m.f==c.id&&m.k=='atk'));if(!bf.length)return false;
+ let best=null,bs=0;for(const c of bf)for(const t of Object.values(S.cities)){if(t.o===p.id||t.siege||t.isl===c.isl)continue;const r=rel(p.id,t.o);if(!(r=='war'||(t.o===p.focus&&p.focusT>S.gt&&r!='ally'&&r!='peace')))continue;
+  const d=Math.hypot(t.x-c.x,t.y-c.y);if(d>650)continue;const e=estimate(p,t,D);if(e.nd<=0)continue;const pow=c.u.galere*UN.galere.a;if(pow<e.nd*(1.1+.4*sk))continue;const sc=e.nd/(d+50);if(sc>bs){bs=sc;best={c,t}}}
+ if(!best)return false;return !send('atk',best.c,best.t.id,{galere:best.c.u.galere})}
 function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p);
  for(const c of cs)if(c.u.colon>0&&!S.sched.some(s=>s.f==c.id)&&!S.mv.some(m=>m.f==c.id&&m.u&&m.u.colon)){const t=nearFree(c),cq=P.agg>1||p.sty=='pilleur'||sk>.65;
   if((!t||cq&&Math.random()<.65)&&botConquer(p,D,c,sk))return;if(t&&Math.random()<.5){send('col',c,t.id,{colon:1});return}}
  if(!(p.alert>S.gt)&&Math.random()>.5*P.agg*D.agg*styAgg(p))return;
+ if(Math.random()<.5&&botNaval(p,D,sk))return;
  const srcs=cs.map(c=>{const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];return{c,la:uSum(u,x=>x.a)}}).filter(x=>x.la>=100&&!S.sched.some(s=>s.f==x.c.id));if(!srcs.length)return;
  const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length+S.sched.filter(s=>S.cities[s.t]&&S.cities[s.t].o==S.pid).length;
  const okP=pin<D.pmax&&S.gt-(p.lpa??-1e15)>D.pcd*H*1000/S.speed;
@@ -715,13 +752,13 @@ const maxCities=(o=S.pid)=>cultLv(o)+1;
 const cityCount=(o=S.pid)=>citiesOf(o).length+Object.values(S.cities).filter(c=>c.siege&&c.siege.o==o).length+S.mv.filter(m=>m.o==o&&(m.k=='col'||(m.k=='atk'&&m.u.colon))).length;
 const cityRoom=(o=S.pid)=>cityCount(o)<maxCities(o);
 const FESTS={
-fete:{n:'Fête de la cité',img:'ic_fete',c:[3000,3500,3000],h:5,ok:c=>c.b.academie>=10,rq:'Académie 10',d:'Banquets et processions dans la cité.'},
-theatre:{n:'Représentation théâtrale',img:'ic_theatre',c:[2000,2500,2500],h:5,ok:c=>c.sp[0]=='theatre',rq:'Théâtre (bâtiment spécial)',d:'Comédies et tragédies au théâtre.'},
-jeux:{n:'Jeux panhelléniques',img:'ic_jeux',c:[0,0,8000],h:10,one:1,ok:c=>c.b.senat>=15,rq:'Sénat 15',d:'Une seule fois à la fois dans tout l’empire.'},
-triomphe:{n:'Défilé triomphal',img:'ic_culture',bp:300,h:5,ok:()=>true,rq:'',d:'Coûte 300 points de combat, gagnés en tuant des ennemis.'}};
+fete:{n:'Fête de la cité',img:'ic_fete',c:[15000,18000,15000],h:24,ok:c=>c.b.academie>=30,rq:'Académie 30',d:'Banquets et processions dans la cité.'},
+theatre:{n:'Représentation théâtrale',img:'ic_theatre',c:[10000,12000,10000],h:120,ok:c=>c.sp[0]=='theatre'&&c.b.academie>=30,rq:'Théâtre et Académie 30',d:'Comédies et tragédies au théâtre.'},
+jeux:{n:'Jeux panhelléniques',img:'ic_jeux',gold:50,h:24,one:1,ok:c=>c.b.academie>=30,rq:'Académie 30',d:'Une seule fois à la fois dans tout l’empire. Se paient en or.'},
+triomphe:{n:'Défilé triomphal',img:'ic_culture',bp:300,h:24,ok:()=>true,rq:'',d:'Coûte 300 points de combat, gagnés en tuant des ennemis.'}};
 function startFest(c,k){const f=FESTS[k];S.fest=S.fest||[];if(!f.ok(c))return 'Requiert '+f.rq;
  if(S.fest.some(x=>x.k==k&&(f.one||x.c==c.id)))return f.one?'Déjà en cours dans l’empire':'Déjà en cours dans cette cité';
- if(f.bp){if((S.bp||0)<f.bp)return 'Points de combat insuffisants';S.bp-=f.bp}else{if(!can(c,f.c))return 'Ressources insuffisantes';pay(c,f.c)}
+ if(f.gold){if((S.gold||0)<f.gold)return 'Or insuffisant ('+f.gold+' or)';S.gold-=f.gold}else if(f.bp){if((S.bp||0)<f.bp)return 'Points de combat insuffisants';S.bp-=f.bp}else{if(!can(c,f.c))return 'Ressources insuffisantes';pay(c,f.c)}
  S.fest.push({c:c.id,k,end:S.gt+f.h*H*1000/S.speed});return ''}
 // ---- quêtes d'île
 const IQ={
@@ -733,12 +770,12 @@ marchand:{n:'Marchand de passage',img:'qu_marchand',ic:'ic_marchand',d:'Un march
 fete:{n:'Fête au village',img:'qu_fete',ic:'ic_fete',d:'Les paysans préparent une grande fête. Financez-la : votre prestige grandira.'}};
 function iqSpawn(){S.iq=S.iq||[];const isl=[...new Set(citiesOf(S.pid).map(c=>c.isl))].filter(i=>!S.iq.some(q=>q.i==i));if(!isl.length||S.iq.length>=4)return;
  const i=pick(isl),k=pick(Object.keys(IQ)),pp=ppts(S.pid),q={id:S.nid++,i,k,end:S.gt+8*H*1000/S.speed};
- if(k=='pirates'){const b=R(15+pp/12);q.u={epee:R(b*.6),archer:R(b*.4),frondeur:R(b*.15)};const x=R(700+pp*1.6);q.rw=[x,x,x]}
- if(k=='sanglier'){q.u={bete:R(12+pp/16)};const x=R(500+pp);q.rw=[x,x,x];q.fav=40}
- if(k=='epave'){q.n=2+Math.min(6,R(pp/600));q.rw=[R(400+pp*.6),R(400+pp*.6),R(1200+pp*2)]}
- if(k=='oracle')q.c=R(600+pp*1.2);
- if(k=='marchand'){const a=pick(RES),b=pick(RES.filter(x=>x!=a));q.give=a;q.get=b;q.x=R((800+pp)/100)*100}
- if(k=='fete')q.c=R((1500+pp*1.4)/100)*100;
+ if(k=='pirates'){const b=R(10+pp/80);q.u={epee:R(b*.6),archer:R(b*.4),frondeur:R(b*.15)};const x=R((150+pp*.1)*Math.sqrt(S.speed));q.rw=[x,x,x]}
+ if(k=='sanglier'){q.u={bete:R(8+pp/100)};const x=R((120+pp*.07)*Math.sqrt(S.speed));q.rw=[x,x,x];q.fav=40}
+ if(k=='epave'){q.n=2+Math.min(6,R(pp/4000));const e=Math.sqrt(S.speed);q.rw=[R((100+pp*.04)*e),R((100+pp*.04)*e),R((300+pp*.12)*e)]}
+ if(k=='oracle')q.c=R((150+pp*.08)*Math.sqrt(S.speed));
+ if(k=='marchand'){const a=pick(RES),b=pick(RES.filter(x=>x!=a));q.give=a;q.get=b;q.x=Math.max(100,R((200+pp*.06)*Math.sqrt(S.speed)/100)*100)}
+ if(k=='fete')q.c=Math.max(100,R((400+pp*.1)*Math.sqrt(S.speed)/100)*100);
  S.iq.push(q);note('Nouvelle quête sur l’île '+(i+1)+' : '+IQ[k].n,'msg')}
 function iqDone(q,txt,win=1){S.iq=S.iq.filter(x=>x!==q);report({kind:'info',win,title:IQ[q.k].n+' — île '+(q.i+1),lines:[txt]})}
 function iqAct(c,q,opt){if(!q||c.isl!=q.i)return 'Il faut une cité sur cette île';
@@ -838,7 +875,7 @@ function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities
  S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
-function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.sgc){x.sgc=1;for(const c of Object.values(x.cities||{}))if(c.siege&&c.siege.u&&!c.siege.u.colon)c.siege.u.colon=1}if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
+function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.gp1){x.gp1=1;for(const c of Object.values(x.cities||{})){for(const b in BLD)c.b[b]=Math.min(c.b[b]|0,GP[b].mx);c.bq=(c.bq||[]).filter(q=>q.b=='sp'||!BLD[q.b]||c.b[q.b]+c.bq.filter(z=>z.b==q.b&&z.end<=q.end).length<=GP[q.b].mx);const k=GP.entrepot.cap[Math.max(1,c.b.entrepot)-1];for(const r of RES)c.r[r]=Math.min(c.r[r]||0,k)}}if(!x.sgc){x.sgc=1;for(const c of Object.values(x.cities||{}))if(c.siege&&c.siege.u&&!c.siege.u.colon)c.siege.u.colon=1}if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
  for(const c of Object.values(x.cities||{}))if(c.cav==null){c.cav=c.b&&c.b.grotte?Math.min(c.b.grotte>=10?1e9:1000*c.b.grotte,c.b.grotte*900+200):0}
  if(!x.fc32){x.fc32=1;for(const q of Object.values(x.players||{}))if(!q.hum)delete q.face}if(x.obj&&x.obj.l)for(const o of x.obj.l)if(o.k=='bp'&&!o.bt){o.bt=1;o.b=(x.bp||0)<o.b?x.bpT-o.n:x.bpT-((x.bp||0)-o.b)}x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
@@ -874,7 +911,7 @@ function speedUnits(c,land){const q=land?c.uq:c.nq,x=q[0];if(!x)return 'Rien à 
  x.acc=1;x.per/=2;if(x.next)x.next=S.gt+(x.next-S.gt)/2;return ''}
 // objectifs de session : 3 défis tirés au plus toutes les 8 h (temps réel)
 const OBJ={bld:{n:'Améliorer {n} bâtiment(s)',m:()=>citiesOf(S.pid).reduce((s,c)=>s+Object.values(c.b).reduce((a,b)=>a+b,0),0),N:()=>2+R(Math.random()*2),g:20},
- trn:{n:'Recruter {n} unités',m:()=>S.qf.trained||0,N:()=>R(rnd(3,10))*10,g:15},
+ trn:{n:'Recruter {n} unités',m:()=>S.qf.trained||0,N:()=>R(rnd(2,8)*Math.min(4,Math.sqrt(S.speed)))*5,g:15},
  vil:{n:'Exiger ou piller {n} fois des villages',m:()=>S.qf.demand||0,N:()=>2+R(Math.random()*2),g:20},
  bp:{n:'Gagner {n} points de combat',m:()=>S.bpT||0,N:()=>R(rnd(5,20))*10,g:25},
  tac:{n:'Remporter une bataille commandée',m:()=>S.qf.tacw||0,N:()=>1,g:30},

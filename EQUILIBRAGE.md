@@ -83,3 +83,21 @@ Siège : 8 h / vitesse chez nous ; l'ordre de grandeur de la référence est d'e
   4. **Villages** : plafond journalier par village = (5 000 + 1 250 × niveau) × vitesse, de chaque ressource.
 
 Mesure sur ton monde x10 (+24 h simulées) : 98 cités de bots dépassent la nouvelle limite au départ, 6 après 6 h (elles agrandissent leur ferme) ; 56 bots ont plusieurs cités à +24 h ; le meilleur bot passe de 2 062 à 6 840 points.
+
+## v0.68 — Grepolis ×1 = Thalassa ×1
+
+Décision du joueur : tout reprendre de Grepolis, la vitesse du monde servant ensuite à accélérer. Sources : wiki EN (valeurs actuelles, premiers niveaux quasi instantanés), wiki FR en complément, tutoriels du forum FR.
+
+- **Bâtiments** : table niveau par niveau (coût, population cumulée, durée au Sénat 15, points) pour les 13 bâtiments ; niveaux max : Sénat 25, production 40, Ferme 40, Entrepôt 35, Caserne 30, Académie 36, Agora 30, Port 30, Temple 30, Grotte 10, Muraille 25. Prérequis de Grepolis (Port : Sénat 14, Bûcherons 15, Mine 10…).
+- **Durées** : durée de la table ÷ 0,712 × facteur du Sénat (100 % au niveau 1, 45 % au 25), ÷ vitesse.
+- **Production** : 7/h au niveau 0, 8 au 1, 150 au 20, 350 au 40 (× vitesse). Plus de bonus de bois.
+- **Entrepôt** : 300 au niveau 1 → 28 142 au 35 ; cachette 100 par niveau. **Ferme** : 114 → 3 000.
+- **Unités** : coûts, population, attaque, défenses, butin de Grepolis ; vitesse = 11 × vitesse Grepolis (calée pour qu'un transport mette ~2 h 30 vers l'île voisine à ×1) ; temps de recrutement de Grepolis, accélérés par Caserne/Port (100 % → 59,4 % au niveau 30). Trière = trirème (2000/1300/1300, 16 pop.), colonisateur 10 000 ×3 et 170 pop. Créatures divines calées sur leurs équivalents.
+- **Recherches** : niveaux d'académie, coûts et points de Grepolis.
+- **Remparts** : défense de base 10 + 10/niveau et bonus de la table (3,7 % → 141,9 %). Milice : 10 par niveau de ferme, 250 au plus.
+- **Fêtes** : Fête 15 000/18 000/15 000 sur 24 h (Académie 30), Théâtre 10 000/12 000/10 000 sur 5 jours, Jeux 50 or sur 24 h, Défilé 300 points de combat. Culture : (n−2)(n−1)×3/2, déjà identique.
+- **Spéciaux** : coûts de Grepolis, 60 habitants, 500 points, Sénat 21 (droite) / 24 (gauche).
+- **Siège** : 24 h ÷ vitesse. Villages : demande ≈ offre 40 min de Grepolis, plafond 6 250 + 1 250/niveau par jour × vitesse.
+- **Bots** : revenu de villages simulé (50 + 450 × talent par heure × vitesse), points de combat → défilés → culture, armée limitée tant que la cité n'est pas développée, épargne pour le colonisateur. Les bons bots spécialisent leurs cités (OT, BF, birèmes, DT) ; les débutants recrutent au hasard.
+
+Mesure (nouvelle partie ×10, niveau 8, 60 bots) : jour 3 Sénat moyen 14 ; premières colonies au jour 4 ; jour 6 : meilleurs bots 3-4 cités.
