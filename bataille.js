@@ -17,7 +17,7 @@ function tbInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
  fireP(A,pools);const Du=pools.reduce((s,p)=>addTo(s,p.u),{}),nav=calcBattle(A,Du,o);
  const T={mid:m.id,cn:c.n,o,regs:[],turn:1,log:[],over:null,nid:1,navalLost:nav.nD>0&&!nav.win&&nav.lA==null,nav:nav.nA>0||nav.nD>0?[nav.nA,nav.nD]:null};
  const w=c.b.muraille||0;T.wall0=w;T.wallHP=w*100;
- T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.bel?1.1:1)*(o.hA||1);
+ T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.hA||1);
  T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.egide?1.2:1)*(o.night?2:1)*(o.hD||1);
  const order=[5,6,4,7,3,8,2,9,1,10,0,11],place=(side,ks,row)=>{let i=0;for(const k of ks){let y=row,x;
    while(true){x=order[i%12];y=row+(side=='a'?-1:1)*Math.floor(i/12);i++;if(!T.regs.some(r=>r.x==x&&r.y==y))break}

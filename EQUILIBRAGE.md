@@ -84,6 +84,16 @@ Siège : 8 h / vitesse chez nous ; l'ordre de grandeur de la référence est d'e
 
 Mesure sur ton monde x10 (+24 h simulées) : 98 cités de bots dépassent la nouvelle limite au départ, 6 après 6 h (elles agrandissent leur ferme) ; 56 bots ont plusieurs cités à +24 h ; le meilleur bot passe de 2 062 à 6 840 points.
 
+## v0.69 — Recherches, villages, bandits
+
+- 41 recherches de l’académie avec leurs effets Grepolis (Conquête a28 obligatoire pour poser un siège, Démocratie siège ×1,1, Grêle, Pillage du temple ×5 faveur par unité mythique, Expérience +10 % de ses pertes en points de combat, Vin fort fêtes 20 h, Couchettes +6 places, Bélier navires +10 %, Phalange, Sélection ×1,1 mythiques…).
+- Catapultes : muraille −⌊survivantes/2⌋ niveaux après une victoire terrestre ; la muraille n’est plus réduite pendant le combat.
+- Transport rapide : 800/0/400, 5 pop, 10 places, vitesse 165.
+- Villages : 8 offres [5,10,20,40,90,180,240,480] min, rendements Grepolis par niveau 1–6 × vitesse, Diplomatie ×1,15 ; sans Butin seulement 5/20/90/240 min.
+- Camp de bandits : 100 vagues, trajet 5 s jusqu’à la vague 10, puis (2500/(v/11)+300)/vitesse ; repos 5 min puis 1 h ; +100 or à la fin.
+- Îles : +10 %/−10 % sur deux ressources dès le niveau 20. Théâtre sans bonus de production. Trajet +300 s.
+- Non repris : Percée.
+
 ## v0.68 — Grepolis ×1 = Thalassa ×1
 
 Décision du joueur : tout reprendre de Grepolis, la vitesse du monde servant ensuite à accélérer. Sources : wiki EN (valeurs actuelles, premiers niveaux quasi instantanés), wiki FR en complément, tutoriels du forum FR.

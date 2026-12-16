@@ -19,7 +19,7 @@ function asInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
   navalLost:nav.nD>0&&!nav.win&&nav.lA==null,nav:nav.nA>0||nav.nD>0?[nav.nA,nav.nD]:null,auto:nav};
  {const sh=u=>{const r={};for(const k in u)if(u[k]>0&&UN[k]&&!UN[k].l)r[k]=u[k];return r},fa=nav.aLn||0,fd=nav.dLn||0;T.nv={a:sh(A),d:sh(Du)};T.nv.la=Object.fromEntries(Object.entries(T.nv.a).map(([k,n])=>[k,Math.round(n*fa)]));T.nv.ld=Object.fromEntries(Object.entries(T.nv.d).map(([k,n])=>[k,Math.round(n*fd)]));T.nv.win=!T.navalLost;T.nv.title='Bataille navale devant '+c.n}
  const w=c.b.muraille||0;T.wall0=w;
- T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.bel?1.1:1)*(o.hA||1);
+ T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.hA||1);
  T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.egide?1.2:1)*(o.night?2:1)*(o.hD||1);
  const land=u=>Object.keys(u).filter(k=>u[k]>0&&UN[k]&&UN[k].l);
  TBH=o.ah?{k:o.ah.k,lv:o.ah.lv}:null;
