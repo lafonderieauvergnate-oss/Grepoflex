@@ -50,7 +50,7 @@ function cStep(dt){C.t+=dt;C.shake=Math.max(0,C.shake-dt*20);if(C.t<0)return;
  for(const f of C.fx){f.t-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}C.fx=C.fx.filter(f=>f.t>0);if(C.msg&&(C.msg[1]-=dt)<=0)C.msg=null;
  const me=C.cs[0];if(!C.over&&(me.fin&&(C.cs.every(c=>c.fin)||C.t-me.fin>6))){C.over=true;cEnd()}}
 function cRank(){return C.cs.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.s-a.s)}
-function cEnd(){const P=cP(),r=cRank().indexOf(C.cs[0])+1,g=[20,10,5,0][r-1],tm=C.cs[0].fin;P.n++;if(r==1)P.w++;if(!P.best||tm<P.best)P.best=tm;C.rk=r;C.delo=eloUpd('char',[1,.62,.3,0][r-1]);C.gain=mgPay('char',g,'course de chars');saveW();cBar()}
+function cEnd(){const P=cP(),r=cRank().indexOf(C.cs[0])+1,g=[mgG('char',1),mgG('char',.5),mgG('char',.2),0][r-1],tm=C.cs[0].fin;P.n++;if(r==1)P.w++;if(!P.best||tm<P.best)P.best=tm;C.rk=r;C.delo=eloUpd('char',[1,.62,.3,0][r-1]);C.gain=mgPay('char',g,'course de chars');saveW();cBar()}
 let cBg=null;
 function cBgReady(){return ['cr_obelisque','cr_cheval','cr_socle','cr_laurier'].every(k=>!A(k)||ci(k))}
 function cBgDraw(){const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const g=cv.getContext('2d');let sd=7;const rr=()=>(sd=(sd*9301+49297)%233280)/233280;

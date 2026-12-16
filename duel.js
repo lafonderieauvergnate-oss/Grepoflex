@@ -134,7 +134,7 @@ function dAI(dt){const A2=D.ai;A2.cd-=dt;if(A2.cd>0)return;A2.cd=rnd(.35,.8)*(1.
  if(D.a[1]>=(D.t<60?7:9)){const lane=D.b.filter(b=>b.side==0&&b.kind=='tow').sort((a,b)=>(a.hp<=0)-(b.hp<=0)||a.hp-b.hp)[0].lane;
   const tank=un.filter(o=>o.s.hp>=900||o.s.bld).sort((a,b)=>b.s.hp-a.s.hp)[0]||un.sort((a,b)=>b.s.cost-a.s.cost)[0];const y=DLANE[lane]+rnd(-25,25);
   if(dPlay(1,tank.i,tank.s.spd>=100?DRIV[1]+40:1400,y))A2.push={u:D.u[D.u.length-1]}}}
-function duelEnd(){const cr=D.cr[0],g=D.over=='win'?25+(cr>=3?10:0):D.over=='draw'?8:cr?5:0;D.gain=mgPay('duel',g,'Duel des Hérauts');
+function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.over=='draw'?mgG('duel',.3):cr?mgG('duel',.15):0;D.gain=mgPay('duel',g,'Duel des Hérauts');
  const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5);
  if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
 // ---- affichage

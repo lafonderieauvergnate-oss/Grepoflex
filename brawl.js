@@ -108,7 +108,7 @@ function bStep(dt){B.pa=B.pa.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=
  const inZ=[0,1].map(t=>B.u.filter(u=>u.team==t&&u.hp>0&&Math.hypot(u.x-BALT.x,u.y-BALT.y)<BALT.r).length);B.ctl=inZ[0]&&!inZ[1]?0:inZ[1]&&!inZ[0]?1:inZ[0]?-2:-1;
  if(B.ctl>=0)B.sc[B.ctl]=Math.min(BWIN,B.sc[B.ctl]+BRATE*dt);
  if(B.sc[0]>=BWIN||B.sc[1]>=BWIN||B.t<=0){B.over=B.sc[0]>B.sc[1]+.5?'win':B.sc[1]>B.sc[0]+.5?'lose':'draw';B.ban={t:{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[B.over],l:99,c:B.over=='win'?'#ffd35a':'#fff'};brawlEnd()}}
-function brawlEnd(){const P=bP(),me=bMe(),g=B.over=='win'?25:B.over=='draw'?8:me.kills?5:0;B.gain=mgPay('brawl',g,'Arène des Héros');
+function brawlEnd(){const P=bP(),me=bMe(),g=B.over=='win'?mgG('brawl',1):B.over=='draw'?mgG('brawl',.33):me.kills?mgG('brawl',.15):0;B.gain=mgPay('brawl',g,'Arène des Héros');
  const dt=B.over=='win'?24+Math.min(6,me.kills*2):B.over=='lose'?-Math.min(12,P.tr):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(B.over=='win')P.w++;if(B.over=='lose')P.l++;B.dtr=dt;B.delo=eloUpd('brawl',B.over=='win'?1:B.over=='lose'?0:.5);sfx(B.over=='win'?'bld':'bad');saveW();setTimeout(brawlBar,1300)}
 // ---- dessin
 const bImgs={};function bI(k){const s=A(k);if(!s)return null;let i=bImgs[s];if(!i){i=new Image();i.src=s;bImgs[s]=i}return i.complete&&i.naturalWidth?i:null}

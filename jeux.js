@@ -1,10 +1,12 @@
 'use strict';
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
-const MGMAX=3;
-const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',s:'Cartes en temps réel : abattez tours et temple adverses.',d:'Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : 25 or (+10 avec 3 couronnes), des trophées pour monter d’arène et un coffre.'},
- brawl:{n:'L’Arène des Héros',img:'br_guerrier',s:'Action 3 contre 3 : tenez l’autel central.',d:'Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : 25 or et des trophées.'},
- quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',s:'Cinq énigmes sur les dieux et les héros, contre la montre.',d:'Cinq questions sur les dieux et les héros (60 énigmes, sans répétition avant d’avoir tout vu). 3 or par bonne réponse, +5 si tout est juste.'},
- char:{n:'La course de chars',img:'ic_char',s:'Quatre attelages, quatre tours : corde, fouet et endurance.',d:'Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : 20 or, 2e : 10, 3e : 5.'}};
+const MGMAX=3,MGR=9,MGDUR={duel:3.2,brawl:2.6,quiz:1.2,char:1.1};
+// or gagné ∝ durée moyenne d’une partie : MGR or par minute pour une victoire
+const mgG=(k,f)=>Math.round(MGR*MGDUR[k]*f);
+const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',s:'Cartes en temps réel : abattez tours et temple adverses.',d:`Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : ${mgG('duel',1)} or (+${mgG('duel',1.2)-mgG('duel',1)} avec 3 couronnes), des trophées pour monter d’arène et un coffre.`},
+ brawl:{n:'L’Arène des Héros',img:'br_guerrier',s:'Action 3 contre 3 : tenez l’autel central.',d:`Action en 3 contre 3 : choisissez un champion, tirez à la souris et tenez l’autel central. Victoire : ${mgG('brawl',1)} or et des trophées.`},
+ quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',s:'Cinq énigmes sur les dieux et les héros, contre la montre.',d:`Cinq questions sur les dieux et les héros (120 énigmes, sans répétition avant d’avoir tout vu). Jusqu’à ${mgG('quiz',1)} or si tout est juste.`},
+ char:{n:'La course de chars',img:'ic_char',s:'Quatre attelages, quatre tours : corde, fouet et endurance.',d:`Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : ${mgG('char',1)} or, 2e : ${mgG('char',.5)}, 3e : ${mgG('char',.2)}.`}};
 function mgRec(k){if(k=='duel'&&S.duel)return '🏆 '+F(S.duel.tr)+' trophées · '+S.duel.w+' V / '+S.duel.l+' D';if(k=='brawl'&&S.brawl)return '🏆 '+F(S.brawl.tr)+' trophées · '+S.brawl.w+' V / '+S.brawl.l+' D';if(k=='char'&&S.chr&&S.chr.n)return S.chr.w+' victoire'+(S.chr.w>1?'s':'')+' sur '+S.chr.n+(S.chr.best?' · record '+S.chr.best.toFixed(1)+' s':'');if(k=='quiz'&&S.elo&&S.elo.quiz&&S.elo.quiz.n)return S.elo.quiz.n+' partie'+(S.elo.quiz.n>1?'s':'');return ''}
 const QZ=[
 ['Qui a volé le feu aux dieux pour le donner aux hommes ?','Prométhée','Épiméthée','Héphaïstos','Hermès'],
@@ -66,7 +68,67 @@ const QZ=[
 ['Quelle héroïne coureuse perdit une course à cause de pommes d’or ?','Atalante','Ariane','Antigone','Iphigénie'],
 ['Qui est la mère d’Achille ?','Thétis','Héra','Léda','Danaé'],
 ['Quel sanctuaire abritait la Pythie ?','Delphes','Dodone','Olympie','Délos'],
-['En l’honneur de quel dieu les Jeux olympiques étaient-ils célébrés ?','Zeus','Apollon','Arès','Poséidon']];
+['En l’honneur de quel dieu les Jeux olympiques étaient-ils célébrés ?','Zeus','Apollon','Arès','Poséidon'],
+['Quel dieu règne sur le monde des morts ?','Hadès','Thanatos','Hypnos','Charon'],
+['Quelle déesse est la sœur et l’épouse de Zeus ?','Héra','Déméter','Hestia','Rhéa'],
+['Quelle déesse veille sur le foyer ?','Hestia','Héra','Déméter','Thémis'],
+['Quel dieu est celui des forges et des volcans ?','Héphaïstos','Arès','Hermès','Hélios'],
+['Quel titan dévorait ses enfants à leur naissance ?','Cronos','Atlas','Hypérion','Océan'],
+['Quelle pierre Rhéa fit-elle avaler à Cronos à la place de Zeus ?','Une pierre emmaillotée','Un bloc d’or','Une perle','Un œuf de bronze'],
+['Sur quelle île Zeus fut-il caché enfant ?','La Crète','Délos','Rhodes','Chypre'],
+['Quel héros étrangla deux serpents dans son berceau ?','Héraclès','Persée','Achille','Jason'],
+['Quel lion Héraclès dut-il tuer lors de son premier travail ?','Le lion de Némée','Le lion de Thèbes','Le lion d’Arcadie','Le lion de Lydie'],
+['De quoi Héraclès se vêtit-il après son premier travail ?','La peau du lion de Némée','Une armure d’or','Une cape de pourpre','La toison d’un bélier'],
+['Quels oiseaux aux plumes de bronze Héraclès chassa-t-il ?','Les oiseaux du lac Stymphale','Les Harpies','Les Sirènes','Les grues de Thrace'],
+['Quel chien Héraclès ramena-t-il des Enfers ?','Cerbère','Orthos','Laelaps','Argos'],
+['Quel était le nom du navire de Jason ?','L’Argo','L’Odyssée','Le Pégase','L’Ithaque'],
+['Où se trouvait la Toison d’or ?','En Colchide','En Crète','En Égypte','À Troie'],
+['Quel roi grec commandait l’armée grecque devant Troie ?','Agamemnon','Ménélas','Nestor','Ajax'],
+['Combien de temps dura le siège de Troie ?','Dix ans','Trois ans','Sept ans','Vingt ans'],
+['Quel prince troyen enleva Hélène ?','Pâris','Hector','Énée','Priam'],
+['Quel héros troyen s’enfuit de Troie en portant son père sur son dos ?','Énée','Hector','Pâris','Troïlos'],
+['Qui était le roi de Troie pendant la guerre ?','Priam','Hector','Laomédon','Anchise'],
+['Quelle princesse troyenne prédisait l’avenir sans jamais être crue ?','Cassandre','Andromaque','Hécube','Polyxène'],
+['Quel héros grec se fit passer pour fou pour éviter la guerre de Troie ?','Ulysse','Achille','Diomède','Ajax'],
+['Qui était le meilleur ami d’Achille, tué par Hector ?','Patrocle','Ulysse','Ajax','Nestor'],
+['Quel est le nom du chien d’Ulysse qui le reconnut à son retour ?','Argos','Cerbère','Laelaps','Orthos'],
+['Quel dieu des vents offrit à Ulysse une outre contenant les vents ?','Éole','Borée','Zéphyr','Notos'],
+['Quel peuple faisait oublier leur retour à ceux qui goûtaient leur fruit ?','Les Lotophages','Les Lestrygons','Les Phéaciens','Les Cimmériens'],
+['Quel titan fut enchaîné sur le Caucase, un aigle lui dévorant le foie ?','Prométhée','Atlas','Épiméthée','Japet'],
+['Qui tua le Minotaure ?','Thésée','Héraclès','Persée','Minos'],
+['Quel roi de Crète fit construire le Labyrinthe ?','Minos','Égée','Idoménée','Rhadamanthe'],
+['Pourquoi la mer Égée porte-t-elle ce nom, selon la légende ?','Le roi Égée s’y jeta','Un navire nommé Égée y coula','Égée était un dieu marin','Une nymphe Égée y vivait'],
+['De quelle couleur auraient dû être les voiles de Thésée s’il revenait vivant ?','Blanches','Rouges','Noires','Pourpres'],
+['Quel héros reçut de l’aide d’Athéna et d’Hermès pour vaincre Méduse ?','Persée','Thésée','Bellérophon','Jason'],
+['Quelle princesse Persée sauva-t-elle d’un monstre marin ?','Andromède','Ariane','Danaé','Io'],
+['Quelle gorgone était la seule mortelle des trois ?','Méduse','Sthéno','Euryale','Échidna'],
+['Quel cheval ailé naquit du sang de Méduse ?','Pégase','Arion','Xanthos','Chrysaor'],
+['Quelle nymphe fut changée en laurier pour échapper à Apollon ?','Daphné','Écho','Syrinx','Callisto'],
+['Quelle nymphe ne pouvait que répéter les derniers mots des autres ?','Écho','Daphné','Calypso','Aréthuse'],
+['Quel dieu est représenté avec des pattes de bouc et une flûte ?','Pan','Dionysos','Hermès','Priape'],
+['Combien y a-t-il de Muses ?','Neuf','Sept','Douze','Trois'],
+['Quel héros soutint la voûte céleste à la place d’Atlas ?','Héraclès','Persée','Thésée','Jason'],
+['De quel jardin Héraclès devait-il rapporter des pommes d’or ?','Le jardin des Hespérides','Le jardin d’Éden','Le jardin d’Alcinoos','Le jardin d’Adonis'],
+['Quel monstre gardait la Toison d’or ?','Un dragon','Un cyclope','Un minotaure','Une hydre'],
+['Quelle reine de Carthage aima Énée ?','Didon','Médée','Phèdre','Circé'],
+['Quel monstre à corps de lion et tête de femme posait des énigmes à Thèbes ?','Le Sphinx','La Chimère','La Méduse','La Harpie'],
+['Qui marche à quatre pattes le matin, sur deux le midi et sur trois le soir, selon l’énigme du Sphinx ?','L’homme','Le cheval','Le temps','Le soleil'],
+['Qui fut puni à avoir faim et soif éternellement, l’eau et les fruits lui échappant ?','Tantale','Sisyphe','Ixion','Tityos'],
+['Quelle déesse est la mère de Perséphone ?','Déméter','Héra','Gaïa','Rhéa'],
+['Quel fruit Perséphone mangea-t-elle aux Enfers, ce qui l’obligea à y revenir chaque année ?','La grenade','La figue','La pomme','L’olive'],
+['Quelle déesse personnifie la Terre ?','Gaïa','Rhéa','Déméter','Nyx'],
+['Quel dieu est celui de la médecine, fils d’Apollon ?','Asclépios','Hermès','Hygie','Chiron'],
+['Quel centaure sage éduqua Achille et Jason ?','Chiron','Nessos','Pholos','Eurytion'],
+['Quel héros se fit attacher au mât pour entendre les Sirènes sans danger ?','Ulysse','Jason','Orphée','Énée'],
+['Quel musicien protégea les Argonautes des Sirènes par son chant ?','Orphée','Apollon','Amphion','Linos'],
+['Quelle déesse de la victoire porte des ailes ?','Niké','Iris','Éos','Nyx'],
+['Quelle déesse est celle de l’arc-en-ciel et messagère d’Héra ?','Iris','Niké','Éos','Hébé'],
+['Qui tua Achille d’une flèche guidée par Apollon ?','Pâris','Hector','Énée','Memnon'],
+['Quel dieu était le père d’Héraclès ?','Zeus','Poséidon','Arès','Apollon'],
+['Quelle déesse poursuivit Héraclès de sa haine toute sa vie ?','Héra','Athéna','Aphrodite','Artémis'],
+['Quel arbre Athéna offrit-elle aux Athéniens pour devenir leur protectrice ?','L’olivier','Le figuier','Le laurier','Le chêne'],
+['Quel dieu disputa Athènes à Athéna en faisant jaillir une source ?','Poséidon','Apollon','Zeus','Hermès'],
+['Quelle cité grecque était célèbre pour ses guerriers et sa discipline ?','Sparte','Corinthe','Argos','Mégare']];
 const mgDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 // classement Elo par mini-jeu : la difficulté suit votre niveau (montée rapide au début, descente quand vous perdez)
 function elo(k){S.elo=S.elo||{};return S.elo[k]||(S.elo[k]={r:1000,n:0,best:1000})}
@@ -80,11 +142,11 @@ function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;
 const mg={k:null};
 function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
  return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or sur vos ${MGMAX} premières parties du jour (les ronds pleins ● indiquent celles qui restent) ; au-delà, on joue pour la gloire et l’Elo.</p>
- <div class="mggrid">${Object.entries(MG).map(([k,g])=>{const left=Math.max(0,mgLeft(k)),rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}<span class="mgleft ${left?'okc':'sub'}">${'●'.repeat(left)}${'○'.repeat(MGMAX-left)} <span>${left?'encore '+left+' partie'+(left>1?'s':'')+' avec or aujourd’hui':'or du jour gagné · pour la gloire'}</span></span><button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
+ <div class="mggrid">${Object.entries(MG).map(([k,g])=>{const left=Math.max(0,mgLeft(k)),rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}<span class="mgleft ${left?'okc':'sub'}">${'●'.repeat(left)}${'○'.repeat(MGMAX-left)} <span>${left?'encore '+left+' partie'+(left>1?'s':'')+' avec or aujourd’hui':'or du jour gagné · pour la gloire'}</span></span><button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
 function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QZ.length);let pool=QZ.map((_,i)=>i).filter(i=>!S.qzSeen.includes(i));if(pool.length<5){S.qzSeen=[];pool=QZ.map((_,i)=>i)}const idx=pool.sort(()=>Math.random()-.5).slice(0,5);S.qzSeen.push(...idx);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
 function quizView(){const q=mg.q,done=q.i>=5;
- if(done){const g=q.ok*3+(q.ok==5?5:0);if(!q.paid){q.paid=1;q.gain=mgPay('quiz',g,'énigme de l’Oracle');eloUpd('quiz',q.ok/5)}
+ if(done){const g=mgG('quiz',q.ok/5);if(!q.paid){q.paid=1;q.gain=mgPay('quiz',g,'énigme de l’Oracle');eloUpd('quiz',q.ok/5)}
   return ['L’énigme de l’Oracle',`${IMG('qu_oracle','tbprev')}<p><b>${q.ok} / 5</b> bonnes réponses. ${eloTxt('quiz')} ${q.gain?`Vous gagnez <b class="okc">${q.gain} or</b>.`:mgLeft('quiz')<=0?'<span class="sub">Plus de gain aujourd’hui : la Pythie vous félicite tout de même.</span>':''}</p><div class="acts"><button class="up" data-mg="quiz">Rejouer</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
  const Q=QZ[q.idx[q.i]],op=q.opts[q.i],L=Math.round(30-20*eloD('quiz'));if(q.pick==null&&q.ti!==q.i){q.ti=q.i;q.t0=Date.now();clearTimeout(q.tm);const i0=q.i;q.tm=setTimeout(()=>{if(mg.q===q&&q.i===i0&&q.pick==null){q.pick=-1;sfx('bad');if(ui.modal&&ui.modal.kind=='jeux')renderM()}},L*1000)}
  return ['L’énigme de l’Oracle · question '+(q.i+1)+' / 5',`<p class="quizq">${esc(Q[0])}</p><div class="quiz">${op.map((o,j)=>`<button class="mini ${q.pick!=null?(o.good?'good':j===q.pick?'bad':''):''}" data-qz="${j}" ${q.pick!=null?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
