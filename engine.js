@@ -911,6 +911,42 @@ const TPL={
  off:{n:'Offensive',d:'Caserne et Académie poussées : une cité qui forme l’armée d’attaque.',s:[['senat',3],['ferme',6],['bois',6],['carriere',6],['mine',6],['caserne',3],['entrepot',6],['senat',6],['academie',4],['ferme',12],['caserne',10],['bois',12],['carriere',12],['mine',12],['entrepot',12],['academie',10],['senat',10],['ferme',20],['caserne',18],['port',5],['academie',16],['entrepot',18],['bois',20],['carriere',20],['mine',20],['ferme',30],['caserne',25],['academie',22],['senat',15],['ferme',40],['caserne',30],['academie',28]]},
  def:{n:'Défensive',d:'Muraille, caserne et temple : une cité qui tient face aux assauts.',s:[['senat',3],['ferme',6],['bois',6],['carriere',8],['mine',6],['caserne',3],['muraille',5],['entrepot',8],['senat',6],['temple',3],['ferme',12],['muraille',10],['caserne',8],['carriere',14],['bois',12],['mine',12],['academie',6],['entrepot',14],['muraille',15],['temple',8],['ferme',20],['caserne',15],['grotte',3],['muraille',20],['senat',12],['ferme',30],['muraille',25],['caserne',22],['temple',15],['academie',16],['ferme',40]]},
  nav:{n:'Navale',d:'Port et bois en priorité : une cité de flotte et de transports.',s:[['senat',3],['ferme',6],['bois',10],['carriere',6],['mine',6],['senat',5],['port',3],['entrepot',8],['caserne',1],['academie',6],['ferme',12],['port',10],['bois',16],['mine',12],['carriere',10],['entrepot',14],['academie',12],['senat',10],['ferme',20],['port',18],['bois',22],['mine',18],['entrepot',20],['academie',18],['port',25],['ferme',30],['port',30],['senat',15],['ferme',40]]}};
+// spécialisations : ordre des bâtiments + armée visée (u). Règles de l’armée :
+//  {k,f}  nombre fixe ; {k,w} part de la population militaire ; {k,fit} transports juste assez pour les troupes terrestres.
+const TPLB=[['senat',3],['ferme',6],['bois',8],['carriere',8],['mine',8],['entrepot',8],['caserne',3],['senat',8],['ferme',12],['bois',15],['carriere',12],['mine',12],['entrepot',12],['caserne',5],['academie',4],['senat',14],['mine',15]];
+Object.assign(TPL,{
+ conq:{n:'Conquête',sp:1,d:'Troupes terrestres mixtes (défense et attaque), trières d’escorte, transports et un navire colonisateur.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['caserne',15],['entrepot',20],['academie',25],['port',20],['muraille',10],['ferme',35],['caserne',25],['senat',24],['academie',30],['ferme',45],['caserne',30],['port',30]]),
+  u:[{k:'colon',f:1},{k:'leger',w:.25},{k:'hoplite',w:.25},{k:'epee',w:.2},{k:'frondeur',w:.15},{k:'archer',w:.15},{k:'transport',fit:1}]},
+ dt:{n:'DT',sp:1,d:'Défense terrestre mixte (porte-épée, archers, hoplites) et transports rapides pour aller soutenir.',s:TPLB.concat([['muraille',10],['academie',10],['port',8],['ferme',25],['caserne',15],['academie',22],['muraille',20],['temple',10],['ferme',35],['caserne',25],['muraille',25],['academie',28],['ferme',45],['caserne',30]]),
+  u:[{k:'epee',w:.35},{k:'archer',w:.3},{k:'hoplite',w:.35},{k:'rapide',fit:1}]},
+ otf:{n:'OT frondeurs',sp:1,d:'Offensive terrestre : que des frondeurs, les transports rapides qui vont avec et une vingtaine de bateaux-feu d’escorte.',s:TPLB.concat([['academie',10],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
+  u:[{k:'galere',f:20},{k:'frondeur',w:1},{k:'rapide',fit:1}]},
+ otc:{n:'OT cavaliers',sp:1,d:'Offensive terrestre : que des cavaliers, les transports rapides qui vont avec et une vingtaine de bateaux-feu d’escorte.',s:TPLB.concat([['academie',10],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
+  u:[{k:'galere',f:20},{k:'cavalier',w:1},{k:'rapide',fit:1}]},
+ bibi:{n:'BIBI',sp:1,d:'Que des birèmes : la défense navale de vos îles.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['port',20],['ferme',35],['port',30],['academie',20],['ferme',45]]),u:[{k:'bireme',w:1}]},
+ bfs:{n:'BFS',sp:1,d:'Que des bateaux-feu : la flotte d’attaque qui nettoie les mers.',s:TPLB.concat([['port',10],['academie',16],['ferme',25],['port',20],['ferme',35],['port',30],['academie',22],['ferme',45]]),u:[{k:'galere',w:1}]}});
+// unités appartenant à la cité : en cité, en formation, en route ou en soutien ailleurs
+function tplHave(c){const h=addTo({},c.u);for(const q of c.uq.concat(c.nq))h[q.k]=(h[q.k]||0)+q.n;for(const m of S.mv)if(m.o===c.o&&(m.k=='ret'?m.t:(m.h??m.f))===c.id)addTo(h,m.u);
+ for(const x of citiesOf(c.o))for(const z of x.sup)if(z.f===c.id&&z.o===c.o)addTo(h,z.u);return h}
+// armée visée avec la ferme actuelle : la population hors bâtiments est répartie selon les règles du plan
+function tplArmy(c){const t=TPL[c.tpl];if(!t||!t.u)return null;let bp=0;for(const b in BLD)bp+=bpop(b,c.b[b]);bp+=c.sp.filter(x=>x).length*SPPOP;
+ let R=Math.max(0,popMax(c)-bp);const out={};for(const r of t.u)if(r.f){const n=Math.min(r.f,Math.floor(R/UN[r.k].p));out[r.k]=n;R-=n*UN[r.k].p}
+ const W=t.u.filter(r=>r.w).reduce((a,r)=>a+r.w,0),fit=t.u.find(r=>r.fit);let Lw=0;for(const r of t.u)if(r.w&&UN[r.k].l)Lw+=r.w;
+ for(const r of t.u)if(r.w&&!UN[r.k].l)out[r.k]=Math.floor(R*r.w/W/UN[r.k].p);
+ let Lp=R*Lw/(W||1);if(fit){const T=UN[fit.k];Lp=Lp/(1+T.p/T.hold)}let land=0;
+ for(const r of t.u)if(r.w&&UN[r.k].l){const n=Math.floor(Lp*r.w/Lw/UN[r.k].p);out[r.k]=n;land+=n*UN[r.k].p}
+ if(fit)out[fit.k]=Math.ceil(land/UN[fit.k].hold);return out}
+// recrute ce qui manque pour atteindre l’armée visée (dans la limite des ressources) ; navires fixes d’abord
+function tplRecruit(c){const A=tplArmy(c);if(!A)return {n:0,why:'pas d’armée visée pour ce plan'};const h=tplHave(c),t=TPL[c.tpl];let n=0;const lock=[],done=[];
+ const ord=t.u.filter(r=>r.f).concat(t.u.filter(r=>r.w),t.u.filter(r=>r.fit));
+ // les ressources sont partagées entre les unités qui manquent (au prorata de leur manque), pour ne pas tout mettre dans la première
+ const L=ord.map(r=>({k:r.k,d:(A[r.k]||0)-(h[r.k]||0)})).filter(x=>x.d>=1&&(uOk(c,x.k)||(lock.push(UN[x.k].n),0)));const got={};
+ const tot=L.reduce((a,x)=>a+x.d*UN[x.k].p,0);for(const x of L){const sh=x.d*UN[x.k].p/tot,m=Math.min(x.d,Math.floor(maxTrain(c,x.k)*Math.max(sh,.0001)+1e-9),Math.ceil(x.d));got[x.k]=m}
+ // on paie tout d’abord (pour que la répartition tienne), puis on comble avec le reste dans l’ordre
+ for(const x of L){const m=Math.min(got[x.k],maxTrain(c,x.k));if(m>=1&&!train(c,x.k,m))n+=m,x.d-=m,got[x.k]=m;else got[x.k]=0}
+ const mg=k=>{const q=UN[k].l?c.uq:c.nq,i=q.map(z=>z.k).lastIndexOf(k,q.length-2);if(i>=0&&q[q.length-1].k===k){q[i].n+=q.pop().n}};
+ for(const x of L){if(x.d<1)continue;const m=Math.min(x.d,maxTrain(c,x.k));if(m>=1&&!train(c,x.k,m)){n+=m;got[x.k]+=m;mg(x.k)}}
+ for(const x of L)if(got[x.k])done.push(F(got[x.k])+' '+UN[x.k].n);return {n,done,lock}}
 function tplNext(c){const t=TPL[c.tpl];if(!t)return null;for(const[b,l]of t.s){const d=BLD[b];if(lvq(c,b)<Math.min(l,d.mx)&&rqOk(c,d.rq))return b}return null}
 function tplProg(c){const t=TPL[c.tpl];if(!t)return 0;let a=0,s=0;for(const[b,l]of t.s){const m=Math.min(l,BLD[b].mx);s+=m;a+=Math.min(m,lvq(c,b))}return s?a/s:1}
 function tplFill(c){let n=0,why='';for(let g=0;g<8&&c.bq.length<bqMax(c);g++){let b=tplNext(c);if(!b){why=TPL[c.tpl]?'plan terminé':'aucun plan';break}
