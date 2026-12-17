@@ -375,7 +375,7 @@ function schedule(o){S.sched.push(Object.assign({id:S.nid++},o));S.sched.sort((a
 function runSched(s){const f=S.cities[s.f];if(!f||f.o!==s.o)return;const t=S.cities[s.t];
  let u=s.u;if(!u){if(!t)return;u=botForce(f,t,s.nav||0,S.players[s.o]);if(!u)return}else u=Object.fromEntries(Object.entries(u).map(([k,n])=>[k,Math.min(n,f.u[k]||0)]));
  if(s.o!=S.pid){const p=S.players[s.o];if(f.god=='zeus'&&p.fav>=250&&Object.keys(u).some(k=>u[k]>0&&WARSHIP(UN[k]))){f.vent=1;p.fav-=250}}
- if(s.colon&&(f.u.colon||0)>0)u.colon=1;const e=send(s.k,f,s.t,u,s.r?{r:s.r}:undefined);if(e&&s.o==S.pid)report({kind:'info',win:0,title:'Envoi programmé échoué depuis '+f.n,lines:[e]});else if(!e&&s.o==S.pid)note('Envoi programmé parti de '+f.n,'sup')}
+ if(s.colon&&(f.u.colon||0)>0)u.colon=1;const e=send(s.k,f,s.t,u,s.r?{r:s.r}:undefined);if(e&&s.o==S.pid)report({kind:'info',win:0,title:'Envoi programmé échoué depuis '+f.n,lines:[e]});else if(!e&&s.o==S.pid)note('Envoi programmé parti de '+f.n,'sup');else if(!e&&s.ao){const m=S.mv[S.mv.length-1];if(m&&m.f==s.f&&m.o==s.o){m.ao=1;note((S.players[s.o]?.name||'Un allié')+' lance son attaque sur '+(t?t.n:'?')+' : arrivée à '+clock(m.at),'atk')}}}
 // renforts automatiques : propre défense, alliés et membres d'alliance
 // rapport au joueur quand un défenseur lance un sort sur son attaque
 function spellHit(m,g,k,kill,p){if(m.o!=S.pid)return;const P=GODS[g].pw[k],tc=S.cities[m.t];report({kind:'spell',win:0,pw:k,god:g,title:'Sort subi : '+P.n+' sur votre attaque',lines:[(p&&p.name||'Le défenseur')+' invoque '+GODS[g].n+' pour protéger '+(tc?tc.n:'sa cité')+'.',P.d],kill:kill&&uCount(kill)?kill:null,bp:0})}
@@ -516,8 +516,8 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  c.sup=c.sup.filter(s=>uCount(s.u)>0);
  if(c.siege&&!uCount(c.siege.u)&&!siege){c.siege=null}
  const pa=S.players[m.o],pd=S.players[dOwner],involve=[m.o,dOwner,c.o].concat(pools.slice(1).map(p=>p.o));
- if(involve.includes(S.pid)){const mine=m.o==S.pid;
-  report({kind:'atk',win:mine?win:!win,title:(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
+ const aoR=m.ao&&!involve.includes(S.pid);if(involve.includes(S.pid)||aoR){const mine=m.o==S.pid||aoR;
+  report({kind:'atk',win:mine?win:!win,ally:aoR?1:0,title:aoR?'Attaque alliée de '+pa.name+' sur '+c.n+' : '+(win?'victoire':'échec'):(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),seeN:!uSum(before.a,x=>x.l?0:1),hidL:mine&&Object.keys(before.d).some(k=>UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),hidN:mine&&!!uSum(before.a,x=>x.l?0:1)&&Object.keys(before.d).some(k=>!UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:myBpD}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
@@ -1199,6 +1199,13 @@ function objClaim(i){const o=S.obj&&S.obj.l[i];if(!o||o.ok)return 'Déjà récla
 const AOCD=k=>(k=='res'?6:k=='sup'?4:3)*H*1000/S.speed,AOR=900,AOMAX=2;
 const dAvg=x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:x.d||0;
 function alMates(){const a=me().al&&S.al[me().al];return a?a.m.filter(x=>x!=S.pid&&S.players[x]&&!S.players[x].dead).map(x=>S.players[x]):[]}
+// attaques lancées par vos alliés sur votre ordre : programmées (pas encore parties) ou en route
+// délai minimal de chaque allié pour atteindre la cible (ses cités dans le rayon, troupes offensives disponibles)
+function aoEta(tid){const t=S.cities[tid];if(!t)return [];const D=DF(),R=[];for(const p of alMates()){if(rel(p.id,t.o)=='ally'||p.id==t.o)continue;let best=null;
+ for(const{c}of aoNear(p,t,AOR)){let u=null;try{u=botForce(c,t,estimate(p,t,D).nd,p)}catch(e){}if(!u||uSum(u,x=>x.a)<100)continue;const sec=travelSec(c,t,u,'atk');if(!best||sec<best.sec)best={p,c,sec}}
+ R.push(best||{p,c:null,sec:null})}return R.sort((a,b)=>(a.sec??1e12)-(b.sec??1e12))}
+function aoList(tid){const L=[];for(const x of S.sched)if(x.ao&&(tid==null||x.t==tid)){const f=S.cities[x.f],t=S.cities[x.t];if(!f||!t)continue;let sec=0;try{sec=travelSec(f,t,x.u,'atk')}catch(e){}L.push({p:S.players[x.o],f,t,dep:x.at,arr:x.at+sec*1000,u:x.u,st:0})}
+ for(const m of S.mv)if(m.ao&&m.k=='atk'&&(tid==null||m.t==tid)){L.push({p:S.players[m.o],f:S.cities[m.f],t:S.cities[m.t],dep:m.st,arr:m.at,u:m.u,st:1})}return L.sort((a,b)=>a.arr-b.arr)}
 const aoWait=k=>Math.max(0,((S.aoT||{})[k]||0)-S.gt);
 function aoWill(p,k){const ch=.3+p.sc/140+(k=='atk'?(PERS[p.ai].agg-1)*.25:k=='res'&&p.ai=='march'?.15:0);return Math.random()<Math.max(.08,Math.min(.95,ch))}
 const DEFK=()=>UK().filter(k=>UN[k].l&&UN[k].d&&UN[k].d.length&&(UN[k].d[0]+UN[k].d[1]+UN[k].d[2])/3>=UN[k].a);
