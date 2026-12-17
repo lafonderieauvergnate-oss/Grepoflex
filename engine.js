@@ -958,7 +958,13 @@ function tplProg(c){const t=TPL[c.tpl];if(!t)return 0;let a=0,s=0;for(const[b,l]
 function tplFill(c){let n=0,why='';for(let g=0;g<8&&c.bq.length<bqMax(c);g++){let b=tplNext(c);if(!b){why=TPL[c.tpl]?'plan terminé':'aucun plan';break}
   let e=build(c,b);if(e&&/Population/.test(e)&&b!='ferme'&&lvq(c,'ferme')<BLD.ferme.mx)e=build(c,b='ferme');if(e&&/maximum/.test(e))break;
   if(e){why=e;break}n++}return{n,why}}
-function tplAuto(){if(!advOn('intendant'))return;for(const c of citiesOf(S.pid))if(c.tpl&&c.tauto&&c.bq.length<bqMax(c)){const r=tplFill(c);if(r.n)note(c.n+' : '+r.n+' construction'+(r.n>1?'s':'')+' lancée'+(r.n>1?'s':'')+' selon le plan '+TPL[c.tpl].n,'bld')}}
+// recherches d’une spécialisation : celles des unités de l’armée visée (plus Butin pour les villages), dans l’ordre du plan
+function tplRsList(c){const t=TPL[c.tpl];if(!t||!t.u)return [];const L=[];for(const r of t.u){const k=UN[r.k].rs;if(k&&RS[k]&&!L.includes(k))L.push(k)}return L.sort((a,b)=>RS[a].a-RS[b].a)}
+function tplRsMissing(c){return tplRsList(c).filter(k=>!c.rs[k]&&!c.rq.some(q=>q.k==k))}
+// lance automatiquement la prochaine recherche possible (une à la fois, comme à l’Académie)
+function tplResearch(c){if(c.rq.length)return null;for(const k of tplRsMissing(c)){if(c.b.academie<RS[k].a)continue;if(!research(c,k))return k}return null}
+function tplAuto(){for(const c of citiesOf(S.pid))if(c.tpl&&TPL[c.tpl]&&TPL[c.tpl].u&&c.trs!==0){const k=tplResearch(c);if(k)note(c.n+' : recherche « '+RS[k].n+' » lancée (plan '+TPL[c.tpl].n+')','bld')}
+ if(!advOn('intendant'))return;for(const c of citiesOf(S.pid))if(c.tpl&&c.tauto&&c.bq.length<bqMax(c)){const r=tplFill(c);if(r.n)note(c.n+' : '+r.n+' construction'+(r.n>1?'s':'')+' lancée'+(r.n>1?'s':'')+' selon le plan '+TPL[c.tpl].n,'bld')}}
 function mkTick(){S.mk=S.mk||[];S.mko=S.mko||[];const now=S.gt;S.mk=S.mk.filter(o=>o.end>now&&(o.c==null||S.cities[o.c]&&S.cities[o.c].o==o.o));
  const mc=citiesOf(S.pid);if(!mc.length)return;
  const near=Object.values(S.cities).filter(c=>c.o!=S.pid&&!S.players[c.o].dead&&rel(c.o,S.pid)!='war'&&mc.some(m=>Math.hypot(c.x-m.x,c.y-m.y)<700));
