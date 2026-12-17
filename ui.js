@@ -450,8 +450,9 @@ function expWorld(id){let raw=null;if(S&&id==S.wid){save();}raw=localStorage.get
 function impWorld(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result),x=d.save||d;if(!x||x.v!==3||!x.players||!x.cities)throw 0;if(S)save();
   if(worlds().some(w=>w.id==x.wid))x.wid='w'+Date.now().toString(36);if(d.info&&d.info.n)x.wn=worlds().some(w=>w.n==d.info.n)?d.info.n+' (copie)':d.info.n;
   localStorage.setItem(WK(x.wid),JSON.stringify(x));if(load(x.wid)){save();closeM();ui.view='cite';ui.isl=null;S.paused=false;last=performance.now();catchUp();view();topBar();toast('Monde '+S.wn+' importé')}}catch(e){toast('Fichier de sauvegarde invalide','bad')}};rd.readAsText(file)}
-const VER='0.73';
+const VER='0.74';
 const NOTES=[
+['0.74','17 décembre 2026',['Nouvelles images : les 20 recherches qui n’en avaient pas (Diplomatie, Grue, Conquête, Démocratie, Percée…) et le camp de bandits.']],
 ['0.73','17 décembre 2026',['Grotte : comme sur Grepolis, impossible de la remplir tant qu’un espion parti de cette cité est en route. À égalité d’argent, l’espion passe (il n’échoue que si la grotte adverse contient plus).']],
 ['0.72','17 décembre 2026',['Noms plus naturels, à la manière des serveurs Grepolis : pseudos (loup62, Lord Faucon, xXSpartiateXx, Atlas-du-93…), alliances (Les Immortels, La Garde Noire, … et leurs « Académie »), villes (« Ville de … » chez les débutants, noms fantaisie, et numérotation par rôle chez les joueurs organisés : « OFF 03 », « KRO DEF 01 », « BIR 02 »…). Dans les mondes en cours, les bons joueurs renomment leurs villes au fil de la partie.']],
 ['0.71','17 décembre 2026',['Jeux de l’Agora : l’or gagné est proportionnel à la durée moyenne d’une partie (9 or par minute pour une victoire) : Duel 29 or (35 avec 3 couronnes), Arène 23, Énigme 11, Course de chars 10. Chaque carte affiche la durée et le gain.','L’énigme de l’Oracle passe de 60 à 120 questions.']],

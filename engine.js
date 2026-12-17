@@ -810,7 +810,7 @@ epave:{n:'Une épave sur le rivage',img:'qu_epave',ic:'ic_tresor',d:'Un navire m
 oracle:{n:'La prophétesse',img:'qu_oracle',ic:'ic_oracle',d:'Une prophétesse offre ses prédictions contre une offrande d’argent. Les dieux sont capricieux…'},
 marchand:{n:'Marchand de passage',img:'qu_marchand',ic:'ic_marchand',d:'Un marchand étranger propose un échange avantageux, pour peu de temps.'},
 fete:{n:'Fête au village',img:'qu_fete',ic:'ic_fete',d:'Les paysans préparent une grande fête. Financez-la : votre prestige grandira.'},
-bandits:{n:'Camp de bandits',img:'qu_pirates',ic:'ic_pirates',d:'Des bandits se sont retranchés sur votre île de départ. Cent vagues de plus en plus fortes : chaque victoire rapporte des ressources, la dernière rapporte de l’or.'}};
+bandits:{n:'Camp de bandits',img:'qu_bandits',ic:'ic_pirates',d:'Des bandits se sont retranchés sur votre île de départ. Cent vagues de plus en plus fortes : chaque victoire rapporte des ressources, la dernière rapporte de l’or.'}};
 const BNDMAX=100;
 function bndUnits(lv){const P=R(12*Math.pow(lv,1.45)),mix=[['epee',.3],['frondeur',.2],['archer',.2],['hoplite',.15],['cavalier',.1],['char',.05]],u={};
  for(const[k,f]of mix){if(lv<4&&(k=='cavalier'||k=='char'))continue;if(lv<2&&k=='hoplite')continue;const n=R(P*f/UN[k].p);if(n>0)u[k]=n}if(!uCount(u))u.epee=Math.max(1,R(P))
