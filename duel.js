@@ -390,12 +390,45 @@ function dDesc(k,lv){const s=DU[k],m=dMul(lv||1),n=s.cnt||1,sp=s.spd?({37.5:'len
  if(s.spell)t+=s.dmg?` Dégâts ${F(Math.round(s.dmg*m))} (${Math.round((s.tw||.3)*100)} % sur les tours), rayon ${(s.rad/50).toFixed(1).replace('.',',')} cases.`:s.heal?` Soin ${F(Math.round(s.heal*m))}.`:` Bouclier ${F(Math.round(s.shield*m))}.`;
  else t+=` PV ${F(Math.round(s.hp*m))}${n>1?' ×'+n:''} · dégâts ${F(Math.round(s.dmg*m))} toutes les ${String(s.rate).replace('.',',')} s · ${s.rng>60?'portée '+(s.rng/50).toFixed(1).replace('.',',')+' cases':'mêlée'}${sp?' · vitesse '+sp:''}${s.life?' · dure '+s.life+' s':''} · cible : ${s.tg=='b'?'bâtiments':s.tg=='a'?'sol et air':'sol'}.`;
  return t}
+// fiche détaillée au survol (salon) : chiffres au niveau actuel, gain au niveau suivant, barres comparées à toutes les cartes, comparaison avec la carte sélectionnée
+const dFmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toString().replace('.',',');
+function dSt(k,lv){const s=DU[k],m=dMul(lv),n=s.cnt||1;return {hp:s.hp?Math.round(s.hp*m):0,n,dmg:Math.round((s.dmg||0)*m),dps:s.rate?Math.round((s.dmg||0)*m*n/s.rate):0,heal:s.heal?Math.round(s.heal*m):0,shield:s.shield?Math.round(s.shield*m):s.sh?Math.round(s.sh*m):0}}
+let DMAX=null;const dMax=()=>DMAX||(DMAX={hp:Math.max(...DCARDS.map(k=>(DU[k].hp||0)*(DU[k].cnt||1))),dps:Math.max(...DCARDS.map(k=>DU[k].rate?(DU[k].dmg||0)*(DU[k].cnt||1)/DU[k].rate:0)),rng:Math.max(...DCARDS.map(k=>DU[k].rng||0)),spd:100});
+function dSpecial(s){const L=[];if(s.fly)L.push('Vole : seuls les tireurs et les sorts l’atteignent.');if(s.jump)L.push('Saute la rivière d’un bond.');if(s.chg)L.push('Charge après deux cases de course : vitesse et dégâts doublés.');
+ if(s.dash)L.push('Bondit sur sa cible, intouchable pendant le saut, et frappe double.');if(s.spl)L.push(`Dégâts de zone (rayon ${dFmt(s.spl/50)} case${s.spl>50?'s':''}).`);if(s.ring)L.push(`Frappe tout autour de lui (rayon ${dFmt(s.ring/50)} cases).`);
+ if(s.chain)L.push(`L’éclair rebondit sur ${s.chain} cibles.`);if(s.stun)L.push(`Étourdit ${dFmt(s.stun)} s.`);if(s.slow)L.push('Ralentit de 35 % les troupes touchées.');if(s.kb)L.push('Repousse les petites troupes.');
+ if(s.heal&&!s.spell)L.push(`Soigne ses alliés proches de ${s.heal} PV à chaque coup.`);if(s.aura)L.push('Ses alliés proches avancent et frappent 35 % plus vite.');if(s.spawn)L.push(`Appelle ${s.spawn.n} recrues toutes les ${s.spawn.t} s.`);
+ if(s.die)L.push(`En mourant, libère ${s.die.n} ${DU[s.die.k].n.toLowerCase()}.`);if(s.zone)L.push('En mourant, laisse une furie qui accélère vos troupes.');if(s.minR)L.push(`Angle mort : ne tire pas à moins de ${dFmt(s.minR/50)} cases.`);
+ if(s.dep)L.push(`Se déploie en ${dFmt(s.dep)} s.`);if(s.sh&&!s.spell)L.push(`Bouclier de ${s.sh} PV à absorber d’abord.`);return L}
+function dFiche(k){const s=DU[k],l=dLv(0,k),lx=Math.min(5,l+1),A0=dSt(k,l),A1=dSt(k,lx),M=dMax(),t=dTier(),lock=!dOpen(k,t),im=A(dImK(k,0))||A('u_'+k);
+ const typ=s.spell?'Sort':s.b?`Bâtiment · dure ${s.life} s`:s.hero?'Héros':'Troupe'+(s.cnt?' ×'+s.cnt:'');
+ const up=(a,b)=>l<5&&b>a?` <i class="dfup">→ ${F(b)}</i>`:'';
+ const bar=(v,mx)=>`<span class="dfbar"><i style="width:${Math.max(4,Math.min(100,v/mx*100))}%"></i></span>`;
+ const row=(lab,val,extra='',b='')=>`<tr><th>${lab}</th><td>${val}${extra}</td><td>${b}</td></tr>`;let R='';
+ if(s.spell){if(s.dmg)R+=row('Dégâts',F(A0.dmg),up(A0.dmg,A1.dmg))+row('Sur les tours',Math.round((s.tw||.3)*100)+' %');if(s.heal)R+=row('Soin',F(A0.heal),up(A0.heal,A1.heal));if(s.shield)R+=row('Bouclier',F(A0.shield)+' pendant 10 s',up(A0.shield,A1.shield));R+=row('Rayon',dFmt(s.rad/50)+' cases')}
+ else{R+=row('Points de vie',F(A0.hp)+(s.cnt?' ×'+s.cnt:''),up(A0.hp,A1.hp),bar(A0.hp*A0.n/dMul(l),M.hp));if(s.sh)R+=row('Bouclier',F(A0.shield),up(A0.shield,A1.shield));
+  R+=row('Dégâts / coup',F(A0.dmg),up(A0.dmg,A1.dmg))+row('Dégâts / s',F(A0.dps)+(s.cnt?' <small>(groupe)</small>':''),up(A0.dps,A1.dps),bar(A0.dps/dMul(l),M.dps))+row('Cadence','1 coup / '+dFmt(s.rate)+' s')
+  +row('Portée',s.rng>60?dFmt(s.rng/50)+' cases':'mêlée','',bar(s.rng,M.rng));if(s.spd)R+=row('Vitesse',{37.5:'lente',50:'moyenne',75:'rapide',100:'très rapide'}[s.spd]||'','',bar(s.spd,M.spd));
+  R+=row('Cibles',s.tg=='b'?'bâtiments seulement':s.tg=='a'?'sol et air':'sol seulement')}
+ const sp=dSpecial(s);let cmp='';const pk=dPick&&dPick.k!=k&&DU[dPick.k];
+ if(pk&&!s.spell&&!pk.spell){const B=dSt(dPick.k,dLv(0,dPick.k)),pc=(a,b)=>b?Math.round((a-b)/b*100):0,c=(lab,v,u=' %')=>`<span class="${v>0?'pos':v<0?'neg':''}">${lab} ${v>0?'+':''}${v}${u}</span>`;
+  cmp=`<div class="dfcmp">Comparée à <b>${esc(pk.n)}</b> : ${c('PV',pc(A0.hp*A0.n,B.hp*B.n))} ${c('dégâts/s',pc(A0.dps,B.dps))} ${c('ardeur',s.cost-pk.cost,'')}</div>`}
+ else if(pk)cmp=`<div class="dfcmp">Comparée à <b>${esc(pk.n)}</b> : ${c0(s.cost-pk.cost)}</div>`;
+ return `<div class="dfh" style="--rc:${DRARC[s.rar]}">${im?`<img src="${im}" alt="">`:''}<div><b>${esc(s.n)}</b><span>${DRAR[s.rar]} · ${DROLE[s.ro]}</span><span>${typ}</span></div><em class="dcost">${s.cost}</em></div>
+ <p class="dfd">${esc(s.d)}</p><table class="dft"><tr><th colspan="3">Niveau ${l}${l<5?` <small>(→ ${lx} : +8 %)</small>`:' <small>(max)</small>'}</th></tr>${R}</table>
+ ${sp.length?`<ul class="dfsp">${sp.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${cmp}
+ <p class="dfn">${lock?`🔒 Débloquée à l’arène ${DTIER[s.ar].n} (${F(DTIER[s.ar].min)} trophées).`:l<5?'Prochain niveau : '+esc(dNextLv(k))+'.':'Niveau maximum atteint.'}</p>`}
+const c0=v=>`<span class="${v>0?'neg':v<0?'pos':''}">ardeur ${v>0?'+':''}${v}</span>`;
+function dTipShow(el){let t=document.getElementById('dtip');if(!t){t=document.createElement('div');t.id='dtip';document.body.appendChild(t)}t.innerHTML=dFiche(el.dataset.k);t.style.display='block';
+ const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,W=innerWidth,H=innerHeight,bx=(el.closest('.modal,#modal,.dlob')||el).getBoundingClientRect();let x;if(W-bx.right>=w+16)x=bx.right+8;else if(bx.left>=w+16)x=bx.left-w-8;else{x=r.right+10;if(x+w>W-8)x=r.left-w-10;if(x<8)x=Math.max(8,Math.min(W-w-8,r.left))}let y=Math.max(8,Math.min(H-h-8,r.top+r.height/2-h/2));t.style.left=x+'px';t.style.top=y+'px'}
+const dTipHide=()=>{const t=document.getElementById('dtip');if(t)t.style.display='none'};
+if(typeof document!='undefined'){document.addEventListener('mouseover',e=>{const x=e.target.closest&&e.target.closest('.dlc[data-k]');if(x)dTipShow(x);else if(!(e.target.closest&&e.target.closest('#dtip')))dTipHide()});document.addEventListener('click',()=>setTimeout(()=>{const x=document.querySelector('.dlc[data-k]:hover');if(x)dTipShow(x);else dTipHide()},0))}
 let dReveal=null,dPick=null;
 // ---- vestiaire : palier, trophées, coffres, deck de 8 cartes et collection
 function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.min(100,(P.tr-T.min)/(N.min-T.min)*100):100,now=Date.now(),busy=P.ch.some(c=>c.at&&c.at>now);
  const img=k=>A(dImK(k,0))||A('u_'+k),dk=P.deck,col=DCARDS.filter(k=>!dk.includes(k)).sort((a,b)=>DU[a].ar-DU[b].ar||DU[a].cost-DU[b].cost||DU[a].rar-DU[b].rar);
  const chest=c=>{const C=DCH[c.k],rdy=c.at&&c.at<=now;return `<div class="dch ${c.k} ${rdy?'rdy':''}">${IMG('ch_'+c.k+(rdy?'_o':''),'chimg')||IMG('ic_tresor','spimg')}<b>${C.n}</b>${rdy?`<button class="up" data-dch="open" data-id="${c.id}">Ouvrir</button>`:c.at?`<span class="t" data-at="${S.gt+(c.at-now)}"></span><button class="mini gold" data-dch="rush" data-id="${c.id}">Ouvrir : ${dChestCost(c)} or</button>`:`<span class="sub">${C.h} h</span>${busy?'':`<button class="mini" data-dch="start" data-id="${c.id}">Déverrouiller</button>`}<button class="mini gold" data-dch="rush" data-id="${c.id}">${dChestCost(c)} or</button>`}</div>`};
- const card=(k,z,i)=>{const s=DU[k],l=dLv(0,k),lock=!dOpen(k,t),sel=dPick&&dPick.k==k;return `<div class="dlc ${lock?'lock':''} ${sel?'sel':''}" data-dk="${z}" data-k="${k}" title="${esc(dDesc(k,l))}" style="--rc:${DRARC[s.rar]}"><div class="fr" style="${dFr(s.rar)}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b><em class="dcost">${s.cost}</em></div><span>${s.n}</span><small>${lock?'Arène '+DTIER[s.ar].n:dNextLv(k)}</small></div>`};
+ const card=(k,z,i)=>{const s=DU[k],l=dLv(0,k),lock=!dOpen(k,t),sel=dPick&&dPick.k==k;return `<div class="dlc ${lock?'lock':''} ${sel?'sel':''}" data-dk="${z}" data-k="${k}" style="--rc:${DRARC[s.rar]}"><div class="fr" style="${dFr(s.rar)}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b><em class="dcost">${s.cost}</em></div><span>${s.n}</span><small>${lock?'Arène '+DTIER[s.ar].n:dNextLv(k)}</small></div>`};
  const rv=dReveal;dReveal=null;const pk=dPick&&DU[dPick.k];
  return ['Le Duel des Hérauts',`<div class="dlob">${rv?`<div class="drev">${IMG('ch_'+rv.k+'_o','chimg big')}<div><h3>${DCH[rv.k].n} ouvert !</h3><div class="drevl"><span style="--d:0s">+${rv.g} or</span>${rv.r.map((v,i)=>`<span style="--d:${.15*(i+1)}s">${IMG('ic_'+RES[i],'ri')} +${F(v)} ${RN[RES[i]]}</span>`).join('')}${rv.b?`<span class="bless" style="--d:.6s">Bénédiction : +25 % de ${RN[rv.b]} pendant 2 h !</span>`:''}</div>${rv.city?`<p class="sub">Ressources livrées à ${esc(rv.city)}.</p>`:''}</div></div>`:''}
  <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
@@ -404,7 +437,7 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
  <button class="up dbtn g" data-duel="go">Combattre !</button></div>
  <h3>Coffres (${P.ch.length} / ${DCHMAX})</h3><div class="dchs">${P.ch.map(chest).join('')||'<p class="sub">Chaque victoire rapporte un coffre : or, ressources pour la cité active et parfois une bénédiction (+25 % de production pendant 2 h).</p>'}</div>
  <h3>Votre deck <span class="sub">· ardeur moyenne ${dDkAvg(dk).toFixed(1).replace('.',',')}</span> <button class="mini" data-duel="deckdef">Deck de départ</button></h3>
- <p class="sub">8 cartes, 4 en main pendant le combat. Cliquez une carte du deck puis une carte de la collection pour les échanger. Le niveau d’une carte (+8 % de PV et de dégâts par niveau) dépend de vos cités : troupes possédées, niveau du temple pour les sorts, niveau du héros pour les héros.</p>
+ <p class="sub">8 cartes, 4 en main pendant le combat. Survolez une carte pour voir sa fiche. Cliquez une carte du deck puis une carte de la collection pour les échanger. Le niveau d’une carte (+8 % de PV et de dégâts par niveau) dépend de vos cités : troupes possédées, niveau du temple pour les sorts, niveau du héros pour les héros.</p>
  ${pk?`<p class="dpick"><b>${esc(pk.n)}</b> sélectionnée — ${dPick.z=='deck'?'choisissez la carte de la collection qui la remplace.':'choisissez la carte du deck à remplacer.'}<br><span class="sub">${esc(dDesc(dPick.k,dLv(0,dPick.k)))}</span></p>`:''}
  <div class="dlv ddeck">${dk.map(k=>card(k,'deck')).join('')}</div>
  <h3>Collection</h3><div class="dlv">${col.map(k=>card(k,'col')).join('')}</div></div>`]}
