@@ -439,7 +439,7 @@ function heroBack(m){const f=S.cities[m.f],pos=tpos(m.t)||m.qp;if(!m.hero)return
 function bPrep(m,c){const breaking=!!(c.siege&&c.siege.o!==m.o),dOwner=breaking?c.siege.o:c.o;
  const pools=breaking?[{o:c.siege.o,u:c.siege.u}]:[{o:c.o,u:c.u}].concat(c.sup);
  if(m.luck==null)m.luck=R(rnd(-.3,.3)*100)/100;
- const fc=S.cities[m.f],o=Object.assign(defOpts(c),{vent:m.vent,bel:m.bel,sel:m.sel,perce:m.perce,luck:m.luck,mor:moral(m.o,dOwner),night:isNight(m.at),sea:!fc||fc.isl!==c.isl||Object.keys(m.u).some(k=>m.u[k]>0&&!UN[k].l)});
+ const fc=S.cities[m.f],o=Object.assign(defOpts(c),{vent:m.vent,bel:m.bel,sel:m.sel,perce:m.perce,luck:m.luck,mor:moral(m.o,dOwner),night:isNight(m.at),sea:Object.keys(m.u).some(k=>m.u[k]>0&&(!UN[k].l||!UN[k].fly&&(!fc||fc.isl!==c.isl)))});
  const ah=m.hero&&heroOf(m.o,m.hero),dh=!breaking&&heroAt(c);
  if(ah){const h=ah.hero,x=hPct(h)/100;o.ah=h;if(h.k=='archelaos')o.hA=1+x;if(h.k=='alkandros'){o.hA=1+x/2;o.hL=1+x}if(h.k=='theron')o.hA=1+x/2;if(h.k=='nausicrate')o.hN=1+x}
  if(dh){const x=hPct(dh)/100;o.dh=dh;if(dh.k=='iole')o.hD=1+x;if(dh.k=='hiera')o.hD=1+x/2;if(dh.k=='nausicrate')o.hDN=1+x}
@@ -457,7 +457,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  const fr=fireP(A,pools),Du=pools.reduce((s,p)=>addTo(s,p.u),{});
  const r=calcBattle(A,Du,o),lossA=Object.assign({},fr.a),lossD=Object.assign({},fr.d),L=[];
  if(fr.d.brulot)L.push(fr.d.brulot+' brûlot(s) se jettent sur la flotte : '+fr.d.brulot+' navire(s) attaquant(s) détruit(s).');
- if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));else if(o.sea===false&&uSum(Du,x=>x.l?0:x.d)>0)L.push('Attaque par la terre, sur la même île : la flotte de la cité ne combat pas.');
+ if(r.nD>0||r.nA>0)L.push('Bataille navale : '+F(r.nA)+' contre '+F(r.nD));else if(o.sea===false&&uSum(Du,x=>x.l?0:x.d)>0)L.push((S.cities[m.f]&&S.cities[m.f].isl!==c.isl?'Attaque aérienne':'Attaque par la terre, sur la même île')+' : la flotte de la cité ne combat pas, ses navires restent visibles.');
  addTo(lossA,lose(A,r.aLn,x=>!x.l&&x.a>0));addTo(lossA,lose(A,r.aLt!=null?r.aLt:r.aLn,x=>!x.l&&!(x.a>0)));if(r.navLost&&r.aLt<1)L.push(o.perce?'Attaque percée : la flotte est vaincue, mais '+R((1-r.aLt)*100)+' % des transports touchent la côte.':'Flotte vaincue : '+R((1-r.aLt)*100)+' % des transports font demi-tour avec leurs troupes.');pools.forEach(p=>addTo(lossD,lose(p.u,r.dLn,x=>!x.l)));
  if(tac&&r.hasLand&&r.lA!=null&&(r.win||tac.sec)){r.win=tac.win;if(tac.win&&m.o==S.pid)qf('tacw');if(tac.heroDown&&m.hero)m.hurtH=1;r.wall=tac.wall;L.push((tac.sec?'Assaut commandé en '+Math.floor(tac.sec/60)+' min '+String(tac.sec%60).padStart(2,'0')+' s':'Bataille terrestre commandée en '+tac.turns+' tour(s)')+(tac.ret?' : vous avez sonné la retraite.':'.'));
   for(const k in tac.la){const n=Math.min(A[k]||0,tac.la[k]);if(n){A[k]-=n;lossA[k]=(lossA[k]||0)+n}}
@@ -493,7 +493,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  const pa=S.players[m.o],pd=S.players[dOwner],involve=[m.o,dOwner,c.o].concat(pools.slice(1).map(p=>p.o));
  if(involve.includes(S.pid)){const mine=m.o==S.pid;
   report({kind:'atk',win:mine?win:!win,title:(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
-   who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),
+   who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),seeN:!uSum(before.a,x=>x.l?0:1),hidL:mine&&Object.keys(before.d).some(k=>UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),hidN:mine&&!!uSum(before.a,x=>x.l?0:1)&&Object.keys(before.d).some(k=>!UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:kA}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
 function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
