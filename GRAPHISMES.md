@@ -296,3 +296,60 @@ Original stylized hand-painted 3D game figurine icons, two separate objects side
 ```
 Four ornate empty Greek-style game card frames side by side in a strict grid of 4 columns and 1 row, portrait ratio about 3:4 each, identical shape, same size, well separated, plain pure white background, empty dark blue center, no text, no letters, no characters. Hand-painted 3D game UI style with a Greek key meander border. Frame 1: weathered grey stone and dull bronze (common). Frame 2: polished orange-gold bronze (rare). Frame 3: purple enamel with gold filigree and small amethyst gems (epic). Frame 4: iridescent turquoise and pearl with glowing cyan gems and tiny sparkles (legendary).
 ```
+
+# Lot 10 : pouvoirs divins manquants (1 planche)
+
+## P1. Huit pouvoirs (16:9, grille 4×2) → `pw_signe`, `pw_colere`, `pw_appel`, `pw_seisme`, `pw_satisf`, `pw_nostalgie`, `pw_protectrice`, `pw_force`
+Joindre `refs_course/P1_reference.png` (4 icônes actuelles) pour le style et le cadre.
+```
+Eight square game icons in a strict grid of 4 columns and 2 rows, each icon the same size, well separated by plain pure white background, no text, no letters, no grid lines. Each icon is a richly hand-painted ancient Greek mythology scene inside a rounded square with a thin polished gold border, same style, framing, lighting and gold border as the attached reference icons. Row 1: (1) a golden chariot pulled by two white winged horses descending from bright clouds; (2) the angry bearded face of a sky god in storm clouds hurling lightning bolts downward onto tiny soldiers; (3) a blue sea wave rising behind a wooden shipyard with a half-built trireme; (4) the ground splitting open with a deep glowing crack under toppling stone city walls. Row 2: (5) a peacock with spread tail feathers in front of golden wheat, olive and silver coins, warm sunlight; (6) a melancholic Greek soldier sitting on his shield looking at a faraway island at dusk, soft purple tones; (7) five young Greek volunteers with spears and round shields marching out of a city gate under an owl banner; (8) a bronze helmet and a spear glowing with golden heroic light, an owl silhouette behind.
+```
+
+# Lot 11 : la course de chars refaite, vue derrière l’attelage (5 planches + 3 panoramas + 3 textures)
+
+Vue en perspective derrière votre attelage, comme les jeux de karting des années 90 : le sol (textures) défile en profondeur, les attelages, objets et décors sont des images plates qui grossissent en approchant. Donc : attelages sous 4 angles, décors **vus de face** à hauteur d’homme, et seuls les marquages au sol restent vus de dessus.
+
+## C1 et C2. Attelages sous 4 angles (1:1, grille 4×4, deux planches) → `ck_<équipe>_0..3`
+Joindre `refs_course/C1_reference.png`. Une rangée par équipe ; colonnes : de dos, dos trois-quarts droite, profil droit, face trois-quarts droite (la gauche s’obtient en miroir).
+C1 : bleu, rouge, vert, jaune. C2 : violet, blanc, noir, orange.
+```
+Original stylized hand-painted 3D game sprite sheet for a pseudo-3D chariot racing game. Strict grid of 4 columns and 4 rows: 16 separate racing chariots, each centered in its own cell, wheels on the same baseline within a row, well separated, plain pure white background, no ground, no shadow, no text, no letters, no grid lines. Each chariot is a small Greek two-wheeled racing chariot with one charioteer holding the reins, pulled by two galloping horses side by side, camera slightly above, at the height of a person standing on the track. Each row is one team, identical in its 4 cells, only the camera angle changes: column 1 seen exactly from behind (we see the back of the chariot, the charioteer's back and the two horses running away from us), column 2 from behind three-quarter, the horses turned toward the right, column 3 exact side profile facing right, column 4 front three-quarter, the horses facing right and toward the viewer. Same style, proportions and details as the attached reference image. Row 1: blue and gold team, white horses with blue plumes and blankets. Row 2: red and bronze team, chestnut horses with red plumes. Row 3: green and gold team, bay horses with green plumes. Row 4: yellow and white team, palomino horses with yellow plumes.
+```
+Pour C2, remplacer les 4 dernières phrases par : `Row 1: purple and gold team, dark brown horses with purple plumes. Row 2: white and silver team, grey dappled horses with white plumes. Row 3: black and bronze team, black horses with bronze plumes. Row 4: orange and cream team, chestnut horses with orange plumes.`
+
+## C3. Icônes des objets (16:9, grille 4×2) → `it_ailes`, `it_javelot`, `it_chouette`, `it_huile`, `it_bouclier`, `it_eclair`, `it_pegase`, `it_trident`
+Joindre `refs_course/P1_reference.png` pour le cadre doré.
+```
+Eight square game item icons in a strict grid of 4 columns and 2 rows, same size, well separated by plain pure white background, no text, no letters, no grid lines. Each icon is one single bold object, centered, readable at small size, on a deep blue gradient inside a rounded square with a thin polished gold border, hand-painted 3D game style like the attached reference. Row 1: (1) a pair of small white winged golden sandals with motion streaks; (2) a single bronze-tipped javelin flying diagonally; (3) a small grey-brown owl in flight with glowing golden eyes; (4) a tipped clay amphora spilling a glossy black oil puddle. Row 2: (5) a round golden shield with an owl emblem and a soft protective glow; (6) a jagged bright blue-white lightning bolt; (7) a white winged horse in full gallop, wings spread; (8) a golden trident with three sea-green water splashes.
+```
+
+## C4. Objets de course (16:9, grille 4×2) → `cr_offrande`, `cr_drachme`, `cr_javelot`, `cr_chouette`, `cr_bulle`, `cr_dalle`, `cr_huile`, `cr_impact`
+Joindre `refs_course/C3_reference.png`. Les 5 premiers sont vus de face, les 3 derniers sont des marquages au sol vus de dessus.
+```
+Eight separate game objects for a pseudo-3D chariot racing game in a strict grid of 4 columns and 2 rows, each centered in its cell, well separated, plain pure white background, no text, no letters, no grid lines, same hand-painted 3D game style as the attached reference. Objects 1 to 5 are seen from the front at eye level: (1) a glowing sacred offering urn floating above the ground, a golden amphora with a soft golden halo, clearly a pickup; (2) a single shiny gold coin standing upright, owl stamped on it; (3) a bronze-tipped javelin seen from behind and slightly above, flying away from the viewer, with a short motion trail; (4) a small owl seen from behind, wings spread, flying away from the viewer; (5) a translucent golden dome-shaped protective bubble, empty inside, glowing rim. Objects 6 to 8 are flat ground markings seen exactly from straight above: (6) a square marble floor tile with two bright golden chevron arrows pointing up and small white wings on the sides, glowing edges; (7) a flat irregular glossy black oil puddle with a little broken clay shard; (8) a round scorched blackened impact mark with small blue electric sparks.
+```
+
+## C5. Décors du bord de piste, vus de face (16:9, grille 4×2) → `cr_olivier`, `cr_cypres`, `cr_colonne`, `cr_brasero`, `cr_foin`, `cr_rocher`, `cr_statue`, `cr_etendard`
+```
+Eight separate Greek landscape props seen from the front at eye level, full object visible with its base at the bottom of the cell, in a strict grid of 4 columns and 2 rows, each centered in its cell, well separated, plain pure white background, no ground, no shadow, no text, no letters, no grid lines, hand-painted 3D game style, warm Mediterranean light. Row 1: (1) an old olive tree with a twisted trunk and silvery-green leaves; (2) a tall narrow dark-green cypress tree; (3) a white marble doric column; (4) a bronze brazier on a tripod with burning orange fire. Row 2: (5) a stack of three round golden hay bales used as a race barrier; (6) a large grey limestone rock with moss; (7) a marble statue of a winged victory goddess on a square plinth; (8) a red and gold pennant banner on a tall wooden pole.
+```
+
+## C6 à C8. Panoramas d’horizon (4:1, un par circuit) → `cr_ciel_olympie`, `cr_ciel_cap`, `cr_ciel_bois`
+Ils défilent quand on tourne : les bords gauche et droit doivent se raccorder.
+```
+Wide seamless panoramic horizon background for a pseudo-3D racing game, 4:1 format, the left and right edges must connect seamlessly, hand-painted 3D game style, warm sunny Mediterranean light, no text, no characters. The horizon line is at the very bottom of the image, nothing in the foreground, only the distant landscape and the sky above it. Distant rolling hills with olive groves, the white marble temple of an ancient Greek sanctuary, a stadium with tiny colorful crowds and flags, blue sky with a few soft clouds.
+```
+Pour le cap : `… the horizon line is at the very bottom … Deep blue sea with small islands, white cliffs, a lighthouse on a rocky cape, a few sailing ships, bright blue sky with seagulls.`
+Pour le bois : `… the horizon line is at the very bottom … A dense sacred forest of oaks and cypresses, a snowy mountain peak behind, a small marble temple among the trees, golden late-afternoon sky.`
+
+## C9 à C11. Textures de sol (1:1, une image par texture) → `cr_tex_sable`, `cr_tex_paves`, `cr_tex_herbe`
+Une génération par texture. Il faut qu’elles se répètent sans couture.
+```
+Seamless tileable top-down ground texture, hand-painted 3D game style, even lighting, no objects, no shadows, no text, no perspective, the edges must tile perfectly. Raked light golden sand of an ancient hippodrome racetrack with subtle wheel ruts and tiny pebbles.
+```
+```
+Seamless tileable top-down ground texture, hand-painted 3D game style, even lighting, no objects, no shadows, no text, no perspective, the edges must tile perfectly. Worn ancient Greek paving stones, irregular pale limestone slabs with thin dark joints and a little grass in the cracks.
+```
+```
+Seamless tileable top-down ground texture, hand-painted 3D game style, even lighting, no objects, no shadows, no text, no perspective, the edges must tile perfectly. Dry Mediterranean grass meadow, green and golden blades, a few tiny white flowers.
+```
