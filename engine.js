@@ -187,7 +187,7 @@ function travelSec(f,t,u,k){u=u||{};const ships=Object.keys(u).some(x=>u[x]>0&&!
 function clock(gt){const s=Math.floor(gt/1000)+8*H,d=Math.floor(s/86400)+1,h=Math.floor(s%86400/H),m=Math.floor(s%H/60),x=s%60;
  return 'Jour '+d+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
 function parseClock(d,h,m,s){return ((d-1)*86400+h*H+m*60+s-8*H)*1000}
-function dur(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/H),m=Math.floor(sec%H/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+function dur(sec){sec=Math.max(0,Math.ceil(sec));if(sec>=86400){const d=Math.floor(sec/86400),r=sec%86400;return d+' j '+String(Math.floor(r/H)).padStart(2,'0')+':'+String(Math.floor(r%H/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')}const h=Math.floor(sec/H),m=Math.floor(sec%H/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
 // durée lisible en temps réel (« 30 s », « 5 min », « 1 h 12 », « 2 j 4 h ») : pour tout délai affiché en clair
 function durH(sec){sec=Math.max(1,Math.round(sec));if(sec<60)return sec+' s';const m=Math.round(sec/60);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;if(h<48)return h+' h'+(r?' '+String(r).padStart(2,'0'):'');const d=Math.floor(h/24),hh=h%24;return d+' j'+(hh?' '+hh+' h':'')}
 const pwD=p=>p.d.replace('{T}',durH((p.dur||0)*H/S.speed));
@@ -1141,7 +1141,7 @@ function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities
  S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
-function fixS(x){const TPLMV={eco:'conq',off:'otf',def:'dt',nav:'bibi'};for(const c of Object.values(x.cities||{}))if(c.tpl&&TPLMV[c.tpl])c.tpl=TPLMV[c.tpl];if(!x.vil8&&x.islands){x.vil8=1;for(const i of x.islands){vilFill(i,x);i.vil.forEach(vPair)}}delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.gp1){x.gp1=1;for(const c of Object.values(x.cities||{})){for(const b in BLD)c.b[b]=Math.min(c.b[b]|0,GP[b].mx);c.bq=(c.bq||[]).filter(q=>q.b=='sp'||!BLD[q.b]||c.b[q.b]+c.bq.filter(z=>z.b==q.b&&z.end<=q.end).length<=GP[q.b].mx);const k=GP.entrepot.cap[Math.max(1,c.b.entrepot)-1];for(const r of RES)c.r[r]=Math.min(c.r[r]||0,k)}}if(!x.sgc){x.sgc=1;for(const c of Object.values(x.cities||{}))if(c.siege&&c.siege.u&&!c.siege.u.colon)c.siege.u.colon=1}if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
+function fixS(x){if(!x.advFix){x.advFix=1;const W=7*24*H*1000,sp=x.speed||1;for(const o of [x.adv||{},x.boost||{}])for(const k in o)if(o[k]>x.gt)o[k]=x.gt+Math.min(W,(o[k]-x.gt)*sp)}const TPLMV={eco:'conq',off:'otf',def:'dt',nav:'bibi'};for(const c of Object.values(x.cities||{}))if(c.tpl&&TPLMV[c.tpl])c.tpl=TPLMV[c.tpl];if(!x.vil8&&x.islands){x.vil8=1;for(const i of x.islands){vilFill(i,x);i.vil.forEach(vPair)}}delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.gp1){x.gp1=1;for(const c of Object.values(x.cities||{})){for(const b in BLD)c.b[b]=Math.min(c.b[b]|0,GP[b].mx);c.bq=(c.bq||[]).filter(q=>q.b=='sp'||!BLD[q.b]||c.b[q.b]+c.bq.filter(z=>z.b==q.b&&z.end<=q.end).length<=GP[q.b].mx);const k=GP.entrepot.cap[Math.max(1,c.b.entrepot)-1];for(const r of RES)c.r[r]=Math.min(c.r[r]||0,k)}}if(!x.sgc){x.sgc=1;for(const c of Object.values(x.cities||{}))if(c.siege&&c.siege.u&&!c.siege.u.colon)c.siege.u.colon=1}if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
  for(const c of Object.values(x.cities||{}))if(c.cav==null){c.cav=c.b&&c.b.grotte?Math.min(c.b.grotte>=10?1e9:1000*c.b.grotte,c.b.grotte*900+200):0}
  if(!x.fc32){x.fc32=1;for(const q of Object.values(x.players||{}))if(!q.hum)delete q.face}if(x.obj&&x.obj.l)for(const o of x.obj.l)if(o.k=='bp'&&!o.bt){o.bt=1;o.b=(x.bp||0)<o.b?x.bpT-o.n:x.bpT-((x.bp||0)-o.b)}x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
@@ -1157,7 +1157,8 @@ const ADV={intendant:{n:'Intendant',img:'ic_culture',g:300,d:'File de constructi
  stratege:{n:'Stratège',img:'ic_atk',g:600,d:'+20 % de force à vos troupes, en attaque comme en défense.'},
  pretresse:{n:'Prêtresse',img:'ic_oracle',g:300,d:'+50 % de faveur divine.'},
  armateur:{n:'Armateur',img:'ic_marchand',g:300,d:'Files de recrutement de 7 au lieu de 4, et recrutement 10 % plus rapide.'}};
-const GWEEK=()=>7*24*H*1000/S.speed,BOOSTG=200,GPACK=[50,1500];
+// conseillers et bonus de production : 7 jours réels, quelle que soit la vitesse du monde (comme sur Grepolis)
+const GWEEK=()=>7*24*H*1000,BOOSTG=200,GPACK=[50,1500];
 const advOn=k=>!!(S.adv&&S.adv[k]>S.gt);
 const bqMax=c=>c.o==S.pid?(advOn('intendant')?6:3):3;
 function gSpend(x){if((S.gold||0)<x)return 'Or insuffisant ('+F(S.gold||0)+' / '+F(x)+')';S.gold-=x;return ''}
