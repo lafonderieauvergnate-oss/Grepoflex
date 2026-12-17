@@ -17,8 +17,8 @@ function tbInit(m){const c=S.cities[m.t],P=bPrep(m,c),o=P.o;
  fireP(A,pools);const Du=pools.reduce((s,p)=>addTo(s,p.u),{}),nav=calcBattle(A,Du,o);
  const T={mid:m.id,cn:c.n,o,regs:[],turn:1,log:[],over:null,nid:1,navalLost:nav.nD>0&&!nav.win&&nav.lA==null,nav:nav.nA>0||nav.nD>0?[nav.nA,nav.nD]:null};
  const w=c.b.muraille||0;T.wall0=w;T.wallHP=w*100;
- T.AM=(o.mor||1)*(1+(o.luck||0))*(o.vent?1.1:1)*(o.hA||1);
- T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.egide?1.2:1)*(o.night?2:1)*(o.hD||1);
+ T.AM=(o.mor||1)*(1+(o.luck||0))*(o.force?1.1:1)*(o.nost?.9:1)*(o.hA||1);
+ T.DMb=(o.tour?1.1:1)*(o.phal?1.1:1)*(o.dforce?1.1:1)*(o.night?2:1)*(o.hD||1);
  const order=[5,6,4,7,3,8,2,9,1,10,0,11],place=(side,ks,row)=>{let i=0;for(const k of ks){let y=row,x;
    while(true){x=order[i%12];y=row+(side=='a'?-1:1)*Math.floor(i/12);i++;if(!T.regs.some(r=>r.x==x&&r.y==y))break}
    T.regs.push({id:T.nid++,side,k,n:side=='a'?A[k]:k=='milice'?3*w+1+(o.mil||0):Du[k],n0:side=='a'?A[k]:k=='milice'?3*w+1+(o.mil||0):Du[k],x,y,mv:0,act:0})}};
@@ -90,7 +90,7 @@ function tbAsk(){const m=S.pend,c=S.cities[m.t],o=bPrep(m,c).o,land=Object.keys(
 <p class="sub">La bataille navale éventuelle se joue d’abord automatiquement. Vous avez ${TBMAX} tours pour vaincre les défenseurs ; les pertes sont réelles.</p>`]}
 function modChips(o){const ch=(ic,t,cl='')=>`<span class="mchip ${cl}">${IMG(ic,'ri')}${t}</span>`;
  return ch('ic_moral','Moral '+R((o.mor??1)*100)+' %',(o.mor??1)<1?'bad':'')+ch('ic_chance','Chance '+((o.luck||0)>=0?'+':'')+R((o.luck||0)*100)+' %',(o.luck||0)<0?'bad':'good')+(o.night?ch('ic_nuit','Nuit : défense ×2','bad'):'')+(o.wall!=null?ch('ic_def','Muraille '+(o.wall||0)):'')+
- (o.ah?ch('ic_xp',HEROS[o.ah.k||o.ah[0]].n+' niv. '+(o.ah.lv||o.ah[1]),'good'):'')+(o.dh?ch('ic_xp','Héros adverse : '+HEROS[o.dh.k||o.dh[0]].n,'bad'):'')}
+ (o.ah?ch('ic_xp',HEROS[o.ah.k||o.ah[0]].n+' niv. '+(o.ah.lv||o.ah[1]),'good'):'')+(o.dh?ch('ic_xp','Héros adverse : '+HEROS[o.dh.k||o.dh[0]].n,'bad'):'')+(o.force?ch('ic_atk','Ardeur héroïque +10 %','good'):'')+(o.nost?ch('ic_atk','Mal du pays −10 %','bad'):'')+(o.dforce?ch('ic_def','Défenseurs ardents +10 %','bad'):'')}
 function tbStart(){const m=S.pend;closeM();const T=tbInit(m);
  if(T.navalLost){toast('Votre flotte est vaincue avant d’accoster','bad');return tbFinish(null)}
  tb.T=T;tb.sel=null;tb.fx=[];if(T.nav)T.log.unshift('Bataille navale gagnée ('+F(T.nav[0])+' contre '+F(T.nav[1])+'). Vos troupes débarquent.');
