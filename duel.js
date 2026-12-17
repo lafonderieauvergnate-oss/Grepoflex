@@ -264,7 +264,7 @@ function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.ov
  if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
 // ---- affichage
 function duelOpen(){closeM();duelNew();let el=$('#duel');if(!el){el=document.createElement('div');el.id='duel';document.body.appendChild(el)}
- el.innerHTML=`<div class="dhead"><h2>Le Duel des Hérauts</h2><span class="sub">Glissez une carte sur l’arène, ou cliquez la carte puis l’endroit voulu · touches 1 à 4 · Échap pour annuler · 3 min, puis mort subite si égalité</span><button class="mini" data-duel="quit">Quitter</button></div><canvas id="dcv" width="${DW}" height="${DH}"></canvas><div class="dbar" id="dbar"></div>`;
+ el.innerHTML=`<div class="dhead"><h2>Le Duel des Hérauts</h2><span class="sub">Glissez une carte sur l’arène, ou cliquez la carte puis l’endroit voulu · touches 1 à 4 (ou A Z E R) pour choisir, la même touche ou Espace pour poser sous la souris · Échap pour annuler · 3 min, puis mort subite si égalité</span><button class="mini" data-duel="quit">Quitter</button></div><canvas id="dcv" width="${DW}" height="${DH}"></canvas><div class="dbar" id="dbar"></div>`;
  duelBar();dRun()}
 let dGen=0;function dRun(){const g=++dGen;D.last=performance.now();const f=now=>{if(g!==dGen||!D||!$('#duel'))return;if(duelFrame(now))requestAnimationFrame(f)};requestAnimationFrame(f)}
 function duelFrame(now){const dt=Math.min(.05,(now-D.last)/1000);D.last=now;dStep(dt);duelDraw();
@@ -358,7 +358,7 @@ function duelBar(){const el=$('#dbar');if(!el||!D)return;
   ${ch?`<p class="dchw">${IMG('ch_'+D.chest.k,'chimg sm')||IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
   <p>${mgGainTxt('duel',D.gain)}</p></div>
   <div class="acts"><button class="up dbtn g" data-duel="again">Rejouer</button><button class="mini dbtn b" data-duel="quit">Vestiaire</button></div></div>`;return}
- const img=k=>A(dImK(k,0))||A('u_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="--rc:${DRARC[s.rar]};${dFr(s.rar)}" title="${esc(dDesc(k,D.lv[0][k]))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><i class="dlvl">Niv. ${D.lv[0][k]}</i><span>${s.n}</span></button>`};
+ const img=k=>A(dImK(k,0))||A('u_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="--rc:${DRARC[s.rar]};${dFr(s.rar)}" title="${esc(dDesc(k,D.lv[0][k]))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><i class="dlvl">Niv. ${D.lv[0][k]}</i><span>${s.n}</span><kbd class="dkey">${i+1}</kbd></button>`};
  el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
  ${A('dx_ardeur')?`<img class="dflask" src="${A('dx_ardeur')}" alt="Ardeur">`:''}<div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA-1},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b id="danum">${Math.floor(D.a[0])}</b><em id="dax">${D.x3?'×3':D.x2?'×2':''}</em></div></div>`}
 function dArena(e){const cv=$('#dcv');if(!cv)return null;const r=cv.getBoundingClientRect(),sc=Math.min(r.width/DW,r.height/DH),ox=r.left+(r.width-DW*sc)/2,oy=r.top+(r.height-DH*sc)/2;
@@ -375,7 +375,12 @@ if(typeof document!='undefined'){
  document.addEventListener('pointerup',e=>{if(!D||!$('#duel'))return;const dr=D.drag;D.drag=null;const p=dArena(e);
   if(p&&p.in&&e.target.id=='dcv'){dDrop(p);return}
   if(dr&&!dr.moved&&dr.was){D.sel=null;duelBar()}});
- document.addEventListener('keydown',e=>{if(!D||D.over||!$('#duel'))return;const n=+e.key;if(n>=1&&n<=4){D.sel=D.sel===n-1?null:n-1;duelBar()}if(e.key=='Escape'){D.sel=null;duelBar()}})}
+ // raccourcis : touche physique (1 à 4 sur la rangée du haut ou le pavé numérique, ou A Z E R en AZERTY) ; même touche une 2e fois : la carte est posée sous la souris
+ const DKEY={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3,KeyQ:0,KeyW:1,KeyE:2,KeyR:3};
+ document.addEventListener('keydown',e=>{if(!D||D.over||!$('#duel')||e.ctrlKey||e.metaKey||e.altKey)return;const n=DKEY[e.code];
+  if(n!=null){e.preventDefault();if(e.repeat)return;if(D.sel===n&&D.m&&D.m.in&&D.start<=0){dDrop(D.m);return}D.sel=D.sel===n?null:n;duelBar();return}
+  if(e.code=='Space'&&D.sel!=null&&D.m&&D.m.in){e.preventDefault();dDrop(D.m);return}
+  if(e.key=='Escape'){D.sel=null;duelBar()}})}
 
 // fiche d'une carte : rareté, rôle et statistiques à son niveau
 function dDesc(k,lv){const s=DU[k],m=dMul(lv||1),n=s.cnt||1,sp=s.spd?({37.5:'lente',50:'moyenne',75:'rapide',100:'très rapide'}[s.spd]||''):'';

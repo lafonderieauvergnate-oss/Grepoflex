@@ -35,7 +35,8 @@ function bGeoBlock(G,x,y,r){if(G.g){const cs=G.cs;if(x<r||y<r||x>G.W-r||y>G.H-r)
  const [x0,y0,x1,y1,rr]=G.In;if(x<x0+r||x>x1-r||y<y0+r||y>y1-r)return true;const cx=x<x0+rr?x0+rr:x>x1-rr?x1-rr:null,cy=y<y0+rr?y0+rr:y>y1-rr?y1-rr:null;if(cx!=null&&cy!=null&&Math.hypot(x-cx,y-cy)>rr-r)return true;
  for(const [a,b,c,d] of G.R)if(x+r>a&&x-r<c&&y+r>b&&y-r<d)return true;for(const [a,b,c] of G.C)if(Math.hypot(x-a,y-b)<c+r)return true;return false}
 const bGeoBush=(G,x,y)=>G.g?G.g[Math.min(89,Math.max(0,Math.floor(y/G.cs)))*160+Math.min(159,Math.max(0,Math.floor(x/G.cs)))]==2:G.Bu.some(([a,b,c,d])=>((x-(a+c)/2)/((c-a)/2))**2+((y-(b+d)/2)/((d-b)/2))**2<1);
-function bView(){if(!B)return;if(B.geo){const me=bMe(),tx=Math.max(0,Math.min(B.W-BW,me.x-BW/2)),ty=Math.max(0,Math.min(B.H-BH,me.y-BH/2));B.cam=B.cam||{x:tx,y:ty};B.cam.x+=(tx-B.cam.x)*.18;B.cam.y+=(ty-B.cam.y)*.18}else B.cam={x:0,y:0};
+// caméra : suit le héros (lissage indépendant de la fréquence d’écran) ; sans dt, ne fait que recalculer la visée
+function bView(dt){if(!B)return;if(B.geo){const me=bMe(),tx=Math.max(0,Math.min(B.W-BW,me.x-BW/2)),ty=Math.max(0,Math.min(B.H-BH,me.y-BH/2));if(!B.cam)B.cam={x:tx,y:ty};if(dt){const k=1-Math.pow(.82,dt*60);B.cam.x+=(tx-B.cam.x)*k;B.cam.y+=(ty-B.cam.y)*k}}else B.cam={x:0,y:0};
  if(B.smx!=null){B.mx=B.smx+B.cam.x;B.my=B.smy+B.cam.y}}
 let B=null,bGen=0;const bKeys={};
 function bP(){if(!S.brawl)S.brawl={tr:0,best:0,w:0,l:0,hero:'guerrier'};return S.brawl}
@@ -255,7 +256,7 @@ function brawlHud(){const me=bMe();if(!me)return;for(let i=0;i<3;i++){const e=do
 // ---- ouverture, boucle, commandes
 function brawlOpen(){closeM();const P=bP();brawlNew(P.hero,P.mode);let el=$('#brawl');if(!el){el=document.createElement('div');el.id='brawl';document.body.appendChild(el)}
  el.innerHTML=`<div class="dhead"><h2>L’Arène des Héros</h2><span class="sub">${B.mode=='ffa'?(B.geo&&B.geo.n?'<b>'+B.geo.n+'</b> · ':'')+'Mêlée générale : chacun pour soi. Brisez les jarres pour l’ambroisie, fuyez la brume du Styx. Le dernier debout l’emporte.':'Tenez l’autel central : votre équipe y marque des points tant qu’aucun ennemi n’y est. 100 points pour gagner.'}</span><button class="mini" data-brawl="quit">Quitter</button></div><canvas id="bcv" width="${BW}" height="${BH}"></canvas><div class="dbar" id="bbar"></div>`;
- brawlBar();const g=++bGen;B.last=performance.now();const f=now=>{if(g!==bGen||!B||!$('#brawl'))return;const dt=Math.min(.05,(now-B.last)/1000);B.last=now;bView();bStep(dt);brawlDraw();brawlHud();if(!B.over||B.endT<4)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ brawlBar();const g=++bGen;B.last=performance.now();const f=now=>{if(g!==bGen||!B||!$('#brawl'))return;const dt=Math.min(.05,(now-B.last)/1000);B.last=now;bView(dt);bStep(dt);brawlDraw();brawlHud();if(!B.over||B.endT<4)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function bArena(e){const cv=$('#bcv');if(!cv)return null;const r=cv.getBoundingClientRect(),s=Math.min(r.width/BW,r.height/BH),ox=r.left+(r.width-BW*s)/2,oy=r.top+(r.height-BH*s)/2;return {x:(e.clientX-ox)/s,y:(e.clientY-oy)/s}}
 function brawlLobby(){const P=bP(),lv=bHeroLv();
  return ['L’Arène des Héros',`<div class="dlob"><div class="dtier" style="--tc:#ffd35a"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${F(P.tr)}</b></div>
