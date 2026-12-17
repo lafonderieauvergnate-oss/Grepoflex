@@ -917,12 +917,18 @@ const TPLB=[['senat',3],['ferme',6],['bois',8],['carriere',8],['mine',8],['entre
 Object.assign(TPL,{
  conq:{n:'Conquête',sp:1,d:'Troupes terrestres mixtes (défense et attaque), trières d’escorte, transports et un navire colonisateur.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['caserne',15],['entrepot',20],['academie',25],['port',20],['muraille',10],['ferme',35],['caserne',25],['senat',24],['academie',30],['ferme',45],['caserne',30],['port',30]]),
   u:[{k:'colon',f:1},{k:'leger',w:.25},{k:'hoplite',w:.25},{k:'epee',w:.2},{k:'frondeur',w:.15},{k:'archer',w:.15},{k:'transport',fit:1}]},
- dt:{n:'DT',sp:1,d:'Défense terrestre mixte (porte-épée, archers, hoplites) et transports rapides pour aller soutenir.',s:TPLB.concat([['muraille',10],['academie',10],['port',8],['ferme',25],['caserne',15],['academie',22],['muraille',20],['temple',10],['ferme',35],['caserne',25],['muraille',25],['academie',28],['ferme',45],['caserne',30]]),
-  u:[{k:'epee',w:.35},{k:'archer',w:.3},{k:'hoplite',w:.35},{k:'rapide',fit:1}]},
+ dt:{n:'DT',sp:1,d:'Défense terrestre mixte : porte-épée et archers, avec les transports rapides pour aller soutenir.',s:TPLB.concat([['muraille',10],['academie',10],['port',8],['ferme',25],['caserne',15],['academie',22],['muraille',20],['temple',10],['ferme',35],['caserne',25],['muraille',25],['academie',28],['ferme',45],['caserne',30]]),
+  u:[{k:'epee',w:.5},{k:'archer',w:.5},{k:'rapide',fit:1}]},
  otf:{n:'OT frondeurs',sp:1,d:'Offensive terrestre : que des frondeurs, les transports rapides qui vont avec et une vingtaine de bateaux-feu d’escorte.',s:TPLB.concat([['academie',10],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
   u:[{k:'galere',f:20},{k:'frondeur',w:1},{k:'rapide',fit:1}]},
  otc:{n:'OT cavaliers',sp:1,d:'Offensive terrestre : que des cavaliers, les transports rapides qui vont avec et une vingtaine de bateaux-feu d’escorte.',s:TPLB.concat([['academie',10],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
   u:[{k:'galere',f:20},{k:'cavalier',w:1},{k:'rapide',fit:1}]},
+ otk:{n:'OT frondeurs + catapultes',sp:1,d:'Offensive terrestre : frondeurs et 30 catapultes pour abattre les murailles, les transports rapides qui vont avec et une vingtaine de bateaux-feu.',s:TPLB.concat([['academie',19],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
+  u:[{k:'galere',f:20},{k:'catapulte',f:30},{k:'frondeur',w:1},{k:'rapide',fit:1}]},
+ hop:{n:'Full hoplites',sp:1,d:'Que des hoplites, polyvalents en attaque comme en défense, avec les transports rapides qui vont avec.',s:TPLB.concat([['academie',10],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
+  u:[{k:'hoplite',w:1},{k:'rapide',fit:1}]},
+ chr:{n:'Full chars',sp:1,d:'Que des chars, polyvalents en attaque comme en défense, avec les transports rapides qui vont avec.',s:TPLB.concat([['academie',16],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
+  u:[{k:'char',w:1},{k:'rapide',fit:1}]},
  bibi:{n:'BIBI',sp:1,d:'Que des birèmes : la défense navale de vos îles.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['port',20],['ferme',35],['port',30],['academie',20],['ferme',45]]),u:[{k:'bireme',w:1}]},
  bfs:{n:'BFS',sp:1,d:'Que des bateaux-feu : la flotte d’attaque qui nettoie les mers.',s:TPLB.concat([['port',10],['academie',16],['ferme',25],['port',20],['ferme',35],['port',30],['academie',22],['ferme',45]]),u:[{k:'galere',w:1}]}});
 // unités appartenant à la cité : en cité, en formation, en route ou en soutien ailleurs
@@ -930,10 +936,10 @@ function tplHave(c){const h=addTo({},c.u);for(const q of c.uq.concat(c.nq))h[q.k
  for(const x of citiesOf(c.o))for(const z of x.sup)if(z.f===c.id&&z.o===c.o)addTo(h,z.u);return h}
 // armée visée avec la ferme actuelle : la population hors bâtiments est répartie selon les règles du plan
 function tplArmy(c){const t=TPL[c.tpl];if(!t||!t.u)return null;let bp=0;for(const b in BLD)bp+=bpop(b,c.b[b]);bp+=c.sp.filter(x=>x).length*SPPOP;
- let R=Math.max(0,popMax(c)-bp);const out={};for(const r of t.u)if(r.f){const n=Math.min(r.f,Math.floor(R/UN[r.k].p));out[r.k]=n;R-=n*UN[r.k].p}
+ let R=Math.max(0,popMax(c)-bp),fl=0;const out={};for(const r of t.u)if(r.f){const n=Math.min(r.f,Math.floor(R/UN[r.k].p));out[r.k]=n;R-=n*UN[r.k].p;if(UN[r.k].l)fl+=n*UN[r.k].p}
  const W=t.u.filter(r=>r.w).reduce((a,r)=>a+r.w,0),fit=t.u.find(r=>r.fit);let Lw=0;for(const r of t.u)if(r.w&&UN[r.k].l)Lw+=r.w;
  for(const r of t.u)if(r.w&&!UN[r.k].l)out[r.k]=Math.floor(R*r.w/W/UN[r.k].p);
- let Lp=R*Lw/(W||1);if(fit){const T=UN[fit.k];Lp=Lp/(1+T.p/T.hold)}let land=0;
+ let Lp=R*Lw/(W||1);if(fit){const T=UN[fit.k];Lp=Math.max(0,(Lp-T.p*fl/T.hold)/(1+T.p/T.hold))}let land=fl;
  for(const r of t.u)if(r.w&&UN[r.k].l){const n=Math.floor(Lp*r.w/Lw/UN[r.k].p);out[r.k]=n;land+=n*UN[r.k].p}
  if(fit)out[fit.k]=Math.ceil(land/UN[fit.k].hold);return out}
 // recrute ce qui manque pour atteindre l’armée visée (dans la limite des ressources) ; navires fixes d’abord
