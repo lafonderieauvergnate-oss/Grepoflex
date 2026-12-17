@@ -243,7 +243,7 @@ function brawlDraw(){const cv=$('#bcv');if(!cv)return;const x=cv.getContext('2d'
 // ---- barre du bas
 function brawlBar(){const el=$('#bbar');if(!el||!B)return;const me=bMe(),h=BHERO[me.k];
  if(B.over&&B.endT>=1){const P=bP();el.innerHTML=`<div class="dover ${B.over}"><div class="drib" style="${A('ui_ruban')?`background-image:url(${A('ui_ruban')})`:''}"><h3>${B.mode=='ffa'?(B.rank==1?'Victoire !':B.rank+'e place sur 10'):{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[B.over]}</h3></div>
-  <div class="dres"><p>${B.mode=='ffa'?`Mêlée : ${B.rank}<sup>e</sup>/10 · ambroisie ${me.pw}`:`Autel ${Math.floor(B.sc[0])} – ${Math.floor(B.sc[1])}`} · ${me.kills} adversaire(s) vaincu(s) · 🏆 <b>${F(P.tr)}</b> <span class="${B.dtr>0?'okc':B.dtr<0?'noc':'sub'}">(${B.dtr>0?'+':''}${B.dtr})</span></p>
+  <div class="dres"><p>${B.mode=='ffa'?`Mêlée : ${B.rank==1?'1<sup>er</sup>':B.rank+'<sup>e</sup>'} sur 10 · ambroisie ${me.pw}`:`Autel ${Math.floor(B.sc[0])} – ${Math.floor(B.sc[1])}`} · ${me.kills?me.kills+' adversaire'+(me.kills>1?'s':'')+' vaincu'+(me.kills>1?'s':''):'aucun adversaire vaincu'} · 🏆 <b>${F(P.tr)}</b> <span class="${B.dtr>0?'okc':B.dtr<0?'noc':'sub'}">(${B.dtr>0?'+':''}${B.dtr})</span></p>
   <p>${B.gain?`Vous gagnez <b>${B.gain} or</b>.`:mgLeft('brawl')<=0?'<span class="sub">Plus d’or aujourd’hui pour ce jeu.</span>':''}</p></div>
   <div class="acts"><button class="up dbtn g" data-brawl="again">Rejouer</button><button class="mini dbtn b" data-brawl="quit">Changer de mode ou de héros</button></div></div>`;return}
  el.innerHTML=`<div class="bhud">${portraitB(me.k)}<div><b>${h.n}</b><div class="bam">${[0,1,2].map(i=>`<i id="bam${i}"></i>`).join('')}</div></div>
