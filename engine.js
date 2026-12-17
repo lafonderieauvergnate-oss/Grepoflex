@@ -210,12 +210,12 @@ function islRect(i){const w=i.r*2.5,h=w*(i.sk?ISP[i.sk].a:.9);return{w,h,x0:i.x-
 function islFill(i,ns,nv){const{w,h,x0,y0}=islRect(i),T=ISP[i.sk],pt=([x,y])=>({x:x0+x*w,y:y0+y*h});
  if(i.sk=='ilp_1'){i.slots=[[.58,.6]].concat(ns>1?[[.35,.42]]:[]).map(pt).map(p=>({x:R(p.x),y:R(p.y)}));i.vil=[];return}
  const sl=fps(T.b.map(pt),ns,w*.075);i.slots=sl.map(p=>({x:R(p.x),y:R(p.y)}));
- i.vil=fps(T.v.map(pt),nv,w*.11,sl).map(p=>({x:R(p.x),y:R(p.y),n:cname(),lv:1+(Math.random()*2|0)}))}
+ let m=w*.11,vv=fps(T.v.map(pt),nv,m,sl);while(vv.length<nv&&m>w*.03){m*=.85;vv=fps(T.v.map(pt),nv,m,sl)}i.vil=vv.map(p=>vPair({x:R(p.x),y:R(p.y),n:cname(),lv:1+(Math.random()*2|0)}))}
 // ---- mers (comme Grepolis) : les joueurs démarrent dans les mers centrales, entourées de mers peu habitées
 const SEAP=22,SEAIN=66,SEAOUT=30;
 function islSpecs(T,big){const sp=[];let tot=0;while(tot<T){const q=Math.random();let s;
-  if(q<big){const w=rnd(400,470);s={sk:'ilg_'+(1+(Math.random()*3|0)),w,ns:10+(Math.random()*5|0),nv:5+(Math.random()<.5?1:0)}}
-  else if(q<big+.4){const r=rnd(56,80);s={w:r*2.5,ns:r>72?6:r>62?5:4,nv:3}}
+  if(q<big){const w=rnd(400,470);s={sk:'ilg_'+(1+(Math.random()*3|0)),w,ns:10+(Math.random()*5|0),nv:8}}
+  else if(q<big+.4){const r=rnd(56,80);s={w:r*2.5,ns:r>72?6:r>62?5:4,nv:6}}
   else s={sk:'ilp_1',w:rnd(88,112),ns:1+(Math.random()<.55?1:0),nv:0};
   s.h=s.w*(s.sk?ISP[s.sk].a:.9);sp.push(s);tot+=s.ns}return sp.sort((a,b)=>b.w*b.h-a.w*a.h)}
 function islBuild(s){const r=s.w/2.5,n=14,ph=rnd(0,6),pts=[];for(let k=0;k<n;k++){const a=k/n*Math.PI*2;pts.push(+(r*(.82+.2*Math.sin(a*3+ph))).toFixed(1))}
@@ -243,8 +243,8 @@ function seaMig(){if(S.sea||!S.islands.length)return;const Z=1350,W0=S.W||Math.m
  report({kind:'info',win:1,title:'Le monde s’agrandit',lines:['La carte est maintenant découpée en mers, comme sur Grepolis. Les mers habitées sont au centre, entourées de mers encore vierges : '+F(n)+' emplacements libres pour vos fondations.','Vos cités et celles des autres joueurs n’ont pas changé.']})}
 function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot=0;
  while(tot<T){const q=Math.random();let s;
-  if(q<.3){const w=rnd(400,470);s={sk:'ilg_'+(1+(Math.random()*3|0)),w,ns:10+(Math.random()*5|0),nv:5+(Math.random()<.5?1:0)}}
-  else if(q<.68){const r=rnd(56,80);s={w:r*2.5,ns:r>72?6:r>62?5:4,nv:3}}
+  if(q<.3){const w=rnd(400,470);s={sk:'ilg_'+(1+(Math.random()*3|0)),w,ns:10+(Math.random()*5|0),nv:8}}
+  else if(q<.68){const r=rnd(56,80);s={w:r*2.5,ns:r>72?6:r>62?5:4,nv:6}}
   else s={sk:'ilp_1',w:rnd(88,112),ns:1+(Math.random()<.55?1:0),nv:0};
   s.h=s.w*(s.sk?ISP[s.sk].a:.9);sp.push(s);tot+=s.ns}
  sp.sort((a,b)=>b.w*b.h-a.w*a.h);let W=Math.max(900,Math.round(Math.sqrt(sp.reduce((a,s)=>a+(s.w+70)*(s.h+70),0)*1.9)));const G=55,P=[];
@@ -554,6 +554,17 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
   if(rlv(m.o))news(S.players[m.o].name+' a fondé '+nc.n);if(m.o==S.pid){qf('conq');report({kind:'info',win:1,title:'Nouvelle cité fondée : '+nc.n,lines:['Vos colons ont fondé une cité. Sélectionnez-la en haut de l’écran.']})}}}
 // ---- villages paysans (par joueur humain)
 const vkey=(i,v)=>i+'_'+v;
+// commerce des villages : chacun propose une seule ressource contre une seule autre, comme sur Grepolis (pas forcément équilibré entre les îles)
+const VTP=[['w','s'],['w','a'],['s','w'],['s','a'],['a','w'],['a','s']];
+function vPair(v){if(!v.tg){const p=pick(VTP);v.tg=p[0];v.tw=p[1]}return v}
+// villages ajoutés aux îles d'un monde existant : 8 sur les grandes îles, 6 sur les moyennes
+function vilFill(i,st){const n=i.sk&&i.sk!='ilp_1'?8:!i.sk&&i.vil.length?6:i.vil.length;if(i.vil.length>=n)return;
+ for(let k=i.vil.length;k<n;k++){const a=k/n*Math.PI*2+1.3;i.vil.push(vPair({x:R(i.x+Math.cos(a)*i.r*.35),y:R(i.y+Math.sin(a)*i.r*.3),n:cname(),lv:1+(Math.random()*2|0),pl:0}))}
+ vilPlace(i,st)}
+// place les villages ajoutés sur la terre de l'île, le plus loin possible des cités et des autres villages, sans rien déplacer d'autre
+function vilPlace(i,st){const[iw,ih,hx]=ILM[i.tree%4],w=i.r*2.5,bh=w*.9,k=Math.min(w/iw,bh/ih),rw=iw*k,rh=ih*k,x0=i.x-rw/2,y0=i.y-w*.45+(bh-rh)/2;let P=[];
+ if(i.sk&&ISP[i.sk]){const q=islRect(i);P=ISP[i.sk].v.map(([x,y])=>({x:q.x0+x*q.w,y:q.y0+y*q.h}))}else for(let y=0;y<32;y++){const row=parseInt(hx.substr(y*8,8),16);for(let x=0;x<32;x++)if(row>>>(31-x)&1)P.push({x:x0+(x+.5)*rw/32,y:y0+(y+.5)*rh/32})}if(!P.length)return;
+ const fixed=i.slots.concat(i.vil.filter(v=>v.pl!==0));for(const v of i.vil)if(v.pl===0){let best=null,bd=-1;for(const p of P){const d=Math.min(...fixed.map(o=>Math.hypot(o.x-p.x,o.y-p.y)));if(d>bd){bd=d;best=p}}if(best){v.x=R(best.x);v.y=R(best.y)}delete v.pl;fixed.push(v)}}
 function vst(key){if(!S.vs[key]){const[i,v]=key.split('_').map(Number);S.vs[key]={own:0,mood:80,lv:S.islands[i].vil[v].lv,cd:0}}return S.vs[key]}
 const vDef=lv=>R(60*lv**1.7+40);
 const VOFM=[5,10,20,40,90,180,240,480],VOFY=[[10,16,23,38,51,86,100,166],[12,20,27,45,60,100,116,194],[14,23,31,52,68,113,133,222],[16,26,35,58,76,127,150,250],[18,30,39,65,85,141,166,277],[20,33,43,72,93,155,183,305]];
@@ -578,7 +589,7 @@ function vAct(c,i,v,act,arg){const key=vkey(i,v),st=vst(key);if(c.isl!==i)return
  if(act=='demand'||act=='loot'){if(S.gt<st.cd)return 'Le village n’a rien à donner pour l’instant';const lf=vLeft(st);if(lf<1)return 'Le village a déjà donné tout ce qu’il pouvait aujourd’hui ('+F(vDay(st.lv))+' de chaque ressource) : revenez demain';const k=act=='loot'?2:1,g=Math.min(lf,y*k);st.got=(st.got||0)+g;gain(c,[g,g,g]);
   st.cd=S.gt+VOFM[of]*60e3/S.speed;S.vof=of;st.mood-=act=='loot'?25:3;qf('demand');
   if(st.mood<15&&Math.random()<.5){st.own=0;st.mood=40;report({kind:'info',win:0,title:'Révolte au village '+S.islands[i].vil[v].n,lines:['Pillé trop souvent, le village s’est soulevé : reprenez-le par les armes.']});return 'Le village se révolte !'}return ''}
- if(act=='trade'){const[g,r]=arg,amt=Math.floor(+arg[2]||0);if(!(amt>0)||amt>c.r[g])return 'Ressources insuffisantes';if(g===r)return 'Choisissez deux ressources différentes';
+ if(act=='trade'){const V=vPair(S.islands[i].vil[v]),g=V.tw,r=V.tg,amt=Math.floor(+arg[2]||0);if(!(amt>0)||amt>c.r[g])return 'Ressources insuffisantes';if(g===r)return 'Choisissez deux ressources différentes';
   const r0=vtRatio(st,c),r1=Math.max(VTMIN,r0-amt/(3000+1500*st.lv)*.5),got=R(amt*(r0+r1)/2);if(c.r[r]+got>cap(c)+1)return 'Pas assez de place : '+F(got)+' '+RN[r]+' ne rentreraient pas dans l’entrepôt ('+F(Math.max(0,cap(c)-c.r[r]))+' libres)';
   c.r[g]-=amt;gain(c,RES.map(k=>k==r?got:0));st.tr=r1;st.trT=S.gt;st.mood=Math.min(100,st.mood+2);qf('trade');return ''}
  if(act=='up'){if(st.lv>=6)return 'Niveau maximum';const cost=[1200*st.lv,1200*st.lv,1200*st.lv];if(!can(c,cost))return 'Ressources insuffisantes';pay(c,cost);st.lv++;return ''}}
@@ -1073,7 +1084,7 @@ function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities
  S.islMig=1;report({kind:'info',win:1,title:'Nouvelles îles',lines:['Votre monde passe aux nouvelles îles : grandes îles à criques, îles moyennes et îlots. Les cités d’une même île restent voisines, vos villages contrôlés vous suivent quand c’est possible.']})}
 // anciennes sauvegardes : une colonie ou une conquête dont la population est négative rend ses troupes empruntées à leur cité d’origine
 function popFix(){if(S.popfix)return;S.popfix=1;for(const c of Object.values(S.cities))if(c.from!=null&&popUsed(c)>popMax(c)&&S.cities[c.from]&&S.cities[c.from].o===c.o&&popUsed(S.cities[c.from])+uPop(c.u)<=popMax(S.cities[c.from])){const u=c.u;c.u=zeroU();lendU(c,c.o,c.from,u)}}
-function fixS(x){delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.gp1){x.gp1=1;for(const c of Object.values(x.cities||{})){for(const b in BLD)c.b[b]=Math.min(c.b[b]|0,GP[b].mx);c.bq=(c.bq||[]).filter(q=>q.b=='sp'||!BLD[q.b]||c.b[q.b]+c.bq.filter(z=>z.b==q.b&&z.end<=q.end).length<=GP[q.b].mx);const k=GP.entrepot.cap[Math.max(1,c.b.entrepot)-1];for(const r of RES)c.r[r]=Math.min(c.r[r]||0,k)}}if(!x.sgc){x.sgc=1;for(const c of Object.values(x.cities||{}))if(c.siege&&c.siege.u&&!c.siege.u.colon)c.siege.u.colon=1}if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
+function fixS(x){if(!x.vil8&&x.islands){x.vil8=1;for(const i of x.islands){vilFill(i,x);i.vil.forEach(vPair)}}delete x.awayF;x.lv=diffLv(x);x.diff=dKey(x.lv);x.bpT=Math.max(x.bpT||0,x.bp||0);if(!x.gp1){x.gp1=1;for(const c of Object.values(x.cities||{})){for(const b in BLD)c.b[b]=Math.min(c.b[b]|0,GP[b].mx);c.bq=(c.bq||[]).filter(q=>q.b=='sp'||!BLD[q.b]||c.b[q.b]+c.bq.filter(z=>z.b==q.b&&z.end<=q.end).length<=GP[q.b].mx);const k=GP.entrepot.cap[Math.max(1,c.b.entrepot)-1];for(const r of RES)c.r[r]=Math.min(c.r[r]||0,k)}}if(!x.sgc){x.sgc=1;for(const c of Object.values(x.cities||{}))if(c.siege&&c.siege.u&&!c.siege.u.colon)c.siege.u.colon=1}if(!x.qv2){x.qv2=1;if(x.q>=15&&x.q<=19)x.q--}
  for(const c of Object.values(x.cities||{}))if(c.cav==null){c.cav=c.b&&c.b.grotte?Math.min(c.b.grotte>=10?1e9:1000*c.b.grotte,c.b.grotte*900+200):0}
  if(!x.fc32){x.fc32=1;for(const q of Object.values(x.players||{}))if(!q.hum)delete q.face}if(x.obj&&x.obj.l)for(const o of x.obj.l)if(o.k=='bp'&&!o.bt){o.bt=1;o.b=(x.bp||0)<o.b?x.bpT-o.n:x.bpT-((x.bp||0)-o.b)}x.cfg=Object.assign({us:1,sg:1,bots:Object.keys(x.players).length-1,goal:'none',gv:0,res:1000,al:true,mor:true,nuit:false,tac:true},x.cfg||{});
  const z=Object.keys(UN);for(const c of Object.values(x.cities)){for(const k of z)if(c.u[k]==null)c.u[k]=0}
