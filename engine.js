@@ -914,6 +914,7 @@ const TPL={
 // spécialisations : ordre des bâtiments + armée visée (u). Règles de l’armée :
 //  {k,f}  nombre fixe ; {k,w} part de la population militaire ; {k,fit} transports juste assez pour les troupes terrestres.
 const TPLB=[['senat',3],['ferme',6],['bois',8],['carriere',8],['mine',8],['entrepot',8],['caserne',3],['senat',8],['ferme',12],['bois',15],['carriere',12],['mine',12],['entrepot',12],['caserne',5],['academie',4],['senat',14],['mine',15]];
+const TPLZ=[['senat',20],['bois',25],['carriere',25],['mine',25],['entrepot',25],['marche',10],['senat',25],['bois',30],['carriere',30],['mine',30],['entrepot',30],['marche',15]];
 Object.assign(TPL,{
  conq:{n:'Conquête',sp:1,d:'Troupes terrestres mixtes (défense et attaque), trières d’escorte, transports et un navire colonisateur.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['caserne',15],['entrepot',20],['academie',25],['port',20],['muraille',10],['ferme',35],['caserne',25],['senat',24],['academie',30],['ferme',45],['caserne',30],['port',30]]),
   u:[{k:'colon',f:1},{k:'leger',w:.25},{k:'hoplite',w:.25},{k:'epee',w:.2},{k:'frondeur',w:.15},{k:'archer',w:.15},{k:'transport',fit:1}]},
@@ -931,6 +932,7 @@ Object.assign(TPL,{
   u:[{k:'char',w:1},{k:'rapide',fit:1}]},
  bibi:{n:'BIBI',sp:1,d:'Que des birèmes : la défense navale de vos îles.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['port',20],['ferme',35],['port',30],['academie',20],['ferme',45]]),u:[{k:'bireme',w:1}]},
  bfs:{n:'BFS',sp:1,d:'Que des bateaux-feu : la flotte d’attaque qui nettoie les mers.',s:TPLB.concat([['port',10],['academie',16],['ferme',25],['port',20],['ferme',35],['port',30],['academie',22],['ferme',45]]),u:[{k:'galere',w:1}]}});
+for(const k in TPL)if(TPL[k].sp)TPL[k].s=TPL[k].s.concat(TPLZ);
 // unités appartenant à la cité : en cité, en formation, en route ou en soutien ailleurs
 function tplHave(c){const h=addTo({},c.u);for(const q of c.uq.concat(c.nq))h[q.k]=(h[q.k]||0)+q.n;for(const m of S.mv)if(m.o===c.o&&(m.k=='ret'?m.t:(m.h??m.f))===c.id)addTo(h,m.u);
  for(const x of citiesOf(c.o))for(const z of x.sup)if(z.f===c.id&&z.o===c.o)addTo(h,z.u);return h}
@@ -942,6 +944,8 @@ function tplArmy(c){const t=TPL[c.tpl];if(!t||!t.u)return null;let bp=0;for(cons
  let Lp=R*Lw/(W||1);if(fit){const T=UN[fit.k];Lp=Math.max(0,(Lp-T.p*fl/T.hold)/(1+T.p/T.hold))}let land=fl;
  for(const r of t.u)if(r.w&&UN[r.k].l){const n=Math.floor(Lp*r.w/Lw/UN[r.k].p);out[r.k]=n;land+=n*UN[r.k].p}
  if(fit)out[fit.k]=Math.ceil(land/UN[fit.k].hold);return out}
+function tplArmyFull(c){const t=TPL[c.tpl];if(!t||!t.u)return null;const b0=Object.assign({},c.b),sp0=c.sp.slice(),rs0=c.rs;try{
+ for(const[b,l]of t.s)c.b[b]=Math.max(c.b[b],Math.min(l,BLD[b].mx));c.b.ferme=BLD.ferme.mx;c.rs=Object.assign({},rs0,{charrue:1});if(!c.sp[0])c.sp[0]='thermes';return tplArmy(c)}finally{c.b=b0;c.sp=sp0;c.rs=rs0}}
 // recrute ce qui manque pour atteindre l’armée visée (dans la limite des ressources) ; navires fixes d’abord
 function tplRecruit(c){const A=tplArmy(c);if(!A)return {n:0,why:'pas d’armée visée pour ce plan'};const h=tplHave(c),t=TPL[c.tpl];let n=0;const lock=[],done=[];
  const ord=t.u.filter(r=>r.f).concat(t.u.filter(r=>r.w),t.u.filter(r=>r.fit));
@@ -959,7 +963,7 @@ function tplFill(c){let n=0,why='';for(let g=0;g<8&&c.bq.length<bqMax(c);g++){le
   let e=build(c,b);if(e&&/Population/.test(e)&&b!='ferme'&&lvq(c,'ferme')<BLD.ferme.mx)e=build(c,b='ferme');if(e&&/maximum/.test(e))break;
   if(e){why=e;break}n++}return{n,why}}
 // recherches d’une spécialisation : celles des unités de l’armée visée (plus Butin pour les villages), dans l’ordre du plan
-function tplRsList(c){const t=TPL[c.tpl];if(!t||!t.u)return [];const L=[];for(const r of t.u){const k=UN[r.k].rs;if(k&&RS[k]&&!L.includes(k))L.push(k)}return L.sort((a,b)=>RS[a].a-RS[b].a)}
+function tplRsList(c){const t=TPL[c.tpl];if(!t||!t.u)return [];const L=[];for(const r of t.u){const k=UN[r.k].rs;if(k&&RS[k]&&!L.includes(k))L.push(k)}if(RS.charrue)L.push('charrue');return L.sort((a,b)=>RS[a].a-RS[b].a)}
 function tplRsMissing(c){return tplRsList(c).filter(k=>!c.rs[k]&&!c.rq.some(q=>q.k==k))}
 // lance automatiquement la prochaine recherche possible (une à la fois, comme à l’Académie)
 function tplResearch(c){if(c.rq.length)return null;for(const k of tplRsMissing(c)){if(c.b.academie<RS[k].a)continue;if(!research(c,k))return k}return null}
