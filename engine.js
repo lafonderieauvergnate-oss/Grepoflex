@@ -1067,7 +1067,7 @@ function checkGoal(){const g=goalInfo();let w=null;
  if(w){S.over=2;S.won={n:w.n,me:!!w.me,ally:!!w.me&&w.k!==S.pid&&S.cfg.goal=='time'};news(w.n+' remporte le monde '+S.wn+' !')}}
 const IDX='thalassa_worlds',WK=id=>'thalassa_w_'+id;
 function worlds(){try{return JSON.parse(localStorage.getItem(IDX))||[]}catch(e){return[]}}
-function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:diffLv(S),b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
+function wInfo(){return{id:S.wid,n:S.wn,sp:S.speed,d:diffLv(S),b:S.cfg.bots,goal:S.cfg.goal,gv:S.cfg.gv,gt:S.gt,rp:S.ph?S.ph.reduce((x,y)=>x+y,0):0,at:Date.now(),pl:me().name,pts:ppts(S.pid),c:citiesOf(S.pid).length,over:S.over||0}}
 function save(){if(!S)return false;try{localStorage.setItem(WK(S.wid),JSON.stringify(S));const w=worlds().filter(x=>x.id!=S.wid);w.unshift(wInfo());localStorage.setItem(IDX,JSON.stringify(w));return true}catch(e){return false}}
 // anciens mondes : passage aux nouvelles îles (grandes îles à criques, îlots), en gardant ensemble les cités d’une même île
 function islMig(){if(S.isl2)return;const old=S.islands,cs=Object.values(S.cities),np=Object.keys(S.players).length;
