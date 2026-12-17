@@ -909,12 +909,12 @@ function massTrain(k,pct){let n=0,m=0;const err=[];for(const x of massPlan(k,pct
 // plans de construction : uniquement les spécialisations (les anciens plans « Développement » sont convertis au chargement)
 const TPL={};
 // spécialisations : ordre des bâtiments + armée visée (u). Règles de l’armée :
-//  {k,f}  nombre fixe ; {k,w} part de la population militaire ; {k,fit} transports juste assez pour les troupes terrestres.
+//  {k,f}  nombre fixe ; {k,w} part de la population militaire ({max,to} : plafond, le surplus passe à l’unité to) ; {k,fit} transports juste assez pour les troupes terrestres.
 const TPLB=[['senat',3],['ferme',6],['bois',8],['carriere',8],['mine',8],['entrepot',8],['caserne',3],['senat',8],['ferme',12],['bois',15],['carriere',12],['mine',12],['entrepot',12],['caserne',5],['academie',4],['senat',14],['mine',15]];
 const TPLZ=[['senat',20],['bois',25],['carriere',25],['mine',25],['entrepot',25],['marche',10],['senat',25],['bois',30],['carriere',30],['mine',30],['entrepot',30],['marche',15]];
 Object.assign(TPL,{
- conq:{n:'Conquête',sp:1,d:'Troupes terrestres mixtes (défense et attaque), trières d’escorte, transports et un navire colonisateur.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['caserne',15],['entrepot',20],['academie',25],['port',20],['muraille',10],['ferme',35],['caserne',25],['senat',24],['academie',30],['ferme',45],['caserne',30],['port',30]]),
-  u:[{k:'colon',f:1},{k:'leger',w:.25},{k:'hoplite',w:.25},{k:'epee',w:.2},{k:'frondeur',w:.15},{k:'archer',w:.15},{k:'transport',fit:1}]},
+ conq:{n:'Conquête',sp:1,d:'Troupes terrestres mixtes (défense et attaque, 150 porte-épée au plus, le reste en frondeurs pour percer), trières d’escorte, transports et un navire colonisateur.',s:TPLB.concat([['port',10],['academie',13],['ferme',25],['caserne',15],['entrepot',20],['academie',25],['port',20],['muraille',10],['ferme',35],['caserne',25],['senat',24],['academie',30],['ferme',45],['caserne',30],['port',30]]),
+  u:[{k:'colon',f:1},{k:'leger',w:.25},{k:'hoplite',w:.25},{k:'epee',w:.2,max:150,to:'frondeur'},{k:'frondeur',w:.15},{k:'archer',w:.15},{k:'transport',fit:1}]},
  dt:{n:'DT',sp:1,d:'Défense terrestre mixte : porte-épée et archers, avec les transports rapides pour aller soutenir.',s:TPLB.concat([['muraille',10],['academie',10],['port',8],['ferme',25],['caserne',15],['academie',22],['muraille',20],['temple',10],['ferme',35],['caserne',25],['muraille',25],['academie',28],['ferme',45],['caserne',30]]),
   u:[{k:'epee',w:.5},{k:'archer',w:.5},{k:'rapide',fit:1}]},
  otf:{n:'OT frondeurs',sp:1,d:'Offensive terrestre : que des frondeurs, les transports rapides qui vont avec et une vingtaine de bateaux-feu d’escorte.',s:TPLB.concat([['academie',10],['port',10],['ferme',25],['caserne',15],['academie',22],['ferme',35],['caserne',25],['port',15],['ferme',45],['caserne',30],['academie',28]]),
@@ -939,7 +939,8 @@ function tplArmy(c){const t=TPL[c.tpl];if(!t||!t.u)return null;let bp=0;for(cons
  const W=t.u.filter(r=>r.w).reduce((a,r)=>a+r.w,0),fit=t.u.find(r=>r.fit);let Lw=0;for(const r of t.u)if(r.w&&UN[r.k].l)Lw+=r.w;
  for(const r of t.u)if(r.w&&!UN[r.k].l)out[r.k]=Math.floor(R*r.w/W/UN[r.k].p);
  let Lp=R*Lw/(W||1);if(fit){const T=UN[fit.k];Lp=Math.max(0,(Lp-T.p*fl/T.hold)/(1+T.p/T.hold))}let land=fl;
- for(const r of t.u)if(r.w&&UN[r.k].l){const n=Math.floor(Lp*r.w/Lw/UN[r.k].p);out[r.k]=n;land+=n*UN[r.k].p}
+ const sp={};for(const r of t.u)if(r.w&&UN[r.k].l){let n=Math.floor(Lp*r.w/Lw/UN[r.k].p);if(r.max&&n>r.max){if(r.to)sp[r.to]=(sp[r.to]||0)+(n-r.max)*UN[r.k].p;n=r.max}out[r.k]=n;land+=n*UN[r.k].p}
+ for(const k in sp){const n=Math.floor(sp[k]/UN[k].p);out[k]=(out[k]||0)+n;land+=n*UN[k].p}
  if(fit)out[fit.k]=Math.ceil(land/UN[fit.k].hold);return out}
 function tplArmyFull(c){const t=TPL[c.tpl];if(!t||!t.u)return null;const b0=Object.assign({},c.b),sp0=c.sp.slice(),rs0=c.rs;try{
  for(const[b,l]of t.s)c.b[b]=Math.max(c.b[b],Math.min(l,BLD[b].mx));c.b.ferme=BLD.ferme.mx;c.rs=Object.assign({},rs0,{charrue:1});if(!c.sp[0])c.sp[0]='thermes';return tplArmy(c)}finally{c.b=b0;c.sp=sp0;c.rs=rs0}}
