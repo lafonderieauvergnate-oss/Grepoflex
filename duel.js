@@ -75,7 +75,7 @@ const dChestCost=c=>Math.max(1,Math.ceil(((c.at||Date.now()+DCH[c.k].h*3600e3)-D
 function dChestOpen(id,rush){const P=dP(),i=P.ch.findIndex(x=>x.id==id);if(i<0)return null;const c=P.ch[i],T=DCH[c.k];
  if(rush){const e=gSpend(dChestCost(c));if(e)return {err:e}}else if(!c.at||c.at>Date.now())return null;
  P.ch.splice(i,1);const m=1+dTier()*.4,g=Math.round(rnd(T.g[0],T.g[1])*(1+dTier()*.25)),cc=cur(),r=RES.map(()=>Math.round(rnd(T.r[0],T.r[1])*m/10)*10);
- if(cc)gain(cc,r);S.gold=(S.gold||0)+g;let b=null;if(Math.random()<T.b){b=pick(['w','s','a']);S.boost[b]=Math.max(S.gt,S.boost[b]||0)+2*3600e3}
+ if(cc)gain(cc,r);S.gold=(S.gold||0)+g;goldW(g,'duel');let b=null;if(Math.random()<T.b){b=pick(['w','s','a']);S.boost[b]=Math.max(S.gt,S.boost[b]||0)+2*3600e3}
  saveW();return {k:c.k,g,r,b,city:cc&&cc.n}}
 const duelDeck=()=>dP().deck.slice();
 const dDkAvg=dk=>dk.reduce((s,k)=>s+DU[k].cost,0)/dk.length;

@@ -997,7 +997,7 @@ function qArrive(m){const q=(S.iq||[]).find(x=>'Q'+x.id==m.t);if(q&&q.k=='bandit
  const bpq=addBp(uPop(lossD));
  if(q.k=='bandits'){const lv=q.lv;if(r.win){const carry=uSum(m.u,x=>x.cap||0),rw0=q.rw.slice(),rw=rw0.map(x=>Math.min(x,Math.floor(carry/3)));let g='';const fc=S.cities[m.f],gf=bndGift(lv);
    if(gf&&fc){if(gf.u){addTo(fc.u,gf.u);g+=' Des volontaires rejoignent '+fc.n+' : '+Object.entries(gf.u).map(([k,n])=>n+' '+UN[k].n).join(', ')+'.'}if(gf.fav&&fc.god){S.fav[fc.god]=Math.min(500,(S.fav[fc.god]||0)+gf.fav);g+=' Les dieux apprécient : +'+gf.fav+' de faveur.'}}
-   if(lv>=BNDMAX){S.iq=S.iq.filter(x=>x!==q);S.gold=(S.gold||0)+100;g+=' Le camp est anéanti : +100 or !'}else{q.lv++;q.u=bndUnits(q.lv);q.rw=bndRw(q.lv);q.cd=S.gt+bndCd(lv)*1000/S.speed}
+   if(lv>=BNDMAX){S.iq=S.iq.filter(x=>x!==q);S.gold=(S.gold||0)+100;goldW(100);g+=' Le camp est anéanti : +100 or !'}else{q.lv++;q.u=bndUnits(q.lv);q.rw=bndRw(q.lv);q.cd=S.gt+bndCd(lv)*1000/S.speed}
    if(rw.some((x,i)=>x<rw0[i]))g=' Vos troupes ne pouvaient pas tout emporter (capacité de butin '+F(carry)+').'+g;
    report({kind:'atk',win:1,title:'Victoire — Camp de bandits, vague '+lv+'/'+BNDMAX,lines:['Vague '+lv+' repoussée. Butin : '+fmtR(rw)+'.'+g],before,lossA,lossD,loot:rw,bp:bpq});return goBack(m,rw)}
   report({kind:'atk',win:0,title:'Défaite — Camp de bandits, vague '+lv+'/'+BNDMAX,lines:['Vos troupes ont été repoussées. Les bandits gardent leurs pertes : la vague est affaiblie.'],before,lossA,lossD,bp:bpq,hid:1});return}
@@ -1104,7 +1104,9 @@ const GWEEK=()=>7*24*H*1000/S.speed,BOOSTG=200,GPACK=[50,1500];
 const advOn=k=>!!(S.adv&&S.adv[k]>S.gt);
 const bqMax=c=>c.o==S.pid?(advOn('intendant')?6:3):3;
 function gSpend(x){if((S.gold||0)<x)return 'Or insuffisant ('+F(S.gold||0)+' / '+F(x)+')';S.gold-=x;return ''}
-function gEarn(x,why){S.gold=(S.gold||0)+x;note('+'+x+' or : '+why,'sup')}
+// or gagné au total (statistiques) ; k : mini-jeu d’où il vient
+function goldW(x,k){S.goldT=(S.goldT||0)+x;if(k){S.mgGold=S.mgGold||{};S.mgGold[k]=(S.mgGold[k]||0)+x}}
+function gEarn(x,why,k){S.gold=(S.gold||0)+x;goldW(x,k);note('+'+x+' or : '+why,'sup')}
 function buyAdv(k){const a=ADV[k];if(!a)return 'Inconnu';const e=gSpend(a.g);if(e)return e;S.adv[k]=Math.max(S.gt,S.adv[k]||0)+GWEEK();return ''}
 function buyBoost(r){const e=gSpend(BOOSTG);if(e)return e;S.boost[r]=Math.max(S.gt,S.boost[r]||0)+GWEEK();return ''}
 const GRATE=30,resPrice=a=>Math.max(3,Math.ceil(a/GRATE));

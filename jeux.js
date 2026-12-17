@@ -153,7 +153,14 @@ function mgBots(){const B=S.mgb=S.mgb||{day:null,r:{}},today=mgDay();
    for(let i=0;i<m;i++){e.r=Math.round(Math.max(600,Math.min(2150,e.r+(tg-e.r)*.04+rnd(-28,30))));e.n++}}}}
  return B}
 // liste triée d’un jeu : bots + vous (si au moins une partie jouée)
-function mgBoard(k){const B=mgBots(),L=[];for(const id in B.r){const p=S.players[id],e=B.r[id][k];if(p&&!p.dead&&e)L.push({id,n:p.name,r:e.r,g:e.n})}
+// classement général : pour chaque jeu joué, Elo − 800 points (un Novice à 800 ne rapporte rien, un Champion à 1500 en rapporte 700).
+// On additionne les jeux : être bon partout vaut mieux que briller dans un seul.
+const MGP0=800,mgPts=r=>Math.max(0,r-MGP0);
+function mgBoard(k){const B=mgBots(),L=[];if(k=='all'){const ks=MGK.filter(z=>!MGOFF.includes(z));
+  for(const id in B.r){const p=S.players[id];if(!p||p.dead)continue;const o=B.r[id],js=ks.filter(z=>o[z]);if(!js.length)continue;L.push({id,n:p.name,r:js.reduce((t,z)=>t+mgPts(o[z].r),0),g:js.reduce((t,z)=>t+o[z].n,0),j:js.length})}
+  const js=ks.filter(z=>elo(z).n);if(js.length)L.push({id:S.pid,n:(S.players[S.pid]||{}).name||'Vous',r:js.reduce((t,z)=>t+mgPts(elo(z).r),0),g:js.reduce((t,z)=>t+elo(z).n,0),j:js.length,me:1});
+  L.sort((a,b)=>b.r-a.r||(b.me?1:0)-(a.me?1:0));L.forEach((x,i)=>x.k=i+1);return L}
+ for(const id in B.r){const p=S.players[id],e=B.r[id][k];if(p&&!p.dead&&e)L.push({id,n:p.name,r:e.r,g:e.n})}
  const me=elo(k);if(me.n)L.push({id:S.pid,n:(S.players[S.pid]||{}).name||'Vous',r:me.r,g:me.n,me:1});
  L.sort((a,b)=>b.r-a.r||(b.me?1:0)-(a.me?1:0));L.forEach((x,i)=>x.k=i+1);return L}
 const mgRank=k=>{const L=mgBoard(k),m=L.find(x=>x.me);return m?{k:m.k,t:L.length}:null};
@@ -162,14 +169,15 @@ function mgRankAfter(k){const B=mgBots(),ids=Object.keys(B.r).filter(id=>B.r[id]
  S.mgRk=S.mgRk||{};const r=mgRank(k);if(!r)return null;const pv=S.mgRk[k];S.mgRk[k]=r.k;return {...r,pv}}
 const mgOrd=n=>n==1?'1er':n+'e';
 function mgRankTxt(k,sub){const r=mgRank(k);return r?`<span class="mgrk" data-mgrk="${k}" title="Voir le classement">🏛 ${mgOrd(r.k)} sur ${r.t}</span>`:`<span class="mgrk sub" data-mgrk="${k}" title="Voir le classement">🏛 non classé${sub?'':' · jouez une partie'}</span>`}
-function mgRankView(){const k=mg.rk||'duel',L=mgBoard(k),mi=L.findIndex(x=>x.me);
+function mgRankView(){const k=mg.rk||'all',L=mgBoard(k),mi=L.findIndex(x=>x.me),AL=k=='all';
  const show=new Set();L.slice(0,10).forEach((_,i)=>show.add(i));if(mi>=0)for(let i=mi-2;i<=mi+2;i++)if(i>=0&&i<L.length)show.add(i);
  let rows='',last=-1;[...show].sort((a,b)=>a-b).forEach(i=>{if(i>last+1)rows+=`<tr class="gap"><td colspan="5">…</td></tr>`;last=i;const x=L[i];
-  rows+=`<tr class="${x.me?'me':''}"><td class="num">${x.k<=3?['🥇','🥈','🥉'][x.k-1]:x.k}</td><td>${esc(x.n)}</td><td class="num"><b>${x.r}</b></td><td>${eloRank(x.r)}</td><td class="num sub">${x.g}</td></tr>`});
- const me=elo(k),r=mi>=0?L[mi]:null,ab=r&&mi>0?L[mi-1]:null;
- return ['Classements de l’Agora',`<div class="mgtabs">${MGK.filter(z=>!MGOFF.includes(z)).map(z=>`<button class="${z==k?'up':'mini'}" data-mgrt="${z}">${{duel:'⚔ Duel',brawl:'🛡 Arène',quiz:'🔮 Oracle',char:'🏇 Course'}[z]}</button>`).join('')}</div>
- <p class="sub">${r?`Vous êtes <b>${mgOrd(r.k)}</b> sur ${L.length} joueurs, avec ${me.r} d’Elo (meilleur : ${me.best}).${ab?` Encore <b>${ab.r-r.r+1}</b> points pour dépasser ${esc(ab.n)}.`:' Personne au-dessus de vous !'}`:'Jouez une partie de ce jeu pour entrer au classement.'} Les autres joueurs de la carte jouent aussi : leur Elo bouge chaque jour.</p>
- <table class="mgtab"><thead><tr><th>#</th><th>Joueur</th><th>Elo</th><th>Rang</th><th>Parties</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="sub">Personne n’a encore joué.</td></tr>'}</tbody></table>
+  rows+=`<tr class="${x.me?'me':''}"><td class="num">${x.k<=3?['🥇','🥈','🥉'][x.k-1]:x.k}</td><td>${esc(x.n)}</td><td class="num"><b>${F(x.r)}</b></td><td>${AL?x.j+' jeu'+(x.j>1?'x':''):eloRank(x.r)}</td><td class="num sub">${x.g}</td></tr>`});
+ const me=AL?null:elo(k),r=mi>=0?L[mi]:null,ab=r&&mi>0?L[mi-1]:null,G=S.mgGold||{};
+ return ['Classements de l’Agora',`<div class="mgtabs"><button class="${AL?'up':'mini'}" data-mgrt="all">🏆 Général</button>${MGK.filter(z=>!MGOFF.includes(z)).map(z=>`<button class="${z==k?'up':'mini'}" data-mgrt="${z}">${{duel:'⚔ Duel',brawl:'🛡 Arène',quiz:'🔮 Oracle',char:'🏇 Course'}[z]}</button>`).join('')}</div>
+ <p class="sub">${AL?`Classement tous jeux confondus : chaque jeu joué rapporte <b>Elo − ${MGP0}</b> points (un Vétéran à 1300 en vaut 500, un Champion à 1500 en vaut 700), et on additionne les jeux. Être bon partout paie plus que briller dans un seul. `:''}${r?`Vous êtes <b>${mgOrd(r.k)}</b> sur ${L.length} joueurs, avec ${AL?F(r.r)+' points':me.r+' d’Elo (meilleur : '+me.best+')'}.${ab?` Encore <b>${F(ab.r-r.r+1)}</b> points pour dépasser ${esc(ab.n)}.`:' Personne au-dessus de vous !'}`:AL?'Jouez à un mini-jeu pour entrer au classement.':'Jouez une partie de ce jeu pour entrer au classement.'} Les autres joueurs de la carte jouent aussi : leur Elo bouge chaque jour.</p>
+ <table class="mgtab"><thead><tr><th>#</th><th>Joueur</th><th>${AL?'Points':'Elo'}</th><th>${AL?'Jeux':'Rang'}</th><th>Parties</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="sub">Personne n’a encore joué.</td></tr>'}</tbody></table>
+ <div class="mgstat"><b>Vos gains</b> · Or gagné aux jeux de l’Agora : <b>${F(Object.values(G).reduce((a,b)=>a+b,0))} or</b>${MGK.filter(z=>G[z]).length?' <span class="sub">('+MGK.filter(z=>G[z]).map(z=>({duel:'Duel',brawl:'Arène',quiz:'Oracle',char:'Course'}[z])+' '+F(G[z])).join(' · ')+')</span>':''} · Or gagné au total, toutes sources : <b>${F(S.goldT||0)} or</b></div>
  <div class="acts"><button class="mini" data-mg="menu">Retour aux jeux</button></div>`]}
 // or des mini-jeux : pas de plafond dur, mais un rendement dégressif dans la journée, pondéré par l’Elo et les séries de victoires
 const MGTAB=[[3,1],[6,.75],[10,.5],[15,.3],[1e9,.15]];
@@ -186,7 +194,7 @@ function mgPay(k,g,why,res){const df=mgDayF(k),n=mgDayN(k);qf('mg');S.mgs=S.mgs|
  const st=mgSt(k),parts=[];mg.pay={k,g:0,parts,st,st0,res,rk:mgRankAfter(k)};if(g<=0){saveW();return 0}
  const ef=mgEloF(k),sf=res=='win'?mgStF(st):1,fw=res=='win'&&!S.mg.w[k]?1.5:1;
  parts.push('base '+g);if(ef!=1)parts.push('Elo '+mgX(ef));if(sf>1)parts.push('série de '+st+' '+mgX(Math.round(sf*10)/10));if(fw>1)parts.push('1re victoire du jour ×1,5');if(df<1)parts.push((n+1)+'e partie du jour '+mgPct(df));
- const t=Math.max(1,Math.round(g*df*ef*sf*fw));if(res=='win')S.mg.w[k]=1;S.mg.n[k]=n+1;gEarn(t,why);saveW();mg.pay.g=t;return t}
+ const t=Math.max(1,Math.round(g*df*ef*sf*fw));if(res=='win')S.mg.w[k]=1;S.mg.n[k]=n+1;gEarn(t,why,k);saveW();mg.pay.g=t;return t}
 // texte de fin de partie : gain + détail du calcul + série
 function mgGainTxt(k,gain){const p=mg.pay&&mg.pay.k==k?mg.pay:null,st=mgSt(k);
  let t=gain?`Vous gagnez <b class="okc">${gain} or</b>${p&&p.parts.length>1?` <span class="sub">(${p.parts.join(' · ')})</span>`:''}.`:'';
@@ -198,7 +206,7 @@ function mgGainTxt(k,gain){const p=mg.pay&&mg.pay.k==k?mg.pay:null,st=mgSt(k);
 function mgNextTxt(k){const n=mgDayN(k),df=mgDayF(k),st=mgSt(k),fw=!S.mg.w[k];
  return `<span class="mgleft ${df>=1?'okc':'sub'}" title="Or d’une partie = base × Elo × série × rendement du jour. Rendement : parties 1-3 100 %, 4-6 75 %, 7-10 50 %, 11-15 30 %, puis 15 %. Remis à zéro chaque jour.">Prochaine partie : or à ${mgPct(df)}${n?` (${n} déjà payée${n>1?'s':''} aujourd’hui)`:''} · Elo ${mgX(mgEloF(k))}${st?` · 🔥 série ${st} (${mgX(Math.round(mgStF(st+1)*10)/10)} si victoire)`:''}${fw?' · 1re victoire du jour ×1,5':''}</span>`}
 function jeuxModal(){if(mg.k=='rang')return mgRankView();if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
- return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque partie rapporte de l’or : le gain suit votre Elo, grimpe avec vos séries de victoires (+10 % par victoire d’affilée, jusqu’à +50 %) et la 1re victoire du jour vaut ×1,5. Plus vous jouez dans la journée, plus le rendement baisse (100 % → 75 % → 50 % → 30 % → 15 %), sans jamais tomber à zéro. <button class="mini" data-mgrk="duel">🏛 Classements</button></p>
+ return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque partie rapporte de l’or : le gain suit votre Elo, grimpe avec vos séries de victoires (+10 % par victoire d’affilée, jusqu’à +50 %) et la 1re victoire du jour vaut ×1,5. Plus vous jouez dans la journée, plus le rendement baisse (100 % → 75 % → 50 % → 30 % → 15 %), sans jamais tomber à zéro.</p><p class="mghub"><button class="mini" data-mgrk="all">🏛 Classements</button> ${(()=>{const L=mgBoard('all'),m=L.find(x=>x.me);return m?`Classement général : <b>${mgOrd(m.k)}</b> sur ${L.length}`:'Classement général : jouez pour y entrer'})()} · Or gagné à l’Agora : <b>${F(Object.values(S.mgGold||{}).reduce((a,b)=>a+b,0))} or</b></p>
  <div class="mggrid">${Object.entries(MG).filter(([k])=>!MGOFF.includes(k)).map(([k,g])=>{const rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${mgRankTxt(k,1)}${rec?`<span class="sub">${rec}</span>`:''}${mgNextTxt(k)}<button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
 // nouvelles énigmes : [catégorie, question, bonne réponse, 3 mauvaises]
 const QZ2=[
