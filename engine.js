@@ -342,6 +342,8 @@ function sendAll(c,tid){const t=S.cities[tid];if(!t||t.o!==c.o||t.id===c.id)retu
  const u={};for(const k in c.u)if(c.u[k]>0)u[k]=c.u[k];if(!uCount(u))return home?{n:home,left:0}:{e:'Aucune troupe à envoyer'};let left=0;
  if(needTr(c,t,u)){const h=hold(u,c),lp=landPop(u);if(lp>h){const ks=Object.keys(u).filter(k=>UN[k].l&&!UN[k].fly).sort((a,b)=>UN[b].p-UN[a].p);let need=lp-h;for(const k of ks){if(need<=0)break;const x=Math.min(u[k],Math.ceil(need/UN[k].p));u[k]-=x;left+=x;need-=x*UN[k].p}}}
  const e=send('sup',c,tid,u);return e?(home?{n:home,left:uCount(u)}:{e}):{n:uCount(u)+home,left}}
+// anti-timing (comme Grepolis) : ± 10 s à vitesse ×1, réduit avec la vitesse du monde
+const ATJ=()=>Math.max(2,Math.round(10/(S.speed||1)));
 function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable';u=Object.fromEntries(Object.entries(u||{}).filter(([x])=>UN[x]).map(([x,n])=>[x,Math.floor(+n||0)]).filter(([x,n])=>n>0));
  for(const x in u)if((f.u[x]||0)<u[x])return 'Troupes insuffisantes';
  if(['atk','sup','col','vatk'].includes(k)&&!uCount(u))return 'Choisissez des unités';
@@ -362,6 +364,7 @@ function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable
  for(const x in u)f.u[x]-=u[x];if(k=='spy')f.cav-=r[2];else RES.forEach((x,i)=>f.r[x]-=r[i]);
  const hspd=hk&&hk=='theron'?1+hPct(f.hero)/100:1;if(hk)f.hero.away=1;
  const sec=travelSec(f,t,u,k)/hspd,m=Object.assign({id:S.nid++,k,o:f.o,f:f.id,t:tid,u,r,st:S.gt,at:S.gt+sec*1000},extra||{},{r,hspd});
+ if(k=='atk'){const j=ATJ();m.at=Math.max(S.gt+1000,m.at+Math.round((Math.random()*2-1)*j*1000))}// anti-timing : l’heure exacte n’est connue qu’au départ
  if(k=='atk'&&f.vent){m.vent=1;f.vent=0}
  if(k=='atk'&&hasRs(f,'belier'))m.bel=1;m.perce=k=='atk'&&extra&&extra.perce&&hasRs(f,'perce')?1:0;if(k=='atk'&&hasRs(f,'selection'))m.sel=1;if(k=='spy'&&hasRs(f,'crypto'))m.crypto=1;
  S.mv.push(m);
