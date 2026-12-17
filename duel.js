@@ -277,7 +277,7 @@ function dZone(x){const s=D.sel!=null?D.hand[D.sel]:null;if(!s||DU[s].spell)retu
 const dImK=(k,side)=>{const s=DU[k];return s&&s.img=='dt_tow'?'dt_tow_'+(side?'r':'b'):s&&s.img||'du_'+k};
 const dFr=r=>{const a=A('dx_carte_'+r)||A('dx_carte');return a?`background-image:url(${a})`:''};
 // planches animées (repos, pas, pas, attaque), de profil tournées vers la droite ; k : échelle de la pose au repos
-const DAF={milice:1.06,frondeur:1.02,archer:1,recrue:1.17,hoplite:1.11,epee:1.22,porteur:1.1,cor:1.01,h5:1.31,h6:1.01,centaure:1.02,cavalier:1.02,cyclope:1,colosse:1,taureau:1,bete:1,char:1,belier:1,griffon:1.12,aigle:1};
+const DAF={h1:1,h2:1,h3:1,h4:1.01,milice:1.06,frondeur:1.02,archer:1,recrue:1.17,hoplite:1.11,epee:1.22,porteur:1.1,cor:1.01,h5:1.31,h6:1.01,centaure:1.02,cavalier:1.02,cyclope:1,colosse:1,taureau:1,bete:1,char:1,belier:1,griffon:1.12,aigle:1};
 function dAnim(x,u,cx,cy,w,alpha,flash,T){const im=dI(A('da_'+u.k));if(!im)return false;const s=DU[u.k],f=u.at>0?3:u.mv||s.fly?1+(Math.floor(T*(s.fly?5:6.5)+u.ph)&1):0,dir=u.fdir||(u.side?-1:1),k=DAF[u.k]||1,dh=w*k*1.18,dw=dh*1.4;
  x.save();x.globalAlpha=alpha;if(flash)x.filter='brightness(2.3)';x.translate(cx,0);if(dir<0)x.scale(-1,1);x.drawImage(im,f*420,0,420,300,-dw/2,cy+w*.08-dh*290/300,dw,dh);x.restore();return true}
 function dSprite(x,k,side,cx,cy,w,alpha,flash){const im=dI(A(dImK(k,side)));if(!im)return false;x.save();x.globalAlpha=alpha;if(flash)x.filter='brightness(2.3)';if(side){x.translate(cx,0);x.scale(-1,1);x.translate(-cx,0)}x.drawImage(im,cx-w/2,cy-w*.85,w,w);x.restore();return true}
