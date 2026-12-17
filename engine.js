@@ -974,7 +974,7 @@ function load(id){try{const old=localStorage.getItem(SAVE);if(old){const x=JSON.
   id=id||(worlds()[0]||{}).id;if(!id)return false;const x=JSON.parse(localStorage.getItem(WK(id)));if(x&&x.v===3){S=fixS(x);islMig();seaMig();popFix();coReset();return true}}catch(e){}return false}
 function delWorld(id){localStorage.removeItem(WK(id));localStorage.setItem(IDX,JSON.stringify(worlds().filter(x=>x.id!=id)))}
 
-const watched=m=>{const t=S.cities[m.t];return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};
+const watched=m=>{const t=S.cities[m.t];if(m.k=='spy'&&m.o!=S.pid)return false;return m.o==S.pid||(t&&(t.o==S.pid||(t.siege&&t.siege.o==S.pid)))};
 
 // ---- or : gagné en jouant (objectifs, mini-jeux), jamais acheté
 const ADV={intendant:{n:'Intendant',img:'ic_culture',g:300,d:'File de construction de 6 au lieu de 3, et vos cités suivent seules leur plan de construction.'},
