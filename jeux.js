@@ -140,6 +140,37 @@ function eloUpd(k,sc){const e=elo(k),K=e.n<5?90:e.n<15?55:32,d=Math.round(K*(sc-
 const ELOT=[[0,'Novice'],[900,'Apprenti'],[1100,'Initié'],[1300,'Vétéran'],[1500,'Champion'],[1700,'Héros'],[1900,'Légende']];
 const eloRank=r=>ELOT.reduce((t,x)=>r>=x[0]?x[1]:t,'Novice');
 const eloTxt=k=>{const e=elo(k);return `<span class="elo" title="Votre niveau dans ce jeu. Il monte quand vous gagnez et descend quand vous perdez ; la difficulté s’y adapte.">Elo <b>${e.r}</b> · ${eloRank(e.r)}${e.last?` <i class="${e.last>0?'okc':'noc'}">${e.last>0?'+':''}${e.last}</i>`:''}</span>`};
+// classements de l’Agora : les bots jouent aussi aux mini-jeux. Chacun a un Elo par jeu, tiré de son niveau,
+// qui dérive un peu chaque jour réel ; tous ne jouent pas à tout (selon un hachage stable de leur id).
+const MGK=['duel','brawl','quiz','char'];
+const mgH=(s)=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296};
+function mgBots(){const B=S.mgb=S.mgb||{day:null,r:{}},today=mgDay();
+ for(const p of Object.values(S.players)){if(p.hum||p.dead)continue;if(!B.r[p.id]){const sk=skill(p),o={};
+   for(const k of MGK){const h=mgH(p.id+k);if(h<.3+.35*Math.min(1,(p.hpd||1)/3))o[k]={r:Math.round(Math.max(650,Math.min(2050,820+900*sk+(mgH(k+p.id)-.5)*440))),n:3+Math.floor(h*40)}}
+   B.r[p.id]=o}}
+ if(B.day!==today){const d0=B.day?Math.max(1,Math.min(30,Math.round((new Date(today)-new Date(B.day))/864e5)||1)):0;B.day=today;
+  if(d0)for(const id in B.r){const p=S.players[id];if(!p)continue;const sk=skill(p),tg=820+900*sk;for(const k in B.r[id]){const e=B.r[id][k],m=Math.min(6,d0)*(1+((p.hpd||1)>2));
+   for(let i=0;i<m;i++){e.r=Math.round(Math.max(600,Math.min(2150,e.r+(tg-e.r)*.04+rnd(-28,30))));e.n++}}}}
+ return B}
+// liste triée d’un jeu : bots + vous (si au moins une partie jouée)
+function mgBoard(k){const B=mgBots(),L=[];for(const id in B.r){const p=S.players[id],e=B.r[id][k];if(p&&!p.dead&&e)L.push({id,n:p.name,r:e.r,g:e.n})}
+ const me=elo(k);if(me.n)L.push({id:S.pid,n:(S.players[S.pid]||{}).name||'Vous',r:me.r,g:me.n,me:1});
+ L.sort((a,b)=>b.r-a.r||(b.me?1:0)-(a.me?1:0));L.forEach((x,i)=>x.k=i+1);return L}
+const mgRank=k=>{const L=mgBoard(k),m=L.find(x=>x.me);return m?{k:m.k,t:L.length}:null};
+// après une partie : quelques bots jouent aussi (le classement bouge), puis on note votre place
+function mgRankAfter(k){const B=mgBots(),ids=Object.keys(B.r).filter(id=>B.r[id][k]);for(let i=0;i<3&&ids.length;i++){const e=B.r[pick(ids)][k];e.r=Math.round(Math.max(600,Math.min(2150,e.r+rnd(-22,24))));e.n++}
+ S.mgRk=S.mgRk||{};const r=mgRank(k);if(!r)return null;const pv=S.mgRk[k];S.mgRk[k]=r.k;return {...r,pv}}
+const mgOrd=n=>n==1?'1er':n+'e';
+function mgRankTxt(k,sub){const r=mgRank(k);return r?`<span class="mgrk" data-mgrk="${k}" title="Voir le classement">🏛 ${mgOrd(r.k)} sur ${r.t}</span>`:`<span class="mgrk sub" data-mgrk="${k}" title="Voir le classement">🏛 non classé${sub?'':' · jouez une partie'}</span>`}
+function mgRankView(){const k=mg.rk||'duel',L=mgBoard(k),mi=L.findIndex(x=>x.me);
+ const show=new Set();L.slice(0,10).forEach((_,i)=>show.add(i));if(mi>=0)for(let i=mi-2;i<=mi+2;i++)if(i>=0&&i<L.length)show.add(i);
+ let rows='',last=-1;[...show].sort((a,b)=>a-b).forEach(i=>{if(i>last+1)rows+=`<tr class="gap"><td colspan="5">…</td></tr>`;last=i;const x=L[i];
+  rows+=`<tr class="${x.me?'me':''}"><td class="num">${x.k<=3?['🥇','🥈','🥉'][x.k-1]:x.k}</td><td>${esc(x.n)}</td><td class="num"><b>${x.r}</b></td><td>${eloRank(x.r)}</td><td class="num sub">${x.g}</td></tr>`});
+ const me=elo(k),r=mi>=0?L[mi]:null,ab=r&&mi>0?L[mi-1]:null;
+ return ['Classements de l’Agora',`<div class="mgtabs">${MGK.filter(z=>!MGOFF.includes(z)).map(z=>`<button class="${z==k?'up':'mini'}" data-mgrt="${z}">${{duel:'⚔ Duel',brawl:'🛡 Arène',quiz:'🔮 Oracle',char:'🏇 Course'}[z]}</button>`).join('')}</div>
+ <p class="sub">${r?`Vous êtes <b>${mgOrd(r.k)}</b> sur ${L.length} joueurs, avec ${me.r} d’Elo (meilleur : ${me.best}).${ab?` Encore <b>${ab.r-r.r+1}</b> points pour dépasser ${esc(ab.n)}.`:' Personne au-dessus de vous !'}`:'Jouez une partie de ce jeu pour entrer au classement.'} Les autres joueurs de la carte jouent aussi : leur Elo bouge chaque jour.</p>
+ <table class="mgtab"><thead><tr><th>#</th><th>Joueur</th><th>Elo</th><th>Rang</th><th>Parties</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="sub">Personne n’a encore joué.</td></tr>'}</tbody></table>
+ <div class="acts"><button class="mini" data-mg="menu">Retour aux jeux</button></div>`]}
 // or des mini-jeux : pas de plafond dur, mais un rendement dégressif dans la journée, pondéré par l’Elo et les séries de victoires
 const MGTAB=[[3,1],[6,.75],[10,.5],[15,.3],[1e9,.15]];
 function mgDayN(k){S.mg=S.mg||{};if(S.mg.day!==mgDay())S.mg={day:mgDay(),n:{},w:{}};S.mg.w=S.mg.w||{};return S.mg.n[k]||0}
@@ -152,7 +183,7 @@ const mgPct=f=>Math.round(f*100)+' %',mgX=f=>'×'+String(f).replace('.',',');
 // res : 'win' | 'draw' | 'lose' — g : or de base (avant multiplicateurs)
 function mgPay(k,g,why,res){const df=mgDayF(k),n=mgDayN(k);qf('mg');S.mgs=S.mgs||{};const st0=S.mgs[k]||0;
  if(res=='win')S.mgs[k]=(S.mgs[k]||0)+1;else if(res=='lose')S.mgs[k]=0;
- const st=mgSt(k),parts=[];mg.pay={k,g:0,parts,st,st0,res};if(g<=0){saveW();return 0}
+ const st=mgSt(k),parts=[];mg.pay={k,g:0,parts,st,st0,res,rk:mgRankAfter(k)};if(g<=0){saveW();return 0}
  const ef=mgEloF(k),sf=res=='win'?mgStF(st):1,fw=res=='win'&&!S.mg.w[k]?1.5:1;
  parts.push('base '+g);if(ef!=1)parts.push('Elo '+mgX(ef));if(sf>1)parts.push('série de '+st+' '+mgX(Math.round(sf*10)/10));if(fw>1)parts.push('1re victoire du jour ×1,5');if(df<1)parts.push((n+1)+'e partie du jour '+mgPct(df));
  const t=Math.max(1,Math.round(g*df*ef*sf*fw));if(res=='win')S.mg.w[k]=1;S.mg.n[k]=n+1;gEarn(t,why);saveW();mg.pay.g=t;return t}
@@ -161,13 +192,14 @@ function mgGainTxt(k,gain){const p=mg.pay&&mg.pay.k==k?mg.pay:null,st=mgSt(k);
  let t=gain?`Vous gagnez <b class="okc">${gain} or</b>${p&&p.parts.length>1?` <span class="sub">(${p.parts.join(' · ')})</span>`:''}.`:'';
  if(p&&p.res=='win'&&st>=2)t+=` <span class="mgst">🔥 ${st} victoires d’affilée</span>`;
  else if(p&&p.res=='lose'&&p.st0>=2)t+=` <span class="sub">Série interrompue.</span>`;
+ if(p&&p.rk){const d=p.rk.pv?p.rk.pv-p.rk.k:0;t+=` <span class="mgrk" title="Votre place au classement de l’Agora (bouton Classements dans le menu des jeux)">🏛 ${mgOrd(p.rk.k)} sur ${p.rk.t}${d?` <i class="${d>0?'okc':'noc'}">${d>0?'▲':'▼'}${Math.abs(d)}</i>`:''}</span>`}
  return t}
 // infos lobby : partie suivante
 function mgNextTxt(k){const n=mgDayN(k),df=mgDayF(k),st=mgSt(k),fw=!S.mg.w[k];
  return `<span class="mgleft ${df>=1?'okc':'sub'}" title="Or d’une partie = base × Elo × série × rendement du jour. Rendement : parties 1-3 100 %, 4-6 75 %, 7-10 50 %, 11-15 30 %, puis 15 %. Remis à zéro chaque jour.">Prochaine partie : or à ${mgPct(df)}${n?` (${n} déjà payée${n>1?'s':''} aujourd’hui)`:''} · Elo ${mgX(mgEloF(k))}${st?` · 🔥 série ${st} (${mgX(Math.round(mgStF(st+1)*10)/10)} si victoire)`:''}${fw?' · 1re victoire du jour ×1,5':''}</span>`}
-function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
- return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque partie rapporte de l’or : le gain suit votre Elo, grimpe avec vos séries de victoires (+10 % par victoire d’affilée, jusqu’à +50 %) et la 1re victoire du jour vaut ×1,5. Plus vous jouez dans la journée, plus le rendement baisse (100 % → 75 % → 50 % → 30 % → 15 %), sans jamais tomber à zéro.</p>
- <div class="mggrid">${Object.entries(MG).filter(([k])=>!MGOFF.includes(k)).map(([k,g])=>{const rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}${mgNextTxt(k)}<button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
+function jeuxModal(){if(mg.k=='rang')return mgRankView();if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
+ return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque partie rapporte de l’or : le gain suit votre Elo, grimpe avec vos séries de victoires (+10 % par victoire d’affilée, jusqu’à +50 %) et la 1re victoire du jour vaut ×1,5. Plus vous jouez dans la journée, plus le rendement baisse (100 % → 75 % → 50 % → 30 % → 15 %), sans jamais tomber à zéro. <button class="mini" data-mgrk="duel">🏛 Classements</button></p>
+ <div class="mggrid">${Object.entries(MG).filter(([k])=>!MGOFF.includes(k)).map(([k,g])=>{const rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${mgRankTxt(k,1)}${rec?`<span class="sub">${rec}</span>`:''}${mgNextTxt(k)}<button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
 // nouvelles énigmes : [catégorie, question, bonne réponse, 3 mauvaises]
 const QZ2=[
 ['Histoire','En quelle année eut lieu la bataille de Marathon ?','490 av. J.-C.','480 av. J.-C.','431 av. J.-C.','338 av. J.-C.'],
@@ -308,6 +340,8 @@ function quizView(){const q=mg.q;if(!q){quizNew();return quizView()}const done=q
 if(typeof document!='undefined'){
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-jeux')){mg.k=null;return openM('jeux')}
+  if(x=q('data-mgrk')){mg.rk=x.dataset.mgrk;mg.k='rang';if(!ui.modal||ui.modal.kind!='jeux')return openM('jeux');return renderM()}
+  if(x=q('data-mgrt')){mg.rk=x.dataset.mgrt;return renderM()}
   if(x=q('data-mg')){const k=x.dataset.mg;if(k=='menu'){mg.k=null;return renderM()}mg.k=k;if(k=='duel'||k=='brawl')return renderM();if(k=='quiz')quizNew();return renderM()}
   if(x=q('data-qz')){const v=x.dataset.qz;if(v=='next')return qzNext();if(v=='joker')return qzJoker();return qzAns(+v)}});
  document.addEventListener('keydown',e=>{if(!ui.modal||ui.modal.kind!='jeux'||mg.k!='quiz'||!mg.q||e.ctrlKey||e.metaKey||e.altKey)return;const q=mg.q,m=/^(Digit|Numpad)([1-4])$/.exec(e.code);
