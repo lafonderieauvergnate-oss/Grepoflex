@@ -1,15 +1,15 @@
 'use strict';
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
 // jeux mis en pause le temps de finir le Duel et l’Arène
-const MGOFF=['quiz','char'];
+const MGOFF=['quiz'];
 const mg={k:null};
-const MGR=9,MGDUR={duel:3.2,brawl:2.6,quiz:1.2,char:1.1};
+const MGR=9,MGDUR={duel:3.2,brawl:2.6,quiz:1.2,char:1.6};
 // or gagné ∝ durée moyenne d’une partie : MGR or par minute pour une victoire
 const mgG=(k,f)=>Math.round(MGR*MGDUR[k]*f);
 const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',s:'Cartes en temps réel : abattez tours et temple adverses.',d:`Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : ${mgG('duel',1)} or (+${mgG('duel',1.2)-mgG('duel',1)} avec 3 couronnes), des trophées pour monter d’arène et un coffre.`},
  brawl:{n:'L’Arène des Héros',img:'br_guerrier',s:'Action : autel en 3 contre 3, ou mêlée générale à 10.',d:`Action : choisissez un champion et tirez à la souris. Deux modes : l’autel en 3 contre 3, ou la mêlée générale à 10 héros sur six cartes, chacun pour soi, où le dernier debout gagne. Victoire : ${mgG('brawl',1)} or et des trophées.`},
  quiz:{n:'L’énigme de l’Oracle',img:'qu_oracle',s:'Cinq énigmes sur les dieux et les héros, contre la montre.',d:`Cinq questions sur les dieux et les héros (120 énigmes, sans répétition avant d’avoir tout vu). Jusqu’à ${mgG('quiz',1)} or si tout est juste.`},
- char:{n:'La course de chars',img:'ic_char',s:'Quatre attelages, quatre tours : corde, fouet et endurance.',d:`Course en temps réel : quatre attelages, quatre tours. Coupez à la corde, fouettez dans les lignes droites, évitez les débris. 1er : ${mgG('char',1)} or, 2e : ${mgG('char',.5)}, 3e : ${mgG('char',.2)}.`}};
+ char:{n:'La course de chars',img:'ic_char',s:'Huit attelages, trois circuits : dérapages, offrandes divines et drachmes.',d:`Course vue derrière votre attelage : huit concurrents, trois tours. Dérapez pour charger l’élan, ramassez les offrandes (javelot, chouette, éclair de Zeus…) et les drachmes. 1er : ${mgG('char',1)} or, 2e : ${mgG('char',.65)}, 3e : ${mgG('char',.45)}.`}};
 function mgRec(k){if(k=='duel'&&S.duel)return '🏆 '+F(S.duel.tr)+' trophées · '+S.duel.w+' V / '+S.duel.l+' D';if(k=='brawl'&&S.brawl)return '🏆 '+F(S.brawl.tr)+' trophées · '+S.brawl.w+' V / '+S.brawl.l+' D';if(k=='char'&&S.chr&&S.chr.n)return S.chr.w+' victoire'+(S.chr.w>1?'s':'')+' sur '+S.chr.n+(S.chr.best?' · record '+S.chr.best.toFixed(1)+' s':'');if(k=='quiz'&&S.elo&&S.elo.quiz&&S.elo.quiz.n)return S.elo.quiz.n+' partie'+(S.elo.quiz.n>1?'s':'');return ''}
 const QZ=[
 ['Qui a volé le feu aux dieux pour le donner aux hommes ?','Prométhée','Épiméthée','Héphaïstos','Hermès'],
