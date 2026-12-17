@@ -593,6 +593,13 @@ function vAct(c,i,v,act,arg){const key=vkey(i,v),st=vst(key);if(c.isl!==i)return
   const r0=vtRatio(st,c),r1=Math.max(VTMIN,r0-amt/(3000+1500*st.lv)*.5),got=R(amt*(r0+r1)/2);if(c.r[r]+got>cap(c)+1)return 'Pas assez de place : '+F(got)+' '+RN[r]+' ne rentreraient pas dans l’entrepôt ('+F(Math.max(0,cap(c)-c.r[r]))+' libres)';
   c.r[g]-=amt;gain(c,RES.map(k=>k==r?got:0));st.tr=r1;st.trT=S.gt;st.mood=Math.min(100,st.mood+2);qf('trade');return ''}
  if(act=='up'){if(st.lv>=6)return 'Niveau maximum';const cost=[1200*st.lv,1200*st.lv,1200*st.lv];if(!can(c,cost))return 'Ressources insuffisantes';pay(c,cost);st.lv++;return ''}}
+// exiger ou piller d’un coup tous les villages contrôlés d’une île. La cité qui reçoit : la cité courante si elle est
+// sur l’île, sinon celle de l’île qui a le plus de place. of : durée choisie (index de VOFM), limitée à ce que la cité permet.
+function vCityFor(i){const cs=citiesOf(S.pid).filter(c=>c.isl==i);if(!cs.length)return null;return cs.find(c=>c.id==S.cur)||cs.sort((a,b)=>RES.reduce((t,r)=>t+cap(b)-b.r[r],0)-RES.reduce((t,r)=>t+cap(a)-a.r[r],0))[0]}
+function vIsl(i){const I=S.islands[i],o=[];if(!I)return o;I.vil.forEach((v,vi)=>{const st=S.vs[vkey(i,vi)];if(st&&st.own)o.push({vi,st,ok:S.gt>=st.cd&&vLeft(st)>=1})});return o}
+function vActAll(i,act,of){const c=vCityFor(i);if(!c)return {e:'Aucune cité sur cette île'};const L=vIsl(i).filter(x=>x.ok);if(!L.length)return {e:vIsl(i).length?'Aucun village prêt sur cette île':'Aucun village contrôlé sur cette île'};
+ const r0=RES.map(r=>c.r[r]);let n=0,g=0,rev=0;for(const x of L){const got0=x.st.got||0,e=vAct(c,i,x.vi,act,of);if(e=='Le village se révolte !'){rev++;n++;g+=(x.st.got||0)-got0;continue}if(!e){n++;g+=(x.st.got||0)-got0}}
+ const kept=RES.reduce((t,r,j)=>t+c.r[r]-r0[j],0);return {c,n,g,rev,lost:Math.max(0,g*3-kept)}}
 // ---- pouvoirs divins
 let castMsg='';
 const fxOn=(c,k)=>!!(c&&c.fx&&c.fx[k]>S.gt),zeusLv=o=>Object.values(S.cities).filter(x=>x.o===o&&x.god=='zeus').reduce((a,x)=>a+(x.b.temple||0),0);
