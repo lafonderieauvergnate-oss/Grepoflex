@@ -246,13 +246,13 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
  // 4. attaque : grosse carte quand l'ardeur est pleine (ou presque), dans le couloir le plus faible
  const oe=D.a[1-s]*(fair?1:.6+.4*sk)+(fair?0:(1-sk)*2),hasWC=(s?D.dk[1]:D.dk[0]).some(k=>['win','siege','tank'].includes(DU[k].ro));
  const wc=aff.filter(o=>!o.s.spell&&(o.s.ro=='win'||o.s.ro=='siege'||o.s.ro=='tank')).sort((a,b)=>a.s.cost-b.s.cost)[0];
- let thr=wc?Math.min(9,wc.s.cost+(D.x3?.5:D.x2?1.5:wc.s.cost>=6?3:2.5)):D.x3?5:D.x2?7:9;if(wc&&oe<3)thr=wc.s.cost+.5;
+ let thr=wc?Math.min(9,wc.s.cost+(D.x3?.5:D.x2?1.5:wc.s.cost>=6?3:2.5)):D.x3?5:D.x2?7:9;if(wc&&wc.s.jump&&wc.s.tg=='b'){thr=Math.max(thr,D.x2?7:8);if(oe>=6)thr=9.3}if(wc&&oe<3)thr=wc.s.cost+.5;
  if(el>=thr&&!th.length||el>=9.6){br.sup=0;
   const tw=[0,1].map(l=>{const b=D.b.find(b=>b.side!=s&&b.kind=='tow'&&b.lane==l);return b.hp<=0?-1:b.hp/b.max});
   const fl=[0,1].map(l=>foes.filter(u=>(u.y<DMID?0:1)==l).reduce((n,u)=>n+dUV(u),0));
-  if(br.lane==null||Math.random()<.3)br.lane=tw[0]+fl[0]*.08<tw[1]+fl[1]*.08?0:tw[1]+fl[1]*.08<tw[0]+fl[0]*.08?1:(Math.random()*2|0);const l=br.lane;
+  if(br.lane==null||Math.random()<.3)br.lane=tw[0]+fl[0]*.08<tw[1]+fl[1]*.08?0:tw[1]+fl[1]*.08<tw[0]+fl[0]*.08?1:(Math.random()*2|0);let l=br.lane;
   const pr={win:4,tank:4,siege:3.5,air:2.5,dps:1.5,mini:1.4,sup:1,swarm:.9,bld:-1};
-  const opts=aff.filter(o=>!o.s.spell&&!(o.s.b&&o.s.ro=='bld')).sort((a,b)=>(pr[b.s.ro]||0)-(pr[a.s.ro]||0)||b.s.cost-a.s.cost);let o=opts[0];
+  const opts=aff.filter(o=>!o.s.spell&&!(o.s.b&&o.s.ro=='bld')).sort((a,b)=>(pr[b.s.ro]||0)-(pr[a.s.ro]||0)||b.s.cost-a.s.cost);let o=opts[0];if(o&&o.s.jump&&o.s.tg=='b'){const bl=[0,1].map(k=>foes.some(u=>DU[u.k].b&&(u.y<DMID?0:1)==k));if(bl[l]&&!bl[1-l])l=1-l}
   if(!o&&el>=9.6)o=aff.filter(o=>!o.s.spell).sort((a,b)=>a.s.cost-b.s.cost)[0];if(!o)return;
   const c=o.s;let fx,y=DLANE[l];if(deep(l)&&!c.b){fx=560}else if(c.b){fx=DRIV[1]+22}else if(c.spd<=50&&c.cost>=5&&!D.x2){fx=DW-60;y=DLANE[l]+(l?-50:50)}else fx=DRIV[1]+20;
   put(o,fx,y);return}

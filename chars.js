@@ -1,7 +1,7 @@
 'use strict';
 /* Thalassa — La course de chars : vue derrière l’attelage, sol en perspective (façon jeux de karting rétro),
    3 circuits, 8 attelages, offrandes divines (objets), dérapages qui chargent un élan, drachmes et dalles d’Hermès. */
-const CRW=1280,CRH=720,CHY=300,CFOC=600,CCH=100,CCD=230;   // écran, horizon, focale, hauteur et recul de la caméra
+let cF=600;const CRW=1280,CRH=720,CHY=300,CFOC=600,CCH=100,CCD=230;   // écran, horizon, focale, hauteur et recul de la caméra
 const CLAPS=3,CVM=640,CTW=280,CWALL=CTW/2+90,CMS=.5,CNB=8;  // tours, vitesse max (px/s), largeur de piste, murs, échelle de la carte, attelages
 const CTRK=[
 {k:'olympie',n:'Hippodrome d’Olympie',d:'Rapide et large, une chicane au milieu.',sc:135,tr:'sable',gr:'herbe',bg:[.42,.58,.3],fog:[.8,.87,.93],sky:['#7fb6e6','#e8f1f6'],hill:'#7d9a6a',props:['colonne','statue','etendard','brasero','olivier','foin'],
@@ -96,20 +96,20 @@ function cGround(cam){const t=C.t3,cv=$('#cgl');if(!cv)return;const fw=[Math.cos
  if(cGL&&cGL.map!==C.map){try{cGLMap(cGL,C.map)}catch(e){console.warn('sol WebGL indisponible',e);cGL=null;const n=document.createElement('canvas');n.id='cgl';n.width=CRW;n.height=CRH;cv.replaceWith(n);return cGround(cam)}}
  if(cGL){const gl=cGL.gl,u=cGL.u;gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniform1i(u.m,0);gl.uniform2f(u.cam,cam.x,cam.y);gl.uniform2f(u.fw,fw[0],fw[1]);gl.uniform2f(u.rt,rt[0],rt[1]);gl.uniform2f(u.org,t.org[0],t.org[1]);gl.uniform2f(u.msz,C.map.width,C.map.height);
-  gl.uniform2f(u.res,cv.width,cv.height);gl.uniform1f(u.H,CCH);gl.uniform1f(u.F,CFOC);gl.uniform1f(u.HY,CHY);gl.uniform1f(u.MS,CMS);gl.uniform3f(u.bg,...t.T.bg);gl.uniform3f(u.fog,...t.T.fog);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return}
+  gl.uniform2f(u.res,cv.width,cv.height);gl.uniform1f(u.H,CCH);gl.uniform1f(u.F,cF);gl.uniform1f(u.HY,CHY);gl.uniform1f(u.MS,CMS);gl.uniform3f(u.bg,...t.T.bg);gl.uniform3f(u.fog,...t.T.fog);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return}
  // repli sans WebGL : une bande de 2 px par ligne, motif transformé
  const g=cv.getContext('2d');g.clearRect(0,0,CRW,CRH);if(!C.pat)C.pat=g.createPattern(C.map,'no-repeat');const T=t.T;g.fillStyle=`rgb(${T.bg.map(v=>v*255|0)})`;g.fillRect(0,CHY,CRW,CRH-CHY);
- for(let y=CHY+1;y<CRH;y+=2){const z=CCH*CFOC/(y+1-CHY),k=z/CFOC*CMS,ax=(cam.x+fw[0]*z-rt[0]*640*z/CFOC-t.org[0])*CMS,ay=(cam.y+fw[1]*z-rt[1]*640*z/CFOC-t.org[1])*CMS;
+ for(let y=CHY+1;y<CRH;y+=2){const z=CCH*cF/(y+1-CHY),k=z/cF*CMS,ax=(cam.x+fw[0]*z-rt[0]*640*z/cF-t.org[0])*CMS,ay=(cam.y+fw[1]*z-rt[1]*640*z/CFOC-t.org[1])*CMS;
   const ux=rt[0]*k,uy=rt[1]*k,vx=fw[0]*k*4,vy=fw[1]*k*4,det=ux*vy-uy*vx;if(Math.abs(det)<1e-9)continue;const ia=vy/det,ib=-uy/det,ic=-vx/det,id=ux/det;
   C.pat.setTransform(new DOMMatrix([ia,ib,ic,id,-(ia*ax+ic*ay),-(ib*ax+id*ay)+y]));g.fillStyle=C.pat;g.fillRect(0,y,CRW,2)}}
 // ---- course
 let C=null,cGen=0;const cKeys={};
 function charsNew(){const P=cP(),t=cTrkB(P.trk),N=t.N,lv=eloD('char'),bots=Object.values(S.players||{}).filter(p=>!p.hum&&!p.dead).map(p=>p.name).sort(()=>Math.random()-.5);
  const names=bots.concat(CNAMES.slice().sort(()=>Math.random()-.5)).slice(0,CNB-1),teams=CTEAM.map((_,i)=>i).filter(i=>i!=P.team).sort(()=>Math.random()-.5),me=5;
- C={t3:t,trk:P.trk,t:-3.6,over:false,cs:[],pr:[],hz:[],fx:[],msg:null,shake:0,flash:0,lastEcl:-99,map:null,pat:null,cam:null};
+ C={t3:t,trk:P.trk,t:-3.6,over:false,cs:[],pr:[],hz:[],fx:[],msg:null,shake:0,flash:0,lastEcl:-99,map:null,pat:null,cam:null,fz:600};
  let bi=0;for(let g=0;g<CNB;g++){const row=g>>1,side=g%2?1:-1,i=(N-6-row*9+N)%N,lat=side*.22*CTW,isMe=g==me,tm=isMe?P.team:teams[bi];
   const c={me:isMe,n:isMe?'Vous':names[bi++],team:tm,col:CTEAM[tm][1],x:t.X[i]-t.TY[i]*lat,y:t.Y[i]+t.TX[i]*lat,a:Math.atan2(t.TY[i],t.TX[i]),v:0,si:i,lap:0,prog:0,
-   coins:0,item:null,roll:0,bt:0,sh:0,peg:0,slow:0,spin:0,spa:0,dr:0,dc:0,yaw:0,fin:0,sk:isMe?1:cClamp(.9+.08*lv+rnd(-.04,.03),.86,.99),ln:rnd(-.5,.5),iw:0,lat:0,off:false};
+   coins:0,item:null,roll:0,bt:0,sh:0,peg:0,slow:0,spin:0,spa:0,dr:0,dc:0,yaw:0,st:0,hop:0,wl:0,vv:0,fin:0,sk:isMe?1:cClamp(.9+.08*lv+rnd(-.04,.03),.86,.99),ln:rnd(-.5,.5),iw:0,lat:0,off:false};
   c.prog=-(t.N-i)*t.D;C.cs.push(c)}
  C.me=C.cs[me];C.cam={x:C.me.x-Math.cos(C.me.a)*CCD,y:C.me.y-Math.sin(C.me.a)*CCD,a:C.me.a};for(const o of t.boxes.concat(t.coins))o.t=0}
 function cRank(){return C.cs.slice().sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog)}
@@ -149,24 +149,27 @@ function cAI(c,dt){const t=C.t3,N=t.N,cs=C.cs;
 function cPhys(c,inp,dt){const t=C.t3;
  if(c.spin>0){c.spin-=dt;c.spa+=13*dt;c.v*=Math.pow(.12,dt);inp={steer:0,thr:false,brk:false,drift:false}}else c.spa=0;
  if(c.peg>0){const j=(c.si+9)%t.N;inp={steer:cClamp(cWrap(Math.atan2(t.Y[j]-c.y,t.X[j]-c.x)-c.a)*3,-1,1),thr:true,brk:false,drift:false}}
- const off=c.off&&c.peg<=0;let top=CVM*(1+.012*c.coins)*(c.me?1:c.sk*(c.rb||1))*(c.slow>0?.7:1);if(c.bt>0)top*=1.38;if(c.peg>0)top=CVM*1.65;if(off)top*=c.bt>0?.8:.5;
+ if(c.me&&!C.auto){const tg=inp.steer,r=tg==0||tg*c.st<0?11:6;c.st+=cClamp(tg-c.st,-r*dt,r*dt);inp=Object.assign({},inp,{steer:c.st})}
+ const off=c.off&&c.peg<=0;let top=CVM*(1+.012*c.coins)*(c.me?1:c.sk*(c.rb||1))*(c.slow>0?.7:1);if(c.bt>0)top*=1.38;if(c.peg>0)top=CVM*1.65;if(off)top*=c.bt>0?.82:.6;
  if(inp.thr||c.bt>0||c.peg>0){if(c.v<top)c.v+=(top-c.v)*(c.bt>0||c.peg>0?3.2:1.15)*dt}else c.v-=240*dt;
  if(inp.brk){c.v-=c.v>0?900*dt:300*dt;c.v=Math.max(c.v,-160)}else if(!inp.thr&&c.v<0)c.v=Math.min(0,c.v+300*dt);
  if(c.v>top)c.v-=(c.v-top)*2.4*dt;if(!inp.thr&&!inp.brk&&c.v>0)c.v=Math.max(0,c.v);
  // dérapage : direction verrouillée, l’élan se charge (bleu → orange → pourpre)
- let turn;if(inp.drift&&!c.dr&&Math.abs(inp.steer)>.2&&c.v>CVM*.42&&!off){c.dr=Math.sign(inp.steer);c.dc=0}
+ let turn;if(inp.drift&&!c.dr&&Math.abs(inp.steer)>.2&&c.v>CVM*.42&&!off){c.dr=Math.sign(inp.steer);c.dc=0;c.hop=.24}
  if(c.dr){if(!inp.drift||c.v<CVM*.3||c.spin>0){const lv=c.dc>=2.1?3:c.dc>=1.2?2:c.dc>=.55?1:0;if(lv&&c.spin<=0){c.bt=Math.max(c.bt,[0,.5,.85,1.25][lv]);if(c.me)sfx(lv==3?'sup':'click')}c.dr=0;c.dc=0;turn=inp.steer*2.4}
   else{turn=c.dr*(.55+.5*inp.steer*c.dr)*3.1;c.dc+=dt*(.65+.55*Math.abs(inp.steer));c.v-=25*dt}}
  else turn=inp.steer*2.6*(1-.3*Math.min(1,Math.abs(c.v)/CVM));
  c.a+=turn*dt*cClamp(Math.abs(c.v)/170,0,1)*(c.v<0?-1:1);c.yaw+=((c.dr*.45)-c.yaw)*Math.min(1,9*dt);
  c.x+=Math.cos(c.a)*c.v*dt;c.y+=Math.sin(c.a)*c.v*dt;
- for(const k of ['bt','sh','peg','slow'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);if(c.roll>0)c.roll-=dt;
+ for(const k of ['bt','sh','peg','slow','hop'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);if(c.roll>0)c.roll-=dt;
  // position sur la piste, tours, murs
  const p=c.si,si=cNear(t,c.x,c.y,c.si);c.si=si;if(p>t.N*.75&&si<t.N*.25)c.lap++;else if(p<t.N*.25&&si>t.N*.75)c.lap--;
  c.prog=(c.lap-1)*t.L+si*t.D;const nx=-t.TY[si],ny=t.TX[si],lat=(c.x-t.X[si])*nx+(c.y-t.Y[si])*ny;c.lat=lat;c.off=Math.abs(lat)>CTW/2+6;
- if(Math.abs(lat)>CWALL){const e=lat-Math.sign(lat)*CWALL;c.x-=nx*e;c.y-=ny*e;if(c.v>220){c.v*=.78;if(c.me){C.shake=Math.max(C.shake,5)}cFx(c.x,c.y,'#e8d9b0',4,20)}const ta=Math.atan2(t.TY[si],t.TX[si]);if(Math.abs(cWrap(ta-c.a))<1.6)c.a+=cWrap(ta-c.a)*.25}
+ if(Math.abs(lat)>CWALL){const e=lat-Math.sign(lat)*CWALL;c.x-=nx*e;c.y-=ny*e;const ta=Math.atan2(t.TY[si],t.TX[si]),da=cWrap(ta-c.a),sn=Math.abs(Math.sin(da));
+  if(!c.wl&&c.v>200&&sn>.12){c.v*=1-Math.min(.38,sn*.65);if(c.me){C.shake=Math.max(C.shake,2+6*sn);sfx('click')}cFx(c.x,c.y,'#e8d9b0',6,26)}
+  if(Math.abs(da)<1.6){c.a+=cClamp(da,-3.5*dt,3.5*dt);c.v-=c.v*.35*dt}c.wl=1}else c.wl=0;
  if(!c.fin&&c.lap>CLAPS){c.fin=C.t;c.rank=C.cs.filter(o=>o.fin).length;if(c.me){sfx(c.rank==1?'bld':'click')}}}
-function cStep(dt){C.t+=dt;if(C.t>0){const m=C.me;C.cam.a+=cWrap(m.a+(m.dr?m.dr*.12:0)-C.cam.a)*Math.min(1,(m.spin>0?2:6)*dt)}C.shake=Math.max(0,C.shake-dt*24);C.flash=Math.max(0,C.flash-dt);if(C.msg&&(C.msg[1]-=dt)<=0)C.msg=null;const t=C.t3,cs=C.cs,me=C.me;
+function cStep(dt){C.t+=dt;if(C.t>0){const m=C.me;C.cam.a+=cWrap(m.a+m.yaw*.26-C.cam.a)*Math.min(1,(m.spin>0?2:5.5)*dt);const sp=cClamp(m.v/CVM,0,1.6);C.fz+=(600*(1-.1*sp-(m.bt>0||m.peg>0?.07:0))-C.fz)*Math.min(1,3*dt)}C.shake=Math.max(0,C.shake-dt*24);C.flash=Math.max(0,C.flash-dt);if(C.msg&&(C.msg[1]-=dt)<=0)C.msg=null;const t=C.t3,cs=C.cs,me=C.me;
  if(C.t<0){// départ canon : appuyez sur le dérapage juste avant « Partez ! »
   if(cKeys.D&&!me.rs){me.rs=1;me.rok=C.t>-.7&&C.t<-.05}return}
  if(!C.go){C.go=1;if(me.rok){me.bt=1.1;C.msg=['Départ canon !',1.2];sfx('sup')}for(const c of cs)if(!c.me&&Math.random()<c.sk-.55)c.bt=.8}
@@ -200,17 +203,18 @@ function cStep(dt){C.t+=dt;if(C.t>0){const m=C.me;C.cam.a+=cWrap(m.a+(m.dr?m.dr*
 function cEnd(){const P=cP(),r=cRank().indexOf(C.me)+1,tm=C.me.fin;P.n++;if(r==1)P.w++;if(r<=3)P.pod++;if(!P.bt[C.trk]||tm<P.bt[C.trk])P.bt[C.trk]=tm;C.rk=r;
  C.delo=eloUpd('char',(CNB-r)/(CNB-1));C.gain=mgPay('char',mgG('char',[1,.65,.45,.3,.2,.12,.06,0][r-1]),'course de chars',r==1?'win':r<=3?'draw':'lose');saveW();cBar()}
 // ---- dessin
-function cProj(x,y,cam){const dx=x-cam.x,dy=y-cam.y,ca=Math.cos(cam.a),sa=Math.sin(cam.a),z=dx*ca+dy*sa,xr=-dx*sa+dy*ca;if(z<40)return null;const s=CFOC/z;return {sx:CRW/2+xr*s,sy:CHY+CCH*s,s,z}}
+function cProj(x,y,cam){const dx=x-cam.x,dy=y-cam.y,ca=Math.cos(cam.a),sa=Math.sin(cam.a),z=dx*ca+dy*sa,xr=-dx*sa+dy*ca;if(z<40)return null;const s=cF/z;return {sx:CRW/2+xr*s,sy:CHY+CCH*s,s,z}}
 function cSky(cam){const cv=$('#csky');if(!cv)return;const g=cv.getContext('2d'),T=C.t3.T,im=ci('cr_ciel_'+T.k);const gr=g.createLinearGradient(0,0,0,CHY);gr.addColorStop(0,T.sky[0]);gr.addColorStop(1,T.sky[1]);g.fillStyle=gr;g.fillRect(0,0,CRW,CHY+4);
- const fov=2*Math.atan(CRW/2/CFOC),P=CRW*Math.PI/fov,off=-((cam.a/(2*Math.PI))%1+1)%1*2*P;
+ const fov=2*Math.atan(CRW/2/cF),P=CRW*Math.PI/fov,off=-((cam.a/(2*Math.PI))%1+1)%1*2*P;
  if(im){const h=P/(im.naturalWidth/im.naturalHeight);let i=0;for(let x=off;x<CRW;x+=P,i++)if(x+P>0){if(i%2){g.save();g.translate(x+P,0);g.scale(-1,1);g.drawImage(im,0,CHY+2-h,P,h);g.restore()}else g.drawImage(im,x,CHY+2-h,P,h)}}
  else{g.fillStyle=T.hill;for(const [amp,fr,y0,al] of [[38,3,CHY-30,.55],[24,7,CHY-8,1]]){g.globalAlpha=al;g.beginPath();g.moveTo(0,CHY+4);for(let x=0;x<=CRW;x+=8){const u=(x-off)/P*2*Math.PI;g.lineTo(x,y0-amp*(.6+.4*Math.sin(u*fr)*Math.cos(u*fr*.37+1)))}g.lineTo(CRW,CHY+4);g.fill()}g.globalAlpha=1;
   g.fillStyle='#fff';for(let k=0;k<4;k++){const x=((off*.5+k*420)%(CRW+300)+CRW+300)%(CRW+300)-150,y=60+k*37%90;g.globalAlpha=.75;g.beginPath();g.ellipse(x,y,70,18,0,0,7);g.ellipse(x+40,y-10,45,16,0,0,7);g.fill()}g.globalAlpha=1}}
 // attelage : image selon l’angle de vue (de dos, trois-quarts, profil, face), sinon dessin de repli
-function cDrawRacer(g,c,p,cam){const va=c.me&&c.spin<=0?cClamp(cWrap(c.a-cam.a)*.6+c.yaw,-1,1):cWrap(c.a-Math.atan2(c.y-cam.y,c.x-cam.x)+c.spa),av=Math.abs(va),v=av<.35?0:av<1.1?1:av<2.1?2:3,mir=va<0,s=p.s*(c.slow>0?.75:1);
+function cDrawRacer(g,c,p,cam){const va=c.me&&c.spin<=0?cClamp(cWrap(c.a-cam.a)*.6+c.yaw,-1,1):cWrap(c.a-Math.atan2(c.y-cam.y,c.x-cam.x)+c.spa),av=Math.abs(va),v=c.me&&c.spin<=0?(c.vv=av>(c.vv?.27:.38)?1:0):av<.35?0:av<1.1?1:av<2.1?2:3,mir=va<0,s=p.s*(c.slow>0?.75:1);
+ const hop=c.hop>0?Math.sin((1-c.hop/.24)*Math.PI)*16*s:0;
  g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(p.sx,p.sy,46*s,11*s,0,0,7);g.fill();g.globalAlpha=1;
  let im=ci('ck_'+CTEAM[c.team][0]+'_'+v),flt='';const h=90*s;if(!im&&c.team>3){const fb=[['bleu','hue-rotate(45deg) saturate(1.2)'],['jaune','saturate(0) brightness(1.15)'],['bleu','saturate(.15) brightness(.5)'],['rouge','hue-rotate(22deg) saturate(1.3)']][c.team-4];im=ci('ck_'+fb[0]+'_'+v);if(im)flt=fb[1]}
- g.save();g.translate(p.sx,p.sy);if(mir)g.scale(-1,1);if(flt||c.slow>0)g.filter=(flt+(c.slow>0?' saturate(.4) brightness(1.2)':'')).trim();
+ g.save();g.translate(p.sx,p.sy-hop);if(c.me)g.rotate((c.st||0)*.045);if(mir)g.scale(-1,1);if(flt||c.slow>0)g.filter=(flt+(c.slow>0?' saturate(.4) brightness(1.2)':'')).trim();
  if(im){const w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,-w/2,-h,w,h)}
  else if(v>=2&&ci('da_char')){const d=ci('da_char'),fw=d.naturalWidth/4,nh=d.naturalHeight,H1=h*1.25,W1=H1*fw/nh;g.filter=`hue-rotate(${[0,155,95,40,250,0,0,15][c.team]}deg)`+(c.team==5?' saturate(.2) brightness(1.5)':c.team==6?' brightness(.45)':'');g.drawImage(d,((C.t*8|0)%2+1)*fw,0,fw,nh,-W1/2,-H1*.97,W1,H1)}
  else cBack(g,c,s,v);g.restore();
@@ -234,14 +238,22 @@ function cProp(g,o,p){const im=ci('cr_'+o.k),h={olivier:230,cypres:300,colonne:2
  else if(o.k=='foin'){g.fillStyle='#d9b44a';for(const d of [-.3,0,.3]){g.beginPath();g.arc(x+d*h,y-h*.3,h*.3,0,7);g.fill()}}
  else if(o.k=='rocher'){g.fillStyle='#9a958a';g.beginPath();g.ellipse(x,y-h*.4,h*.55,h*.42,0,0,7);g.fill()}
  else{g.fillStyle='#6b4a2a';g.fillRect(x-h*.02,y-h,h*.04,h);g.fillStyle='#b8322a';g.beginPath();g.moveTo(x,y-h);g.lineTo(x+h*.3,y-h*.9);g.lineTo(x,y-h*.8);g.fill()}}
+// bordures : muret de pierre blanc et rouge le long des murs invisibles
+function cWalls(g,cam,L){const t=C.t3,st=3,R2=5200*5200,WH=34;
+ for(let i=0;i<t.N;i+=st){const dx=t.X[i]-cam.x,dy=t.Y[i]-cam.y;if(dx*dx+dy*dy>R2)continue;const j=(i+st)%t.N;
+  for(const sd of [-1,1]){const w=sd*CWALL,pa=cProj(t.X[i]-t.TY[i]*w,t.Y[i]+t.TX[i]*w,cam),pb=cProj(t.X[j]-t.TY[j]*w,t.Y[j]+t.TX[j]*w,cam);if(!pa||!pb)continue;
+   if(pa.sx<-50&&pb.sx<-50||pa.sx>CRW+50&&pb.sx>CRW+50)continue;const red=(i/st|0)%4<2,fog=Math.min(.8,Math.max(0,(pa.z-2200)/3500));
+   L.push([{z:(pa.z+pb.z)/2+1},()=>{g.fillStyle=red?'#b8392c':'#efe6d2';g.beginPath();g.moveTo(pa.sx,pa.sy);g.lineTo(pb.sx,pb.sy);g.lineTo(pb.sx,pb.sy-WH*pb.s);g.lineTo(pa.sx,pa.sy-WH*pa.s);g.closePath();g.fill();
+    g.fillStyle=red?'#e0675a':'#fffaf0';g.beginPath();g.moveTo(pa.sx,pa.sy-WH*pa.s);g.lineTo(pb.sx,pb.sy-WH*pb.s);g.lineTo(pb.sx,pb.sy-(WH+5)*pb.s);g.lineTo(pa.sx,pa.sy-(WH+5)*pa.s);g.fill();
+    if(fog>0){g.globalAlpha=fog;g.fillStyle=`rgb(${C.t3.T.fog.map(v=>v*255|0)})`;g.beginPath();g.moveTo(pa.sx,pa.sy);g.lineTo(pb.sx,pb.sy);g.lineTo(pb.sx,pb.sy-(WH+5)*pb.s);g.lineTo(pa.sx,pa.sy-(WH+5)*pa.s);g.fill();g.globalAlpha=1}}])}}}
 function charsDraw(){const cv=$('#ccv');if(!cv||!C)return;const g=cv.getContext('2d'),t=C.t3,me=C.me;
  if(!C.map||!C.mapOk&&cImgList(t).filter(k=>/^cr_(tex|dalle)/.test(k)).every(k=>!cHas(k)||ci(k))){C.map=cMap(t);C.mapOk=cImgList(t).filter(k=>/^cr_(tex|dalle)/.test(k)).every(k=>!cHas(k)||ci(k));C.pat=null}
  // caméra derrière l’attelage, qui suit son cap avec un léger retard
- const cam=C.cam;cam.x=me.x-Math.cos(cam.a)*CCD;cam.y=me.y-Math.sin(cam.a)*CCD;
+ cF=C.fz||600;const cam=C.cam;cam.x=me.x-Math.cos(cam.a)*CCD;cam.y=me.y-Math.sin(cam.a)*CCD;
  const sh=C.shake?{x:rnd(-C.shake,C.shake),y:rnd(-C.shake,C.shake)}:{x:0,y:0};cSky(cam);cGround({x:cam.x,y:cam.y,a:cam.a});
  g.clearRect(0,0,CRW,CRH);g.save();g.translate(sh.x,sh.y);const L=[];
  const add=(x,y,f,me)=>{const p=cProj(x,y,cam);if(p&&(me||p.z>150)&&p.z<6500&&p.sx>-400&&p.sx<CRW+400)L.push([p,f])};
- for(const o of t.props)add(o.x,o.y,p=>cProp(g,o,p));
+ cWalls(g,cam,L);for(const o of t.props)add(o.x,o.y,p=>cProp(g,o,p));
  for(const b of t.boxes)if(b.t<=0)add(b.x,b.y,p=>{const im=ci('cr_offrande'),s=p.s,bob=Math.sin(C.t*3+b.i)*6*s,h=62*s;if(im){const w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,p.sx-w/2,p.sy-h-14*s+bob,w,h)}
   else{g.save();g.translate(p.sx,p.sy-h/2-14*s+bob);g.rotate(Math.sin(C.t*2+b.i)*.3);g.fillStyle='rgba(255,215,90,.9)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect(-h/2,-h/2,h,h,8*s);g.fill();g.stroke();g.fillStyle='#7a4a00';g.font=`bold ${h*.7}px serif`;g.textAlign='center';g.fillText('?',0,h*.25);g.restore()}});
  for(const o of t.coins)if(o.t<=0)add(o.x,o.y,p=>{const im=ci('cr_drachme'),s=p.s,h=30*s,w=h*Math.abs(Math.cos(C.t*4+o.i));if(im)g.drawImage(im,p.sx-w/2,p.sy-h-18*s,w,h);else{g.fillStyle='#f2c43a';g.strokeStyle='#a87a10';g.lineWidth=2;g.beginPath();g.ellipse(p.sx,p.sy-h/2-18*s,w/2+1,h/2,0,0,7);g.fill();g.stroke()}});
@@ -253,11 +265,12 @@ function charsDraw(){const cv=$('#ccv');if(!cv||!C)return;const g=cv.getContext(
  for(const c of C.cs)add(c.x,c.y,p=>cDrawRacer(g,c,p,cam),c.me);
  for(const f of C.fx)add(f.x,f.y,p=>{g.globalAlpha=Math.min(1,f.t*2)*(f.dust?.28:f.fl?.8:1);g.fillStyle=f.c;g.beginPath();g.arc(p.sx,p.sy-f.h*p.s,(f.dust?8+(.6-f.t)*22:f.fl?4+f.t*14:5)*p.s,0,7);g.fill();g.globalAlpha=1});
  L.sort((a,b)=>b[0].z-a[0].z);for(const [p,f] of L)f(p);g.restore();
+ if(me.bt>0||me.peg>0){const k=Math.min(1,(me.bt||me.peg)*2);g.strokeStyle=`rgba(255,255,255,${.35*k})`;g.lineWidth=3;g.beginPath();for(let i=0;i<16;i++){const a=rnd(0,2*Math.PI),r0=rnd(380,460),r1=r0+rnd(140,260),cx=CRW/2,cy=CHY+60;g.moveTo(cx+Math.cos(a)*r0*1.5,cy+Math.sin(a)*r0);g.lineTo(cx+Math.cos(a)*r1*1.5,cy+Math.sin(a)*r1)}g.stroke()}
  if(C.flash>0){g.fillStyle=`rgba(220,235,255,${C.flash*.55})`;g.fillRect(0,0,CRW,CRH)}
  cHUD(g)}
 function cHUD(g){const me=C.me,rk=cRank(),r=rk.indexOf(me)+1,t=C.t3;g.textAlign='left';
  // objet
- g.fillStyle='rgba(10,20,40,.65)';g.strokeStyle='#d8b04a';g.lineWidth=3;g.beginPath();g.roundRect(24,20,104,104,14);g.fill();g.stroke();
+ g.fillStyle='rgba(10,20,40,.88)';g.strokeStyle='#d8b04a';g.lineWidth=3;g.beginPath();g.roundRect(24,20,104,104,14);g.fill();g.stroke();
  const ik=me.roll>0?Object.keys(CIT)[(C.t*14|0)%8]:me.item;if(ik){const im=ci('it_'+ik);if(im)g.drawImage(im,30,26,92,92);else{g.font='58px serif';g.textAlign='center';g.fillStyle='#fff';g.fillText(CIT[ik].e,76,95);g.textAlign='left'}
   if(!me.roll&&me.item){g.font='bold 15px sans-serif';g.fillStyle='#ffd35a';g.fillText(CIT[ik].n+' · ↑ ou E',138,52)}}
  // place, tour, temps
@@ -286,7 +299,7 @@ function charsOpen(){closeM();charsNew();cImgList(C.t3).forEach(ci);let el=$('#c
  el.innerHTML=`<div class="dhead"><h2>La course de chars</h2><span class="sub">${esc(C.t3.T.n)} · ${CLAPS} tours · ${CNB} attelages</span><button class="mini" data-chr="quit">Quitter</button></div>
  <div class="crv"><canvas id="csky" width="${CRW}" height="${CRH}"></canvas><canvas id="cgl" width="${CRW}" height="${CRH}"></canvas><canvas id="ccv" width="${CRW}" height="${CRH}"></canvas></div><div class="dbar" id="cbar"></div>`;
  try{cGL=cGLInit($('#cgl'))}catch(e){console.warn(e);cGL=null}
- cBar();const g=++cGen;let last=performance.now();const f=now=>{if(g!==cGen||!C||!$('#chr'))return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden)cStep(dt);charsDraw();if(!C.over||C.t-C.me.fin<12)requestAnimationFrame(f)};requestAnimationFrame(f)}
+ cBar();const g=++cGen;let last=performance.now(),acc=0;const f=now=>{if(g!==cGen||!C||!$('#chr'))return;const dt=Math.min(.05,(now-last)/1000);last=now;if(!document.hidden){acc+=dt;while(acc>=1/240){cStep(1/240);acc-=1/240}}charsDraw();if(!C.over||C.t-C.me.fin<12)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function cMini(k){const t=cTrkB(k),ox=t.org[0]+900,oy=t.org[1]+900,sc=Math.min(150/(t.wd-1800),100/(t.ht-1800));let d='';for(let i=0;i<t.N;i+=6)d+=(i?'L':'M')+((t.X[i]-ox)*sc+5).toFixed(1)+' '+((t.Y[i]-oy)*sc+5).toFixed(1);
  return `<svg viewBox="0 0 160 110" class="chmini"><path d="${d}Z" fill="none" stroke="#e9dcc0" stroke-width="6" stroke-linejoin="round"/><path d="${d}Z" fill="none" stroke="#b8322a" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`}
 function charView(){const P=cP(),win=P.n?Math.round(P.w/P.n*100):0;return ['La course de chars',`<div class="dlob"><div class="dtier" style="--tc:#ffd35a"><div class="chmed">${IMG(A('ic_char')?'ic_char':'u_char','')}</div>
