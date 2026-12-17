@@ -90,6 +90,8 @@ function duelNew(o={}){const dk0=(o.deck0||duelDeck()).slice().sort(()=>Math.ran
   u:[],pr:[],pa:[],ft:[],fx:[],zn:[],shake:0,flash:0,ban:{t:'3',l:1},over:null,endT:0,cr:[0,0],x2:false,last:0,spent:[0,0],
   b:[B(0,'tow',360,DLANE[0]),B(0,'tow',360,DLANE[1]),B(0,'king',140,DMID),B(1,'tow',1240,DLANE[0]),B(1,'tow',1240,DLANE[1]),B(1,'king',1460,DMID)]}}
 const dDist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// son placé selon la position dans l’arène (rien en simulation)
+const dS=(k,x,o={})=>{if(D.sim||typeof sx!='function')return;sx(k,{...o,x:(x/DW*2-1)*.75})};
 const dR=t=>t.bldg?t.r:DU[t.k].r;
 const isBld=t=>t.bldg||DU[t.k].b;
 const isFly=t=>!t.bldg&&DU[t.k].fly;
@@ -105,11 +107,11 @@ function dTxt(x,y,t,c,big){if(D.sim)return;D.ft.push({x,y,t,c,l:big?1.4:.8,ml:bi
 function dFx(o){if(!D.sim)D.fx.push(o)}
 // ---- dégâts
 let dSrc=null;
-function dHit(t,dmg,fromSide){if(t.hp<=0||t.inv)return;if(D.st&&t.bldg&&dSrc&&t.side!=(fromSide??-1)){D.st[dSrc]=(D.st[dSrc]||0)+Math.min(dmg,t.hp)}if(t.sh>0){const x=Math.min(t.sh,dmg);t.sh-=x;dmg-=x;if(!dmg){dTxt(t.x,t.y-dR(t)-20,'bloqué','#7ff5ee');return}}
- t.hp-=dmg;t.fl=.12;if(dmg>=1)dTxt(t.x+rnd(-8,8),t.y-dR(t)-(t.bldg?50:24),'-'+Math.round(dmg),fromSide==0?'#ffe27a':'#ff8f7a');
+function dHit(t,dmg,fromSide){if(t.hp<=0||t.inv)return;if(D.st&&t.bldg&&dSrc&&t.side!=(fromSide??-1)){D.st[dSrc]=(D.st[dSrc]||0)+Math.min(dmg,t.hp)}if(t.sh>0){const x=Math.min(t.sh,dmg);t.sh-=x;dmg-=x;if(!dmg){dTxt(t.x,t.y-dR(t)-20,'bloqué','#7ff5ee');dS('shield',t.x,{v:.4});return}}
+ t.hp-=dmg;t.fl=.12;if(t.bldg&&t.hp>0)dS('stone',t.x,{v:.45});if(dmg>=1)dTxt(t.x+rnd(-8,8),t.y-dR(t)-(t.bldg?50:24),'-'+Math.round(dmg),fromSide==0?'#ffe27a':'#ff8f7a');
  if(t.bldg){if(t.kind=='king')t.act=true;if(t.hp<=0){t.hp=0;const k=D.b.find(x=>x.side==t.side&&x.kind=='king');if(k)k.act=true;
    dPart(t.x,t.y-20,46,{v:260,l:1.1,s:9,c:['#ffb347','#ff7a2a','#ffd35a','#6b5b4b','#9a8b7a'],g:260,up:120});dPart(t.x,t.y,18,{v:60,l:1.6,s:22,grow:30,c:['#8c8070','#a89a88','#6e665c']});
-   D.shake=Math.max(D.shake,18);D.flash=.18;dFx({t:'boom',x:t.x,y:t.y-30,l:.8,ml:.8,s:260});dFx({t:'crown',side:t.side,x:t.x,y:t.y-80,l:1.6,ml:1.6});D.ban={t:t.side?'Tour ennemie détruite !':'Une de vos tours tombe !',l:1.6,c:t.side?DCOL[0]:DCOL[1]};if(!D.sim)sfx(t.side?'bld':'bad')}}
+   D.shake=Math.max(D.shake,18);D.flash=.18;dFx({t:'boom',x:t.x,y:t.y-30,l:.8,ml:.8,s:260});dFx({t:'crown',side:t.side,x:t.x,y:t.y-80,l:1.6,ml:1.6});D.ban={t:t.side?'Tour ennemie détruite !':'Une de vos tours tombe !',l:1.6,c:t.side?DCOL[0]:DCOL[1]};dS('crumble',t.x);dS('crown',t.x,{dl:.5})}}
  else if(t.hp<=0){dPart(t.x,t.y,12,{v:70,l:.7,s:10,grow:14,c:['#d9d0c0','#b8ad9c','#efe8dc']});dFx({t:'ghost',k:t.k,side:t.side,x:t.x,y:t.y,l:.5});dFx({t:'dust',x:t.x,y:t.y,l:.5,ml:.5,s:DU[t.k].r*3.5})}}
 function dSplash(side,x,y,rad,dmg,bldMul=1,o={}){for(const z of dAlive()){if(z.side==side||Math.hypot(z.x-x,z.y-y)>rad+dR(z))continue;if(o.g&&isFly(z))continue;if(o.air===false&&isFly(z))continue;
   dHit(z,z.bldg?dmg*bldMul:dmg,side);if(!z.bldg&&z.hp>0){if(o.stun)dStun(z,o.stun);if(o.slow)z.slow=o.slow;if(o.kb&&!isBld(z)&&z.max<1500){const d=Math.hypot(z.x-x,z.y-y)||1;z.x+=(z.x-x)/d*45;z.y+=(z.y-y)/d*45}}else if(z.bldg&&o.stun)z.cd=Math.max(z.cd,o.stun)}}
@@ -117,13 +119,13 @@ function dStun(u,t){u.stun=Math.max(u.stun||0,t);u.cdist=0;u.charging=false;u.cd
 // ---- sorts
 function dSpell(side,k,x,y){dSrc=k;const s0=DU[k],lm=dMul(D.lv[side][k]),s=Object.assign({},s0,{dmg:s0.dmg&&Math.round(s0.dmg*lm),heal:s0.heal&&Math.round(s0.heal*lm),shield:s0.shield&&Math.round(s0.shield*lm)});
  if(s.heal||s.shield){for(const u of D.u)if(u.side==side&&!DU[u.k].b&&dDist(u,{x,y})<=s.rad+DU[u.k].r){if(s.heal){u.hp=Math.min(u.max,u.hp+s.heal);dTxt(u.x,u.y-34,'+'+s.heal,'#8dff9a')}else{u.sh=s.shield;u.sht=10}}
-  dFx({t:k,x,y,l:1,ml:1,rad:s.rad});dPart(x,y,40,{v:s.rad*.9,l:1.1,s:5,up:70,flat:1,c:s.heal?['#fff2a8','#9dff8a','#ffe06a']:['#7ff5ee','#c8fffb','#3fd6cf']});if(!D.sim)sfx('sup');return}
- if(k=='foudre'){dSplash(side,x,y,s.rad,s.dmg,s.tw,{stun:s.stun});dFx({t:'foudre',x,y,l:.45,ml:.45,rad:s.rad});if(!D.sim){D.flash=.22;D.shake=Math.max(D.shake,12);sfx('atk')}dPart(x,y,34,{v:240,l:.5,s:4,c:['#e8f4ff','#9cc8ff','#ffffff']});return}
- if(k=='fleches'){const kg=D.b.find(b=>b.side==side&&b.kind=='king');D.pr.push({kind:'volee',side,x0:kg.x,y0:kg.y-40,x1:x,y1:y,p:0,dur:.6,dmg:s.dmg,rad:s.rad,tw:s.tw,x:kg.x,y:kg.y});if(!D.sim)sfx('click');return}
- if(k=='amphore'){const kg=D.b.find(b=>b.side==side&&b.kind=='king');D.pr.push({kind:'amphore',side,x0:kg.x,y0:kg.y-40,x1:x,y1:y,p:0,dur:.75,dmg:s.dmg,rad:s.rad,tw:s.tw,x:kg.x,y:kg.y});if(!D.sim)sfx('click')}}
-function dLand(p){if(p.kind=='amphore'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,p.tw,{kb:1});dFx({t:'amphore',x:p.x1,y:p.y1,l:.6,ml:.6,rad:p.rad});dFx({t:'boom',x:p.x1,y:p.y1,l:.6,ml:.6,s:p.rad*2.2});dPart(p.x1,p.y1,40,{v:220,l:.9,s:7,g:120,up:80,c:['#ffb347','#ff6a1f','#ffe066','#8b4a2b']});if(!D.sim){D.shake=Math.max(D.shake,10);sfx('atk')}return}
- if(p.kind=='volee'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,p.tw);dFx({t:'volee',x:p.x1,y:p.y1,l:.7,ml:.7,rad:p.rad});dPart(p.x1,p.y1,30,{v:p.rad,l:.5,s:3,flat:1,c:['#5b3a26','#d9d9d9','#8a6a4a']});if(!D.sim)sfx('atk');return}
- dSplash(p.side,p.x1,p.y1,p.spl,p.dmg,1,{g:1});dFx({t:'dust',x:p.x1,y:p.y1,l:.55,ml:.55,s:110});dPart(p.x1,p.y1,16,{v:120,l:.6,s:6,g:200,up:60,c:['#9a8b7a','#7a6d5e','#c9b89a']});if(!D.sim)D.shake=Math.max(D.shake,5)}
+  dFx({t:k,x,y,l:1,ml:1,rad:s.rad});dPart(x,y,40,{v:s.rad*.9,l:1.1,s:5,up:70,flat:1,c:s.heal?['#fff2a8','#9dff8a','#ffe06a']:['#7ff5ee','#c8fffb','#3fd6cf']});dS(s.heal?'heal':'shield',x);return}
+ if(k=='foudre'){dSplash(side,x,y,s.rad,s.dmg,s.tw,{stun:s.stun});dFx({t:'foudre',x,y,l:.45,ml:.45,rad:s.rad});if(!D.sim){D.flash=.22;D.shake=Math.max(D.shake,12)}dS('thunder',x);dPart(x,y,34,{v:240,l:.5,s:4,c:['#e8f4ff','#9cc8ff','#ffffff']});return}
+ if(k=='fleches'){const kg=D.b.find(b=>b.side==side&&b.kind=='king');D.pr.push({kind:'volee',side,x0:kg.x,y0:kg.y-40,x1:x,y1:y,p:0,dur:.6,dmg:s.dmg,rad:s.rad,tw:s.tw,x:kg.x,y:kg.y});dS('bow',kg.x);dS('bow',kg.x,{dl:.07,p:1.1});return}
+ if(k=='amphore'){const kg=D.b.find(b=>b.side==side&&b.kind=='king');D.pr.push({kind:'amphore',side,x0:kg.x,y0:kg.y-40,x1:x,y1:y,p:0,dur:.75,dmg:s.dmg,rad:s.rad,tw:s.tw,x:kg.x,y:kg.y});dS('throw',kg.x)}}
+function dLand(p){if(p.kind=='amphore'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,p.tw,{kb:1});dFx({t:'amphore',x:p.x1,y:p.y1,l:.6,ml:.6,rad:p.rad});dFx({t:'boom',x:p.x1,y:p.y1,l:.6,ml:.6,s:p.rad*2.2});dPart(p.x1,p.y1,40,{v:220,l:.9,s:7,g:120,up:80,c:['#ffb347','#ff6a1f','#ffe066','#8b4a2b']});if(!D.sim)D.shake=Math.max(D.shake,10);dS('boom',p.x1);return}
+ if(p.kind=='volee'){dSplash(p.side,p.x1,p.y1,p.rad,p.dmg,p.tw);dFx({t:'volee',x:p.x1,y:p.y1,l:.7,ml:.7,rad:p.rad});dPart(p.x1,p.y1,30,{v:p.rad,l:.5,s:3,flat:1,c:['#5b3a26','#d9d9d9','#8a6a4a']});dS('hit',p.x1);dS('thwip',p.x1,{dl:.04});dS('hit',p.x1,{dl:.09});return}
+ dSplash(p.side,p.x1,p.y1,p.spl,p.dmg,1,{g:1});dFx({t:'dust',x:p.x1,y:p.y1,l:.55,ml:.55,s:110});dPart(p.x1,p.y1,16,{v:120,l:.6,s:6,g:200,up:60,c:['#9a8b7a','#7a6d5e','#c9b89a']});if(!D.sim)D.shake=Math.max(D.shake,5);dS('boom',p.x1,{v:.5})}
 // ---- unités
 function dUnit(side,k,x,y,lm,dep){const s=DU[k];return {side,k,lm,x,y,hp:s.hp*lm,max:s.hp*lm,sh:s.sh?s.sh*lm:0,cd:.4,lane:y<DMID?0:1,dep:dep??(s.dep||1),ph:Math.random()*6,fl:0,lg:0,mv:0,cdist:0,charging:false,spT:1,dcd:0}}
 function dSpawn(side,k,x,y){const s=DU[k];if(s.spell){dSpell(side,k,x,y);return}const lm=dMul(D.lv[side][k]);
@@ -136,8 +138,8 @@ function dTarget(u){const s=DU[u.k];let best=null,bd=1e9;const sight=s.b?s.rng:M
   if(!t.bldg&&d>sight+dR(t)&&!(s.tg=='b'&&!s.b))continue;
   if(s.b&&d>s.rng+dR(t))continue;
   const w=t.bldg&&d>275?d+(t.lane==u.lane||t.kind=='king'?0:700):d;if(w<bd){bd=w;best=t}}return best}
-function dFire(src,t,dmg,kind,o={}){if(kind=='rocher'){D.pr.push({kind,side:src.side,x0:src.x,y0:src.y-20,x1:t.x,y1:t.y,p:0,dur:.9+dDist(src,t)/1400,dmg,spl:o.spl||50,x:src.x,y:src.y,src:src.k});return}
- const sp={fleche:950,pierre:760,trait:1100,feu:700,glace:800,orbe:650}[kind]||900;D.pr.push({kind,side:src.side,x:src.x,y:src.y-(src.bldg?60:18),t,dmg,sp,spl:o.spl,slow:o.slow,src:src.k||'tour'})}
+function dFire(src,t,dmg,kind,o={}){if(kind=='rocher'){D.pr.push({kind,side:src.side,x0:src.x,y0:src.y-20,x1:t.x,y1:t.y,p:0,dur:.9+dDist(src,t)/1400,dmg,spl:o.spl||50,x:src.x,y:src.y,src:src.k});dS('creak',src.x,{v:.6});dS('throw',src.x,{dl:.15});return}
+ const sp={fleche:950,pierre:760,trait:1100,feu:700,glace:800,orbe:650}[kind]||900;D.pr.push({kind,side:src.side,x:src.x,y:src.y-(src.bldg?60:18),t,dmg,sp,spl:o.spl,slow:o.slow,src:src.k||'tour'});dS({fleche:'bow',trait:'bow',pierre:'thwip'}[kind]||'cast',src.x,{v:src.bldg?.35:.45,p:kind=='trait'?.8:1})}
 function dDie(u){const s=DU[u.k];if(u.gone)return;u.gone=1;
  if(s.die)for(let i=0;i<s.die.n;i++){const a=i*Math.PI+.3;D.u.push(dUnit(u.side,s.die.k,u.x+Math.cos(a)*22,u.y+Math.sin(a)*22,u.lm,.3))}
  if(s.zone){D.zn.push({side:u.side,x:u.x,y:u.y,r:110,t:s.zone});dFx({t:'zone',x:u.x,y:u.y,l:s.zone,ml:s.zone,rad:110})}}
@@ -145,7 +147,7 @@ function dStep(dt){
  D.pa=D.pa.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.97;p.s+=p.grow*dt;return p.l>0});
  D.ft=D.ft.filter(f=>(f.l-=dt)>0);D.fx=D.fx.filter(f=>(f.l-=dt)>0);D.shake=Math.max(0,D.shake-dt*40);D.flash=Math.max(0,D.flash-dt);if(D.ban)D.ban.l-=dt;
  if(D.over){D.endT+=dt;return}
- if(D.start>0){const p=Math.ceil(D.start);D.start-=dt;const n=Math.ceil(D.start);if(n!=p)D.ban={t:n>0?String(n):'Combat !',l:n>0?1:1.2};return}
+ if(D.start>0){const p=Math.ceil(D.start);D.start-=dt;const n=Math.ceil(D.start);if(n!=p){D.ban={t:n>0?String(n):'Combat !',l:n>0?1:1.2};dS(n>0?'beat':'go',DW/2)}return}
  D.t-=dt;if(!D.ot&&D.t<60&&!D.x2){D.x2=true;D.ban={t:'Ardeur ×2 !',l:1.8,c:'#c86bff'};if(!D.sim)sfx('msg')}
  if(D.ot&&D.t<60&&!D.x3){D.x3=true;D.ban={t:'Ardeur ×3 !',l:1.8,c:'#ff6bd0'};if(!D.sim)sfx('msg')}
  const em=D.x3?3:D.x2?2:1,reg=dt/DREG*em,am=D.fair?1:(.8+.04*diffLv(S))*(.85+.35*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
@@ -159,7 +161,7 @@ function dStep(dt){
   if(u.stun>0){u.stun-=dt;u.mv=0;continue}
   const mul=(u.rage>0?1.35:1)*(u.slow>0?.65:1);u.cd-=dt*mul;
   if(u.dash){const t=u.dash;if(t.hp<=0){u.dash=null;u.inv=0;continue}const d=dDist(u,t),reach=s.rng+dR(t)+s.r*.3;
-   if(d<=reach){dHit(t,s.dmg*u.lm*2,u.side);dTxt(u.x,u.y-40,'Bond !','#ffd35a');u.dash=null;u.inv=0;u.cd=s.rate;u.dcd=.8;u.lg=.16;continue}
+   if(d<=reach){dS('blunt',t.x);dHit(t,s.dmg*u.lm*2,u.side);dTxt(u.x,u.y-40,'Bond !','#ffd35a');u.dash=null;u.inv=0;u.cd=s.rate;u.dcd=.8;u.lg=.16;continue}
    const st=Math.min(d,520*dt);u.x+=(t.x-u.x)/d*st;u.y+=(t.y-u.y)/d*st;u.mv=1;dPart(u.x,u.y,1,{v:10,l:.3,s:6,c:['#ffffff88']});continue}
   const t=dTarget(u);u.mv=0;if(!t){if(s.heal&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+16*u.lm*dt);continue}
   const d=dDist(u,t),reach=s.rng+dR(t)+s.r*.3;
@@ -167,10 +169,10 @@ function dStep(dt){
    if(u.cd<=0){u.cd=s.rate;u.at=.32;u.fdir=t.x>=u.x?1:-1;u.lgx=(t.x-u.x)/(d||1);u.lgy=(t.y-u.y)/(d||1);const ch=s.chg&&u.charging;let m=u.lm*(ch?2:1);if(ch){u.charging=false;u.cdist=0;dTxt(u.x,u.y-40,'Charge !','#ffd35a')}
     if(s.pj)dFire(u,t,s.dmg*m,s.pj,{spl:s.spl,slow:s.slow});
     else if(s.chain){const hit=[t];for(const z of dAlive().filter(z=>z.side!=u.side&&z!==t&&!z.inv).sort((a,b)=>dDist(a,t)-dDist(b,t)))if(hit.length<s.chain&&dDist(z,t)<200)hit.push(z);
-     for(const z of hit){dHit(z,s.dmg*m,u.side);if(z.bldg)z.cd=Math.max(z.cd,s.stun);else if(z.hp>0)dStun(z,s.stun)}dFx({t:'chain',pts:[{x:u.x,y:u.y-30}].concat(hit.map(z=>({x:z.x,y:z.y-(z.bldg?30:14)}))),l:.25,ml:.25})}
-    else if(s.ring){u.lg=.16;dSplash(u.side,u.x,u.y,s.ring,s.dmg*m,1,{g:1});dFx({t:'ring',x:u.x,y:u.y,l:.3,ml:.3,rad:s.ring})}
-    else if(s.spl){u.lg=.16;dSplash(u.side,t.x,t.y,s.spl,s.dmg*m,1,{air:!!s.fly||s.tg=='a'})}
-    else{u.lg=.16;dHit(t,s.dmg*m,u.side);dPart(t.x-u.lgx*dR(t)*.6,t.y-u.lgy*dR(t)*.6-10,6,{v:120,l:.3,s:3,c:['#fff6c8','#ffd35a','#ffffff']})}
+     dS('thunder',t.x,{v:.3});for(const z of hit){dHit(z,s.dmg*m,u.side);if(z.bldg)z.cd=Math.max(z.cd,s.stun);else if(z.hp>0)dStun(z,s.stun)}dFx({t:'chain',pts:[{x:u.x,y:u.y-30}].concat(hit.map(z=>({x:z.x,y:z.y-(z.bldg?30:14)}))),l:.25,ml:.25})}
+    else if(s.ring){u.lg=.16;dS('blunt',u.x,{v:.6});dSplash(u.side,u.x,u.y,s.ring,s.dmg*m,1,{g:1});dFx({t:'ring',x:u.x,y:u.y,l:.3,ml:.3,rad:s.ring})}
+    else if(s.spl){u.lg=.16;dS(s.fly?'cast':'blunt',t.x,{v:.5});dSplash(u.side,t.x,t.y,s.spl,s.dmg*m,1,{air:!!s.fly||s.tg=='a'})}
+    else{u.lg=.16;dS(s.r>=28||s.cost>=5||ch?'blunt':'sword',t.x,{v:.5});dHit(t,s.dmg*m,u.side);dPart(t.x-u.lgx*dR(t)*.6,t.y-u.lgy*dR(t)*.6-10,6,{v:120,l:.3,s:3,c:['#fff6c8','#ffd35a','#ffffff']})}
     if(s.heal){for(const v of D.u)if(v.side==u.side&&v.hp>0&&!DU[v.k].b&&dDist(u,v)<200){v.hp=Math.min(v.max,v.hp+s.heal*u.lm);if(v!==u)dPart(v.x,v.y-20,3,{v:30,l:.5,s:4,up:40,c:['#9dff8a','#fff2a8']})}}
     if(u.k=='belier'&&isBld(t)){u.hp=0}}}
   else if(!s.b){if(s.dash&&u.dcd<=0&&d>=175&&d<=300+dR(t)&&!isFly(t)){u.dash=t;u.inv=1;continue}
@@ -184,7 +186,7 @@ function dStep(dt){
  // projectiles
  D.pr=D.pr.filter(p=>{dSrc=p.src||(p.kind=='volee'?'fleches':p.kind=='amphore'?'amphore':null);if(p.kind=='rocher'||p.kind=='amphore'||p.kind=='volee'){p.p+=dt/p.dur;p.x=p.x0+(p.x1-p.x0)*p.p;p.y=p.y0+(p.y1-p.y0)*p.p;if(p.kind=='amphore'&&Math.random()<.7)dPart(p.x,p.y-4*140*p.p*(1-p.p),1,{v:20,l:.4,s:6,c:['#ff8a2a','#ffd35a']});if(p.p>=1){dLand(p);return false}return true}
   const t=p.t,tx=t.x,ty=t.y-(t.bldg?30:DU[t.k].fly?18:10),dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy);p.a=Math.atan2(dy,dx);
-  if(l<=p.sp*dt+6||t.hp<=0){if(t.hp>0||p.spl){if(p.spl)dSplash(p.side,tx,t.y,p.spl,p.dmg,1,{slow:p.slow,air:p.kind!='rocher'});else{dHit(t,p.dmg,p.side);if(p.slow&&!t.bldg)t.slow=p.slow}
+  if(l<=p.sp*dt+6||t.hp<=0){if(t.hp>0||p.spl){if(p.spl){dSplash(p.side,tx,t.y,p.spl,p.dmg,1,{slow:p.slow,air:p.kind!='rocher'});dS(p.kind=='feu'?'boom':'hit',tx,{v:.3})}else{dHit(t,p.dmg,p.side);if(p.slow&&!t.bldg)t.slow=p.slow;if(!t.bldg)dS('hit',tx,{v:.4})}
     dPart(tx,ty,p.spl?10:4,{v:80,l:.25,s:3,c:p.kind=='glace'?['#c8f4ff','#7fd8ff']:p.kind=='feu'?['#ffb347','#ff6a1f']:['#fff6c8','#ffffff']})}return false}p.x+=dx/l*p.sp*dt;p.y+=dy/l*p.sp*dt;return true});
  // écartement
  const L=D.u.filter(u=>u.hp>0&&!u.inv);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(!!DU[a.k].fly!=!!DU[b.k].fly)continue;const d=dDist(a,b),m=(DU[a.k].r+DU[b.k].r)*.8;if(d>0&&d<m){const ba=DU[a.k].b,bb=DU[b.k].b;if(ba&&bb)continue;const p=(m-d)/2/d,fa=ba?0:bb?2:1,fb=bb?0:ba?2:1;
@@ -195,13 +197,13 @@ function dStep(dt){
  const kingDown=D.b.some(b=>b.kind=='king'&&b.hp<=0);
  if(D.ot&&D.cr[0]!=D.cr[1]&&!kingDown){dFinish(D.cr[0]>D.cr[1]?'win':'lose',D.cr[0]>D.cr[1]?'Mort subite : vous abattez la première tour !':'Mort subite : l’adversaire abat la première tour.');return}
  if(kingDown){dFinish(D.cr[0]>D.cr[1]?'win':'lose',D.cr[0]>D.cr[1]?'Temple adverse détruit : victoire éclatante !':'Votre temple est tombé.');return}
- if(D.t<=0){if(!D.ot&&D.cr[0]==D.cr[1]){D.ot=true;D.t=DOT;D.x2=true;D.ban={t:'Mort subite !',l:2,c:'#ff6bd0'};if(!D.sim)sfx('msg');return}
+ if(D.t<=0){if(!D.ot&&D.cr[0]==D.cr[1]){D.ot=true;D.t=DOT;D.x2=true;D.ban={t:'Mort subite !',l:2,c:'#ff6bd0'};dS('alarm',DW/2);return}
   if(D.cr[0]!=D.cr[1]){dFinish(D.cr[0]>D.cr[1]?'win':'lose','');return}
   const lo=s=>Math.min(...D.b.filter(b=>b.side==s&&b.hp>0).map(b=>b.hp/b.max)),p0=lo(0),p1=lo(1);
   dFinish(p0>p1+.005?'win':p1>p0+.005?'lose':'draw',`Fin de la mort subite : départage à la tour la plus abîmée de chaque camp, ${Math.round(p0*100)} % pour vous contre ${Math.round(p1*100)} % pour l’adversaire.`)}}
 function dFinish(r,why){D.over=r;D.why=why;D.ban={t:{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[r],l:99,c:r=='win'?'#ffd35a':'#fff'};if(!D.sim)duelEnd()}
 function dPlay(side,i,x,y){const hand=side?D.ai.hand:D.hand,q=side?D.ai.q:D.q,k=hand[i];if(!k||D.a[side]<DU[k].cost||!dOk(side,k,x,y))return false;
- D.a[side]-=DU[k].cost;D.spent[side]+=DU[k].cost;dSpawn(side,k,x,y);q.push(k);hand[i]=q.shift();return true}
+ D.a[side]-=DU[k].cost;D.spent[side]+=DU[k].cost;dSpawn(side,k,x,y);dS(DU[k].spell?'cast':'deploy',x,{v:side?.55:1});q.push(k);hand[i]=q.shift();return true}
 // ---- IA : un même cerveau pour les deux camps (raisonne comme le camp de droite, coordonnées miroir pour la gauche)
 // défense par contre adapté (air, nuée, colosse, attaquant de bâtiments), sorts rentables, poussées avec soutien, pas de gaspillage d'ardeur
 function dUV(u){const s=DU[u.k];return (u.k=='recrue'?.45:s.cost/(s.cnt||1))*Math.max(.2,u.hp/u.max)}
@@ -261,7 +263,7 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
   if(o){const l=br.lane??(Math.random()*2|0);put(o,DW-70,DLANE[l]+(l?-60:60))}}}
 function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.over=='draw'?mgG('duel',.3):cr?mgG('duel',.15):0;D.gain=mgPay('duel',g,'Duel des Hérauts',D.over=='win'?'win':D.over=='draw'?'draw':'lose');
  const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5);
- if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
+ if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sx('fanfare',{dl:1.4})}saveW();sx(D.over=='win'?'win':D.over=='draw'?'ok':'lose');setTimeout(duelBar,1400)}
 // ---- affichage
 function duelOpen(){closeM();duelNew();let el=$('#duel');if(!el){el=document.createElement('div');el.id='duel';document.body.appendChild(el)}
  el.innerHTML=`<div class="dhead"><h2>Le Duel des Hérauts</h2><span class="sub">Glissez une carte sur l’arène, ou cliquez la carte puis l’endroit voulu · touches 1 à 4 (ou A Z E R) pour choisir, la même touche ou Espace pour poser sous la souris · Échap pour annuler · 3 min, puis mort subite si égalité</span><button class="mini" data-duel="quit">Quitter</button></div><canvas id="dcv" width="${DW}" height="${DH}"></canvas><div class="dbar" id="dbar"></div>`;
@@ -370,7 +372,7 @@ if(typeof document!='undefined'){
  document.addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');let x;
   if(x=q('data-duel')){const k=x.dataset.duel;if(k=='go')return duelOpen();if(k=='quit'){D=null;const el=$('#duel');if(el)el.remove();refresh();mg.k='duel';openM('jeux');return}if(k=='again'){duelNew();duelBar();dRun()}}});
  document.addEventListener('pointerdown',e=>{if(!D||!$('#duel'))return;const c=e.target.closest('[data-dcard]');if(!c||D.over)return;e.preventDefault();const i=+c.dataset.dcard;
-  D.drag={i,was:D.sel===i,moved:false,x:e.clientX,y:e.clientY};D.sel=i;duelBar()});
+  D.drag={i,was:D.sel===i,moved:false,x:e.clientX,y:e.clientY};if(D.sel!==i)sx('card');D.sel=i;duelBar()});
  document.addEventListener('pointermove',e=>{if(!D||!$('#duel'))return;const p=dArena(e);D.m=p&&p.in?p:null;if(D.drag&&Math.hypot(e.clientX-D.drag.x,e.clientY-D.drag.y)>8)D.drag.moved=true});
  document.addEventListener('pointerup',e=>{if(!D||!$('#duel'))return;const dr=D.drag;D.drag=null;const p=dArena(e);
   if(p&&p.in&&e.target.id=='dcv'){dDrop(p);return}
@@ -378,7 +380,7 @@ if(typeof document!='undefined'){
  // raccourcis : touche physique (1 à 4 sur la rangée du haut ou le pavé numérique, ou A Z E R en AZERTY) ; même touche une 2e fois : la carte est posée sous la souris
  const DKEY={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3,KeyQ:0,KeyW:1,KeyE:2,KeyR:3};
  document.addEventListener('keydown',e=>{if(!D||D.over||!$('#duel')||e.ctrlKey||e.metaKey||e.altKey)return;const n=DKEY[e.code];
-  if(n!=null){e.preventDefault();if(e.repeat)return;if(D.sel===n&&D.m&&D.m.in&&D.start<=0){dDrop(D.m);return}D.sel=D.sel===n?null:n;duelBar();return}
+  if(n!=null){e.preventDefault();if(e.repeat)return;if(D.sel===n&&D.m&&D.m.in&&D.start<=0){dDrop(D.m);return}D.sel=D.sel===n?null:n;sx('card');duelBar();return}
   if(e.code=='Space'&&D.sel!=null&&D.m&&D.m.in){e.preventDefault();dDrop(D.m);return}
   if(e.key=='Escape'){D.sel=null;duelBar()}})}
 
@@ -408,9 +410,9 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
  <h3>Collection</h3><div class="dlv">${col.map(k=>card(k,'col')).join('')}</div></div>`]}
 if(typeof document!='undefined')document.addEventListener('click',e=>{let x=e.target.closest('[data-dch]');
  if(x){const id=+x.dataset.id,k=x.dataset.dch;if(k=='start'){dChestStart(id);saveW();return renderM()}
-  const r=dChestOpen(id,k=='rush');if(!r)return;if(r.err){note(r.err,'bad');return}sfx('bld');dReveal=r;refresh();return renderM()}
+  const r=dChestOpen(id,k=='rush');if(!r)return;if(r.err){note(r.err,'bad');return}sx('crown');sx('coin',{n:4,dl:.3});dReveal=r;refresh();return renderM()}
  if(e.target.closest('[data-duel="deckdef"]')){dP().deck=DDEF.slice();dPick=null;saveW();return renderM()}
  x=e.target.closest('[data-dk]');if(!x)return;const P=dP(),k=x.dataset.k,z=x.dataset.dk;
  if(!dOpen(k)){toast(DU[k].n+' : débloquée à l’arène '+DTIER[DU[k].ar].n+' ('+F(DTIER[DU[k].ar].min)+' trophées)','bad');return}
- if(dPick&&dPick.z!=z){const dkK=z=='deck'?k:dPick.k,colK=z=='deck'?dPick.k:k,i=P.deck.indexOf(dkK);if(i>=0&&!P.deck.includes(colK)){P.deck[i]=colK;sfx('click');saveW()}dPick=null}
+ if(dPick&&dPick.z!=z){const dkK=z=='deck'?k:dPick.k,colK=z=='deck'?dPick.k:k,i=P.deck.indexOf(dkK);if(i>=0&&!P.deck.includes(colK)){P.deck[i]=colK;sx('card');saveW()}dPick=null}
  else dPick=dPick&&dPick.k==k?null:{k,z};renderM()});

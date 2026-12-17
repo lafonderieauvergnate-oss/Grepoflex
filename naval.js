@@ -20,13 +20,13 @@ function nvPlay(o,done){const a=nvFleet(o.a,o.la,'a'),d=nvFleet(o.d,o.ld,'d');if
  Object.assign(nv,{el,x,a,d,o,t:0,fx:[],pr:[],done,end:o.win==null?13:13.5,last:performance.now(),cap:''});
  ['champ_mer','nf_sillage','nf_sillage_court','nf_plouf_fleche','nf_gerbe','nf_remous','nf_epave','nf_tonneaux','nf_huile_feu','nf_eperon','nf_fleches_feu','nf_fumee','nf_naufrage','nf_recif','nf_bouee','nf_laurier','nf_tourbillon'].forEach(nvImg);
  [...a,...d].forEach(s=>{nvImg(nvSpr(s));nvImg(nvSpr(s,'coule'));nvImg(nvSpr(s,'epave'))});
- sfx('atk');cancelAnimationFrame(nv.raf);nv.raf=requestAnimationFrame(nvLoop)}
+ sx('atk');sx('wave',{dl:.8,v:.6});cancelAnimationFrame(nv.raf);nv.raf=requestAnimationFrame(nvLoop)}
 const nvSpr=(s,st)=>'nv_'+(s.side=='a'?'b':'r')+'_'+(st||NVS[s.k]||'trireme');
 function nvEnd(){cancelAnimationFrame(nv.raf);if(nv.el)nv.el.remove();nv.el=null;const f=nv.done;nv.done=null;if(f)f()}
 function nvLoop(now){if(!nv.el)return;const dt=Math.min(.05,(now-nv.last)/1000);nv.last=now;nv.t+=dt;nvStep(dt);nvDraw();if(nv.t>=nv.end)return nvEnd();nv.raf=requestAnimationFrame(nvLoop)}
 function nvStep(dt){const t=nv.t,all=[...nv.a,...nv.d];
  for(const s of all){const k=Math.min(1,t/3.2),e=1-(1-k)**3;if(!s.dead)s.y=s.y0+(s.y1-s.y0)*e+Math.sin(t*1.3+s.ph)*3;s.x=s.x0+Math.sin(t*.7+s.ph)*6;
-  if(s.sink&&!s.dead&&t>=s.st){s.dead=t;nv.fx.push({k:'nf_eperon',x:s.x,y:s.y,t:0,d:.7,sz:120},{k:'nf_remous',x:s.x,y:s.y,t:0,d:3,sz:150},{k:'nf_fumee',x:s.x+10,y:s.y-20,t:0,d:3,sz:130,up:1});if(Math.random()<.5)nv.fx.push({k:'nf_huile_feu',x:s.x+30,y:s.y+20,t:0,d:4,sz:110});sfx('bld')}}
+  if(s.sink&&!s.dead&&t>=s.st){s.dead=t;nv.fx.push({k:'nf_eperon',x:s.x,y:s.y,t:0,d:.7,sz:120},{k:'nf_remous',x:s.x,y:s.y,t:0,d:3,sz:150},{k:'nf_fumee',x:s.x+10,y:s.y-20,t:0,d:3,sz:130,up:1});if(Math.random()<.5)nv.fx.push({k:'nf_huile_feu',x:s.x+30,y:s.y+20,t:0,d:4,sz:110});sx('crash',{v:.7});sx('creak',{dl:.2});sx('splash',{dl:.5})}}
  // tirs entre les flottes pendant l'échange
  if(t>2.8&&t<10){nv.cd=(nv.cd||0)-dt;if(nv.cd<=0){nv.cd=.28;const sh=all.filter(s=>!s.dead),fa=sh.filter(s=>s.side=='a'),fd=sh.filter(s=>s.side=='d');
   if(fa.length&&fd.length){const from=pick(Math.random()<.5?fa:fd),to=pick(from.side=='a'?fd:fa),miss=Math.random()<.45;nv.pr.push({x0:from.x,y0:from.y,x1:to.x+(miss?(Math.random()-.5)*160:0),y1:to.y+(miss?(Math.random()-.5)*90:0),t:0,d:.9,miss,fire:Math.random()<.35})}}}

@@ -94,9 +94,9 @@ function modChips(o){const ch=(ic,t,cl='')=>`<span class="mchip ${cl}">${IMG(ic,
 function tbStart(){const m=S.pend;closeM();const T=tbInit(m);
  if(T.navalLost){toast('Votre flotte est vaincue avant d’accoster','bad');return tbFinish(null)}
  tb.T=T;tb.sel=null;tb.fx=[];if(T.nav)T.log.unshift('Bataille navale gagnée ('+F(T.nav[0])+' contre '+F(T.nav[1])+'). Vos troupes débarquent.');
- T.log.unshift('Tour 1 : choisissez un régiment, déplacez-le puis attaquez.');sfx('atk');tbRender()}
+ T.log.unshift('Tour 1 : choisissez un régiment, déplacez-le puis attaquez.');sx('atk');tbRender()}
 function tbFinish(res){const m=S.pend;S.pend=null;tb.T=null;const el=$('#tb');if(el)el.remove();if(res)battle(m,res);else battle(m);
- ui.view='rap';ui.rep=S.rep[0]&&S.rep[0].id;last=performance.now();refresh();saveW();sfx(S.rep[0]&&S.rep[0].win?'bld':'bad')}
+ ui.view='rap';ui.rep=S.rep[0]&&S.rep[0].id;last=performance.now();refresh();saveW();sx(S.rep[0]&&S.rep[0].win?'win':'lose')}
 function tbToken(T,r){const st=tuStat(r.k),im=r.k=='heros'&&TBH?A(HEROS[TBH.k].img):A('t_'+(r.k=='milice'?'epee':r.k)),x=tcx(r.x),y=tcy(r.y),rad=Math.min(TCW,TCH)*.46,sel=tb.sel==r.id,col=r.side=='a'?'#3d7bd9':'#c8412f';
  const tg=tb.sel&&T.regs.find(z=>z.id==tb.sel),can=tg&&tg.side=='a'&&tbTargets(T,tg).includes(r);
  return `<g class="tok ${r.side} ${sel?'sel':''} ${can?'tgt':''} ${r.side=='a'&&(r.act)?'done':''}" data-tbr="${r.id}" style="transform:translate(${x}px,${y}px)">
@@ -131,11 +131,11 @@ if(typeof document!='undefined')document.addEventListener('click',e=>{const q=a=
   if(k=='retreat'){if(!confirmTwice(x))return;T.over='lose';T.ret=1;T.log.unshift('Vous sonnez la retraite.');return tbRender()}
   if(k=='split'){const z=tbSplit(T,T.regs.find(r=>r.id==tb.sel));if(z)sfx('click');return tbRender()}
   if(k=='autorest'){tbAutoAll(T);tb.sel=null;return tbRender()}
-  if(k=='end'){tb.sel=null;const ev=tbEndTurn(T);tbFx(ev);sfx(ev.some(z=>z.t=='hit')?'atk':'click');if(!T.over)T.log.unshift('Tour '+T.turn+' : à vous.');return tbRender()}
+  if(k=='end'){tb.sel=null;const ev=tbEndTurn(T);tbFx(ev);{const h=ev.filter(z=>z.t=='hit').length;for(let i=0;i<Math.min(4,h);i++)sx(i%2?'blunt':'sword',{dl:i*.12});if(!h)sx('click')}if(!T.over)T.log.unshift('Tour '+T.turn+' : à vous.');return tbRender()}
   return}
  const T=tb.T;if(!T||!e.target.closest('#tb'))return;
- if(x=q('data-tbwall')){const s=T.regs.find(r=>r.id==tb.sel);if(s&&tbAttack(T,s,'wall')){sfx('atk');tbRender()}return}
+ if(x=q('data-tbwall')){const s=T.regs.find(r=>r.id==tb.sel);if(s&&tbAttack(T,s,'wall')){sx('stone');sx('blunt',{dl:.1});tbRender()}return}
  if(x=q('data-tbc')){const s=T.regs.find(r=>r.id==tb.sel);const[cx,cy]=x.dataset.tbc.split(',').map(Number);if(s&&tbMove(T,s,cx,cy)){sfx('click');tbRender()}return}
  if(x=q('data-tbr')){const r=T.regs.find(z=>z.id==+x.dataset.tbr);const s=T.regs.find(z=>z.id==tb.sel);
-  if(s&&s.side=='a'&&r.side=='d'&&tbTargets(T,s).includes(r)){const ev=tbAttack(T,s,r);tbFx([ev]);sfx('atk');return tbRender()}
+  if(s&&s.side=='a'&&r.side=='d'&&tbTargets(T,s).includes(r)){const ev=tbAttack(T,s,r);tbFx([ev]);sx('sword');sx('blunt',{dl:.12});return tbRender()}
   tb.sel=r.id;return tbRender()}});

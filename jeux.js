@@ -287,18 +287,18 @@ function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QA.length);let pool=QA.ma
 // réponse (j = -1 : temps écoulé)
 function qzAns(j){const q=mg.q;if(!q||q.i>=QN||q.pick!=null)return;clearTimeout(q.tm);const L=qzL(),el=(Date.now()-q.t0)/1000;if(j>=0&&el>L+.3)j=-1;if(j>=0&&q.cut[q.i]&&q.cut[q.i].includes(j))return;
  q.pick=j;const ok=j>=0&&q.opts[q.i][j].good;let p=0;
- if(ok){const sp=cClampQ(1-el/L);p=Math.round((100+100*sp)*(1+.1*Math.min(5,q.st)));q.ok++;q.st++;q.bst=Math.max(q.bst,q.st);q.sp+=sp;q.pts+=p;sfx('bld')}else{q.st=0;sfx('bad')}
+ if(ok){const sp=cClampQ(1-el/L);p=Math.round((100+100*sp)*(1+.1*Math.min(5,q.st)));q.ok++;q.st++;q.bst=Math.max(q.bst,q.st);q.sp+=sp;q.pts+=p;sx('ok',{p:1+.06*Math.min(5,q.st-1)});if(q.st>=3)sx('coin',{dl:.15})}else{q.st=0;sx('bad')}
  q.res.push({ok,p,t:Math.min(el,L)});if(ui.modal&&ui.modal.kind=='jeux')renderM()}
 const cClampQ=x=>x<0?0:x>1?1:x;
-function qzJoker(){const q=mg.q;if(!q||!q.jok||q.pick!=null||q.i>=QN)return;q.jok=0;const bad=q.opts[q.i].map((o,j)=>o.good?-1:j).filter(j=>j>=0).sort(()=>Math.random()-.5);q.cut[q.i]=bad.slice(0,2);sfx('msg');renderM()}
+function qzJoker(){const q=mg.q;if(!q||!q.jok||q.pick!=null||q.i>=QN)return;q.jok=0;const bad=q.opts[q.i].map((o,j)=>o.good?-1:j).filter(j=>j>=0).sort(()=>Math.random()-.5);q.cut[q.i]=bad.slice(0,2);sx('divine');renderM()}
 function qzNext(){const q=mg.q;if(!q||q.pick==null)return;q.i++;q.pick=null;renderM()}
 function quizView(){const q=mg.q;if(!q){quizNew();return quizView()}const done=q.i>=QN;
- if(done){const fr=Math.min(1,(q.ok+.5*q.sp)/(QN*1.5));if(!q.paid){q.paid=1;eloUpd('quiz',fr);q.rec=q.pts>(S.qzBest||0);if(q.rec)S.qzBest=q.pts;q.gain=mgPay('quiz',mgG('quiz',fr),'énigme de l’Oracle',q.ok>=5?'win':q.ok==4?'draw':'lose')}
+ if(done){const fr=Math.min(1,(q.ok+.5*q.sp)/(QN*1.5));if(!q.paid){q.paid=1;eloUpd('quiz',fr);q.rec=q.pts>(S.qzBest||0);if(q.rec)S.qzBest=q.pts;q.gain=mgPay('quiz',mgG('quiz',fr),'énigme de l’Oracle',q.ok>=5?'win':q.ok==4?'draw':'lose');sx(q.ok>=5?'win':q.ok==4?'ok':'lose')}
   return ['L’énigme de l’Oracle',`<div class="qzend">${IMG('qu_oracle','tbprev')}<div><p class="qzsc"><b>${F(q.pts)}</b> points · ${q.ok} / ${QN} bonnes réponses${q.bst>=3?` · série de ${q.bst}`:''}${q.rec?' · <b class="okc">nouveau record !</b>':''}</p><p>${q.ok>=5?'La Pythie est impressionnée.':q.ok==4?'La Pythie hésite.':'La Pythie reste de marbre.'} ${eloTxt('quiz')} ${mgGainTxt('quiz',q.gain)}</p></div></div>
   <ol class="qzrec">${q.qs.map((Q,i)=>{const r=q.res[i]||{};return `<li class="${r.ok?'okc':'noc'}"><span>${r.ok?'✔':'✘'}</span> ${esc(Q[1])} <b>${esc(Q[2])}</b>${r.ok?` <i>+${r.p}</i>`:''}</li>`}).join('')}</ol>
   <div class="acts"><button class="up" data-mg="quiz">Rejouer (Entrée)</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
  const Q=q.qs[q.i],op=q.opts[q.i],L=qzL(),cut=q.cut[q.i]||[];
- if(q.pick==null&&q.ti!==q.i){q.ti=q.i;q.t0=Date.now();clearTimeout(q.tm);const i0=q.i;q.tm=setTimeout(()=>{if(mg.q===q&&q.i===i0&&q.pick==null)qzAns(-1)},L*1000)}
+ if(q.pick==null&&q.ti!==q.i){q.ti=q.i;q.t0=Date.now();clearTimeout(q.tm);const i0=q.i;q.tm=setTimeout(()=>{if(mg.q===q&&q.i===i0&&q.pick==null)qzAns(-1)},L*1000);clearInterval(q.tk);q.tk=setInterval(()=>{if(mg.q!==q||q.i!==i0||q.pick!=null||!ui.modal||ui.modal.kind!='jeux'){clearInterval(q.tk);return}const lf=L-(Date.now()-q.t0)/1000;if(lf<=5.05&&lf>0)sx('tick',{p:lf<2.5?1.25:1})},1000)}
  const last=q.res[q.i],left=Math.max(0,L-(Date.now()-q.t0)/1000);
  return ['L’énigme de l’Oracle',`<div class="qzhead"><span class="qzcat">${esc(Q[0])}</span><span>Question ${q.i+1} / ${QN}</span><span><b>${F(q.pts)}</b> points</span>${q.st>=2?`<span class="mgst">🔥 ${q.st} d’affilée · ×${(1+.1*Math.min(5,q.st)).toFixed(1).replace('.',',')}</span>`:''}</div>
  <p class="quizq">${esc(Q[1])}</p><div class="quiz">${op.map((o,j)=>`<button class="mini ${q.pick!=null?(o.good?'good':j===q.pick?'bad':''):''}${cut.includes(j)?' qcut':''}" data-qz="${j}" ${q.pick!=null||cut.includes(j)?'disabled':''}><kbd>${j+1}</kbd> ${esc(o.t)}</button>`).join('')}</div>
