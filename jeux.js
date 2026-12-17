@@ -2,7 +2,8 @@
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
 // jeux mis en pause le temps de finir le Duel et l’Arène
 const MGOFF=['quiz','char'];
-const MGMAX=3,MGR=9,MGDUR={duel:3.2,brawl:2.6,quiz:1.2,char:1.1};
+const mg={k:null};
+const MGR=9,MGDUR={duel:3.2,brawl:2.6,quiz:1.2,char:1.1};
 // or gagné ∝ durée moyenne d’une partie : MGR or par minute pour une victoire
 const mgG=(k,f)=>Math.round(MGR*MGDUR[k]*f);
 const MG={duel:{n:'Le Duel des Hérauts',img:'ic_atk',s:'Cartes en temps réel : abattez tours et temple adverses.',d:`Combat de cartes en temps réel : posez vos unités, détruisez les tours et le temple adverses. Victoire : ${mgG('duel',1)} or (+${mgG('duel',1.2)-mgG('duel',1)} avec 3 couronnes), des trophées pour monter d’arène et un coffre.`},
@@ -139,17 +140,39 @@ function eloUpd(k,sc){const e=elo(k),K=e.n<5?90:e.n<15?55:32,d=Math.round(K*(sc-
 const ELOT=[[0,'Novice'],[900,'Apprenti'],[1100,'Initié'],[1300,'Vétéran'],[1500,'Champion'],[1700,'Héros'],[1900,'Légende']];
 const eloRank=r=>ELOT.reduce((t,x)=>r>=x[0]?x[1]:t,'Novice');
 const eloTxt=k=>{const e=elo(k);return `<span class="elo" title="Votre niveau dans ce jeu. Il monte quand vous gagnez et descend quand vous perdez ; la difficulté s’y adapte.">Elo <b>${e.r}</b> · ${eloRank(e.r)}${e.last?` <i class="${e.last>0?'okc':'noc'}">${e.last>0?'+':''}${e.last}</i>`:''}</span>`};
-function mgLeft(k){S.mg=S.mg||{};if(S.mg.day!==mgDay())S.mg={day:mgDay(),n:{}};return MGMAX-(S.mg.n[k]||0)}
-function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;S.mg.n[k]=(S.mg.n[k]||0)+1;gEarn(g,why);saveW();return g}
-const mg={k:null};
+// or des mini-jeux : pas de plafond dur, mais un rendement dégressif dans la journée, pondéré par l’Elo et les séries de victoires
+const MGTAB=[[3,1],[6,.75],[10,.5],[15,.3],[1e9,.15]];
+function mgDayN(k){S.mg=S.mg||{};if(S.mg.day!==mgDay())S.mg={day:mgDay(),n:{},w:{}};S.mg.w=S.mg.w||{};return S.mg.n[k]||0}
+const mgDayF=k=>{const n=mgDayN(k);return MGTAB.find(x=>n<x[0])[1]};
+const mgEloF=k=>Math.round((.9+.5*eloD(k))*100)/100;
+const mgSt=k=>(S.mgs=S.mgs||{})[k]||0;
+const mgStF=n=>1+Math.min(.5,.1*Math.max(0,n-1));
+const mgLeft=k=>Math.max(0,3-mgDayN(k)); // compat : parties à plein tarif restantes
+const mgPct=f=>Math.round(f*100)+' %',mgX=f=>'×'+String(f).replace('.',',');
+// res : 'win' | 'draw' | 'lose' — g : or de base (avant multiplicateurs)
+function mgPay(k,g,why,res){const df=mgDayF(k),n=mgDayN(k);qf('mg');S.mgs=S.mgs||{};const st0=S.mgs[k]||0;
+ if(res=='win')S.mgs[k]=(S.mgs[k]||0)+1;else if(res=='lose')S.mgs[k]=0;
+ const st=mgSt(k),parts=[];mg.pay={k,g:0,parts,st,st0,res};if(g<=0){saveW();return 0}
+ const ef=mgEloF(k),sf=res=='win'?mgStF(st):1,fw=res=='win'&&!S.mg.w[k]?1.5:1;
+ parts.push('base '+g);if(ef!=1)parts.push('Elo '+mgX(ef));if(sf>1)parts.push('série de '+st+' '+mgX(Math.round(sf*10)/10));if(fw>1)parts.push('1re victoire du jour ×1,5');if(df<1)parts.push((n+1)+'e partie du jour '+mgPct(df));
+ const t=Math.max(1,Math.round(g*df*ef*sf*fw));if(res=='win')S.mg.w[k]=1;S.mg.n[k]=n+1;gEarn(t,why);saveW();mg.pay.g=t;return t}
+// texte de fin de partie : gain + détail du calcul + série
+function mgGainTxt(k,gain){const p=mg.pay&&mg.pay.k==k?mg.pay:null,st=mgSt(k);
+ let t=gain?`Vous gagnez <b class="okc">${gain} or</b>${p&&p.parts.length>1?` <span class="sub">(${p.parts.join(' · ')})</span>`:''}.`:'';
+ if(p&&p.res=='win'&&st>=2)t+=` <span class="mgst">🔥 ${st} victoires d’affilée</span>`;
+ else if(p&&p.res=='lose'&&p.st0>=2)t+=` <span class="sub">Série interrompue.</span>`;
+ return t}
+// infos lobby : partie suivante
+function mgNextTxt(k){const n=mgDayN(k),df=mgDayF(k),st=mgSt(k),fw=!S.mg.w[k];
+ return `<span class="mgleft ${df>=1?'okc':'sub'}" title="Or d’une partie = base × Elo × série × rendement du jour. Rendement : parties 1-3 100 %, 4-6 75 %, 7-10 50 %, 11-15 30 %, puis 15 %. Remis à zéro chaque jour.">Prochaine partie : or à ${mgPct(df)}${n?` (${n} déjà payée${n>1?'s':''} aujourd’hui)`:''} · Elo ${mgX(mgEloF(k))}${st?` · 🔥 série ${st} (${mgX(Math.round(mgStF(st+1)*10)/10)} si victoire)`:''}${fw?' · 1re victoire du jour ×1,5':''}</span>`}
 function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
- return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or sur vos ${MGMAX} premières parties du jour (les ronds pleins ● indiquent celles qui restent) ; au-delà, on joue pour la gloire et l’Elo.</p>
- <div class="mggrid">${Object.entries(MG).filter(([k])=>!MGOFF.includes(k)).map(([k,g])=>{const left=Math.max(0,mgLeft(k)),rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}<span class="mgleft ${left?'okc':'sub'}">${'●'.repeat(left)}${'○'.repeat(MGMAX-left)} <span>${left?'encore '+left+' partie'+(left>1?'s':'')+' avec or aujourd’hui':'or du jour gagné · pour la gloire'}</span></span><button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
+ return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque partie rapporte de l’or : le gain suit votre Elo, grimpe avec vos séries de victoires (+10 % par victoire d’affilée, jusqu’à +50 %) et la 1re victoire du jour vaut ×1,5. Plus vous jouez dans la journée, plus le rendement baisse (100 % → 75 % → 50 % → 30 % → 15 %), sans jamais tomber à zéro.</p>
+ <div class="mggrid">${Object.entries(MG).filter(([k])=>!MGOFF.includes(k)).map(([k,g])=>{const rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}${mgNextTxt(k)}<button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
 function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QZ.length);let pool=QZ.map((_,i)=>i).filter(i=>!S.qzSeen.includes(i));if(pool.length<5){S.qzSeen=[];pool=QZ.map((_,i)=>i)}const idx=pool.sort(()=>Math.random()-.5).slice(0,5);S.qzSeen.push(...idx);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
 function quizView(){const q=mg.q,done=q.i>=5;
- if(done){const g=mgG('quiz',q.ok/5);if(!q.paid){q.paid=1;q.gain=mgPay('quiz',g,'énigme de l’Oracle');eloUpd('quiz',q.ok/5)}
-  return ['L’énigme de l’Oracle',`${IMG('qu_oracle','tbprev')}<p><b>${q.ok} / 5</b> bonnes réponses. ${eloTxt('quiz')} ${q.gain?`Vous gagnez <b class="okc">${q.gain} or</b>.`:mgLeft('quiz')<=0?'<span class="sub">Plus de gain aujourd’hui : la Pythie vous félicite tout de même.</span>':''}</p><div class="acts"><button class="up" data-mg="quiz">Rejouer</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
+ if(done){const g=mgG('quiz',q.ok/5);if(!q.paid){q.paid=1;eloUpd('quiz',q.ok/5);q.gain=mgPay('quiz',g,'énigme de l’Oracle',q.ok>=4?'win':q.ok==3?'draw':'lose')}
+  return ['L’énigme de l’Oracle',`${IMG('qu_oracle','tbprev')}<p><b>${q.ok} / 5</b> bonnes réponses. ${eloTxt('quiz')} ${mgGainTxt('quiz',q.gain)}</p><div class="acts"><button class="up" data-mg="quiz">Rejouer</button><button class="mini" data-mg="menu">Autres jeux</button></div>`]}
  const Q=QZ[q.idx[q.i]],op=q.opts[q.i],L=Math.round(30-20*eloD('quiz'));if(q.pick==null&&q.ti!==q.i){q.ti=q.i;q.t0=Date.now();clearTimeout(q.tm);const i0=q.i;q.tm=setTimeout(()=>{if(mg.q===q&&q.i===i0&&q.pick==null){q.pick=-1;sfx('bad');if(ui.modal&&ui.modal.kind=='jeux')renderM()}},L*1000)}
  return ['L’énigme de l’Oracle · question '+(q.i+1)+' / 5',`<p class="quizq">${esc(Q[0])}</p><div class="quiz">${op.map((o,j)=>`<button class="mini ${q.pick!=null?(o.good?'good':j===q.pick?'bad':''):''}" data-qz="${j}" ${q.pick!=null?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
  ${q.pick==null?`<div class="qtime"><i style="animation-duration:${L}s"></i></div>`:''}${q.pick!=null?`<p class="${q.pick>=0&&op[q.pick].good?'okc':'noc'}">${q.pick>=0&&op[q.pick].good?'Juste ! La Pythie approuve.':(q.pick<0?'Trop tard ! ':'Faux. ')+'La bonne réponse : '+esc(Q[1])+'.'}</p><button class="up" data-qz="next">${q.i<4?'Question suivante':'Résultat'}</button>`:''}<p class="sub">Bonnes réponses : ${q.ok} · ${L} s par question · ${eloTxt('quiz')}</p>`]}

@@ -259,7 +259,7 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
  // 5. cycle : sans carte d'attaque en main, jouer une petite carte à l'arrière pour la faire revenir
  if(!wc&&hasWC&&!th.length&&el>=(D.x2?5:7)){const o=aff.filter(o=>!o.s.spell&&!o.s.b&&o.s.cost<=3).sort((a,b)=>a.s.cost-b.s.cost)[0];
   if(o){const l=br.lane??(Math.random()*2|0);put(o,DW-70,DLANE[l]+(l?-60:60))}}}
-function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.over=='draw'?mgG('duel',.3):cr?mgG('duel',.15):0;D.gain=mgPay('duel',g,'Duel des Hérauts');
+function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.over=='draw'?mgG('duel',.3):cr?mgG('duel',.15):0;D.gain=mgPay('duel',g,'Duel des Hérauts',D.over=='win'?'win':D.over=='draw'?'draw':'lose');
  const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5);
  if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
 // ---- affichage
@@ -356,7 +356,7 @@ function duelBar(){const el=$('#dbar');if(!el||!D)return;
   <div class="dres">${D.why?`<p class="dwhy">${D.why}</p>`:''}<p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
   ${D.up!=null?`<p class="dup">Nouvelle arène : ${DTIER[D.up].n} ! Adversaires plus coriaces, meilleurs coffres.</p>`:''}
   ${ch?`<p class="dchw">${IMG('ch_'+D.chest.k,'chimg sm')||IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
-  <p>${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'<span class="sub">Plus d’or de partie aujourd’hui (les coffres restent).</span>':''}</p></div>
+  <p>${mgGainTxt('duel',D.gain)}</p></div>
   <div class="acts"><button class="up dbtn g" data-duel="again">Rejouer</button><button class="mini dbtn b" data-duel="quit">Vestiaire</button></div></div>`;return}
  const img=k=>A(dImK(k,0))||A('u_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="--rc:${DRARC[s.rar]};${dFr(s.rar)}" title="${esc(dDesc(k,D.lv[0][k]))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><i class="dlvl">Niv. ${D.lv[0][k]}</i><span>${s.n}</span></button>`};
  el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
@@ -392,7 +392,7 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
  const rv=dReveal;dReveal=null;const pk=dPick&&DU[dPick.k];
  return ['Le Duel des Hérauts',`<div class="dlob">${rv?`<div class="drev">${IMG('ch_'+rv.k+'_o','chimg big')}<div><h3>${DCH[rv.k].n} ouvert !</h3><div class="drevl"><span style="--d:0s">+${rv.g} or</span>${rv.r.map((v,i)=>`<span style="--d:${.15*(i+1)}s">${IMG('ic_'+RES[i],'ri')} +${F(v)} ${RN[RES[i]]}</span>`).join('')}${rv.b?`<span class="bless" style="--d:.6s">Bénédiction : +25 % de ${RN[rv.b]} pendant 2 h !</span>`:''}</div>${rv.city?`<p class="sub">Ressources livrées à ${esc(rv.city)}.</p>`:''}</div></div>`:''}
  <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
- <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('duel')}</p><div class="dtbar"><i style="width:${pct}%"></i></div>
+ <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('duel')}</p><p>${mgNextTxt('duel')}</p><div class="dtbar"><i style="width:${pct}%"></i></div>
  <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées : ${DCARDS.filter(k=>DU[k].ar==t+1).length} nouvelles cartes.`:'Vous êtes au sommet de l’Olympe : toutes les cartes sont débloquées.'} Adversaire : cartes niveau ${dLv(1)}, réglé sur votre Elo. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
  <button class="up dbtn g" data-duel="go">Combattre !</button></div>
  <h3>Coffres (${P.ch.length} / ${DCHMAX})</h3><div class="dchs">${P.ch.map(chest).join('')||'<p class="sub">Chaque victoire rapporte un coffre : or, ressources pour la cité active et parfois une bénédiction (+25 % de production pendant 2 h).</p>'}</div>

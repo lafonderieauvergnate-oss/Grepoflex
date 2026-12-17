@@ -139,7 +139,7 @@ function bStep(dt){B.pa=B.pa.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=
  const inZ=[0,1].map(t=>B.u.filter(u=>u.team==t&&u.hp>0&&Math.hypot(u.x-BALT.x,u.y-BALT.y)<BALT.r).length);B.ctl=inZ[0]&&!inZ[1]?0:inZ[1]&&!inZ[0]?1:inZ[0]?-2:-1;
  if(B.ctl>=0)B.sc[B.ctl]=Math.min(BWIN,B.sc[B.ctl]+BRATE*dt);
  if(B.sc[0]>=BWIN||B.sc[1]>=BWIN||B.t<=0){B.over=B.sc[0]>B.sc[1]+.5?'win':B.sc[1]>B.sc[0]+.5?'lose':'draw';B.ban={t:{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[B.over],l:99,c:B.over=='win'?'#ffd35a':'#fff'};brawlEnd()}}
-function brawlEnd(){if(B.mode=='ffa')return bFFAEnd();const P=bP(),me=bMe(),g=B.over=='win'?mgG('brawl',1):B.over=='draw'?mgG('brawl',.33):me.kills?mgG('brawl',.15):0;B.gain=mgPay('brawl',g,'Arène des Héros');
+function brawlEnd(){if(B.mode=='ffa')return bFFAEnd();const P=bP(),me=bMe(),g=B.over=='win'?mgG('brawl',1):B.over=='draw'?mgG('brawl',.33):me.kills?mgG('brawl',.15):0;B.gain=mgPay('brawl',g,'Arène des Héros',B.over=='win'?'win':B.over=='draw'?'draw':'lose');
  const dt=B.over=='win'?24+Math.min(6,me.kills*2):B.over=='lose'?-Math.min(12,P.tr):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(B.over=='win')P.w++;if(B.over=='lose')P.l++;B.dtr=dt;B.delo=eloUpd('brawl',B.over=='win'?1:B.over=='lose'?0:.5);sfx(B.over=='win'?'bld':'bad');saveW();setTimeout(brawlBar,1300)}
 // ---- Mêlée générale : 10 héros, chacun pour soi. Jarres sacrées → ambroisie (+400 PV, +10 % dégâts), brume du Styx qui se referme
 const BTRUCE=10,BFHP=2,BZEND=120,BZS=20,BZE=125,BJAR=2600,BFT=[24,18,13,8,4,0,-3,-6,-9,-12],BFG=[1,.75,.55,.4,.28,.18,.12,.08,.05,.03];
@@ -163,7 +163,7 @@ function bFFAStep(dt){const z=B.z,el=BTIME-B.t;z.r=el<BZS?B.z0:Math.max(BZEND,B.
  const al=B.u.filter(u=>u.hp>0),me=bMe();if(me.hp>0&&al.length>1&&B.t>0)return;
  const rk=me.hp<=0?me.rank:al.length<=1?1:1+al.filter(v=>v!==me&&v.hp>me.hp).length;B.rank=rk;B.over=rk==1?'win':rk<=4?'draw':'lose';
  B.ban={t:rk==1?'Victoire !':rk+'e place',l:99,c:rk==1?'#ffd35a':'#fff'};brawlEnd()}
-function bFFAEnd(){const P=bP(),me=bMe(),rk=B.rank;B.gain=mgPay('brawl',mgG('brawl',BFG[rk-1]),'Arène des Héros');let dt=BFT[rk-1];if(dt<0)dt=-Math.min(-dt,P.tr);P.tr+=dt;P.best=Math.max(P.best,P.tr);
+function bFFAEnd(){const P=bP(),me=bMe(),rk=B.rank;B.gain=mgPay('brawl',mgG('brawl',BFG[rk-1]),'Arène des Héros',rk==1?'win':rk<=3?'draw':'lose');let dt=BFT[rk-1];if(dt<0)dt=-Math.min(-dt,P.tr);P.tr+=dt;P.best=Math.max(P.best,P.tr);
  P.ffa=(P.ffa||0)+1;if(rk==1){P.w++;P.ffaW=(P.ffaW||0)+1}else if(rk>5)P.l++;P.ffaB=Math.min(P.ffaB||10,rk);B.dtr=dt;B.delo=eloUpd('brawl',(10-rk)/9);sfx(rk<=3?'bld':'bad');saveW();setTimeout(brawlBar,1300)}
 function bAIF(u,dt){const h=BHERO[u.k],A=u.ai,z=B.z;A.t-=dt;
  if(A.t<=0){A.t=rnd(.15,.3);const en=B.u.filter(v=>v!==u&&v.hp>0&&bSeen(v,u.team)).map(v=>({v,d:Math.hypot(v.x-u.x,v.y-u.y)})).sort((a,b)=>a.d-b.d),el=BTIME-B.t,agg=A.agg??(A.agg=Math.random()<.3),eng=agg?(el<40?260:el<70?380:600):(el<50?140:el<80?240:el<95?420:600),rv=el>=BTRUCE&&u.lh&&u.lh.hp>0&&u.lht-B.t<3&&Math.hypot(u.lh.x-u.x,u.lh.y-u.y)<h.rng+120?u.lh:null;
@@ -244,7 +244,7 @@ function brawlDraw(){const cv=$('#bcv');if(!cv)return;const x=cv.getContext('2d'
 function brawlBar(){const el=$('#bbar');if(!el||!B)return;const me=bMe(),h=BHERO[me.k];
  if(B.over&&B.endT>=1){const P=bP();el.innerHTML=`<div class="dover ${B.over}"><div class="drib" style="${A('ui_ruban')?`background-image:url(${A('ui_ruban')})`:''}"><h3>${B.mode=='ffa'?(B.rank==1?'Victoire !':B.rank+'e place sur 10'):{win:'Victoire !',lose:'Défaite',draw:'Égalité'}[B.over]}</h3></div>
   <div class="dres"><p>${B.mode=='ffa'?`Mêlée : ${B.rank==1?'1<sup>er</sup>':B.rank+'<sup>e</sup>'} sur 10 · ambroisie ${me.pw}`:`Autel ${Math.floor(B.sc[0])} – ${Math.floor(B.sc[1])}`} · ${me.kills?me.kills+' adversaire'+(me.kills>1?'s':'')+' vaincu'+(me.kills>1?'s':''):'aucun adversaire vaincu'} · 🏆 <b>${F(P.tr)}</b> <span class="${B.dtr>0?'okc':B.dtr<0?'noc':'sub'}">(${B.dtr>0?'+':''}${B.dtr})</span></p>
-  <p>${B.gain?`Vous gagnez <b>${B.gain} or</b>.`:mgLeft('brawl')<=0?'<span class="sub">Plus d’or aujourd’hui pour ce jeu.</span>':''}</p></div>
+  <p>${mgGainTxt('brawl',B.gain)}</p></div>
   <div class="acts"><button class="up dbtn g" data-brawl="again">Rejouer</button><button class="mini dbtn b" data-brawl="quit">Changer de mode ou de héros</button></div></div>`;return}
  el.innerHTML=`<div class="bhud">${portraitB(me.k)}<div><b>${h.n}</b><div class="bam">${[0,1,2].map(i=>`<i id="bam${i}"></i>`).join('')}</div></div>
   <div class="bsup" id="bsup" title="Super : clic droit, E ou Espace"><span id="bsupt">Super</span></div>
@@ -259,7 +259,7 @@ function brawlOpen(){closeM();const P=bP();brawlNew(P.hero,P.mode);let el=$('#br
 function bArena(e){const cv=$('#bcv');if(!cv)return null;const r=cv.getBoundingClientRect(),s=Math.min(r.width/BW,r.height/BH),ox=r.left+(r.width-BW*s)/2,oy=r.top+(r.height-BH*s)/2;return {x:(e.clientX-ox)/s,y:(e.clientY-oy)/s}}
 function brawlLobby(){const P=bP(),lv=bHeroLv();
  return ['L’Arène des Héros',`<div class="dlob"><div class="dtier" style="--tc:#ffd35a"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${F(P.tr)}</b></div>
- <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('brawl')}</p><p class="sub">${lv?`Vos héros recrutés (niveau ${lv}) donnent <b>+${lv*4} %</b> de PV et de dégâts à votre champion.`:'Recrutez un héros au Sénat : son niveau renforcera votre champion.'} Les adversaires se renforcent avec vos trophées.</p></div>
+ <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('brawl')}</p><p>${mgNextTxt('brawl')}</p><p class="sub">${lv?`Vos héros recrutés (niveau ${lv}) donnent <b>+${lv*4} %</b> de PV et de dégâts à votre champion.`:'Recrutez un héros au Sénat : son niveau renforcera votre champion.'} Les adversaires se renforcent avec vos trophées.</p></div>
  <button class="up dbtn g" data-brawl="go">Combattre !</button></div><h3>Mode de jeu</h3>
  <div class="bmodes">${[['autel','Autel · 3 contre 3','Vous et deux alliés contre trois adversaires. Tenez l’autel central : 100 points pour gagner. Les vaincus reviennent au combat.',`${P.w} victoires`],['ffa','Mêlée générale · 10 héros','Chacun pour soi, sans retour au combat. Brisez les jarres sacrées : chaque ambroisie donne +400 PV et +10 % de dégâts, et un héros vaincu lâche la sienne. La brume du Styx se referme. Le dernier debout gagne.',P.ffa?`${P.ffaW||0} victoire(s) en ${P.ffa} mêlée(s) · meilleur rang ${P.ffaB}<sup>e</sup>`:'Jamais jouée']].map(([k,n,d,st])=>`<button class="bmode ${(P.mode||'autel')==k?'sel':''}" data-bmode="${k}"><b>${n}</b><small>${d}</small><span class="sub">${st}</span></button>`).join('')}</div>
  <h3>Choisissez votre champion</h3>
