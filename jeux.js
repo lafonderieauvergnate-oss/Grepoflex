@@ -1,5 +1,7 @@
 'use strict';
 /* Thalassa — Jeux de l'Agora : mini-jeux qui rapportent de l'or (gains plafonnés par jour réel). */
+// jeux mis en pause le temps de finir le Duel et l’Arène
+const MGOFF=['quiz','char'];
 const MGMAX=3,MGR=9,MGDUR={duel:3.2,brawl:2.6,quiz:1.2,char:1.1};
 // or gagné ∝ durée moyenne d’une partie : MGR or par minute pour une victoire
 const mgG=(k,f)=>Math.round(MGR*MGDUR[k]*f);
@@ -142,7 +144,7 @@ function mgPay(k,g,why){const left=mgLeft(k);qf('mg');if(left<=0||g<=0)return 0;
 const mg={k:null};
 function jeuxModal(){if(mg.k=='duel')return duelLobby();if(mg.k=='brawl')return brawlLobby();if(mg.k=='quiz')return quizView();if(mg.k=='char')return charView();
  return ['Jeux de l’Agora',`<p class="sub">Détendez-vous entre deux batailles. Chaque jeu rapporte de l’or sur vos ${MGMAX} premières parties du jour (les ronds pleins ● indiquent celles qui restent) ; au-delà, on joue pour la gloire et l’Elo.</p>
- <div class="mggrid">${Object.entries(MG).map(([k,g])=>{const left=Math.max(0,mgLeft(k)),rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}<span class="mgleft ${left?'okc':'sub'}">${'●'.repeat(left)}${'○'.repeat(MGMAX-left)} <span>${left?'encore '+left+' partie'+(left>1?'s':'')+' avec or aujourd’hui':'or du jour gagné · pour la gloire'}</span></span><button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
+ <div class="mggrid">${Object.entries(MG).filter(([k])=>!MGOFF.includes(k)).map(([k,g])=>{const left=Math.max(0,mgLeft(k)),rec=mgRec(k);return `<div class="mgcard" title="${esc(g.d)}"><div class="mgimg">${IMG(g.img,'')}</div><b>${g.n}</b><span class="mgtag">${g.s}</span><span class="mgdur">⏱ ≈ ${MGDUR[k]<2?Math.round(MGDUR[k]*60/10)*10+' s':String(Math.round(MGDUR[k]*2)/2).replace('.',',')+' min'} · victoire ${mgG(k,1)} or</span>${eloTxt(k)}${rec?`<span class="sub">${rec}</span>`:''}<span class="mgleft ${left?'okc':'sub'}">${'●'.repeat(left)}${'○'.repeat(MGMAX-left)} <span>${left?'encore '+left+' partie'+(left>1?'s':'')+' avec or aujourd’hui':'or du jour gagné · pour la gloire'}</span></span><button class="up" data-mg="${k}">Jouer</button></div>`}).join('')}</div>`]}
 // ---- l'énigme de l'Oracle
 function quizNew(){S.qzSeen=(S.qzSeen||[]).filter(i=>i<QZ.length);let pool=QZ.map((_,i)=>i).filter(i=>!S.qzSeen.includes(i));if(pool.length<5){S.qzSeen=[];pool=QZ.map((_,i)=>i)}const idx=pool.sort(()=>Math.random()-.5).slice(0,5);S.qzSeen.push(...idx);mg.q={idx,i:0,ok:0,pick:null,opts:idx.map(i=>QZ[i].slice(1).map((t,j)=>({t,good:!j})).sort(()=>Math.random()-.5))}}
 function quizView(){const q=mg.q,done=q.i>=5;
