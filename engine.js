@@ -377,13 +377,15 @@ function runSched(s){const f=S.cities[s.f];if(!f||f.o!==s.o)return;const t=S.cit
  if(s.o!=S.pid){const p=S.players[s.o];if(f.god=='zeus'&&p.fav>=250&&Object.keys(u).some(k=>u[k]>0&&WARSHIP(UN[k]))){f.vent=1;p.fav-=250}}
  const e=send(s.k,f,s.t,u,s.r?{r:s.r}:undefined);if(e&&s.o==S.pid)report({kind:'info',win:0,title:'Envoi programmé échoué depuis '+f.n,lines:[e]});else if(!e&&s.o==S.pid)note('Envoi programmé parti de '+f.n,'sup')}
 // renforts automatiques : propre défense, alliés et membres d'alliance
+// rapport au joueur quand un défenseur lance un sort sur son attaque
+function spellHit(m,g,k,kill,p){if(m.o!=S.pid)return;const P=GODS[g].pw[k],tc=S.cities[m.t];report({kind:'spell',win:0,pw:k,god:g,title:'Sort subi : '+P.n+' sur votre attaque',lines:[(p&&p.name||'Le défenseur')+' invoque '+GODS[g].n+' pour protéger '+(tc?tc.n:'sa cité')+'.',P.d],kill:kill&&uCount(kill)?kill:null,bp:0})}
 function respond(m){const tc=S.cities[m.t],D=DF(),def=tc.siege&&tc.siege.o!==m.o?tc.siege.o:tc.o;botHelpAsk(m,tc,def);botBrace(m,tc,def,D);
  for(const p of Object.values(S.players)){if(p.hum||p.dead)continue;const ownDef=p.id===def,ally=!ownDef&&rel(p.id,def)=='ally';
   if(!ownDef&&!ally)continue;
   if(ownDef){const g=tc.god,ch=Math.random()<D.smart;if(g=='athena'&&ch&&p.fav>=200&&!(tc.fx&&tc.fx.force)){tc.fx=tc.fx||{};tc.fx.force=1;p.fav-=200}
-   if(g=='poseidon'&&ch&&p.fav>=280&&Object.keys(m.u).some(k=>m.u[k]>0&&WARSHIP(UN[k]))){lose(m.u,.1+Math.random()*.2,WARSHIP);pwMv(m,GODS.poseidon.pw.tempete.n);p.fav-=280}
-   if(g=='zeus'&&ch&&p.fav>=300&&landPop(m.u)>200){lose(m.u,.1+Math.random()*.2,x=>x.l);pwMv(m,GODS.zeus.pw.colere.n);p.fav-=300}
-   if(g=='hera'&&ch&&p.fav>=140&&!m.nost){m.nost=1;pwMv(m,GODS.hera.pw.nostalgie.n);p.fav-=140}}
+   if(g=='poseidon'&&ch&&p.fav>=280&&Object.keys(m.u).some(k=>m.u[k]>0&&WARSHIP(UN[k]))){spellHit(m,'poseidon','tempete',lose(m.u,.1+Math.random()*.2,WARSHIP),p);pwMv(m,GODS.poseidon.pw.tempete.n);p.fav-=280}
+   if(g=='zeus'&&ch&&p.fav>=300&&landPop(m.u)>200){spellHit(m,'zeus','colere',lose(m.u,.1+Math.random()*.2,x=>x.l),p);pwMv(m,GODS.zeus.pw.colere.n);p.fav-=300}
+   if(g=='hera'&&ch&&p.fav>=140&&!m.nost){m.nost=1;spellHit(m,'hera','nostalgie',null,p);pwMv(m,GODS.hera.pw.nostalgie.n);p.fav-=140}}
   if(tc.siege&&tc.siege.o!==m.o)continue;
   if(Math.random()>(ownDef?D.sup:def==S.pid?Math.max(.5,D.sup):.45)*(.4+.6*skill(p)))continue;
   for(const c of citiesOf(p.id)){if(c.id===tc.id||Math.hypot(c.x-tc.x,c.y-tc.y)>550)continue;const u={};
@@ -470,6 +472,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(c.siege&&c.siege.o===m.o){addTo(c.siege.u,m.u);heroHome(m);return}
  const P=bPrep(m,c),{breaking,dOwner,pools,o}=P,A=m.u;
  const before={a:Object.assign({},A),d:pools.reduce((s,p)=>addTo(s,p.u),{})};
+ const poolPop=pools.map(p=>uPop(p.u));
  const sgCol=breaking?(c.siege.u.colon||0):0;
  const fr=fireP(A,pools),Du=pools.reduce((s,p)=>addTo(s,p.u),{});
  if(c.fx&&c.fx.force)c.fx.force=0;const r=calcBattle(A,Du,o),lossA=Object.assign({},fr.a),lossD=Object.assign({},fr.d),L=[];
@@ -490,7 +493,11 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(sunk){broke=true;const sg=c.siege,so=S.players[sg.o];c.siege=null;delete sg.u.colon;L.push('Le navire colonisateur est coulé : le siège de '+c.n+' est levé !'+(uCount(sg.u)?' Les assiégeants survivants rentrent chez eux.':''));
   if(uCount(sg.u))goBack({o:sg.o,f:sg.f,t:c.id,u:sg.u});if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')');if(c.o==S.pid&&m.o!=S.pid)note('Le siège de '+c.n+' est levé !','sup')}
  if(c.dg&&c.dg.out&&uCount(c.dg.u)&&c.dg.o===dOwner)L.push('Le défenseur vous a vu venir : ses troupes offensives ont quitté la cité avant l’assaut.');const win=r.win;let loot=[0,0,0],siege=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
- const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);else if(S.players[m.o])S.players[m.o].bpt=(S.players[m.o].bpt||0)+kD;if(dOwner!=S.pid&&S.players[dOwner])S.players[dOwner].bpt=(S.players[dOwner].bpt||0)+kA;if(dOwner==S.pid||pools.some(p=>p.o==S.pid))addBp(kA);
+ const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);else if(S.players[m.o])S.players[m.o].bpt=(S.players[m.o].bpt||0)+kD;
+ // points de la défense : partagés entre le propriétaire et les soutiens, au prorata de la population engagée par chacun (comme sur Grepolis)
+ const dTot=poolPop.reduce((a,b)=>a+b,0),dShare={};if(dTot)pools.forEach((p,i)=>{if(poolPop[i])dShare[p.o]=(dShare[p.o]||0)+poolPop[i]/dTot});else dShare[dOwner]=1;
+ let myBpD=0;for(const po in dShare){const x=R(kA*dShare[po]);if(!x)continue;if(po==S.pid)myBpD=addBp(x);else if(S.players[po])S.players[po].bpt=(S.players[po].bpt||0)+x}
+ if(kA&&Object.keys(dShare).length>1&&Object.keys(dShare).some(po=>po==S.pid))L.push('Points de combat de la défense ('+F(kA)+') partagés entre '+Object.keys(dShare).length+' défenseurs selon leurs troupes : '+Object.entries(dShare).map(([po,s])=>(po==S.pid?'vous':S.players[po]?.name||'?')+' '+F(R(kA*s))).join(', ')+'.');
  if(o.ah)heroXp(heroOf(m.o,o.ah.k),kD);if(o.dh)heroXp(c,kA);
  if(win&&!r.hasLand&&!breaking)L.push('Aucune troupe terrestre : pas de pillage.');
  const fc=S.cities[m.f],catN=A.catapulte||0,mythN=uSum(A,x=>x.g&&x.l?1:0);
@@ -512,7 +519,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
  if(involve.includes(S.pid)){const mine=m.o==S.pid;
   report({kind:'atk',win:mine?win:!win,title:(mine?(win?'Victoire':'Défaite')+(breaking?' — contre les assiégeants de ':' — attaque sur '):(win?'Défaite':'Victoire')+(breaking?' — vos assiégeants à ':' — défense de '))+c.n,
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),seeN:!uSum(before.a,x=>x.l?0:1),hidL:mine&&Object.keys(before.d).some(k=>UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),hidN:mine&&!!uSum(before.a,x=>x.l?0:1)&&Object.keys(before.d).some(k=>!UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),
-   mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:kA}})}
+   mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:myBpD}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
 function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
@@ -531,7 +538,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
  if(m.k=='qst')return qArrive(m);
  if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(c.siege){if(c.siege.o===m.o)addTo(c.siege.u,m.u);else battle(m);return}
   if(c.o===m.o){const h=m.h??m.f,hc=S.cities[h];if(h===c.id||!hc||hc.o!==m.o){addTo(c.u,m.u);return}lendU(c,m.o,h,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
-  if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:[F(uCount(m.u))+' unités défendent désormais votre cité.']});return}
+  if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:['Envoyés depuis '+(S.cities[m.f]?S.cities[m.f].n:'?')+' : '+F(uCount(m.u))+' unités défendent désormais votre cité.'],units:Object.assign({},m.u)});return}
  if(m.k=='trade'){if(!c)return;gain(c,m.r);
   if(m.back&&m.back.some(x=>x>0)){const back=m.back;RES.forEach((k,i)=>c.r[k]=Math.max(0,c.r[k]-back[i]));const f=S.cities[m.f];
    if(f)S.mv.push({id:S.nid++,k:'trade',o:c.o,f:c.id,t:f.id,u:{},r:back,st:S.gt,at:S.gt+travelSec(c,f,{},'trade')*1000})}
@@ -587,20 +594,23 @@ function cast(c,pw,target){castMsg='';const g=c.god;if(!g||!c.b.temple)return 'A
  if(onMv){m=S.mv.find(x=>x.id==target);if(!m||m.k!='atk')return 'Choisissez une attaque en route';if(P.tg=='in'&&m.o==S.pid)return 'Choisissez une attaque ennemie';if(P.tg!='in'&&m.o!=S.pid)return 'Choisissez une de vos attaques'}
  else{t=P.tg=='self'||P.tg=='selfout'?c:S.cities[target];if(!t)return 'Cible invalide';if(P.tg=='own'&&t.o!=S.pid)return 'Choisissez une de vos cités';if(P.tg=='enemy'&&t.o==S.pid)return 'Choisissez une cité ennemie';
   if(fxOn(t,'prot'))return t.n+' est sous l’Égide : aucun pouvoir ne peut la toucher';t.fx=t.fx||{};if(P.fx&&fxOn(t,P.fx))return P.n+' agit déjà sur '+t.n}
- switch(pw){
+ let kill=null;switch(pw){
   case 'signe':t.u.char=(t.u.char||0)+1;castMsg='Un char rejoint '+t.n;break;
   case 'foudre':{if(zeusLv(S.pid)<4)return 'Il faut au moins 4 niveaux de temple de Zeus dans votre empire';const bs=Object.keys(t.b).filter(k=>t.b[k]>0&&BLD[k]);if(!bs.length)return 'Rien à frapper';const k=pick(bs);t.b[k]--;castMsg='La foudre frappe '+t.n+' : '+BLD[k].n+' perd un niveau';if(S.players[t.o]&&!S.players[t.o].hum)S.players[t.o].sc-=10;break}
   case 'vent':m.vent=1;pwMv(m,P.n);castMsg='Le souffle de Zeus pousse votre flotte';break;
-  case 'colere':{const d=lose(m.u,.1+Math.random()*.2,x=>x.l);pwMv(m,P.n);castMsg='Zeus foudroie '+F(uCount(d))+' soldats ennemis';break}
+  case 'colere':{const d=kill=lose(m.u,.1+Math.random()*.2,x=>x.l);pwMv(m,P.n);castMsg='Zeus foudroie '+F(uCount(d))+' soldats ennemis';break}
   case 'maree':gain(t,[800,0,0]);castMsg='800 bois s’échouent à '+t.n;break;
   case 'seisme':{const n=Math.min(t.b.muraille||0,1+Math.floor(Math.random()*3));t.b.muraille=(t.b.muraille||0)-n;castMsg=n?'Les remparts de '+t.n+' perdent '+n+' niveau'+(n>1?'x':''):t.n+' n’a pas de remparts';break}
-  case 'tempete':{const d=lose(m.u,.1+Math.random()*.2,WARSHIP);pwMv(m,P.n);castMsg=uCount(d)?'La tempête engloutit '+F(uCount(d))+' navires':'Aucun navire de guerre à engloutir';break}
+  case 'tempete':{const d=kill=lose(m.u,.1+Math.random()*.2,WARSHIP);pwMv(m,P.n);castMsg=uCount(d)?'La tempête engloutit '+F(uCount(d))+' navires':'Aucun navire de guerre à engloutir';break}
   case 'moisson':gain(t,[200,200,200]);castMsg='Noces célébrées à '+t.n;break;
   case 'nostalgie':m.nost=1;pwMv(m,P.n);castMsg='Le mal du pays gagne l’armée ennemie';break;
   case 'protectrice':{const ks=['epee','frondeur','archer','hoplite','cavalier','char'].filter(k=>UN[k]),got={};for(let i=0;i<5;i++){const k=pick(ks);t.u[k]=(t.u[k]||0)+1;got[k]=(got[k]||0)+1}castMsg='Volontaires : '+Object.entries(got).map(([k,n])=>n+' '+UN[k].n).join(', ');break}
-  case 'sagesse':{const fc=S.cities[m.f],u=Object.entries(m.u).filter(([,n])=>n>0);report({kind:'spy',win:1,title:'Œil de la chouette : attaque vers '+(S.cities[m.t]?.n||'?'),lines:['De '+(S.players[m.o]?.name||'?')+' ('+(fc?fc.n:'?')+')'+(m.hero?', menée par un héros':''),u.length?u.map(([k,n])=>F(n)+' '+UN[k].n).join(', '):'Aucune troupe']});castMsg='Athéna vous révèle l’attaque (voir les rapports)';break}
+  case 'sagesse':{m.owl=1;const fc=S.cities[m.f],u=Object.entries(m.u).filter(([,n])=>n>0);report({kind:'spy',win:1,title:'Œil de la chouette : attaque vers '+(S.cities[m.t]?.n||'?'),lines:['De '+(S.players[m.o]?.name||'?')+' ('+(fc?fc.n:'?')+')'+(m.hero?', menée par un héros':''),u.length?u.map(([k,n])=>F(n)+' '+UN[k].n).join(', '):'Aucune troupe']});castMsg='Athéna vous révèle l’attaque (voir les rapports)';break}
   case 'force':if(m){m.force=1;pwMv(m,P.n);castMsg='Vos troupes en route brûlent d’ardeur'}else{t.fx.force=1;castMsg='Les défenseurs de '+t.n+' brûlent d’ardeur'}break;
   default:if(P.fx){t.fx[P.fx]=S.gt+P.dur*H*1000/S.speed;castMsg=P.n+' sur '+t.n}}
+ // rapport de sort : cible, effet, unités détruites et points de combat (la population tuée, comme en bataille)
+ if(pw!='sagesse'){const bp=kill&&m&&m.o!=S.pid?addBp(uPop(kill)):0,cn=x=>x?x.n:'?',tgt=m?(m.o==S.pid?'votre attaque de '+cn(S.cities[m.f])+' vers '+cn(S.cities[m.t]):'l’attaque de '+(S.players[m.o]?.name||'?')+' ('+cn(S.cities[m.f])+') vers '+cn(S.cities[m.t])):t?t.n+(t.o!=S.pid&&S.players[t.o]?' ('+S.players[t.o].name+')':''):'';
+  report({kind:'spell',win:1,pw,god:g,title:'Sort : '+P.n+(m?(m.o==S.pid?' sur votre attaque':' sur une attaque ennemie'):t&&t!==c?' sur '+t.n:''),lines:[GODS[g].n+' · '+P.c+' faveur · lancé depuis '+c.n,'Cible : '+tgt,castMsg],kill:kill&&uCount(kill)?kill:null,bp})}
  S.fav[g]-=P.c;return ''}
 // changer de dieu : les créatures de l'ancien dieu présentes ou en formation dans la cité sont perdues, et sa faveur aussi si plus aucune cité ne le vénère
 function godLoss(c){const o=c.god;if(!o)return{u:0,fav:0};let u=0;for(const k in c.u)if(UN[k]&&UN[k].g==o)u+=c.u[k]||0;for(const q of[c.uq,c.nq])for(const x of q)if(UN[x.k].g==o)u+=x.n;

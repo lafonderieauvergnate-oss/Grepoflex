@@ -4,12 +4,12 @@
    Coordonnées de la carte données sur l'image d'origine (2000×1131), ramenées au canevas 1600×900 par BK. */
 const BW=1600,BH=900,BK=.8,BTIME=150,BWIN=100,BRATE=4.2;
 const BHERO={
- guerrier:{n:'Le Guerrier',hp:3600,spd:185,rng:270,dmg:120,pel:5,spr:.42,rl:1.1,pj:'pel',ps:900,r:30,sup:'charge',d:'Tank. Tromblon de bronze : 5 éclats à courte portée. Super : charge qui renverse tout sur son passage.'},
- archere:{n:'L’Archère',hp:2300,spd:195,rng:620,dmg:560,pel:1,rl:1.3,pj:'fleche',ps:1300,r:26,sup:'volee',d:'Tireuse d’élite à longue portée. Super : volée de 5 flèches qui transpercent.'},
+ guerrier:{n:'Le Guerrier',hp:4500,spd:205,rng:270,dmg:220,pel:5,spr:.42,rl:1.1,pj:'pel',ps:900,r:30,sup:'charge',d:'Tank. Tromblon de bronze : 5 éclats à courte portée. Super : charge qui renverse tout sur son passage.'},
+ archere:{n:'L’Archère',hp:2000,spd:195,rng:560,dmg:460,pel:1,rl:1.6,pj:'fleche',ps:1300,r:26,sup:'volee',d:'Tireuse d’élite à longue portée. Super : volée de 5 flèches qui transpercent.'},
  javelinier:{n:'Le Javelinier',hp:2900,spd:190,rng:500,dmg:760,pel:1,rl:1.6,pj:'javelot',ps:1000,r:28,sup:'eventail',d:'Gros dégâts à moyenne portée. Super : trois javelots en éventail.'},
- pretresse:{n:'La Prêtresse',hp:2600,spd:190,rng:460,dmg:400,pel:1,rl:1.15,pj:'orbe',ps:760,r:26,sup:'soin',heal:1,d:'Ses orbes blessent les ennemis et soignent les alliés touchés. Super : grand soin autour d’elle.'},
- colosse:{n:'Le Colosse',hp:5200,spd:200,rng:125,dmg:950,pel:1,rl:1,pj:'poing',r:34,sup:'seisme',d:'Corps à corps dévastateur, très résistant. Super : onde de choc autour de lui.'},
- frondeur:{n:'Le Frondeur',hp:2300,spd:205,rng:520,dmg:430,pel:2,spr:.1,rl:.95,pj:'pierre',ps:950,bounce:1,r:24,sup:'rocher',d:'Deux pierres qui rebondissent sur les murs. Super : rocher qui explose à l’impact.'}};
+ pretresse:{n:'La Prêtresse',hp:3000,spd:190,rng:460,dmg:650,pel:1,rl:1.15,pj:'orbe',ps:1150,ls:0.6,r:26,sup:'soin',heal:1,d:'Ses orbes blessent les ennemis et soignent les alliés touchés ; en mêlée, chaque orbe qui touche la soigne elle-même. Super : grand soin autour d’elle.'},
+ colosse:{n:'Le Colosse',hp:4900,spd:200,rng:125,dmg:880,pel:1,rl:1,pj:'poing',r:34,sup:'seisme',d:'Corps à corps dévastateur, très résistant. Super : onde de choc autour de lui.'},
+ frondeur:{n:'Le Frondeur',hp:2300,spd:205,rng:520,dmg:500,pel:2,spr:.1,rl:.95,pj:'pierre',ps:950,bounce:1,r:24,sup:'rocher',d:'Deux pierres qui rebondissent sur les murs. Super : rocher qui explose à l’impact.'}};
 const BNAMES=['Kléon','Myrto','Phédon','Ismène','Lysias','Théano','Dorion','Agathé','Mélas','Callias','Xanthé','Nikias','Eudora','Ménon','Thaïs','Lykos','Phila','Damon','Iris','Straton'];
 // obstacles : rectangles [x0,y0,x1,y1] et cercles [x,y,r] (image d'origine) ; buissons pour se cacher
 const BREC=[[0,0,330,250],[1670,0,2000,250],[0,880,330,1131],[1670,880,2000,1131],[330,0,830,170],[1170,0,1670,170],[330,960,830,1131],[1170,960,1670,1131],
@@ -129,7 +129,7 @@ function bStep(dt){B.pa=B.pa.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=
    if(bBlock(p.x,p.y+28,0)){if(p.b>0){p.b--;const bx=bBlock(p.x-p.vx*dt/n,p.y+28,0);if(!bx)p.vx*=-1;else p.vy*=-1;p.x+=p.vx*dt/n;p.y+=p.vy*dt/n;continue}bPart(p.x,p.y,5,{v:90,l:.3,s:3,c:['#d8c6a0','#fff']});return false}
    if(B.cr){const cr=B.cr.find(c=>c.hp>0&&Math.hypot(c.x-p.x,c.y-30-p.y)<32);if(cr){if(p.pierce){if(!p.pierce.has(cr)){p.pierce.add(cr);bCrate(cr,p.dmg)}}else{bCrate(cr,p.dmg);bPart(p.x,p.y,6,{v:120,l:.3,s:3,c:['#c9a26b','#fff6c8']});return false}}}
    for(const v of B.u){if(v.hp<=0||v==p.src)continue;const hit=Math.hypot(v.x-p.x,v.y-28-p.y)<BHERO[v.k].r+(p.big?14:8);if(!hit)continue;
-    if(v.team!=p.team){if(p.pierce){if(p.pierce.has(v))continue;p.pierce.add(v);bDmg(v,p.dmg,p.src);continue}bDmg(v,p.dmg,p.src);bPart(p.x,p.y,6,{v:120,l:.3,s:3,c:['#fff6c8','#ffd35a']});return false}
+    if(v.team!=p.team){if(p.pierce){if(p.pierce.has(v))continue;p.pierce.add(v);bDmg(v,p.dmg,p.src);continue}bDmg(v,p.dmg,p.src);if(p.heal&&B.mode=='ffa'&&p.src&&p.src.hp>0&&BTIME-B.t>=BTRUCE)bHeal(p.src,p.dmg*(BHERO[p.src.k].ls||0));bPart(p.x,p.y,6,{v:120,l:.3,s:3,c:['#fff6c8','#ffd35a']});return false}
     else if(p.heal){bHeal(v,p.dmg*.8);return false}}
    if(p.d>=p.rng)return false}return true});
  // amphores de soin
