@@ -14,12 +14,12 @@ const DU={
  archer:{n:'Archers',cost:3,cnt:2,hp:304,dmg:107,rate:1.1,rng:250,spd:50,r:17,tg:'a',pj:'fleche',rar:0,ar:0,ro:'sup',d:'Deux archers qui tirent de loin, sol et air.'},
  hoplite:{n:'Hoplite',cost:3,hp:1753,dmg:202,rate:1.2,rng:45,spd:50,r:23,tg:'g',rar:0,ar:0,ro:'mini',d:'Solide et bon marché : encaisse et protège vos tireurs.'},
  epee:{n:'Porte-épées',cost:5,cnt:5,hp:670,dmg:192,rate:1.4,rng:30,spd:50,r:18,tg:'g',rar:0,ar:0,ro:'dps',d:'Cinq guerriers : broient les colosses, craignent les dégâts de zone.'},
- tourelle:{n:'Tourelle',cost:3,b:1,hp:896,dmg:212,rate:1,rng:275,r:30,tg:'g',life:30,pj:'trait',img:'dt_tow',rar:0,ar:0,ro:'bld',d:'Bâtiment défensif (30 s) : attire les géants et les cavaliers.'},
+ tourelle:{n:'Tourelle',cost:3,b:1,hp:896,dmg:212,rate:1,rng:275,r:30,tg:'g',life:30,pj:'trait',rar:0,ar:0,ro:'bld',d:'Bâtiment défensif (30 s) : attire les géants et les cavaliers.'},
  centaure:{n:'Centaure archer',cost:4,hp:720,dmg:218,rate:1.1,rng:300,spd:50,r:24,tg:'a',pj:'fleche',rar:1,ar:0,ro:'sup',d:'Tireur d’élite à longue portée, sol et air.'},
  cavalier:{n:'Cavalier',cost:4,hp:1696,dmg:318,rate:1.6,rng:30,spd:100,r:24,tg:'b',jump:1,rar:1,ar:0,ro:'win',d:'Fonce sur les bâtiments et franchit la rivière d’un bond.'},
  cyclope:{n:'Cyclope',cost:5,hp:3945,dmg:254,rate:1.5,rng:65,spd:37.5,r:32,tg:'b',rar:1,ar:0,ro:'tank',d:'Colosse lent qui ne frappe que les bâtiments.'},
  foudre:{n:'Foudre de Zeus',spell:1,cost:2,dmg:192,rad:125,stun:.5,tw:.4,rar:0,ar:0,ro:'spell',d:'Frappe instantanée qui étourdit une demi-seconde.'},
- fleches:{n:'Volée de flèches',spell:1,cost:3,dmg:366,rad:200,tw:.3,img:'br_fleche',rar:0,ar:0,ro:'spell',d:'Pluie de flèches sur une large zone : idéale contre les nuées.'},
+ fleches:{n:'Volée de flèches',spell:1,cost:3,dmg:366,rad:200,tw:.3,rar:0,ar:0,ro:'spell',d:'Pluie de flèches sur une large zone : idéale contre les nuées.'},
  amphore:{n:'Amphore de feu',spell:1,cost:4,dmg:689,rad:125,kb:1,tw:.3,rar:1,ar:0,ro:'spell',d:'Lancée depuis votre temple, explose et repousse les petites troupes.'},
  char:{n:'Char de guerre',cost:5,hp:1944,dmg:392,rate:1.4,rng:65,spd:50,r:27,tg:'g',chg:1,rar:2,ar:1,ro:'win',d:'Après deux cases de course, il charge : vitesse et dégâts doublés.'},
  taureau:{n:'Taureau de Crète',cost:4,hp:1361,dmg:720,rate:1.8,rng:30,spd:75,r:24,tg:'g',rar:1,ar:1,ro:'dps',d:'Coup de corne dévastateur : tueur de colosses.'},
@@ -39,16 +39,16 @@ const DU={
  h3:{n:'Iolè',hero:'iole',cost:3,hp:216,dmg:140,rate:3,rng:450,spd:50,r:18,tg:'a',spl:100,pj:'feu',rar:3,ar:3,ro:'sup',d:'L’archère tire des flèches de feu d’une portée immense.'},
  h5:{n:'Nausicrate',hero:'nausicrate',cost:3,hp:907,dmg:193,rate:1,rng:30,spd:75,r:22,tg:'g',dash:1,rar:3,ar:3,ro:'dps',d:'Le capitaine bondit sur sa cible, intouchable pendant le saut, et frappe double.'},
  cor:{n:'Sonneur de cor',cost:5,hp:838,dmg:134,rate:1.1,rng:275,spd:50,r:22,tg:'a',spl:50,pj:'orbe',spawn:{k:'recrue',n:3,t:7},rar:2,ar:3,ro:'sup',d:'Appelle trois recrues toutes les 7 secondes.'},
- recrue:{n:'Recrue',hide:1,cost:0,hp:81,dmg:81,rate:1,rng:25,spd:75,r:12,tg:'g',img:'du_milice'}};
+ recrue:{n:'Recrue',hide:1,cost:0,hp:81,dmg:81,rate:1,rng:25,spd:75,r:12,tg:'g',}};
 const DCARDS=Object.keys(DU).filter(k=>!DU[k].hide);
 const DRAR=['Commune','Rare','Épique','Légendaire'],DRARC=['#c9c2b4','#ffb347','#c77dff','#6ef0ff'];
 const DROLE={win:'Attaque les bâtiments',tank:'Colosse',mini:'Mêlée',dps:'Gros dégâts',sup:'Soutien à distance',swarm:'Nuée',air:'Volant',bld:'Bâtiment',siege:'Siège',spell:'Sort'};
 const DDEF=['hoplite','archer','milice','frondeur','centaure','cyclope','foudre','amphore'];
 // decks de l'adversaire, par archétype (les cartes pas encore débloquées sont remplacées)
-const DAIDK=[['cyclope','centaure','archer','milice','hoplite','frondeur','amphore','foudre'],['cavalier','hoplite','archer','frondeur','milice','tourelle','foudre','fleches'],
+const DAIDK=[['cyclope','centaure','archer','milice','hoplite','frondeur','amphore','foudre'],['cavalier','hoplite','centaure','frondeur','milice','tourelle','foudre','fleches'],
  ['char','belier','taureau','archer','epee','hoplite','foudre','fleches'],['catapulte','hoplite','archer','tourelle','milice','frondeur','fleches','foudre'],
- ['aigle','griffon','centaure','frondeur','hoplite','h3','foudre','amphore'],['colosse','h6','h4','porteur','milice','cor','fleches','amphore'],
- ['cyclope','h2','h4','bete','milice','archer','foudre','amphore'],['cavalier','h5','h1','taureau','frondeur','tourelle','foudre','fleches']];
+ ['aigle','griffon','centaure','frondeur','hoplite','h3','foudre','amphore'],['colosse','h6','h4','porteur','milice','archer','fleches','amphore'],
+ ['cyclope','griffon','h4','bete','milice','archer','foudre','fleches'],['cavalier','h5','h1','taureau','frondeur','tourelle','foudre','fleches']];
 const DCOL=['#3d7bd9','#d8432f'];
 let D=null;
 // ---- progression : trophées, paliers d'arène, niveaux de cartes, coffres
@@ -151,7 +151,7 @@ function dStep(dt){
  const em=D.x3?3:D.x2?2:1,reg=dt/DREG*em,am=D.fair?1:(.8+.04*diffLv(S))*(.85+.35*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
  for(const z of D.zn){z.t-=dt;for(const u of D.u)if(u.side==z.side&&u.hp>0&&dDist(u,z)<z.r)u.rage=Math.max(u.rage||0,.25)}D.zn=D.zn.filter(z=>z.t>0);
  for(const u of D.u)if(u.hp>0&&DU[u.k].aura&&!(u.dep>0))for(const v of D.u)if(v.side==u.side&&v.hp>0&&!DU[v.k].b&&dDist(u,v)<DU[u.k].aura)v.rage=Math.max(v.rage||0,.25);
- for(const u of D.u){if(u.hp<=0)continue;const s=DU[u.k];dSrc=u.k;u.fl=Math.max(0,u.fl-dt);u.lg=Math.max(0,u.lg-dt);if(u.sht>0){u.sht-=dt;if(u.sht<=0)u.sh=0}
+ for(const u of D.u){if(u.hp<=0)continue;const s=DU[u.k];dSrc=u.k;u.fl=Math.max(0,u.fl-dt);u.at=Math.max(0,(u.at||0)-dt);u.lg=Math.max(0,u.lg-dt);if(u.sht>0){u.sht-=dt;if(u.sht<=0)u.sh=0}
   if(u.slow>0)u.slow-=dt;if(u.rage>0)u.rage-=dt;u.dcd=Math.max(0,u.dcd-dt);
   if(u.dep>0){u.dep-=dt;continue}
   if(s.life){u.hp-=u.max/s.life*dt;if(u.hp<=0){u.hp=0;continue}}
@@ -164,7 +164,7 @@ function dStep(dt){
   const t=dTarget(u);u.mv=0;if(!t){if(s.heal&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+16*u.lm*dt);continue}
   const d=dDist(u,t),reach=s.rng+dR(t)+s.r*.3;
   if(d<=reach){if(s.chg&&!u.charging)u.cdist=0;
-   if(u.cd<=0){u.cd=s.rate;u.lgx=(t.x-u.x)/(d||1);u.lgy=(t.y-u.y)/(d||1);const ch=s.chg&&u.charging;let m=u.lm*(ch?2:1);if(ch){u.charging=false;u.cdist=0;dTxt(u.x,u.y-40,'Charge !','#ffd35a')}
+   if(u.cd<=0){u.cd=s.rate;u.at=.32;u.fdir=t.x>=u.x?1:-1;u.lgx=(t.x-u.x)/(d||1);u.lgy=(t.y-u.y)/(d||1);const ch=s.chg&&u.charging;let m=u.lm*(ch?2:1);if(ch){u.charging=false;u.cdist=0;dTxt(u.x,u.y-40,'Charge !','#ffd35a')}
     if(s.pj)dFire(u,t,s.dmg*m,s.pj,{spl:s.spl,slow:s.slow});
     else if(s.chain){const hit=[t];for(const z of dAlive().filter(z=>z.side!=u.side&&z!==t&&!z.inv).sort((a,b)=>dDist(a,t)-dDist(b,t)))if(hit.length<s.chain&&dDist(z,t)<200)hit.push(z);
      for(const z of hit){dHit(z,s.dmg*m,u.side);if(z.bldg)z.cd=Math.max(z.cd,s.stun);else if(z.hp>0)dStun(z,s.stun)}dFx({t:'chain',pts:[{x:u.x,y:u.y-30}].concat(hit.map(z=>({x:z.x,y:z.y-(z.bldg?30:14)}))),l:.25,ml:.25})}
@@ -176,7 +176,7 @@ function dStep(dt){
   else if(!s.b){if(s.dash&&u.dcd<=0&&d>=175&&d<=300+dR(t)&&!isFly(t)){u.dash=t;u.inv=1;continue}
    const sp=s.spd*mul*(u.charging?2:1);let tx=t.x,ty=t.y;const cross=!s.fly&&!s.jump&&((u.x<DRIV[0]&&tx>DRIV[0])||(u.x>DRIV[1]&&tx<DRIV[1]));
    if(cross){const ly=DLANE[Math.abs(u.y-DLANE[0])<Math.abs(u.y-DLANE[1])?0:1];tx=800+(u.side?-60:60);ty=ly;if(Math.abs(u.x-800)>70)tx=800+(u.side?60:-60)}
-   const dx=tx-u.x,dy=ty-u.y,l=Math.hypot(dx,dy)||1;u.x+=dx/l*sp*dt;u.y+=dy/l*sp*dt;u.mv=1;if(!cross)u.lane=u.y<DMID?0:1;
+   const dx=tx-u.x,dy=ty-u.y,l=Math.hypot(dx,dy)||1;u.x+=dx/l*sp*dt;u.y+=dy/l*sp*dt;u.mv=1;if(Math.abs(dx)>4)u.fdir=dx>0?1:-1;if(!cross)u.lane=u.y<DMID?0:1;
    if(s.chg){u.cdist+=sp*dt;if(u.cdist>=100&&!u.charging){u.charging=true}}
    if(!s.fly&&!D.sim&&Math.random()<dt*3)dPart(u.x,u.y+s.r*.6,1,{v:20,l:.5,s:5,grow:8,c:['#d8c6a0aa','#c4b08aaa']})}}
  for(const b of D.b){b.fl=Math.max(0,b.fl-dt);if(b.hp<=0||!b.act)continue;b.cd-=dt;if(b.cd>0)continue;let t=null,bd=b.rng;for(const u of D.u)if(u.hp>0&&u.side!=b.side&&!(u.dep>0)&&!u.inv){const d=dDist(u,b)-DU[u.k].r;if(d<=bd){bd=d;t=u}}
@@ -206,7 +206,7 @@ function dPlay(side,i,x,y){const hand=side?D.ai.hand:D.hand,q=side?D.ai.q:D.q,k=
 // défense par contre adapté (air, nuée, colosse, attaquant de bâtiments), sorts rentables, poussées avec soutien, pas de gaspillage d'ardeur
 function dUV(u){const s=DU[u.k];return (u.k=='recrue'?.45:s.cost/(s.cnt||1))*Math.max(.2,u.hp/u.max)}
 function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)return;
- const fair=D.fair||s==0,sk=fair?.75:D.ed;br.cd=fair?rnd(.4,.6):rnd(.35,.8)*(1.45-.8*sk);
+ const sk=br.sk??(D.fair||s==0?.75:D.ed),fair=br.sk==null&&(D.fair||s==0);br.cd=fair?rnd(.4,.6):rnd(.35,.8)*(1.45-.8*sk);
  const X=x=>s?x:DW-x,hand=s?D.ai.hand:D.hand,el=D.a[s],lm=k=>dMul(D.lv[s][k]);
  const aff=hand.map((k,i)=>({k,i,s:DU[k]})).filter(o=>o.k&&o.s.cost<=el);
  const foes=D.u.filter(u=>u.side!=s&&u.hp>0&&!u.gone),mine=D.u.filter(u=>u.side==s&&u.hp>0);
@@ -216,15 +216,16 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
  // 1. sorts de dégâts : groupe rentable (en tenant compte du trajet des projectiles) ou tour à achever
  for(const o of aff.filter(o=>o.s.spell&&o.s.dmg)){const dm=o.s.dmg*lm(o.k),lead=o.k=='foudre'?0:o.k=='fleches'?.6:.75;
   let best=null,bv=0;for(const u of foes){if(u.dep>.6)continue;const g=foes.filter(v=>dDist(u,v)<o.s.rad*.8);
-   const val=g.reduce((n,v)=>n+dUV(v)*(v.hp<=dm?1:.35*dm/v.hp),0)+(D.b.some(b=>b.side!=s&&b.hp>0&&dDist(b,u)<o.s.rad)?o.s.cost*.25:0);if(val>bv){bv=val;best=g}}
+   const near=mine.some(m=>!DU[m.k].b&&fxOf(m)<DRIV[0]&&dDist(m,u)<260),val=g.reduce((n,v)=>n+dUV(v)*(v.hp<=dm?1:.35*dm/v.hp),0)*(near?1.35:1)+(D.b.some(b=>b.side!=s&&b.hp>0&&dDist(b,u)<o.s.rad)?o.s.cost*.25:0);if(val>bv){bv=val;best=g}}
   if(best&&bv>=o.s.cost+.6-.4*(el>=9)){let cx=0,cy=0;for(const v of best){const vs=DU[v.k],mv=v.mv&&!vs.b?vs.spd*lead:0;cx+=X(v.x)+mv;cy+=v.y}if(put(o,cx/best.length,cy/best.length))return}
   const tw=D.b.find(b=>b.side!=s&&b.hp>0&&b.hp<=dm*(o.s.tw||.3));if(tw&&put(o,X(tw.x),tw.y))return}
  // 2. défense
  const th=foes.filter(u=>{const c=DU[u.k],f=fxOf(u);return c.b?f>520:f>(c.fly||c.spd>=75||c.jump?DRIV[0]-40:DRIV[1]+60)||u.dep>0&&f>DRIV[1]});
  if(th.length&&!(sk<.5&&Math.random()<.3*(1-sk))){const lv=[0,0];for(const u of th)lv[u.y<DMID?0:1]+=dUV(u)*(1+Math.max(0,fxOf(u)-800)/600);const l=lv[0]>=lv[1]?0:1;
   const T=th.filter(u=>(u.y<DMID?0:1)==l||DU[u.k].b),val=T.reduce((n,u)=>n+dUV(u),0),lead=T.slice().sort((a,b)=>fxOf(b)-fxOf(a))[0];
-  const myDef=mine.filter(u=>!DU[u.k].tg!='b'&&DU[u.k].tg!='b'&&(u.y<DMID?0:1)==l&&fxOf(u)>DRIV[0]-40).reduce((n,u)=>n+dUV(u),0);
-  if(lead&&val>myDef*.85+.4){const air=T.filter(isFly).length,gnd=T.length-air,thp=T.reduce((n,u)=>n+u.hp,0),tdps=T.reduce((n,u)=>n+DU[u.k].dmg*u.lm/DU[u.k].rate,0),ls=DU[lead.k];
+  const myDef=mine.filter(u=>DU[u.k].tg!='b'&&(u.y<DMID?0:1)==l&&fxOf(u)>DRIV[0]-40).reduce((n,u)=>n+dUV(u),0);
+  const towOK=D.b.some(b=>b.side==s&&b.kind=='tow'&&b.lane==l&&b.hp>b.max*.25),small=val<=1.3&&!T.some(u=>DU[u.k].tg=='b'||u.max>900||DU[u.k].b);
+  if(lead&&val>myDef*.85+.4&&!(small&&towOK)){const air=T.filter(isFly).length,gnd=T.length-air,thp=T.reduce((n,u)=>n+u.hp,0),tdps=T.reduce((n,u)=>n+DU[u.k].dmg*u.lm/DU[u.k].rate,0),ls=DU[lead.k];
    const sc=o=>{const c=o.s;if(c.spell||c.tg=='b')return -1;if(c.b&&(c.ro=='siege'||!gnd))return -1;if(air&&!gnd&&c.tg!='a')return -1;
     const m=lm(o.k),n=c.cnt||1,area=c.spl||c.ring||c.chain?Math.min(3,1+(T.length-1)*.45):1,hitsAir=c.tg=='a'?1:gnd/T.length;
     const dps=c.dmg*m/c.rate*n*area*hitsAir,ehp=(c.hp*m+(c.sh||0))*n*(c.life?.8:1);
@@ -239,19 +240,25 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
  for(const o of aff.filter(o=>o.s.spell&&(o.s.heal||o.s.shield))){let best=null,bv=0;for(const u of mine){if(DU[u.k].b)continue;const g=mine.filter(v=>!DU[v.k].b&&dDist(u,v)<o.s.rad*.85);
    const val=o.s.heal?g.reduce((n,v)=>n+Math.min(v.max-v.hp,o.s.heal*lm(o.k))/v.max*dUV(v)/Math.max(.2,v.hp/v.max),0):g.filter(v=>!(v.sh>0)&&(foes.some(f=>dDist(f,v)<220)||D.b.some(b=>b.side!=s&&b.hp>0&&dDist(b,v)<400))).reduce((n,v)=>n+dUV(v)*.5,0);
    if(val>bv){bv=val;best=u}}if(best&&bv>=o.s.cost*.9&&put(o,X(best.x),best.y))return}
- const tank=push.find(u=>{const c=DU[u.k];return (c.ro=='tank'||c.ro=='win'||u.max>1500)&&fxOf(u)>DRIV[0]-260});
+ const tank=push.find(u=>{const c=DU[u.k];return (c.ro=='tank'||c.ro=='win'||u.max>1500)&&fxOf(u)>DRIV[0]-260})||(pv>=3.5&&push[0]&&fxOf(push[0])<DRIV[1]+80&&fxOf(push[0])>DRIV[0]-200?push[0]:null);
  if(tank&&(br.sup||0)<2&&el>=3){const tl=tank.y<DMID?0:1,lf=fxOf(tank),sup=aff.filter(o=>!o.s.spell&&!o.s.b&&o.s.tg!='b'&&['sup','swarm','dps','mini','air'].includes(o.s.ro)).sort((a,b)=>(b.s.ro=='sup')-(a.s.ro=='sup')||a.s.cost-b.s.cost)[0];
   if(sup&&el>=sup.s.cost+(D.x2?0:1)&&put(sup,lf>DRIV[1]?lf+70:DRIV[1]+20,DLANE[tl])){br.sup=(br.sup||0)+1;return}}
  // 4. attaque : grosse carte quand l'ardeur est pleine (ou presque), dans le couloir le plus faible
+ const oe=D.a[1-s]*(fair?1:.6+.4*sk)+(fair?0:(1-sk)*2),hasWC=(s?D.dk[1]:D.dk[0]).some(k=>['win','siege','tank'].includes(DU[k].ro));
  const wc=aff.filter(o=>!o.s.spell&&(o.s.ro=='win'||o.s.ro=='siege'||o.s.ro=='tank')).sort((a,b)=>a.s.cost-b.s.cost)[0];
- const thr=wc?Math.min(9,wc.s.cost+(D.x3?.5:D.x2?1.5:wc.s.cost>=6?3:2.5)):D.x3?5:D.x2?7:9;if(el>=thr&&!th.length||el>=9.6){br.sup=0;
+ let thr=wc?Math.min(9,wc.s.cost+(D.x3?.5:D.x2?1.5:wc.s.cost>=6?3:2.5)):D.x3?5:D.x2?7:9;if(wc&&oe<3)thr=wc.s.cost+.5;
+ if(el>=thr&&!th.length||el>=9.6){br.sup=0;
   const tw=[0,1].map(l=>{const b=D.b.find(b=>b.side!=s&&b.kind=='tow'&&b.lane==l);return b.hp<=0?-1:b.hp/b.max});
-  if(br.lane==null||Math.random()<.25)br.lane=tw[0]<tw[1]?0:tw[1]<tw[0]?1:(Math.random()*2|0);const l=br.lane;
+  const fl=[0,1].map(l=>foes.filter(u=>(u.y<DMID?0:1)==l).reduce((n,u)=>n+dUV(u),0));
+  if(br.lane==null||Math.random()<.3)br.lane=tw[0]+fl[0]*.08<tw[1]+fl[1]*.08?0:tw[1]+fl[1]*.08<tw[0]+fl[0]*.08?1:(Math.random()*2|0);const l=br.lane;
   const pr={win:4,tank:4,siege:3.5,air:2.5,dps:1.5,mini:1.4,sup:1,swarm:.9,bld:-1};
   const opts=aff.filter(o=>!o.s.spell&&!(o.s.b&&o.s.ro=='bld')).sort((a,b)=>(pr[b.s.ro]||0)-(pr[a.s.ro]||0)||b.s.cost-a.s.cost);let o=opts[0];
   if(!o&&el>=9.6)o=aff.filter(o=>!o.s.spell).sort((a,b)=>a.s.cost-b.s.cost)[0];if(!o)return;
   const c=o.s;let fx,y=DLANE[l];if(deep(l)&&!c.b){fx=560}else if(c.b){fx=DRIV[1]+22}else if(c.spd<=50&&c.cost>=5&&!D.x2){fx=DW-60;y=DLANE[l]+(l?-50:50)}else fx=DRIV[1]+20;
-  put(o,fx,y)}}
+  put(o,fx,y);return}
+ // 5. cycle : sans carte d'attaque en main, jouer une petite carte à l'arrière pour la faire revenir
+ if(!wc&&hasWC&&!th.length&&el>=(D.x2?5:7)){const o=aff.filter(o=>!o.s.spell&&!o.s.b&&o.s.cost<=3).sort((a,b)=>a.s.cost-b.s.cost)[0];
+  if(o){const l=br.lane??(Math.random()*2|0);put(o,DW-70,DLANE[l]+(l?-60:60))}}}
 function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.over=='draw'?mgG('duel',.3):cr?mgG('duel',.15):0;D.gain=mgPay('duel',g,'Duel des Hérauts');
  const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5);
  if(D.over=='win')D.chest=dChestGive()||'full';const t1=dTier();if(t1>t0){D.up=t1;sfx('msg')}saveW();sfx(D.over=='win'?'bld':'bad');setTimeout(duelBar,1400)}
@@ -268,6 +275,11 @@ const dImgs={};function dI(src){if(!src)return null;let i=dImgs[src];if(!i){i=ne
 function dZone(x){const s=D.sel!=null?D.hand[D.sel]:null;if(!s||DU[s].spell)return;const bd=DU[s].b;x.save();x.fillStyle='rgba(61,123,217,.14)';x.strokeStyle='rgba(120,170,255,.8)';x.setLineDash([12,8]);x.lineWidth=3;
  const R=(a,b,c,d)=>{x.fillRect(a,b,c,d);x.strokeRect(a,b,c,d)};R(40,DY[0],DRIV[0]-52,DY[1]-DY[0]);if(!bd)for(const l of [0,1])if(towDown(1,l))R(DRIV[1]+12,l?DMID:DY[0],1150-DRIV[1]-12,l?DY[1]-DMID:DMID-DY[0]);x.restore()}
 const dImK=(k,side)=>{const s=DU[k];return s&&s.img=='dt_tow'?'dt_tow_'+(side?'r':'b'):s&&s.img||'du_'+k};
+const dFr=r=>{const a=A('dx_carte_'+r)||A('dx_carte');return a?`background-image:url(${a})`:''};
+// planches animées (repos, pas, pas, attaque), de profil tournées vers la droite ; k : échelle de la pose au repos
+const DAF={milice:1.06,frondeur:1.02,archer:1,recrue:1.17,hoplite:1.11,epee:1.22,porteur:1.1,cor:1.01,h5:1.31,h6:1.01,centaure:1.02,cavalier:1.02,cyclope:1,colosse:1,taureau:1,bete:1,char:1,belier:1,griffon:1.12,aigle:1};
+function dAnim(x,u,cx,cy,w,alpha,flash,T){const im=dI(A('da_'+u.k));if(!im)return false;const s=DU[u.k],f=u.at>0?3:u.mv||s.fly?1+(Math.floor(T*(s.fly?5:6.5)+u.ph)&1):0,dir=u.fdir||(u.side?-1:1),k=DAF[u.k]||1,dh=w*k*1.18,dw=dh*1.4;
+ x.save();x.globalAlpha=alpha;if(flash)x.filter='brightness(2.3)';x.translate(cx,0);if(dir<0)x.scale(-1,1);x.drawImage(im,f*420,0,420,300,-dw/2,cy+w*.08-dh*290/300,dw,dh);x.restore();return true}
 function dSprite(x,k,side,cx,cy,w,alpha,flash){const im=dI(A(dImK(k,side)));if(!im)return false;x.save();x.globalAlpha=alpha;if(flash)x.filter='brightness(2.3)';if(side){x.translate(cx,0);x.scale(-1,1);x.translate(-cx,0)}x.drawImage(im,cx-w/2,cy-w*.85,w,w);x.restore();return true}
 function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d'),T=performance.now()/1000;x.save();
  if(D.shake>0)x.translate(rnd(-D.shake,D.shake)*.6,rnd(-D.shake,D.shake)*.6);
@@ -289,7 +301,7 @@ function duelDraw(){const cv=$('#dcv');if(!cv)return;const x=cv.getContext('2d')
   x.fillStyle='#0004';x.beginPath();x.ellipse(u.x,u.y+r*.55,r*.95*(s.fly?.7:1),r*.38*(s.fly?.7:1),0,0,7);x.fill();
   x.strokeStyle=u.charging?'#ffd35a':DCOL[u.side];x.lineWidth=u.charging?4:3;x.globalAlpha=.85;x.beginPath();x.ellipse(u.x,u.y+r*.55,r*1.05,r*.42,0,0,7);x.stroke();x.globalAlpha=1;
   if(u.charging&&Math.random()<.4)dPart(u.x,u.y+r*.5,1,{v:30,l:.45,s:6,grow:12,c:['#e9dcc0aa','#d8c6a0aa']});
-  const w=(bd?r*3.3:r*4.2)*(1+drop*.5);if(!dSprite(x,u.k,u.side,cx,cy+r*.55+bob-fy-drop*60,w,(1-drop*.5)*(u.inv?.45:1),u.fl>0)){x.fillStyle=DCOL[u.side];x.beginPath();x.arc(cx,cy-fy,r,0,7);x.fill()}
+  const w=(bd?r*3.3:r*4.2)*(1+drop*.5);if(!dAnim(x,u,cx,cy+r*.55+bob*.5-fy-drop*60,w,(1-drop*.5)*(u.inv?.45:1),u.fl>0,T)&&!dSprite(x,u.k,u.side,cx,cy+r*.55+bob-fy-drop*60,w,(1-drop*.5)*(u.inv?.45:1),u.fl>0)){x.fillStyle=DCOL[u.side];x.beginPath();x.arc(cx,cy-fy,r,0,7);x.fill()}
   if(u.inv){x.strokeStyle='#ffffff88';x.lineWidth=2;for(let i=0;i<3;i++){x.beginPath();x.moveTo(u.x-(u.side?-1:1)*(18+i*10),u.y-r*1.5+i*8);x.lineTo(u.x-(u.side?-1:1)*(40+i*14),u.y-r*1.5+i*8);x.stroke()}}
   if(u.stun>0){x.fillStyle='#ffe066';x.font='bold 16px sans-serif';x.textAlign='center';for(let i=0;i<3;i++){const a=T*6+i*2.09;x.fillText('✦',u.x+Math.cos(a)*r*.9,u.y-r*3.1-fy+Math.sin(a)*5)}}
   if(u.slow>0){x.fillStyle='#bfefff';x.font='bold 15px sans-serif';x.textAlign='center';x.fillText('❄',u.x+r,u.y-r*2.6-fy)}
@@ -346,7 +358,7 @@ function duelBar(){const el=$('#dbar');if(!el||!D)return;
   ${ch?`<p class="dchw">${IMG('ch_'+D.chest.k,'chimg sm')||IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
   <p>${D.gain?`Vous gagnez <b>${D.gain} or</b>.`:mgLeft('duel')<=0?'<span class="sub">Plus d’or de partie aujourd’hui (les coffres restent).</span>':''}</p></div>
   <div class="acts"><button class="up dbtn g" data-duel="again">Rejouer</button><button class="mini dbtn b" data-duel="quit">Vestiaire</button></div></div>`;return}
- const img=k=>A(dImK(k,0))||A('u_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="--rc:${DRARC[s.rar]};${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}" title="${esc(dDesc(k,D.lv[0][k]))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><i class="dlvl">Niv. ${D.lv[0][k]}</i><span>${s.n}</span></button>`};
+ const img=k=>A(dImK(k,0))||A('u_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="--rc:${DRARC[s.rar]};${dFr(s.rar)}" title="${esc(dDesc(k,D.lv[0][k]))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><i class="dlvl">Niv. ${D.lv[0][k]}</i><span>${s.n}</span></button>`};
  el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
  ${A('dx_ardeur')?`<img class="dflask" src="${A('dx_ardeur')}" alt="Ardeur">`:''}<div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA-1},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b id="danum">${Math.floor(D.a[0])}</b><em id="dax">${D.x3?'×3':D.x2?'×2':''}</em></div></div>`}
 function dArena(e){const cv=$('#dcv');if(!cv)return null;const r=cv.getBoundingClientRect(),sc=Math.min(r.width/DW,r.height/DH),ox=r.left+(r.width-DW*sc)/2,oy=r.top+(r.height-DH*sc)/2;
@@ -376,7 +388,7 @@ let dReveal=null,dPick=null;
 function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.min(100,(P.tr-T.min)/(N.min-T.min)*100):100,now=Date.now(),busy=P.ch.some(c=>c.at&&c.at>now);
  const img=k=>A(dImK(k,0))||A('u_'+k),dk=P.deck,col=DCARDS.filter(k=>!dk.includes(k)).sort((a,b)=>DU[a].ar-DU[b].ar||DU[a].cost-DU[b].cost||DU[a].rar-DU[b].rar);
  const chest=c=>{const C=DCH[c.k],rdy=c.at&&c.at<=now;return `<div class="dch ${c.k} ${rdy?'rdy':''}">${IMG('ch_'+c.k+(rdy?'_o':''),'chimg')||IMG('ic_tresor','spimg')}<b>${C.n}</b>${rdy?`<button class="up" data-dch="open" data-id="${c.id}">Ouvrir</button>`:c.at?`<span class="t" data-at="${S.gt+(c.at-now)}"></span><button class="mini gold" data-dch="rush" data-id="${c.id}">Ouvrir : ${dChestCost(c)} or</button>`:`<span class="sub">${C.h} h</span>${busy?'':`<button class="mini" data-dch="start" data-id="${c.id}">Déverrouiller</button>`}<button class="mini gold" data-dch="rush" data-id="${c.id}">${dChestCost(c)} or</button>`}</div>`};
- const card=(k,z,i)=>{const s=DU[k],l=dLv(0,k),lock=!dOpen(k,t),sel=dPick&&dPick.k==k;return `<div class="dlc ${lock?'lock':''} ${sel?'sel':''}" data-dk="${z}" data-k="${k}" title="${esc(dDesc(k,l))}" style="--rc:${DRARC[s.rar]}"><div class="fr" style="${A('dx_carte')?`background-image:url(${A('dx_carte')})`:''}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b><em class="dcost">${s.cost}</em></div><span>${s.n}</span><small>${lock?'Arène '+DTIER[s.ar].n:dNextLv(k)}</small></div>`};
+ const card=(k,z,i)=>{const s=DU[k],l=dLv(0,k),lock=!dOpen(k,t),sel=dPick&&dPick.k==k;return `<div class="dlc ${lock?'lock':''} ${sel?'sel':''}" data-dk="${z}" data-k="${k}" title="${esc(dDesc(k,l))}" style="--rc:${DRARC[s.rar]}"><div class="fr" style="${dFr(s.rar)}">${img(k)?`<img src="${img(k)}" alt="">`:''}<b>Niv. ${l}</b><em class="dcost">${s.cost}</em></div><span>${s.n}</span><small>${lock?'Arène '+DTIER[s.ar].n:dNextLv(k)}</small></div>`};
  const rv=dReveal;dReveal=null;const pk=dPick&&DU[dPick.k];
  return ['Le Duel des Hérauts',`<div class="dlob">${rv?`<div class="drev">${IMG('ch_'+rv.k+'_o','chimg big')}<div><h3>${DCH[rv.k].n} ouvert !</h3><div class="drevl"><span style="--d:0s">+${rv.g} or</span>${rv.r.map((v,i)=>`<span style="--d:${.15*(i+1)}s">${IMG('ic_'+RES[i],'ri')} +${F(v)} ${RN[RES[i]]}</span>`).join('')}${rv.b?`<span class="bless" style="--d:.6s">Bénédiction : +25 % de ${RN[rv.b]} pendant 2 h !</span>`:''}</div>${rv.city?`<p class="sub">Ressources livrées à ${esc(rv.city)}.</p>`:''}</div></div>`:''}
  <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
