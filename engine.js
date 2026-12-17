@@ -474,7 +474,7 @@ function conquer(c){onConquer(c.o,c.siege.o,c);const s=c.siege,prev=c.o,pa=S.pla
 function goBack(m,loot){const f=S.cities[m.f];const pos=tpos(m.t)||m.qp;if(!f||!pos||f.o!==m.o){heroHome(m);return}
  const sec=travelSec(pos,f,m.u,'ret')/(m.hspd||1);S.mv.push({id:S.nid++,k:'ret',o:m.o,f:m.t,t:m.f,u:m.u,r:loot||[0,0,0],st:S.gt,at:S.gt+sec*1000,hero:m.hero||null,hurtH:m.hurtH,qp:m.qp,fav:m.fav})}
 const caveCap=c=>!c.b.grotte?0:c.b.grotte>=10?Infinity:1000*c.b.grotte;
-function caveDep(c,x){x=Math.floor(Math.min(x,c.r.a,caveCap(c)-(c.cav||0)));if(!(x>0))return 'Rien à déposer';c.r.a-=x;c.cav=(c.cav||0)+x;return ''}
+function caveDep(c,x){if(S.mv.some(m=>m.k=='spy'&&m.f===c.id))return 'Un espion de cette cité est en route : impossible de remplir la grotte avant son arrivée';x=Math.floor(Math.min(x,c.r.a,caveCap(c)-(c.cav||0)));if(!(x>0))return 'Rien à déposer';c.r.a-=x;c.cav=(c.cav||0)+x;return ''}
 function spyRep(c){const u=c.siege?Object.assign({},c.siege.u):addTo(Object.assign({},c.u),c.sup.reduce((s,p)=>addTo(s,p.u),{}));return{units:u,b:Object.assign({},c.b),r:Object.assign({},c.r),sp:c.sp.slice(),siege:!!c.siege}}
 function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum&&!milOn(c)&&online(S.players[c.o])&&Math.random()<.15+.7*skill(S.players[c.o]))raiseMil(c);if(m.k=='sup'&&m.o==S.pid&&c&&c.o!=S.pid)onHelp(S.players[c.o]);
  if(m.k=='atk')return battle(m);
@@ -488,7 +488,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
   if(m.back&&m.back.some(x=>x>0)){const back=m.back;RES.forEach((k,i)=>c.r[k]=Math.max(0,c.r[k]-back[i]));const f=S.cities[m.f];
    if(f)S.mv.push({id:S.nid++,k:'trade',o:c.o,f:c.id,t:f.id,u:{},r:back,st:S.gt,at:S.gt+travelSec(c,f,{},'trade')*1000})}
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Marchandises reçues à '+c.n,lines:[(m.mk?'Livraison du marché':'De '+S.players[m.o].name)+' : '+fmtR(m.r)]});return}
- if(m.k=='spy'){if(!c)return;const cv=c.cav||0,ok=m.r[2]*(m.crypto?1.2:1)>cv*(hasRs(c,'crypt')?1.1:1);if(!ok)c.cav=Math.max(0,cv-m.r[2]);
+ if(m.k=='spy'){if(!c)return;const cv=c.cav||0,ok=m.r[2]*(m.crypto?1.2:1)>=cv*(hasRs(c,'crypt')?1.1:1);if(!ok)c.cav=Math.max(0,cv-m.r[2]);
   if(m.o==S.pid)report({kind:'spy',win:ok,title:(ok?'Espionnage réussi : ':'Espion capturé à ')+c.n,lines:ok?['Cité de '+S.players[c.o].name]:['La grotte de la cité contenait plus d’argent que votre espion n’en avait reçu : il a été démasqué.','La cité perd '+F(Math.min(cv,m.r[2]))+' d’argent de sa grotte.'],spy:ok?spyRep(c):null,cid:c.id});
   else if(c.o==S.pid&&!ok)report({kind:'info',win:1,title:'Espion démasqué à '+c.n,lines:['Un espion de '+S.players[m.o].name+' a été capturé.','Il avait reçu '+F(m.r[2])+' d’argent : votre grotte perd la même somme ('+F(c.cav)+' restants).']});
   if(ok&&m.o!=S.pid)S.players[m.o].intel[c.id]={at:S.gt,u:spyRep(c).units};
