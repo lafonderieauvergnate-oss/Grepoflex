@@ -34,7 +34,7 @@ rapide:{n:'Transport rapide',a:22,rp:8,c:[6500,2800,3200],u:1},charrue:{n:'Charr
 leger:{n:'Trière',a:25,rp:8,c:[6500,3800,4700],u:1},phalange:{n:'Phalange',a:25,rp:9,c:[4000,4000,15000],d:'+10 % de défense terrestre.'},maths:{n:'Mathématiques',a:25,rp:6,c:[7100,4400,8600],d:'−10 % sur le coût des navires.'},
 perce:{n:'Percée',a:25,rp:6,c:[8000,8000,9000],d:'Mode « attaque percée » : vos navires de guerre comptent moitié moins, mais si la flotte est battue, une partie des transports débarque quand même.'},belier:{n:'Bélier',a:28,rp:10,c:[7900,9200,14000],d:'+10 % de force pour vos navires.'},cartographie:{n:'Cartographie',a:28,rp:8,c:[10000,6700,12500],d:'Navires 10 % plus rapides.'},conquete:{n:'Conquête',a:28,rp:0,c:[12000,12000,16000],d:'Indispensable pour assiéger une cité avec un colonisateur.'},
 grele:{n:'Grêle de pierres',a:31,rp:4,c:[8500,5900,6600],d:'Après une victoire, chaque catapulte survivante donne 10 % de chances de détruire un niveau de bâtiment.'},pilleur:{n:'Pillage du temple',a:31,rp:6,c:[9200,5300,10000],d:'Chaque créature divine victorieuse rapporte 5 de faveur.'},selection:{n:'Sélection divine',a:31,rp:10,c:[10000,8000,12000],d:'Créatures divines 10 % plus fortes.'},
-expe:{n:'Expérience de combat',a:34,rp:6,c:[9800,11400,14200],d:'+10 % de vos pertes en points de combat.'},vin:{n:'Vin fort',a:34,rp:4,c:[8000,6500,11000],d:'Fêtes et jeux durent 20 h au lieu de 24.'},voile:{n:'Mise à la voile',a:34,rp:8,c:[13000,9700,15500],d:'Colonisateurs 10 % plus rapides.'}};
+expe:{n:'Expérience de combat',a:34,rp:6,c:[9800,11400,14200],d:'+10 % de vos pertes en points de combat.'},vin:{n:'Vin fort',a:34,rp:4,c:[8000,6500,11000],d:'Fêtes et jeux durent un sixième de temps en moins.'},voile:{n:'Mise à la voile',a:34,rp:8,c:[13000,9700,15500],d:'Colonisateurs 10 % plus rapides.'}};
 const hasRs=(c,k)=>!!c&&(c.o===S.pid?!!(c.rs&&c.rs[k]):(c.b.academie|0)>=RS[k].a);
 const UN={
 epee:{n:'Porte-épée',l:1,a:5,at:'c',d:[14,8,30],c:[95,0,85],p:1,t:1080,v:88,cap:16,rq:['caserne',1]},
@@ -68,16 +68,16 @@ zeus:{n:'Zeus',pw:{signe:{n:'Char de l’Olympe',c:50,tg:'own',d:'Un char descen
  vent:{n:'Souffle de Zeus',c:250,tg:'out',d:'Sur une de vos attaques en route : ses navires gagnent 10 % de force.'},
  colere:{n:'Courroux de Zeus',c:300,tg:'in',d:'Sur une attaque ennemie en route : 10 à 30 % de ses troupes terrestres sont foudroyées.'}}},
 poseidon:{n:'Poséidon',pw:{maree:{n:'Bois flotté',c:25,tg:'self',d:'La mer dépose 800 bois sur les rives de la cité.'},
- appel:{n:'Appel des flots',c:60,tg:'self',dur:12,fx:'appel',d:'Pendant 12 h (vitesse ×1), les navires mis en chantier dans la cité sont construits deux fois plus vite.'},
+ appel:{n:'Appel des flots',c:60,tg:'self',dur:12,fx:'appel',d:'Pendant {T}, les navires mis en chantier dans la cité sont construits deux fois plus vite.'},
  seisme:{n:'Séisme',c:350,tg:'enemy',d:'La terre s’ouvre sous une cité ennemie : ses remparts perdent 1 à 3 niveaux.'},
  tempete:{n:'Tempête',c:280,tg:'in',d:'Sur une attaque ennemie en route : 10 à 30 % de sa flotte de guerre sombre (les transports sont épargnés). Cumulable.'}}},
 hera:{n:'Héra',pw:{moisson:{n:'Noces',c:30,tg:'self',d:'Les invités offrent 200 bois, 200 pierre et 200 argent à la cité.'},
- satisf:{n:'Douceur d’Héra',c:120,tg:'self',dur:12,fx:'sat',d:'Pendant 12 h (vitesse ×1), la production de base de bois, de pierre et d’argent augmente de 50 %.'},
- ferveur:{n:'Fécondité',c:80,tg:'self',dur:12,fx:'naiss',d:'Pendant 12 h (vitesse ×1), les troupes terrestres mises en formation dans la cité sont recrutées deux fois plus vite.'},
+ satisf:{n:'Douceur d’Héra',c:120,tg:'self',dur:12,fx:'sat',d:'Pendant {T}, la production de base de bois, de pierre et d’argent augmente de 50 %.'},
+ ferveur:{n:'Fécondité',c:80,tg:'self',dur:12,fx:'naiss',d:'Pendant {T}, les troupes terrestres mises en formation dans la cité sont recrutées deux fois plus vite.'},
  nostalgie:{n:'Mal du pays',c:140,tg:'in',d:'Sur une attaque ennemie en route : ses troupes terrestres et navales perdent 10 % de force.'}}},
 athena:{n:'Athéna',pw:{protectrice:{n:'Levée de volontaires',c:60,tg:'self',d:'Cinq soldats terrestres pris au hasard rejoignent la cité.'},
  sagesse:{n:'Œil de la chouette',c:140,tg:'in',d:'Sur une attaque ennemie en route : vous découvrez sa composition exacte.'},
- egide:{n:'Égide',c:130,tg:'self',dur:12,fx:'prot',d:'Pendant 12 h (vitesse ×1), aucun pouvoir divin, bénéfique ou non, ne peut toucher la cité.'},
+ egide:{n:'Égide',c:130,tg:'self',dur:12,fx:'prot',d:'Pendant {T}, aucun pouvoir divin, bénéfique ou non, ne peut toucher la cité.'},
  force:{n:'Ardeur héroïque',c:200,tg:'selfout',d:'+10 % de force aux troupes terrestres et mythiques pour la prochaine bataille : en défense de la cité, ou sur une de vos attaques en route.'}}}};
 const DIFF={easy:{n:'Facile',prod:.8,think:1.6,agg:.4,noise:.4,sup:.2,pcd:12,pmax:1,drift:.3,smart:0},
 normal:{n:'Normal',prod:1,think:1,agg:1,noise:.25,sup:.6,pcd:6,pmax:2,drift:.6,smart:.6},
@@ -188,6 +188,9 @@ function clock(gt){const s=Math.floor(gt/1000)+8*H,d=Math.floor(s/86400)+1,h=Mat
  return 'Jour '+d+' · '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
 function parseClock(d,h,m,s){return ((d-1)*86400+h*H+m*60+s-8*H)*1000}
 function dur(sec){sec=Math.max(0,Math.ceil(sec));const h=Math.floor(sec/H),m=Math.floor(sec%H/60),x=sec%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
+// durée lisible en temps réel (« 30 s », « 5 min », « 1 h 12 », « 2 j 4 h ») : pour tout délai affiché en clair
+function durH(sec){sec=Math.max(1,Math.round(sec));if(sec<60)return sec+' s';const m=Math.round(sec/60);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;if(h<48)return h+' h'+(r?' '+String(r).padStart(2,'0'):'');const d=Math.floor(h/24),hh=h%24;return d+' j'+(hh?' '+hh+' h':'')}
+const pwD=p=>p.d.replace('{T}',durH((p.dur||0)*H/S.speed));
 const notes=[];const note=(t,kind)=>notes.push({t,kind});
 const qf=k=>{S.qf[k]=(S.qf[k]||0)+1};
 // ---- emplacements calés sur la terre ferme des images d'île (grille 32×32 de cases « intérieures »)
