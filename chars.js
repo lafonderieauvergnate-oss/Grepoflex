@@ -178,11 +178,14 @@ function cPhys(c,inp,dt){const t=C.t3;
  if(inp.brk){c.v-=c.v>0?900*dt:300*dt;c.v=Math.max(c.v,-160)}else if(!inp.thr&&c.v<0)c.v=Math.min(0,c.v+300*dt);
  if(c.v>top)c.v-=(c.v-top)*2.4*dt;if(!inp.thr&&!inp.brk&&c.v>0)c.v=Math.max(0,c.v);
  // dérapage : direction verrouillée, l’élan se charge (bleu → orange → pourpre)
- let turn;if(inp.drift&&!c.dr&&Math.abs(inp.steer)>.2&&c.v>CVM*.42&&!off){c.dr=Math.sign(inp.steer);c.dc=0;c.hop=.24;if(c.me)sx('bump',{v:.5})}
- if(c.dr){if(!inp.drift||c.v<CVM*.3||c.spin>0){const lv=c.dc>=2.1?3:c.dc>=1.2?2:c.dc>=.55?1:0;if(lv&&c.spin<=0){c.bt=Math.max(c.bt,[0,.5,.85,1.25][lv]);if(c.me)sx('boost',{v:[0,.6,.8,1][lv],p:[1,.9,1,1.12][lv]})}c.dr=0;c.dc=0;turn=inp.steer*2.4}
-  else{turn=c.dr*(.55+.5*inp.steer*c.dr)*3.1;c.dc+=dt*(.65+.55*Math.abs(inp.steer));c.v-=25*dt}}
- else turn=inp.steer*2.6*(1-.3*Math.min(1,Math.abs(c.v)/CVM));
- c.a+=turn*dt*cClamp(Math.abs(c.v)/170,0,1)*(c.v<0?-1:1);c.yaw+=((c.dr*.45)-c.yaw)*Math.min(1,9*dt);
+ // l’intensité du dérapage (c.di) monte et redescend en douceur : pas de coup de volant à l’entrée ni à la sortie
+ let turn;if(inp.drift&&!c.dr&&Math.abs(inp.steer)>.2&&c.v>CVM*.42&&!off){c.dr=Math.sign(inp.steer);c.drl=c.dr;c.dc=0;c.hop=.2;if(c.me)sx('bump',{v:.35})}
+ if(c.dr){if(!inp.drift||c.v<CVM*.3||c.spin>0){const lv=c.dc>=2.1?3:c.dc>=1.2?2:c.dc>=.55?1:0;if(lv&&c.spin<=0){c.bt=Math.max(c.bt,[0,.5,.85,1.25][lv]);if(c.me)sx('boost',{v:[0,.6,.8,1][lv],p:[1,.9,1,1.12][lv]})}c.dr=0;c.dc=0}
+  else{c.dc+=dt*(.65+.55*Math.abs(inp.steer));c.v-=22*dt}}
+ c.di=(c.di||0)+((c.dr?1:0)-(c.di||0))*Math.min(1,dt*(c.dr?5:3.5));
+ const tN=inp.steer*2.6*(1-.3*Math.min(1,Math.abs(c.v)/CVM));
+ if(c.di>.003&&c.drl){const tD=c.drl*(.62+.42*inp.steer*c.drl)*2.85;turn=tN+(tD-tN)*c.di}else turn=tN;
+ c.a+=turn*dt*cClamp(Math.abs(c.v)/170,0,1)*(c.v<0?-1:1);c.yaw+=(((c.drl||0)*.38*(c.di||0))-c.yaw)*Math.min(1,6*dt);
  c.x+=Math.cos(c.a)*c.v*dt;c.y+=Math.sin(c.a)*c.v*dt;
  for(const k of ['bt','sh','peg','slow','hop'])if(c[k]>0)c[k]=Math.max(0,c[k]-dt);if(c.roll>0){c.roll-=dt;if(c.me){const n=C.t*14|0;if(n!==CA.rk){CA.rk=n;sx('tick',{p:1.5,v:.5})}if(c.roll<=0)sx('ok')}}
  // position sur la piste, tours, murs
@@ -235,7 +238,7 @@ function cSky(cam){const cv=$('#csky');if(!cv)return;const g=cv.getContext('2d')
   g.fillStyle='#fff';for(let k=0;k<4;k++){const x=((off*.5+k*420)%(CRW+300)+CRW+300)%(CRW+300)-150,y=60+k*37%90;g.globalAlpha=.75;g.beginPath();g.ellipse(x,y,70,18,0,0,7);g.ellipse(x+40,y-10,45,16,0,0,7);g.fill()}g.globalAlpha=1}}
 // attelage : image selon l’angle de vue (de dos, trois-quarts, profil, face), sinon dessin de repli
 function cDrawRacer(g,c,p,cam){const va=c.me&&c.spin<=0?cClamp(cWrap(c.a-cam.a)*.6+c.yaw,-1,1):cWrap(c.a-Math.atan2(c.y-cam.y,c.x-cam.x)+c.spa),av=Math.abs(va),v=c.me&&c.spin<=0?(c.vv=av>(c.vv?.27:.38)?1:0):av<.35?0:av<1.1?1:av<2.1?2:3,mir=va<0,s=p.s*(c.slow>0?.75:1);
- const hop=c.hop>0?Math.sin((1-c.hop/.24)*Math.PI)*16*s:0;
+ const hop=c.hop>0?Math.sin((1-c.hop/.2)*Math.PI)*9*s:0;
  g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(p.sx,p.sy,46*s,11*s,0,0,7);g.fill();g.globalAlpha=1;
  let im=ci('ck_'+CTEAM[c.team][0]+'_'+v),flt='';const h=90*s;if(!im&&c.team>3){const fb=[['bleu','hue-rotate(45deg) saturate(1.2)'],['jaune','saturate(0) brightness(1.15)'],['bleu','saturate(.15) brightness(.5)'],['rouge','hue-rotate(22deg) saturate(1.3)']][c.team-4];im=ci('ck_'+fb[0]+'_'+v);if(im)flt=fb[1]}
  g.save();g.translate(p.sx,p.sy-hop);if(c.me)g.rotate((c.st||0)*.045);if(mir)g.scale(-1,1);if(flt||c.slow>0)g.filter=(flt+(c.slow>0?' saturate(.4) brightness(1.2)':'')).trim();
@@ -267,9 +270,25 @@ function cWalls(g,cam,L){const t=C.t3,st=3,R2=5200*5200,WH=34;
  for(let i=0;i<t.N;i+=st){const dx=t.X[i]-cam.x,dy=t.Y[i]-cam.y;if(dx*dx+dy*dy>R2)continue;const j=(i+st)%t.N;
   for(const sd of [-1,1]){const w=sd*CWALL,pa=cProj(t.X[i]-t.TY[i]*w,t.Y[i]+t.TX[i]*w,cam),pb=cProj(t.X[j]-t.TY[j]*w,t.Y[j]+t.TX[j]*w,cam);if(!pa||!pb)continue;
    if(pa.sx<-50&&pb.sx<-50||pa.sx>CRW+50&&pb.sx>CRW+50)continue;const red=(i/st|0)%4<2,fog=Math.min(.8,Math.max(0,(pa.z-2200)/3500));
-   L.push([{z:(pa.z+pb.z)/2+1},()=>{g.fillStyle=red?'#b8392c':'#efe6d2';g.beginPath();g.moveTo(pa.sx,pa.sy);g.lineTo(pb.sx,pb.sy);g.lineTo(pb.sx,pb.sy-WH*pb.s);g.lineTo(pa.sx,pa.sy-WH*pa.s);g.closePath();g.fill();
-    g.fillStyle=red?'#e0675a':'#fffaf0';g.beginPath();g.moveTo(pa.sx,pa.sy-WH*pa.s);g.lineTo(pb.sx,pb.sy-WH*pb.s);g.lineTo(pb.sx,pb.sy-(WH+5)*pb.s);g.lineTo(pa.sx,pa.sy-(WH+5)*pa.s);g.fill();
-    if(fog>0){g.globalAlpha=fog;g.fillStyle=`rgb(${C.t3.T.fog.map(v=>v*255|0)})`;g.beginPath();g.moveTo(pa.sx,pa.sy);g.lineTo(pb.sx,pb.sy);g.lineTo(pb.sx,pb.sy-(WH+5)*pb.s);g.lineTo(pa.sx,pa.sy-(WH+5)*pa.s);g.fill();g.globalAlpha=1}}])}}}
+   L.push([{z:(pa.z+pb.z)/2+1},()=>cWallSeg(g,pa,pb,WH,red,fog,sd,(i/st|0)%2==0)])}}}
+// un tronçon de muret : ombre au sol, base en pierre (joints), bande peinte en relief, chaperon éclairé, poteau
+function cWallSeg(g,pa,pb,WH,red,fog,sd,post){const ya=pa.sy,yb=pb.sy,ha=WH*pa.s,hb=WH*pb.s,q=(f0,f1)=>{g.beginPath();g.moveTo(pa.sx,ya-ha*f0);g.lineTo(pb.sx,yb-hb*f0);g.lineTo(pb.sx,yb-hb*f1);g.lineTo(pa.sx,ya-ha*f1);g.closePath()};
+ // ombre portée sur le sol, côté piste
+ g.fillStyle='rgba(40,28,10,.22)';g.beginPath();g.moveTo(pa.sx,ya);g.lineTo(pb.sx,yb);g.lineTo(pb.sx-sd*hb*.5,yb+hb*.12);g.lineTo(pa.sx-sd*ha*.5,ya+ha*.12);g.closePath();g.fill();
+ // base en pierre, plus sombre en bas
+ const top=Math.min(ya-ha,yb-hb),bot=Math.max(ya,yb),gr=g.createLinearGradient(0,top,0,bot);gr.addColorStop(0,'#d9ccad');gr.addColorStop(1,'#8f8064');g.fillStyle=gr;q(0,.42);g.fill();
+ g.strokeStyle='rgba(70,55,30,.35)';g.lineWidth=Math.max(.6,pa.s*1.2);g.beginPath();g.moveTo(pa.sx,ya-ha*.21);g.lineTo(pb.sx,yb-hb*.21);g.stroke();
+ g.beginPath();const mx=(pa.sx+pb.sx)/2,my=(ya+yb)/2,mh=(ha+hb)/2;g.moveTo(mx,my-mh*.21);g.lineTo(mx,my-mh*.42);g.moveTo(pa.sx+(pb.sx-pa.sx)*.25,ya+(yb-ya)*.25);g.lineTo(pa.sx+(pb.sx-pa.sx)*.25,ya+(yb-ya)*.25-((ha+hb)/2)*.21);g.stroke();
+ // bande peinte : rouge ou blanc, ombrée en bas pour le relief
+ const g2=g.createLinearGradient(0,top,0,bot);if(red){g2.addColorStop(0,'#d0493a');g2.addColorStop(1,'#7d2219')}else{g2.addColorStop(0,'#fffaf0');g2.addColorStop(1,'#bfb39a')}g.fillStyle=g2;q(.42,.9);g.fill();
+ g.fillStyle='rgba(0,0,0,.18)';q(.42,.5);g.fill();
+ // chaperon (dessus) éclairé
+ g.fillStyle=red?'#f08a7c':'#ffffff';q(.9,1.04);g.fill();g.fillStyle='rgba(60,40,20,.3)';q(.88,.9);g.fill();
+ // poteau de bois avec une pointe de bronze
+ if(post&&pa.s>.06){const w=Math.max(1.5,pa.s*4.5);g.fillStyle='#6b4a2b';g.fillRect(pa.sx-w/2,ya-ha*1.22,w,ha*1.22);g.fillStyle='#d6a84a';g.beginPath();g.arc(pa.sx,ya-ha*1.24,w*.75,0,7);g.fill()}
+ // contour bas
+ g.strokeStyle='rgba(40,28,12,.55)';g.lineWidth=Math.max(.7,pa.s*1.5);g.beginPath();g.moveTo(pa.sx,ya);g.lineTo(pb.sx,yb);g.stroke();
+ if(fog>0){g.globalAlpha=fog;g.fillStyle=`rgb(${C.t3.T.fog.map(v=>v*255|0)})`;q(-.02,1.25);g.fill();g.globalAlpha=1}}
 function charsDraw(){const cv=$('#ccv');if(!cv||!C)return;const g=cv.getContext('2d'),t=C.t3,me=C.me;
  if(!C.map||!C.mapOk&&cImgList(t).filter(k=>/^cr_(tex|dalle)/.test(k)).every(k=>!cHas(k)||ci(k))){C.map=cMap(t);C.mapOk=cImgList(t).filter(k=>/^cr_(tex|dalle)/.test(k)).every(k=>!cHas(k)||ci(k));C.pat=null}
  // caméra derrière l’attelage, qui suit son cap avec un léger retard
