@@ -324,7 +324,9 @@ function train(c,k,n){const u=UN[k];if(!uOk(c,k))return 'Bâtiment ou recherche 
  const q=u.l?c.uq:c.nq;if(q.length>=(c.o==S.pid&&!advOn('armateur')?4:7))return 'File pleine'+(c.o==S.pid&&!advOn('armateur')?' (l’armateur l’allonge)':'');pay(c,ucost(c,k).map(x=>x*n));if(u.fav)payFav(c,u.g,u.fav*n);
  const per=u.t*1000/S.speed*unitPct(u.l?c.b.caserne:c.b.port)*(hasRs(c,u.l?'formateur':'charpentier')&&!u.g?.9:1)*(c.o==S.pid&&advOn('armateur')?.9:1)*(fxOn(c,u.l?'naiss':'appel')?.5:1);q.push({k,n,per,next:q.length?0:S.gt+per});if(c.o==S.pid)S.qf.trained=(S.qf.trained||0)+n;return ''}
 // ---- mouvements
-function needTr(f,t,u){return f.isl!==t.isl&&landPop(u)>0}
+// transports requis : vers une autre île, ou dès qu’un navire accompagne l’attaque (attaque navale, mêmes contraintes que d’une île à l’autre)
+const hasShip=u=>Object.keys(u||{}).some(k=>u[k]>0&&UN[k]&&!UN[k].l);
+function needTr(f,t,u){return landPop(u)>0&&(f.isl!==t.isl||hasShip(u))}
 // ---- bilan militaire et rapatriement de toute une garnison
 const isOff=x=>x.l?x.a>(x.d[0]+x.d[1]+x.d[2])/3:x.a>x.d;
 function milSum(u){const m={at:{c:0,t:0,j:0},an:{c:0,t:0,j:0},def:[0,0,0],dn:0,on:0,nA:0,nD:0,cap:0,pop:uPop(u),tr:hold(u),lp:landPop(u),land:0,sea:0};
@@ -408,7 +410,7 @@ function botBrace(m,tc,def,D){const p=S.players[def];if(!p||p.hum||p.dead||tc.o!
    if(n>=3&&!train(tc,k,n))dg.tr=(dg.tr||0)+n}
   r=calcBattle(A,home(),Object.assign(defOpts(tc),{mil:milN(tc)}));if(!milOn(tc)&&tc.b.ferme&&(r.win?sk>.6:true)&&left<MILH*3600e3/S.speed)dg.mil=1}
  if(dg.dodge||dg.mil||dg.tr)tc.dg=dg}
-function fitTransport(c,t,u,cut){if(!needTr(c,t,u)){delete u.transport;delete u.rapide;return u}const cb=hasRs(c,'couchettes')?6:0,hT=UN.transport.hold+cb,hR=UN.rapide.hold+cb,nT=c.u.transport||0,nR=c.u.rapide||0,h=nT*hT+nR*hR;let need=landPop(u);
+function fitTransport(c,t,u,cut){if(c.isl===t.isl){delete u.transport;delete u.rapide}if(!needTr(c,t,u)){delete u.transport;delete u.rapide;return u}const cb=hasRs(c,'couchettes')?6:0,hT=UN.transport.hold+cb,hR=UN.rapide.hold+cb,nT=c.u.transport||0,nR=c.u.rapide||0,h=nT*hT+nR*hR;let need=landPop(u);
  if(need>h)for(const k of cut)if(u[k]&&need>h){const x=Math.min(u[k],Math.ceil((need-h)/UN[k].p));u[k]-=x;need-=x*UN[k].p}
  delete u.transport;delete u.rapide;need=landPop(u);if(!need)return u;
  if(nR*hR>=need)u.rapide=Math.ceil(need/hR);else{u.rapide=nR;u.transport=Math.min(nT,Math.ceil((need-nR*hR)/hT));if(u.transport*hT>=need){u.transport=Math.ceil(need/hT);delete u.rapide}}
