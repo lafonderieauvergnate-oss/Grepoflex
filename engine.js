@@ -83,10 +83,10 @@ const DIFF={easy:{n:'Facile',prod:.8,think:1.6,agg:.4,noise:.4,sup:.2,pcd:12,pma
 normal:{n:'Normal',prod:1,think:1,agg:1,noise:.25,sup:.6,pcd:6,pmax:2,drift:.6,smart:.6},
 hard:{n:'Difficile',prod:1.3,think:.6,agg:1.7,noise:.1,sup:1,pcd:2.5,pmax:4,drift:1,smart:1}};
 // échelle 1 à 10 : 3 = Facile, 5 = Normal, 8 = Difficile ; les autres niveaux sont interpolés
-const DLV={1:{prod:.6,think:2.2,agg:.15,noise:.5,sup:.05,pcd:20,pmax:1,drift:.2,smart:0},3:DIFF.easy,5:DIFF.normal,8:DIFF.hard,10:{prod:1.65,think:.4,agg:2.4,noise:.03,sup:1,pcd:1.5,pmax:6,drift:1.3,smart:1}};
-const DLN=['','Très facile','Très facile','Facile','Assez facile','Normal','Soutenu','Exigeant','Difficile','Très difficile','Impitoyable'];
+const DLV={1:{prod:.6,think:2.2,agg:.15,noise:.5,sup:.05,pcd:20,pmax:1,drift:.2,smart:0},3:DIFF.easy,5:DIFF.normal,8:DIFF.hard,10:{prod:1.65,think:.4,agg:2.4,noise:.03,sup:1,pcd:1.5,pmax:6,drift:1.3,smart:1},11:{prod:1.9,think:.35,agg:2.6,noise:0,sup:1,pcd:1.2,pmax:7,drift:1.4,smart:1}};
+const DLN=['','Très facile','Très facile','Facile','Assez facile','Normal','Soutenu','Exigeant','Difficile','Très difficile','Impitoyable','Tricheurs'];
 const dKey=l=>l<=3?'easy':l>=8?'hard':'normal',diffLv=x=>x&&x.lv?x.lv:{easy:3,hard:8}[x&&x.diff]||5;
-function DF(l=diffLv(S)){l=Math.max(1,Math.min(10,Math.round(+l||5)));const ks=[1,3,5,8,10];let i=0;while(ks[i+1]<l)i++;const a=ks[i],b=ks[i+1],t=(l-a)/(b-a),A=DLV[a],B=DLV[b],o={n:DLN[l]+' ('+l+'/10)',lv:l};
+function DF(l=diffLv(S)){l=Math.max(1,Math.min(11,Math.round(+l||5)));const ks=[1,3,5,8,10,11];let i=0;while(ks[i+1]<l)i++;const a=ks[i],b=ks[i+1],t=(l-a)/(b-a),A=DLV[a],B=DLV[b],o={n:DLN[l]+' ('+l+(l>10?'':'/10')+')',lv:l};
  for(const k in DLV[1])o[k]=A[k]+(B[k]-A[k])*t;o.pmax=Math.round(o.pmax);return o}
 const PERS={
 conq:{n:'Conquérant',agg:1.6,b:{caserne:1.3,port:1,muraille:.5},mix:{frondeur:3,hoplite:3,cavalier:3,char:2,catapulte:.2,transport:2.2,galere:2,epee:1,archer:1,bireme:1,leger:1}},
@@ -713,11 +713,22 @@ const OFF=['frondeur','hoplite','cavalier','char','catapulte','epee'];
 // unités qui partent réellement en attaque (porte-épée et archers restent défendre) : attaque ≥ défense moyenne
 const ATKU=Object.keys(UN).filter(k=>UN[k].l&&k!='colon'&&UN[k].a>=(UN[k].d[0]+UN[k].d[1]+UN[k].d[2])/3);
 const BOT_OFF=globalThis.BOT_OFF_T??.6;
+// très faibles joueurs : actions absurdes (recrues au hasard, bâtiments inutiles, attaques suicides, guerres sans raison)
+function botNoob(p,cs){const sk=skill(p);if(Math.random()>Math.pow(1-sk,4)*.6)return;const c=pick(cs),r=Math.random();
+ if(r<.3){const k=pick(Object.keys(UN).filter(k=>uOk(c,k)));if(k){const n=Math.floor(maxTrain(c,k)*rnd(.1,.6));if(n>0)train(c,k,n)}}
+ else if(r<.55){const b=pick(Object.keys(BLD).filter(b=>c.b[b]<BLD[b].mx&&rqOk(c,BLD[b].rq)));if(b)build(c,b)}
+ else if(r<.85){const t=Object.values(S.cities).filter(x=>x.o!==p.id&&rel(p.id,x.o)!='ally'&&Math.hypot(x.x-c.x,x.y-c.y)<500).sort(()=>Math.random()-.5)[0];if(!t||S.gt<S.prot&&t.o==S.pid)return;
+  const u={};for(const k in c.u)if(c.u[k]>0&&k!='colon'&&Math.random()<.6)u[k]=Math.ceil(c.u[k]*rnd(.1,1));if(!uCount(u))return;fitTransport(c,t,u,Object.keys(u));send('atk',c,t.id,u)}
+ else{const o=pick(Object.values(S.players).filter(x=>x.id!=p.id&&!x.dead&&rel(p.id,x.id)!='war'&&rel(p.id,x.id)!='ally'));if(o&&o.id!=S.pid)setRel(p.id,o.id,'war')}}
+// niveau 11 : les bots reçoivent de l'or régulièrement et le dépensent (ressources, constructions et recrues accélérées)
+function botCheat(p,cs){if(botLv()<11||S.gt<(p.gch||0))return;p.gch=S.gt+4*H*1000/S.speed;p.gold=(p.gold||0)+150;
+ for(const c of cs){const cp=cap(c);for(const r of RES)c.r[r]=Math.min(cp,c.r[r]+Math.round(cp*.25));const q=c.bq[0];if(q)q.end=Math.min(q.end,S.gt+1000);const u=c.uq[0]||c.nq[0];if(u&&u.end)u.end=Math.min(u.end,S.gt+1000)}p.gold-=150}
 function botThink(p){const D=DF(),P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
  if(botLifeTick(p)){p.next=S.gt+3600e3;return}
  // hors ligne : comme un vrai joueur qui a rempli ses files avant de partir, l'économie continue (plus lentement), mais ni guerre, ni diplomatie, ni tchat
  if(!online(p)&&!(p.alert>S.gt)){if(Math.random()<BOT_OFF)for(const c of cs){botBuild(c,p);if(Math.random()<.5)botTrain(c,p)}p.next=S.gt+rnd(8,16)*60e3*Math.min(2,Math.max(.5,Math.sqrt(3/S.speed)));return}
  for(const c of cs){botBuild(c,p);botTrain(c,p);botFest(c,p)}
+ botNoob(p,cs);botCheat(p,cs);
  if(Math.random()<.08){const hc=cs.find(c=>c.b.senat>=8&&!c.hero),ks=Object.keys(HEROS).filter(k=>!heroOf(p.id,k));if(hc&&ks.length)hireHero(hc,pick(ks))}
  botWar(p,D,P);botDiplo(p,D,P);botLifeThink(p,P);alFound(p);
  p.seen=S.gt;p.next=S.gt+rnd(70,160)*1000*D.think}
@@ -1300,7 +1311,11 @@ function awayEnd(){S.catching=0}
 
 // ---- joueurs simulés : chacun a ses habitudes (de 15 min à 3 h de jeu par jour, en 1 à 6 sessions)
 const SESH=[7,8,12,12,13,17,18,19,19,20,20,21,21,22,22,23];
-function botProfile(p){if(p.ses)return;const u=Math.random();p.hpd=+(0.25*Math.pow(12,Math.pow(u,2.5))).toFixed(2);
+// échelle de difficulté : l'activité (heures en ligne par jour) et la compétence des bots en dépendent
+// niveau 1 : ~0,35 h/jour, très irrégulier ; niveau 5 : ~1 h ; niveau 10 : ~4,5 h ; niveau 11 : ~5 h
+const botLv=()=>Math.max(1,Math.min(11,diffLv(S)||5));
+function botReprof(p){const L=botLv();if(p.plv!==L){if(p.plv!=null||p.ses){delete p.ses;p.sk=null}p.plv=L}}
+function botProfile(p){botReprof(p);if(p.ses)return;const Lv=botLv(),mh=Lv>10?5:.35*Math.pow(4.5/.35,(Lv-1)/9),gg=(Math.random()+Math.random()+Math.random()-1.5);p.hpd=+Math.max(.12,Math.min(9,mh*Math.exp(gg*(Lv<=2?.7:.45)))).toFixed(2);
  const n=Math.max(2,Math.min(7,Math.round(2.2+p.hpd*1.3+rnd(-.6,.6)))),L=p.hpd/n,g=15/n;let h=Math.random()<.75?rnd(7,10):pick(SESH)+rnd(0,1);p.ses=[];
  for(let i=0;i<n;i++){p.ses.push([+(h%24).toFixed(2),+Math.max(L,.07).toFixed(3)]);h+=g*rnd(.6,1.4)}}
 const bornAt=()=>{if(S.born==null)S.born=Date.now()-S.gt;return S.born};
@@ -1538,6 +1553,7 @@ function botHelpAsk(m,tc,def){const q=S.players[def],a=S.players[m.o];if(!q||q.h
  const st=rel(S.pid,q.id);if((st=='ally'||st=='peace'&&q.sc>45)&&online(q))dm(q,pick(['Je me fais attaquer à '+tc.n+' par '+a.name+' (arrivée '+clock(m.at)+'). Tu peux m’envoyer du soutien ?','Au secours : '+a.name+' frappe '+tc.n+' vers '+clock(m.at)+'. Un coup de main ?']),2,'help'+q.id+Math.floor(S.gt/86400e3))}
 
 // ===== Niveau de jeu : les assidus jouent mieux en moyenne, mais pas toujours =====
-function skill(p){if(!p||p.hum)return 1;if(p.sk==null){botProfile(p);const t=Math.log(p.hpd/.25)/Math.log(12),g=(Math.random()+Math.random()+Math.random()-1.5)*.5;
- p.sk=+Math.max(.08,Math.min(1,.28+.42*t+g*.85+(Math.random()<.12?.35:0)-(Math.random()<.12?.3:0))).toFixed(2)}return p.sk}
+function skill(p){if(!p||p.hum)return 1;botReprof(p);if(p.sk==null){botProfile(p);const t=Math.log(p.hpd/.25)/Math.log(12),g=(Math.random()+Math.random()+Math.random()-1.5)*.5;
+ const raw=Math.max(.08,Math.min(1,.28+.42*t+g*.85+(Math.random()<.12?.35:0)-(Math.random()<.12?.3:0))),L=botLv(),mu=L>10?1:.04+.93*(L-1)/9,sp=L>10?.1:1-.8*Math.abs(L-5.5)/4.5;
+  p.sk=+Math.max(.02,Math.min(1,mu+(raw-.45)*sp)).toFixed(2)}return p.sk}
 const blunder=(p,f=1)=>Math.random()<(1-skill(p))*f;
