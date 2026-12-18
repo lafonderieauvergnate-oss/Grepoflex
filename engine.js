@@ -1283,23 +1283,39 @@ const norm=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 function chatSend(pid,txt){const p=S.players[pid];txt=String(txt||'').trim().slice(0,500);if(!p||p.hum)return 'Destinataire introuvable';if(!txt)return 'Message vide';
  S.chat=S.chat||{};S.chatq=S.chatq||[];(S.chat[pid]=S.chat[pid]||[]).push({f:0,t:txt,at:S.gt});
  const q=S.chatq.find(x=>x.p==pid);if(q){q.m.push(txt);return ''}
- const on=online(p),at=on?S.gt+rnd(30,200)*1000:nextOnline(p)+rnd(60,900)*1000;S.chatq.push({p:pid,at,m:[txt],late:!on});return ''}
-function chatTick(){if(!S.chatq||!S.chatq.length)return;S.chatq=S.chatq.filter(q=>{if(S.gt<q.at)return true;const p=S.players[q.p];if(!p||p.dead)return false;
- const t=botReply(p,q.m,q.late);if(t){S.chat[q.p].push({f:1,t,at:S.gt});S.chatNew=S.chatNew||{};S.chatNew[q.p]=1;note('Réponse de '+p.name,'msg')}p.seen=S.gt;return false})}
+ const on=online(p),st=rel(S.pid,pid),fr=st=='ally'||p.al&&p.al==me().al,fond=p.sc>=30;
+ // en ligne : quelques secondes ; hors ligne : il voit la notification plus ou moins vite selon votre lien (fini les 12 h d'attente)
+ let at=on?S.gt+rnd(5,25)*1000:Math.min(nextOnline(p)+rnd(30,300)*1000,S.gt+(fr?rnd(1,8):fond?rnd(4,25):rnd(15,90))*60000);
+ const ty=Math.min(14,3+txt.length/25);S.chatq.push({p:pid,at,m:[txt],late:at-S.gt>10*60000,rd:at-(ty+rnd(1,4))*1000});return ''}
+// réponses en plusieurs bulles, envoyées à quelques secondes d'intervalle
+const tclk=t=>{const c=clock(t),d=clock(S.gt).split(' · ')[0];return c.startsWith(d+' · ')?c.slice(d.length+3,d.length+8):c.replace(/:\d\d$/,'')};// heure « parlée » dans les messages
+function chatBub(out){const b=[];out.forEach(x=>{const l=b[b.length-1];if(l&&(l.length<18&&!/[?!]$/.test(l)||x.length<14)&&l.length+x.length<90)b[b.length-1]=l+' '+x;else b.push(x)});while(b.length>3){const x=b.pop();b[b.length-1]+=' '+x}return b}
+function chatTyping(pid){if((S.chatp||[]).some(x=>x.p==pid))return true;const q=(S.chatq||[]).find(x=>x.p==pid);return !!(q&&q.rd!=null&&S.gt>=q.rd+1500)}
+function chatSeen(pid){const q=(S.chatq||[]).find(x=>x.p==pid);return !q||q.rd!=null&&S.gt>=q.rd}
+function chatPut(pid,t){const p=S.players[pid];S.chat[pid].push({f:1,t,at:S.gt});S.chatNew=S.chatNew||{};S.chatNew[pid]=1;S.chatV=(S.chatV||0)+1;if(typeof ui!='undefined'&&ui.modal&&ui.modal.kind=='player'&&ui.modal.arg==pid){delete S.chatNew[pid];if(typeof sx=='function')sx('msg',{v:.6})}else note('Réponse de '+p.name,'msg')}
+function chatTick(){if(S.chatp&&S.chatp.length)S.chatp=S.chatp.filter(x=>{if(S.gt<x.at)return true;if(S.players[x.p]&&!S.players[x.p].dead)chatPut(x.p,x.t);return false});
+ if(!S.chatq||!S.chatq.length)return;S.chatq=S.chatq.filter(q=>{if(S.gt<q.at)return true;const p=S.players[q.p];if(!p||p.dead)return false;
+ const t=botReply(p,q.m,q.late);if(t){const b=chatBub(t.split('\u0001').filter(Boolean));chatPut(q.p,b[0]);let w=S.gt;S.chatp=S.chatp||[];b.slice(1).forEach(x=>{w+=(1.5+Math.min(6,x.length/20))*1000;S.chatp.push({p:q.p,t:x,at:w})})}p.seen=S.gt;S.chatV=(S.chatV||0)+1;return false})}
 function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n '),t=norm(raw),has=re=>re.test(t),N=me().name=='Vous'?'':me().name,st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.id)||1,out=[];
  const say=x=>out.push(x.replace(/\{n\}/g,N)),yes=()=>say(pick(T.yes)),no=()=>say(pick(T.no));
  if(late&&Math.random()<.6)say(pick(['Dsl, j’étais pas connecté.','Désolé pour le délai.','Je viens de voir ton message.','Pardon, j’étais occupé ailleurs.']));
  if(ms.length>4){p.sc-=3;say(pick(['Doucement avec les messages…','Tu m’as écrit un roman là.','Ça fait beaucoup de messages d’un coup.']))}
  const other=Object.values(S.players).filter(x=>x.id!=p.id&&x.id!=S.pid&&!x.dead&&x.name.length>2&&t.includes(norm(x.name.split(' ')[0]))).sort((a,b)=>b.name.length-a.name.length)[0];
- const greet=has(/\b(salut|bonjour|bonsoir|coucou|hello|yo|hey|slt|bjr)\b/),insult=has(/\b(nul|idiot|con|connard|noob|merde|batard|abruti|debile|bouffon|minable)\b/),
+ let greet=has(/\b(salut|bonjour|bonsoir|coucou|hello|yo|hey|slt|bjr)\b/),insult=has(/\b(nul|idiot|con|connard|noob|merde|batard|abruti|debile|bouffon|minable)\b/),
   threat=has(/(je vais te|t'ecraser|te raser|te detruire|tu vas (le )?regretter|fais gaffe|attention a toi|t'aneantir|tu vas prendre|je viens te)/),
   decl=has(/(je te declare la guerre|c'est la guerre|guerre entre nous)/),peace=has(/(paix|treve|cessez|on arrete|arreter la guerre|enterrer la hache)/),
   nap=has(/(non[- ]agression|neutre|on se laisse tranquille|on ne s'attaque pas|pas d'attaque)/),ally=(has(/(allian|allie|pacte|coalition)/)||has(/(ensemble|equipe)/)&&!has(/(attaqu|taper|frapper|raser)/))&&!has(/(quelle alliance|ton alliance|ta coalition|dans (ton|ta) )/),
   join=has(/(rejoindre|recrut|integrer|entrer dans|une place)/),invite=has(/(rejoins|viens dans|invite|rejoindre mon|rejoindre notre)/),
   help=has(/(aide|soutien|renfort|defend|secours|protege|a l'aide)/),atk=has(/(attaqu|taper|frapper|raser|prendre|envahi|on fonce|on y va|cibl)/),
   trade=has(/(commerce|echange|ressource|vendre|acheter|troquer|marchand)/),res=['bois','pierre','argent'].find(r=>t.includes(r)),
-  friend=has(/\b(amis?|amitie|copains?|potes?|copine)\b/)&&!has(/(tes amis|ses amis|mes amis)/),
-  thx=has(/\b(merci|thx|cimer)\b/),how=has(/(ca va|comment vas|tu vas bien|quoi de neuf)/),q=has(/\?/),gift=has(/(donne|file|offre|cadeau|prete|besoin)/);
+  friend=has(/((soyons|devenir|devenons|on (est|reste|devient|sera|pourrait etre)|etre|rester|restons) (des |de bons |bons )?(amis|potes|copains)|amitie)/),
+  thx=has(/\b(merci|thx|cimer|remercie)\b/)&&!has(/non,? merci/),how=has(/(ca va|comment vas|tu vas bien|quoi de neuf)/),q=has(/\?/),gift=has(/(donne|file|offre|cadeau|prete|besoin)/);
+ // « merci pour les renforts » : un remerciement, pas une nouvelle demande
+ const ask=has(/(peux|pourrais|pourras|envoie|envoies|besoin|encore|stp|svp|s'il te plait|viens|aide[- ]moi|au secours|a l'aide|il me faut|j'aurais besoin)/)||q,
+  thxFor=thx&&!ask,neg=has(/(pas besoin|plus besoin|n'?ai pas besoin|non merci|inutile|ca ira|c'est bon|pas la peine)/);
+ if(thxFor||neg){help=false;gift=false;if(thxFor){ally=false;join=false;invite=false;trade=false;atk=false}}
+ // suite de conversation : il vient de demander « contre qui ? », un nom suffit
+ if(p.ask=='who'&&S.gt-(p.askAt||0)<6*3600e3&&other&&!atk)atk=true;p.ask=null;
  let pz=peace||friend&&st=='war';const al2=ally||friend&&st!='war';
  if(greet&&!insult)say(pick(st=='war'?['Tiens.','Encore toi.','Hm.']:T.hi));
  if(insult){p.sc-=15;say(pick(p.ai=='conq'?['Répète ça devant mes hoplites.','Tu parles beaucoup pour quelqu’un de ta taille.','On verra qui est le noob.']:['Pas besoin d’être insultant.','Je ne réponds pas aux insultes.','Calme-toi.']));
@@ -1323,7 +1339,8 @@ function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n ')
   else if(st=='peace'){no();say(pick(['On se connaît pas encore assez.','Laisse-moi un peu de temps.','Prouve-le d’abord, un cadeau ou un coup de main.']))}
   else if(st=='neutral'&&p.sc>15){setRel(S.pid,p.id,'peace');say('Commençons par un pacte de paix, on verra pour l’alliance ensuite.')}else{no();say('Je ne te connais pas assez.')}}
  if(help&&!atk){const mc=citiesOf(S.pid),tc=mc.find(c=>S.mv.some(m=>m.k=='atk'&&m.t==c.id&&m.o!=S.pid))||cur();
-  if((st=='ally'||st=='peace'&&p.sc>=35||p.al&&p.al==me().al)&&tc){const src=citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-tc.x,c.y-tc.y)})).sort((a,b)=>a.d-b.d)[0];let u={};
+  if((st=='ally'||st=='peace'&&p.sc>=35||p.al&&p.al==me().al)&&tc&&(tc.sup.some(z=>z.o==p.id)||S.mv.some(m=>m.k=='sup'&&m.o==p.id&&m.t==tc.id))){const m=S.mv.find(m=>m.k=='sup'&&m.o==p.id&&m.t==tc.id);say(m?'Mes troupes sont déjà en route pour '+tc.n+', arrivée vers '+tclk(m.at)+'.':'J’ai déjà des hommes à '+tc.n+'. Je ne peux pas en envoyer plus pour l’instant.')}
+  else if((st=='ally'||st=='peace'&&p.sc>=35||p.al&&p.al==me().al)&&tc){const src=citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-tc.x,c.y-tc.y)})).sort((a,b)=>a.d-b.d)[0];let u={};
    if(src)for(const k of ['hoplite','archer','epee','frondeur','bireme'])if(src.c.u[k]>3)u[k]=Math.floor(src.c.u[k]*.35);if(src&&Object.keys(u).length){fitTransport(src.c,tc,u,Object.keys(u));const e=send('sup',src.c,tc.id,u);if(!e){p.sc-=3;say(pick(['J’envoie des renforts à '+tc.n+'.','Mes troupes partent pour '+tc.n+', tiens bon.','C’est parti, des soldats arrivent à '+tc.n+'.']))}else say('Je voudrais bien, mais je n’arrive pas à t’envoyer de troupes.')}
    else say('Je n’ai presque plus de troupes, désolé.')}else{no();say(pick(['Débrouille-toi.','On n’est pas assez proches pour ça.','Chacun ses problèmes.']))}}
  if(atk&&other&&other.id!=S.pid){const r2=rel(p.id,other.id);
@@ -1371,7 +1388,7 @@ function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n ')
  // --- sujets courants (retours de la bêta : trop de « Et donc ? »)
  const god=(citiesOf(p.id).find(c=>c.god)||{}).god,GN={zeus:'Zeus',poseidon:'Poséidon',hera:'Héra',athena:'Athéna'};
  if(!decl&&has(/guerre/)&&q){say(st=='war'?pick(['On y est déjà, il me semble.','C’est déjà la guerre entre nous.']):p.ai=='conq'&&bp>pp?pick(['Si tu la cherches, tu la trouveras.','Ne me tente pas.']):pick(['Non, je n’ai rien à y gagner.','La guerre coûte cher, je préfère l’éviter.','Pas contre toi, non.']))}
- if(atk&&!other&&has(/(aide|avec moi|ensemble|on attaque|tu viens)/))say(st=='ally'||p.al&&p.al==me().al?'Contre qui ? Donne-moi un nom et j’envoie mes troupes.':pick(['Attaquer qui ? Et pourquoi je te suivrais ?','Donne-moi un nom, on verra.']));
+ if(atk&&!other&&has(/(aide|avec moi|ensemble|on attaque|tu viens)/))say((p.ask='who',p.askAt=S.gt,st=='ally')||p.al&&p.al==me().al?'Contre qui ? Donne-moi un nom et j’envoie mes troupes.':pick(['Attaquer qui ? Et pourquoi je te suivrais ?','Donne-moi un nom, on verra.']));
  if(has(/(je t'aime bien|tu es sympa|t'es sympa|t'es cool|tu es cool|bon voisin|je t'apprecie)/)){p.sc+=2;say(pick(['C’est réciproque.','Merci, toi aussi tu es un bon voisin.','Ça fait plaisir à lire.']))}
  if(has(/(combien de cites|tu as combien|combien de points|ta taille)/))say(talk||p.sc>=0?'J’ai '+citiesOf(p.id).length+' cité'+(citiesOf(p.id).length>1?'s':'')+' et '+F(bp)+' points.':'Assez pour me défendre.');
  if(has(/(depuis (combien|quand|longtemps)|tu joues depuis|t'es nouveau|tu es nouveau)/))say(p.newc||p.born>S.gt-86400e3?'Je viens d’arriver dans la région.':pick(['Depuis la fondation de ce monde.','Depuis le premier jour, comme toi.']));
@@ -1385,13 +1402,15 @@ function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n ')
  if(has(/(tu es un (bot|robot)|t'es un (bot|robot)|une ia\b|intelligence artificielle|un humain|une vraie personne|un vrai joueur)/))say('Je suis un personnage de ce monde, pas un humain. Je comprends la paix, la guerre, les alliances, le commerce, les renforts et les nouvelles. Pour le reste, je fais de mon mieux.');
  if(has(/(tu fais quoi|que fais[- ]tu|tu fais quoi de beau|t'es occupe|tu es occupe)/)){const c0=citiesOf(p.id)[0],b=c0&&c0.bq[0],u=c0&&c0.uq&&c0.uq[0];say(st=='war'?'Je prépare ma prochaine attaque. Devine sur qui.':b&&BLD[b.b]?'Je construis : '+BLD[b.b].n.toLowerCase()+' à '+c0.n+'.':u?'Je forme des '+UN[u.k].n.toLowerCase()+'s.':pick(['Je surveille mes frontières.','Je compte mes ressources.','Je regarde la mer.']))}
  if(has(/\b(tu aimes|t'aimes|ta passion|tes loisirs)\b/))say({conq:'Les victoires. Et le butin.',batis:'Voir ma cité grandir pierre après pierre.',march:'Les bonnes affaires et les ports animés.',garde:'Les murailles solides et les nuits calmes.'}[p.ai]);
- if(thx){p.sc+=1;say(pick(['De rien !','Avec plaisir.','Pas de quoi.']))}
+ if(thx){p.sc+=1;const tc=citiesOf(S.pid).find(c=>c.sup.some(z=>z.o==p.id)),mv=S.mv.find(m=>m.k=='sup'&&m.o==p.id&&S.cities[m.t]&&S.cities[m.t].o==S.pid),rs=has(/(ressource|bois|pierre|argent|cadeau)/),tp=has(/(renfort|soutien|troupe|aide|defens|soldat|secours)/);
+  say(tp?(tc?pick(['Avec plaisir. Mes hommes restent à '+tc.n+' tant qu’il le faudra.','De rien, mes troupes tiennent '+tc.n+' avec toi.','C’est normal entre alliés. Ils restent à '+tc.n+'.']):mv?pick(['De rien, ils arrivent à '+S.cities[mv.t].n+' à '+tclk(mv.at)+'.','Avec plaisir, ils sont en route pour '+S.cities[mv.t].n+'.']):pick(['Avec plaisir, on se serre les coudes.','C’est normal entre alliés.','De rien, tu ferais pareil pour moi.'])):rs?pick(['Profite bien de ces ressources.','De rien, fais-en bon usage.']):pick(['De rien !','Avec plaisir.','Pas de quoi.']))}
+ if(neg&&!thxFor&&has(/(renfort|soutien|troupe|aide)/))say(pick(['D’accord. Préviens-moi si ça chauffe.','Ok, je garde mes troupes prêtes au cas où.']))
  if(how)say(pick(p.sc>20?['Ça va bien, et toi ?','Tranquille, ma cité grandit 🙂','Bien, je construis.']:['Ça va.','Comme d’hab.','Occupé.']));
   const W=st=='war',noU=W?['Je n’ai rien à te dire tant que la guerre dure. Si tu veux la paix, dis-le.','On est en guerre. Parle-moi de paix ou de tribut, sinon rien.','Pas de bavardage entre ennemis.']:['Je ne suis pas sûr de comprendre. Parle-moi de paix, d’alliance, de commerce, de renforts ou des nouvelles du coin.','Hmm, je ne vois pas ce que tu veux dire. Tu cherches un accord, un échange, de l’aide ?','Je n’ai pas compris. Sois plus précis : paix, alliance, échange, renforts, renseignements ?'];
  if(out.length==1&&greet&&!(late&&out.length<=1))say(W?'Qu’est-ce que tu veux ?':p.sc<-20?'Qu’est-ce que tu veux ?':pick(['Que puis-je pour toi ?','Quel bon vent t’amène ?','Tu voulais quelque chose ?']));
  else if(out.length<=(late?1:0)){if(q||t.length>12){say(pick(noU));p.nu=(p.nu||0)+1}else say(pick(W?['Hm.','Et ?','…']:p.sc>30?['Content d’avoir de tes nouvelles.','Toujours un plaisir de discuter avec toi.']:p.sc<-20?['Mouais.','Je t’écoute, fais court.']:['Je t’écoute.','Dis-moi ce que tu veux.']))}
  p.sc=Math.max(-100,Math.min(100,p.sc+(insult||threat?0:.5)));
- let r=out.join(' ');if(r&&r===p.lastR)r=r+' '+pick(['Je me répète, mais c’est ainsi.','Je te l’ai déjà dit.','Toujours pareil.']);p.lastR=r;if(p.hpd<.5&&Math.random()<.5)r=r.replace(/^./,c=>c.toLowerCase()).replace(/\.$/,'');return r}
+ let r=[...new Set(out)].join('\u0001');if(r&&r===p.lastR)r=r+'\u0001'+pick(['Je me répète, mais c’est ainsi.','Je te l’ai déjà dit.','Toujours pareil.']);p.lastR=r;if(p.hpd<.5&&Math.random()<.5)r=r.replace(/^./,c=>c.toLowerCase()).replace(/\.$/,'');return r}
 
 // ===== Vie « humaine » des dirigeants : messages spontanés (rares), mémoire, vie d'alliance, départs et arrivées, ruses, négociation =====
 const DM_GAP=2*3600e3,DM_DAY=4,DM_BACK=2;
