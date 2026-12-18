@@ -141,7 +141,9 @@ const F=n=>R(n).toLocaleString('fr-FR');
 const fmtR=r=>{const p=['bois','pierre','argent'].map((n,i)=>r[i]>0?F(r[i])+' '+n:'').filter(Boolean);return p.length?p.join(', '):'rien'};
 const me=()=>S.players[S.pid];
 let _co=null;const coReset=()=>{_co=null};
-const citiesOf=o=>{if(!_co||_co.S!==S){_co={S,m:{}};for(const c of Object.values(S.cities))(_co.m[c.o]||(_co.m[c.o]=[])).push(c)}return (_co.m[o]||[]).slice()};
+// ordre chronologique : fondation ou conquête (c.acq, même compteur que les identifiants ; à défaut l’ordre de création)
+const cAcq=c=>c.acq!=null?c.acq:+String(c.id).slice(1)||0;
+const citiesOf=o=>{if(!_co||_co.S!==S){_co={S,m:{}};for(const c of Object.values(S.cities))(_co.m[c.o]||(_co.m[c.o]=[])).push(c);for(const k in _co.m)_co.m[k].sort((a,b)=>cAcq(a)-cAcq(b))}return (_co.m[o]||[]).slice()};
 const uSum=(u,f)=>{let s=0;for(const k in u)if(u[k])s+=u[k]*f(UN[k],k);return s};
 const uPop=u=>uSum(u,x=>x.p),uCount=u=>uSum(u,()=>1),landPop=u=>uSum(u,x=>x.l&&!x.fly?x.p:0);
 const hold=(u,c)=>{const b=c&&hasRs(c,'couchettes')?6:0;return (u.transport||0)*(UN.transport.hold+b)+(u.rapide||0)*(UN.rapide.hold+b)};
@@ -554,7 +556,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),seeN:!uSum(before.a,x=>x.l?0:1),hidL:mine&&Object.keys(before.d).some(k=>UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),hidN:mine&&!!uSum(before.a,x=>x.l?0:1)&&Object.keys(before.d).some(k=>!UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:myBpD}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
-function conquer(c){onConquer(c.o,c.siege.o,c);polCq(c.o,c.siege.o);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+function conquer(c){onConquer(c.o,c.siege.o,c);polCq(c.o,c.siege.o);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;c.acq=S.nid++;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}

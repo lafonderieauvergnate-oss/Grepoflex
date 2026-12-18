@@ -537,8 +537,9 @@ function expWorld(id){let raw=null;if(S&&id==S.wid){save();}raw=localStorage.get
 function impWorld(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result),x=d.save||d;if(!x||x.v!==3||!x.players||!x.cities)throw 0;if(S)save();
   if(worlds().some(w=>w.id==x.wid))x.wid='w'+Date.now().toString(36);if(d.info&&d.info.n)x.wn=worlds().some(w=>w.n==d.info.n)?d.info.n+' (copie)':d.info.n;
   localStorage.setItem(WK(x.wid),JSON.stringify(x));if(load(x.wid)){save();closeM();ui.view='cite';ui.isl=null;S.paused=false;last=performance.now();catchUp();view();topBar();toast('Monde '+S.wn+' importé')}}catch(e){toast('Fichier de sauvegarde invalide','bad')}};rd.readAsText(file)}
-const VER='1.20';
+const VER='1.21';
 const NOTES=[
+['1.21','18 décembre 2026',['Défilement des cités (‹ ›, Q/D, flèches, liste déroulante) dans l’ordre chronologique : fondation ou conquête. Une cité conquise se range désormais à la fin, à la date de sa prise.']],
 ['1.20','18 décembre 2026',['Vue d’île plus lisible : les villages s’écartent des cités, les noms passent au-dessus des images et s’évitent entre eux (sous la cité, sinon au-dessus ou décalés), sans jamais passer sous le cartouche de l’île ni sortir du cadre.','Noms trop longs abrégés (le nom complet reste au survol) ; « Ville de X » n’affiche plus deux fois le nom de son propriétaire.']],
 ['1.19','18 décembre 2026',['Temporaire, pour les tests : le profil d’un dirigeant affiche son niveau réel (médiocre, correct, bon, sur 100), son style, la répartition de ses cités (OT, DT, BF, BIR, mixtes) et l’escorte de bateaux-feu qu’il met derrière ses OT.']],
 ['1.18','18 décembre 2026',['Ordres d’alliance : une OT part toujours avec une escorte de bateaux-feu proportionnée à sa taille (environ 1 pour 80 places de troupes, entre 5 et 15 ; 15 à 30 pour un très bon joueur), et l’allié préfère la cité qui peut l’escorter.','Bots : leurs cités offensives montent l’Académie jusqu’aux bateaux-feu pour pouvoir escorter leurs OT. Les joueurs médiocres attaquent toujours parfois sans escorte.']],
