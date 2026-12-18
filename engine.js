@@ -86,8 +86,17 @@ hard:{n:'Difficile',prod:1.3,think:.6,agg:1.7,noise:.1,sup:1,pcd:2.5,pmax:4,drif
 const DLV={1:{prod:.6,think:2.2,agg:.15,noise:.5,sup:.05,pcd:20,pmax:1,drift:.2,smart:0},3:DIFF.easy,5:DIFF.normal,8:DIFF.hard,10:{prod:1.65,think:.4,agg:2.4,noise:.03,sup:1,pcd:1.5,pmax:6,drift:1.3,smart:1},11:{prod:1.9,think:.35,agg:2.6,noise:0,sup:1,pcd:1.2,pmax:7,drift:1.4,smart:1}};
 const DLN=['','Très facile','Très facile','Facile','Assez facile','Normal','Soutenu','Exigeant','Difficile','Très difficile','Impitoyable','Tricheurs'];
 const dKey=l=>l<=3?'easy':l>=8?'hard':'normal',diffLv=x=>x&&x.lv?x.lv:{easy:3,hard:8}[x&&x.diff]||5;
-function DF(l=diffLv(S)){l=Math.max(1,Math.min(11,Math.round(+l||5)));const ks=[1,3,5,8,10,11];let i=0;while(ks[i+1]<l)i++;const a=ks[i],b=ks[i+1],t=(l-a)/(b-a),A=DLV[a],B=DLV[b],o={n:DLN[l]+' ('+l+(l>10?'':'/10')+')',lv:l};
+function DFl(l=diffLv(S)){l=Math.max(1,Math.min(11,Math.round(+l||5)));const ks=[1,3,5,8,10,11];let i=0;while(ks[i+1]<l)i++;const a=ks[i],b=ks[i+1],t=(l-a)/(b-a),A=DLV[a],B=DLV[b],o={n:DLN[l]+' ('+l+(l>10?'':'/10')+')',lv:l};
  for(const k in DLV[1])o[k]=A[k]+(B[k]-A[k])*t;o.pmax=Math.round(o.pmax);return o}
+const DCL=v=>Math.max(1,Math.min(10,Math.round(+v||5)));
+function dset(x=S){if(!x)return{agg:5,sk:5,act:5,ch:0};if(!x.dset){const l=diffLv(x);x.dset={agg:DCL(l),sk:DCL(l),act:DCL(l),ch:l>10?1:0}}return x.dset}
+function dsSet(o){const d=dset();for(const k of ['agg','sk','act'])if(o[k]!=null)d[k]=DCL(o[k]);if(o.ch!=null)d.ch=o.ch?1:0;S.lv=Math.round((d.agg+d.sk+d.act)/3);S.diff=dKey(Math.round((d.agg+d.sk)/2))}
+const pacP=a=>.5-.42*(a-1)/9,dsT=l=>(l-1)/9,dsMid=t=>1-Math.abs(2*t-1);
+function dsW(k,l){const t=dsT(l),w=k=='sk'?[.85-.77*t,.12+.35*dsMid(t),.03+.77*t]:[.8-.72*t,.18+.3*dsMid(t),.02+.66*t],z=w[0]+w[1]+w[2];return w.map(x=>x/z)}
+function dsDraw(k,l){const w=dsW(k,l),u=Math.random(),i=u<w[0]?0:u<w[0]+w[1]?1:2;return k=='sk'?[rnd(.02,.25),rnd(.35,.65),rnd(.75,1)][i]:[rnd(.1,.45),rnd(.6,2),rnd(3,8)][i]}
+const pc=x=>Math.round(x*100)+' %',DSTX={agg:a=>'≈ '+pc(pacP(a))+' de pacifiques',sk:s=>(w=>'≈ '+pc(w[0])+' de noobs · '+pc(w[1])+' de moyens · '+pc(w[2])+' de goats')(dsW('sk',s)),act:a=>(w=>'≈ '+pc(w[0])+' d’inactifs (moins de 30 min/jour) · '+pc(w[1])+' de réguliers (1 h) · '+pc(w[2])+' de no life (3 à 8 h)')(dsW('act',a))};
+function DF(l){if(l!=null)return DFl(l);const d=dset(),A=DFl(d.agg),K=DFl(d.sk),T=DFl(d.act),o={lv:Math.round((d.agg+d.sk+d.act)/3),agg:A.agg,pcd:A.pcd,pmax:A.pmax,drift:A.drift,prod:K.prod*(d.ch?1.1:1),noise:K.noise,sup:K.sup,smart:K.smart,think:T.think};
+ o.n='Bots '+d.agg+'/'+d.sk+'/'+d.act+(d.ch?' +or':'');o.full='Agressivité '+d.agg+' · Niveau '+d.sk+' · Activité '+d.act+(d.ch?' · Triche':'');return o}
 const PERS={
 conq:{n:'Conquérant',agg:1.6,b:{caserne:1.3,port:1,muraille:.5},mix:{frondeur:3,hoplite:3,cavalier:3,char:2,catapulte:.2,transport:2.2,galere:2,epee:1,archer:1,bireme:1,leger:1}},
 batis:{n:'Bâtisseur',agg:.5,b:{caserne:.7,port:.7,muraille:1},mix:{epee:3,archer:3,hoplite:1,bireme:2,transport:1,frondeur:1}},
@@ -259,7 +268,7 @@ function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot
    for(let k=0;k<s.nv;k++){const a=(k+.5)/s.nv*Math.PI*2+ph;i.vil.push({x:R(i.x+Math.cos(a)*r*.3),y:R(i.y+Math.sin(a)*r*.3),n:cname(),lv:1+(Math.random()*2|0)})}fitIsl(i)}}}
 // ---- monde
 function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),SN=[3,10,30].includes(+o.start)?+o.start:1,SB=SN>1?advCounts(SN,nb):null,ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
- S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qv2:1,sgc:1,gp1:1,fc32:1,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
+ S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(11,+o.lv||({easy:3,hard:8}[o.diff]||5))),dset:o.dset?{agg:DCL(o.dset.agg),sk:DCL(o.dset.sk),act:DCL(o.dset.act),ch:o.dset.ch?1:0}:null,diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qv2:1,sgc:1,gp1:1,fc32:1,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  if(o.isl1){let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
   if(S.islands.some(i=>Math.abs(i.x-x)<i.r+r+55&&Math.hypot(i.x-x,i.y-y)<i.r+r+55))continue;
@@ -717,11 +726,11 @@ const BOT_OFF=globalThis.BOT_OFF_T??.6;
 function botNoob(p,cs){const sk=skill(p);if(Math.random()>Math.pow(1-sk,4)*.6)return;const c=pick(cs),r=Math.random();
  if(r<.3){const k=pick(Object.keys(UN).filter(k=>uOk(c,k)));if(k){const n=Math.floor(maxTrain(c,k)*rnd(.1,.6));if(n>0)train(c,k,n)}}
  else if(r<.55){const b=pick(Object.keys(BLD).filter(b=>c.b[b]<BLD[b].mx&&rqOk(c,BLD[b].rq)));if(b)build(c,b)}
- else if(r<.85){const t=Object.values(S.cities).filter(x=>x.o!==p.id&&rel(p.id,x.o)!='ally'&&Math.hypot(x.x-c.x,x.y-c.y)<500).sort(()=>Math.random()-.5)[0];if(!t||S.gt<S.prot&&t.o==S.pid)return;
+ else if(r<.85){if(Math.random()>Math.min(1,pagg(p)*DF().agg*.5))return;const t=Object.values(S.cities).filter(x=>x.o!==p.id&&rel(p.id,x.o)!='ally'&&Math.hypot(x.x-c.x,x.y-c.y)<500).sort(()=>Math.random()-.5)[0];if(!t||S.gt<S.prot&&t.o==S.pid)return;
   const u={};for(const k in c.u)if(c.u[k]>0&&k!='colon'&&Math.random()<.6)u[k]=Math.ceil(c.u[k]*rnd(.1,1));if(!uCount(u))return;fitTransport(c,t,u,Object.keys(u));send('atk',c,t.id,u)}
- else{const o=pick(Object.values(S.players).filter(x=>x.id!=p.id&&!x.dead&&rel(p.id,x.id)!='war'&&rel(p.id,x.id)!='ally'));if(o&&o.id!=S.pid)setRel(p.id,o.id,'war')}}
+ else{if(Math.random()>Math.min(1,pagg(p)*DF().agg*.5))return;const o=pick(Object.values(S.players).filter(x=>x.id!=p.id&&!x.dead&&rel(p.id,x.id)!='war'&&rel(p.id,x.id)!='ally'));if(o&&o.id!=S.pid)setRel(p.id,o.id,'war')}}
 // niveau 11 : les bots reçoivent de l'or régulièrement et le dépensent (ressources, constructions et recrues accélérées)
-function botCheat(p,cs){if(botLv()<11||S.gt<(p.gch||0))return;p.gch=S.gt+4*H*1000/S.speed;p.gold=(p.gold||0)+150;
+function botCheat(p,cs){if(!dset().ch||S.gt<(p.gch||0))return;p.gch=S.gt+4*H*1000/S.speed;p.gold=(p.gold||0)+150;
  for(const c of cs){const cp=cap(c);for(const r of RES)c.r[r]=Math.min(cp,c.r[r]+Math.round(cp*.25));const q=c.bq[0];if(q)q.end=Math.min(q.end,S.gt+1000);const u=c.uq[0]||c.nq[0];if(u&&u.end)u.end=Math.min(u.end,S.gt+1000)}p.gold-=150}
 function botThink(p){const D=DF(),P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
  if(botLifeTick(p)){p.next=S.gt+3600e3;return}
@@ -815,7 +824,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   const near=srcs.filter(s=>Math.hypot(t.x-s.c.x,t.y-s.c.y)<550);if(!near.length)continue;
   const owner=t.siege&&t.siege.o!==p.id&&(t.o===p.id||rel(p.id,t.o)=='ally')?t.siege.o:t.o,breakIt=owner!==t.o;
   if(owner===p.id)continue;if(!breakIt){if(owner==S.pid&&!okP)continue;const r=rel(p.id,owner);
-   if(!(r=='war'||(owner===p.focus&&p.focusT>S.gt&&r!='ally'&&r!='peace')||(r=='neutral'&&owner!=S.pid&&S.players[owner].quit&&Math.random()<.35+.4*sk)||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
+   if(!(r=='war'||(owner===p.focus&&p.focusT>S.gt&&r!='ally'&&r!='peace')||(r=='neutral'&&owner!=S.pid&&S.players[owner].quit&&Math.random()<.35+.4*sk)||(r=='neutral'&&owner!=S.pid&&P.agg>1&&Math.random()<.3)||(owner==S.pid&&r=='neutral'&&P.agg*D.agg*pagg(p)>1.5&&Math.random()<.25)||(owner==S.pid&&r=='neutral'&&ppts(S.pid)<ppts(p.id)*.5&&Math.random()<.25*sk*D.agg*(p.sty=='pilleur'?2:1))))continue}
   const e=estimate(p,t,D);if(!e.fresh&&D.smart&&Math.random()<D.smart*(.3+.7*skill(p))&&!breakIt){const tv=(t.cav||0),amt=Math.max(1000,Math.round(Math.max(tv,(t.b.grotte||0)*800)*rnd(1.05,1.4)/100)*100),sp=near.find(s=>s.c.b.grotte&&(s.c.cav||0)>=amt);if(sp&&!S.mv.some(m=>m.k=='spy'&&m.o==p.id&&m.t==t.id)){send('spy',sp.c,t.id,{},{r:[0,0,amt]});return}}
   near.sort((a,b)=>b.la-a.la);const nt=S.cfg.nuit&&isNight(S.gt+travelSec(near[0].c,t,near[0].c.u,'atk')*1000)?2:1,need=e.ld*(.6+.85*sk+rnd(-.15,.15)*(1-sk))*nt;let sum=0,set=[];const nskip=Math.random()<(1-sk)*.8;for(const s of near){if(e.nd>0&&(s.c.u.galere||0)*200<e.nd*1.2&&!nskip)continue;set.push(s);sum+=s.la;if(sum>need)break;if(!D.smart&&set.length)break}
   if(!set.length||sum<need)continue;
@@ -1313,9 +1322,9 @@ function awayEnd(){S.catching=0}
 const SESH=[7,8,12,12,13,17,18,19,19,20,20,21,21,22,22,23];
 // échelle de difficulté : l'activité (heures en ligne par jour) et la compétence des bots en dépendent
 // niveau 1 : ~0,35 h/jour, très irrégulier ; niveau 5 : ~1 h ; niveau 10 : ~4,5 h ; niveau 11 : ~5 h
-const botLv=()=>Math.max(1,Math.min(11,diffLv(S)||5));
-function botReprof(p){const L=botLv();if(p.plv!==L){if(p.plv!=null||p.ses){delete p.ses;p.sk=null}p.plv=L}}
-function botProfile(p){botReprof(p);if(p.ses)return;const Lv=botLv(),mh=Lv>10?5:.35*Math.pow(4.5/.35,(Lv-1)/9),gg=(Math.random()+Math.random()+Math.random()-1.5);p.hpd=+Math.max(.12,Math.min(9,mh*Math.exp(gg*(Lv<=2?.7:.45)))).toFixed(2);
+function botReprof(p){const d=dset();if(p.pla!==d.act){delete p.ses;p.pla=d.act}if(p.pls!==d.sk){p.sk=null;p.pls=d.sk}if(p.plg!==d.agg){p.pag=null;p.plg=d.agg}}
+function pagg(p){if(!p||p.hum)return 1;botReprof(p);if(p.pag==null)p.pag=+(Math.random()<pacP(dset().agg)?rnd(.08,.3):Math.exp((Math.random()+Math.random()+Math.random()-1.5)*.6)).toFixed(2);return p.pag}
+function botProfile(p){botReprof(p);if(p.ses)return;p.hpd=+dsDraw('act',dset().act).toFixed(2);
  const n=Math.max(2,Math.min(7,Math.round(2.2+p.hpd*1.3+rnd(-.6,.6)))),L=p.hpd/n,g=15/n;let h=Math.random()<.75?rnd(7,10):pick(SESH)+rnd(0,1);p.ses=[];
  for(let i=0;i<n;i++){p.ses.push([+(h%24).toFixed(2),+Math.max(L,.07).toFixed(3)]);h+=g*rnd(.6,1.4)}}
 const bornAt=()=>{if(S.born==null)S.born=Date.now()-S.gt;return S.born};
@@ -1473,7 +1482,7 @@ const DM_GAP=2*3600e3,DM_DAY=4,DM_BACK=2;
 const STY={loyal:{n:'loyal',agg:1,w:3},traitre:{n:'traître',agg:1.1,w:1},pilleur:{n:'pilleur',agg:1.4,w:2},tortue:{n:'tortue',agg:.4,w:2},diplomate:{n:'diplomate',agg:.8,w:2},normal:{n:'normal',agg:1,w:5}};
 function botLife(p){if(p.sty)return;const tot=Object.values(STY).reduce((s,x)=>s+x.w,0);let r=Math.random()*tot;p.sty='normal';for(const k in STY){r-=STY[k].w;if(r<=0){p.sty=k;break}}
  p.mem={atk:0,lost:0,help:0,betray:0};if(Math.random()<.3)p.quitAt=S.gt+rnd(3,25)*86400e3}
-const styAgg=p=>(STY[p.sty]||STY.normal).agg;
+const styAgg=p=>(STY[p.sty]||STY.normal).agg*pagg(p);
 // file de messages spontanés : un toutes les 2 h au plus, 4 par jour, 2 au retour d'une absence ; les plus importants d'abord, les autres expirent
 function dmOk(){const day=Math.floor(S.gt/86400e3);if(S.dmDay!==day){S.dmDay=day;S.dmN=0}return S.gt-(S.lmsg??-1e15)>=DM_GAP&&(S.dmN||0)<DM_DAY&&!(S.catching&&(S.dmCatch||0)>=DM_BACK)}
 function dmUse(){S.lmsg=S.gt;S.dmN=(S.dmN||0)+1;if(S.catching)S.dmCatch=(S.dmCatch||0)+1}
@@ -1553,7 +1562,5 @@ function botHelpAsk(m,tc,def){const q=S.players[def],a=S.players[m.o];if(!q||q.h
  const st=rel(S.pid,q.id);if((st=='ally'||st=='peace'&&q.sc>45)&&online(q))dm(q,pick(['Je me fais attaquer à '+tc.n+' par '+a.name+' (arrivée '+clock(m.at)+'). Tu peux m’envoyer du soutien ?','Au secours : '+a.name+' frappe '+tc.n+' vers '+clock(m.at)+'. Un coup de main ?']),2,'help'+q.id+Math.floor(S.gt/86400e3))}
 
 // ===== Niveau de jeu : les assidus jouent mieux en moyenne, mais pas toujours =====
-function skill(p){if(!p||p.hum)return 1;botReprof(p);if(p.sk==null){botProfile(p);const t=Math.log(p.hpd/.25)/Math.log(12),g=(Math.random()+Math.random()+Math.random()-1.5)*.5;
- const raw=Math.max(.08,Math.min(1,.28+.42*t+g*.85+(Math.random()<.12?.35:0)-(Math.random()<.12?.3:0))),L=botLv(),mu=L>10?1:.04+.93*(L-1)/9,sp=L>10?.1:1-.8*Math.abs(L-5.5)/4.5;
-  p.sk=+Math.max(.02,Math.min(1,mu+(raw-.45)*sp)).toFixed(2)}return p.sk}
+function skill(p){if(!p||p.hum)return 1;botReprof(p);if(p.sk==null)p.sk=+dsDraw('sk',dset().sk).toFixed(2);return p.sk}
 const blunder=(p,f=1)=>Math.random()<(1-skill(p))*f;
