@@ -730,7 +730,7 @@ function botBuild(c,p){if(c.b.grotte&&c.r.a>cap(c)*.4&&(c.cav||0)<caveCap(c))cav
  const want={bois:s*1.4+3,carriere:s*1.3+3,mine:s*1.3+3,senat:99,ferme:pu>pm*.82?Math.max(s*1.2,lvq(c,'ferme')+4):s*1.2,entrepot:cap(c)<stoNeed(c,ex)?99:s*.9,
   caserne:s*.9*(P.b.caserne||1),academie:s>3?Math.max(s*.9,ex?14:0):0,marche:s*.4*(P.b.marche||1),port:s>4?Math.max(s*.8*(P.b.port||1),ex?11:0):0,temple:s>5?s*.5:0,grotte:s>9?3+3*DF().smart:0,muraille:s*.7*(P.b.muraille||1)+(p.thr>S.gt?3:0)};
  want.senat=s+(s<10?3:ex&&!rdy?1:s<20?2.2:1.2)*(.6+.8*skill(p));if(ex&&!rdy){want.port=Math.max(want.port,UN.colon.rq[1]+1);want.academie=Math.max(want.academie,RS.colon.a+1)}
- if(c.role=='bf'||c.role=='bir'){want.port=Math.max(want.port,s*.9,12);want.academie=Math.max(want.academie,(c.role=='bf'?RS.galere.a:RS.bireme.a)+1)}if(s>=15&&(P.agg>1||skill(p)>.45)&&(c.role=='ot'||c.role=='mix'||!c.role))want.academie=Math.max(want.academie,RS.conquete.a+(skill(p)>.7?1:0));if(c.role=='ot'){want.caserne=Math.max(want.caserne,s*1.05);if(rqOk(c,BLD.port.rq))want.port=Math.max(want.port,6)}
+ if(c.role=='bf'||c.role=='bir'){want.port=Math.max(want.port,s*.9,12);want.academie=Math.max(want.academie,(c.role=='bf'?RS.galere.a:RS.bireme.a)+1)}if(s>=15&&(P.agg>1||skill(p)>.45)&&(c.role=='ot'||c.role=='mix'||!c.role))want.academie=Math.max(want.academie,RS.conquete.a+(skill(p)>.7?1:0));if(c.role=='ot'){want.caserne=Math.max(want.caserne,s*1.05);if(rqOk(c,BLD.port.rq))want.port=Math.max(want.port,6);if(s>=12)want.academie=Math.max(want.academie,RS.galere.a+1)}
  const opts=Object.keys(BLD).filter(b=>rqOk(c,BLD[b].rq)&&lvq(c,b)<BLD[b].mx).map(b=>[b,(want[b]-lvq(c,b))+rnd(0,1.5+7*(1-skill(p)))]).sort((a,b)=>b[1]-a[1]);
  for(const[b,sc]of opts.slice(0,3))if(sc>0&&!build(c,b))return}
 // ---- rôles des cités (comme les joueurs de Grepolis : OT, BF, birèmes, DT)
@@ -771,16 +771,17 @@ function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)re
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
   const q=UN[k].l?c.uq:c.nq;if(q.length>1)continue;const n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0)train(c,k,n)}}
 function botForce(c,t,nav,p){const u={};if(c.role=='bf'||c.role=='bir'||c.role=='dt')return null;for(const k of ATKU)if(c.u[k])u[k]=c.u[k];if(p&&blunder(p,.5))for(const k of ['archer','epee','hoplite'])if(c.u[k])u[k]=c.u[k];
- if(c.isl!==t.isl){const esc=otEsc(p,c.u.galere);if(esc)u.galere=esc}// même île : l’OT marche, sans bateau
+ if(c.isl!==t.isl){const esc=otEsc(p,c.u.galere,uSum(u,x=>x.l?x.p:0));if(esc)u.galere=esc}// même île : l’OT marche, sans bateau
  fitTransport(c,t,u,ATKU);if(needTr(c,t,u)&&!u.transport&&!u.rapide)return null;if(uSum(u,x=>x.a)<100)return null;return u}
 // ordre d'alliance : une vraie attaque, pas une fraction. ot = terrestre offensive + bateaux-feu d'escorte ; bf = bateaux-feu seuls
 // escorte d'une OT : on ne connaît pas la flotte adverse, l'escorte dépend du niveau du joueur
 // OT médiocre : aucun bateau-feu ; correcte : 5 à 15 ; bonne : 15 à 30 (maximum)
-function otEsc(p,g){const sk=skill(p),n=sk<.35?0:sk<.65?Math.round(rnd(5,15)):Math.round(rnd(15,30));return Math.min(g||0,n)}
+// la taille de l'escorte suit aussi la taille de l'OT (population terrestre) ; un allié qui répond à un ordre envoie au moins une escorte « correcte »
+function otEsc(p,g,lp,ord){const sk=skill(p),t=sk<.35&&!ord?0:sk<.65||sk<.35?1:2,L=lp||0,n=t==0?0:t==1?Math.max(5,Math.min(15,Math.round(L/80*rnd(.85,1.15)))):Math.max(15,Math.min(30,Math.round(L/50*rnd(.85,1.15))));return Math.min(g||0,n)}
 function aoForce(c,t,kind,e,p){if(c.role=='dt'||c.role=='bir')return null;const busy=S.sched.some(x=>x.f==c.id)||S.mv.some(m=>m.f==c.id&&m.k=='atk');if(busy)return null;const g=c.u.galere||0,nd=e.nd||0;
  if(kind=='bf'){if(g<20)return null;const u={galere:g};if(c.u.leger)u.leger=c.u.leger;return u}
  if(c.role=='bf')return null;const u={};for(const k of ATKU)if(c.u[k])u[k]=c.u[k];if(uSum(u,x=>x.a)<1500)return null;
- const esc=c.isl===t.isl?0:otEsc(p,g);if(esc)u.galere=esc;
+ const esc=c.isl===t.isl?0:otEsc(p,g,uSum(u,x=>x.l?x.p:0),1);if(esc)u.galere=esc;
  const la0=uSum(u,x=>x.l?x.a:0);fitTransport(c,t,u,ATKU);if(needTr(c,t,u)&&!u.transport&&!u.rapide)return null;if(uSum(u,x=>x.l?x.a:0)<Math.max(1500,la0*.6))return null;return u}
 function estimate(p,t,D){const it=p.intel[t.id],fresh=it&&S.gt-it.at<8*H*1000/S.speed,units=fresh?it.u:(t.siege?t.siege.u:addTo(Object.assign({},t.u),t.sup.reduce((s,x)=>addTo(s,x.u),{})));
  const nz=fresh?1:1+rnd(-D.noise,D.noise);const ld=(uSum(units,x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:0)*(1+.04*t.b.muraille)*(t.sp[1]=='tour'?1.1:1)+30*t.b.muraille)*nz,nd=uSum(units,x=>x.l?0:x.d)*nz;return{ld,nd,fresh}}
@@ -1261,7 +1262,7 @@ function aoAttack(tid,atSec,kind){kind=kind||'auto';const t=S.cities[tid];if(!t|
  for(const p of ms){const say=t2=>msg(p.id,t2);if(rel(p.id,t.o)=='ally'){say('Je ne frapperai pas '+S.players[t.o].name+' : nous sommes liés par un pacte.');continue}
   const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
   if(!aoWill(p,'atk')){say(pick(['Mes troupes sont épuisées, pas cette fois.','Je garde mes hommes pour défendre mes terres.','Une autre fois, ami.']));continue}
-  const e=estimate(p,t,D);let best=null;for(const{c}of cs){let u=null;for(const k of kind=='auto'?['ot','bf']:[kind]){u=aoForce(c,t,k,e,p);if(u)break}if(!u)continue;const sec=travelSec(c,t,u,'atk');const sa=at-sec*1000-rnd(40,160)*1000/S.speed;if(sa<S.gt)continue;const la=uSum(u,x=>x.a);if(!best||la>best.la)best={c,u,sec,sa,la,bf:!uSum(u,x=>x.l?1:0)}}
+  const e=estimate(p,t,D);let best=null;for(const{c}of cs){let u=null;for(const k of kind=='auto'?['ot','bf']:[kind]){u=aoForce(c,t,k,e,p);if(u)break}if(!u)continue;const sec=travelSec(c,t,u,'atk');const sa=at-sec*1000-rnd(40,160)*1000/S.speed;if(sa<S.gt)continue;const la=uSum(u,x=>x.a)*(u.galere||!uSum(u,x=>x.l?1:0)||c.isl===t.isl?1:.7);if(!best||la>best.la)best={c,u,sec,sa,la,bf:!uSum(u,x=>x.l?1:0)}}// une OT escortée vaut mieux qu’une OT sans bateau-feu
   if(ok>=AOMAX){say('D’autres alliés sont déjà en route vers '+t.n+' : je garde mes forces en réserve.');continue}
   if(!best){say(kind=='bf'?'Je n’ai pas assez de bateaux-feu disponibles pour '+t.n+' à temps.':kind=='ot'?'Je n’ai pas d’armée offensive prête pour frapper '+t.n+' à temps.':'Je ne peux pas arriver à temps devant '+t.n+' avec une armée digne de ce nom.');continue}
   const it={at:best.sa,k:'atk',o:p.id,f:best.c.id,t:t.id,nav:e.nd,u:best.u,ao:1};let i=S.sched.findIndex(x=>x.at>it.at);if(i<0)i=S.sched.length;S.sched.splice(i,0,it);
