@@ -256,7 +256,7 @@ function genIsl2(nb){const T=Math.max(26,Math.round(2.1*(nb+1))+8),sp=[];let tot
   if(s.sk){islFill(i,s.ns,s.nv);i.fit=1}else{for(let k=0;k<s.ns;k++){const a=(k+rnd(.1,.4))/s.ns*Math.PI*2;i.slots.push({x:R(i.x+Math.cos(a)*r*.6),y:R(i.y+Math.sin(a)*r*.5)})}
    for(let k=0;k<s.nv;k++){const a=(k+.5)/s.nv*Math.PI*2+ph;i.vil.push({x:R(i.x+Math.cos(a)*r*.3),y:R(i.y+Math.sin(a)*r*.3),n:cname(),lv:1+(Math.random()*2|0)})}fitIsl(i)}}}
 // ---- monde
-function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
+function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),SN=[3,10,30].includes(+o.start)?+o.start:1,SB=SN>1?advCounts(SN,nb):null,ni=Math.max(24,Math.round((nb+1)*.78)),W=Math.round(1000*Math.sqrt(ni/24));
  S={v:3,gold:100,adv:{},boost:{},wid:'w'+Date.now().toString(36)+(Math.random()*1e4|0),wn:o.world||'Égée',W,cfg:{us:o.us||1,sg:o.sg||1,bots:nb,goal:o.goal||'none',gv:o.gv||0,res:o.res||1000,al:o.al!==false,mor:o.mor!==false,nuit:!!o.nuit,tac:o.tac!==false},gt:0,cult:0,bp:0,fest:[],iq:[],iqT:0,speed:o.speed,lv:Math.max(1,Math.min(10,+o.lv||({easy:3,hard:8}[o.diff]||5))),diff:dKey(+o.lv||({easy:3,hard:8}[o.diff]||5)),nid:1,pid:'p0',islands:[],cities:{},players:{},mv:[],sched:[],rep:[],msg:[],news:[],fav:{zeus:0,poseidon:0,hera:0,athena:0},al:{},alr:{},vs:{},q:0,qv2:1,sgc:1,gp1:1,fc32:1,qf:{},prot:o.prot!=null?o.prot*1000:6*H*1000/o.speed,cur:null,paused:false,bb:{}};
  if(o.isl1){let tries=0;
  while(S.islands.length<ni&&tries++<ni*600){const r=rnd(42,82),x=rnd(70,W-70),y=rnd(70,W-70);
@@ -266,7 +266,7 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
   for(let k=0;k<ns;k++){const a=(k+rnd(.1,.4))/ns*Math.PI*2,rr=pts[Math.round(a/(Math.PI*2)*n)%n]*.68;slots.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr*.85)})}
   for(let k=0;k<2;k++){const a=(k+.5+rnd(-.1,.1))/2*Math.PI*2+ph,rr=r*.32;vil.push({x:R(x+Math.cos(a)*rr),y:R(y+Math.sin(a)*rr),n:cname(),lv:1+(Math.random()*2|0)})}
   S.islands.push({id:S.islands.length,x:R(x),y:R(y),r:R(r),pts,slots,vil,tree:Math.random()*1e6|0});fitIsl(S.islands[S.islands.length-1])}
- }else genSeas(nb);
+ }else genSeas(SB?Math.max(nb,Math.ceil((SN+SB.reduce((a,b)=>a+b,0))*1.35/70)*SEAP-1):nb);
  const free=[];S.islands.forEach((i,ii)=>i.slots.forEach((s,si)=>{if(!S.sea||S.sea.inh.includes(i.sea))free.push([ii,si])}));
  {const W=S.W,isl=k=>S.islands[k].sk=='ilp_1'?1:0;free.sort((a,b)=>{const A=S.islands[a[0]],B=S.islands[b[0]];return isl(a[0])-isl(b[0])||Math.hypot(A.x-W/2,A.y-W/2)-Math.hypot(B.x-W/2,B.y-W/2)})}
  S.players.p0={id:'p0',name:o.name||'Vous',hum:1,al:null};
@@ -277,6 +277,7 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
   S.players[id]={id,name:uniqName(),ai,st:pick(['neutral','neutral','peace']),sc:R(rnd(-15,25)),next:rnd(0,600)*1000,fav:0,intel:{},al:null};
   const [ii,si]=free.shift(),c=addCity(id,ii,si,botCName(S.players[id],true));
   for(const b of['bois','carriere','mine','ferme','entrepot','senat'])c.b[b]+=Math.random()*3|0}
+ if(SB)advStart(SN,SB,free);
  const bots=Object.keys(S.players).filter(x=>x!='p0');
  if(S.cfg.al){const nal=Math.max(5,Math.round(nb/12));const ao=ALS.map((_,i)=>i).sort(()=>Math.random()-.5);for(let a=0;a<nal;a++)S.al['a'+a]={id:'a'+a,n:alName(a<ALS.length?ao[a]:a),m:[]};
   bots.sort(()=>Math.random()-.5).slice(0,Math.round(nb*.7)).forEach((b,i)=>{const a='a'+(i%nal);S.al[a].m.push(b);S.players[b].al=a});
@@ -286,6 +287,33 @@ function newGame(o){const nb=Math.max(5,Math.min(400,o.bots||30)),ni=Math.max(24
  S.msg.push({id:S.nid++,at:0,from:null,t:'Bienvenue, archonte. Suivez les quêtes à droite pour prendre vos marques. '+(S.prot>0?'Vous êtes sous protection divine pendant '+dur(S.prot/1000)+' : personne ne peut vous attaquer, et vous ne pouvez attaquer aucune cité.':'Aucune protection divine dans ce monde : soyez prudent dès le départ.')+(S.cfg.goal=='dom'?' Objectif : contrôler '+S.cfg.gv+' % des cités du monde avec votre alliance.':S.cfg.goal=='time'?' Le monde s’achève dans '+dur(S.cfg.gv*60)+' : le premier du classement l’emporte.':'')});
  coReset();
  return S}
+// ---- départ avancé : 3, 10 ou 30 cités spécialisées, et des bots au même stade
+const ADVS={3:{pts:[3000,3800],mix:['conq','otf','dt']},
+ 10:{pts:[4500,6500],mix:['conq','otf','otf','otk','dt','dt','dt','dt','bibi','bfs']},
+ 30:{pts:[6000,8200],mix:['conq','conq','otf','otf','otf','otc','otc','otk','otk','hop','chr','dt','dt','dt','dt','dt','dt','dt','dt','dt','dt','dt','dt','dt','bibi','bibi','bibi','bfs','bfs','bfs']}};
+function advCounts(N,nb){const raw=[];for(let k=0;k<nb;k++)raw.push(Math.max(1,Math.round(N*rnd(.3,1.1))));const tot=raw.reduce((a,b)=>a+b,0),f=Math.min(1,900/tot);return raw.map(n=>Math.max(1,Math.round(n*f)))}
+// fait grandir une cité selon un plan jusqu'à environ `target` points, puis recherches, armée et ressources en conséquence
+function advGrow(c,k,target,isBot){const t=TPL[k];c.tpl=k;
+ for(const[b,l]of t.s){const m=Math.min(l,BLD[b].mx);while(c.b[b]<m&&pts(c)<target)c.b[b]++;if(pts(c)>=target)break}
+ const ac=c.b.academie|0,pri=tplRsList(c).concat(k=='conq'?['colon','conquete']:[]).concat(Object.keys(RS).filter(r=>!RS[r].u).sort((a,b)=>RS[a].a-RS[b].a));
+ c.rs={};for(const r of pri){if(!RS[r]||c.rs[r]||RS[r].a>ac)continue;if(rpUsed(c)+RS[r].rp<=rpMax(c))c.rs[r]=1}
+ const A=tplArmy(c)||{};c.u=zeroU();for(const u in A)if(A[u]>0&&(!UN[u].rs||c.rs[UN[u].rs]||isBot))c.u[u]=Math.round(A[u]*(UN[u].hold?1:rnd(.85,1)));
+ const cp=cap(c);for(const r of RES)c.r[r]=Math.round(cp*rnd(.45,.8));if(c.b.temple&&isBot)c.god=pick(['zeus','poseidon','hera','athena']);if(isBot)delete c.tpl}
+const ROLEPLAN={ot:()=>pick(['otf','otf','otc','otk','hop']),dt:()=>'dt',bf:()=>'bfs',bir:()=>'bibi',mix:()=>'conq'};
+function advStart(N,counts,free){const A=ADVS[N],tgt=()=>Math.round(rnd(A.pts[0],A.pts[1]));
+ const near=c=>{free.sort((a,b)=>{const p=S.islands[a[0]].slots[a[1]],q=S.islands[b[0]].slots[b[1]];return Math.hypot(p.x-c.x,p.y-c.y)-Math.hypot(q.x-c.x,q.y-c.y)});return free.shift()};
+ // joueur
+ const c0=citiesOf(S.pid)[0];advGrow(c0,A.mix[0],tgt());
+ for(let i=1;i<N&&free.length;i++){const[ii,si]=near(c0),c=addCity(S.pid,ii,si,(i+1)+' - '+TPL[A.mix[i]].n);advGrow(c,A.mix[i],tgt())}
+ c0.n='1 - '+TPL[A.mix[0]].n;S.cult=Math.max(S.cult||0,3*N*(N+1)/2);
+ for(const c of citiesOf(S.pid))S.islands[c.isl].vil.forEach((v,vi)=>{const st=vst(vkey(c.isl,vi));st.own=1;st.lv=Math.min(6,N>=30?5:N>=10?4:3)});
+ // bots : même stade, rôles selon leur niveau (les médiocres restent en cités mixtes)
+ const bots=Object.values(S.players).filter(p=>!p.hum);bots.forEach((p,bi)=>{const n=counts[bi]||1,sk=skill(p),ord=sk>.55?['ot','dt','ot','dt','bf','bir','dt']:sk>.3?['ot','dt']:['mix'],cs=citiesOf(p.id);if(!cs.length)return;const h=cs[0];
+  const role=i=>n<2?'mix':ord[i%ord.length];h.role=role(0);advGrow(h,ROLEPLAN[h.role](),tgt()*rnd(.6,1.15),1);
+  for(let i=1;i<n&&free.length;i++){const[ii,si]=near(h),c=addCity(p.id,ii,si,botCName(p));c.role=role(i);advGrow(c,ROLEPLAN[c.role](),tgt()*rnd(.6,1.15),1)}
+  p.cult=Math.max(p.cult||0,3*n*(n+1)/2)})
+ // quêtes de débutant déjà accomplies : on passe directement à la première qui reste à faire
+ S.q=S.q||0;while(QUESTS[S.q]&&questDone())S.q++}
 function addCity(o,ii,si,name){const sl=S.islands[ii].slots[si],id='c'+(S.nid++);
  const b={};for(const k in BLD)b[k]=0;Object.assign(b,{senat:1,bois:1,carriere:1,mine:1,ferme:1,entrepot:1});
  S.cities[id]={id,n:name,o,isl:ii,sl:si,x:sl.x,y:sl.y,b,r:{w:S.cfg?S.cfg.res:1000,s:S.cfg?S.cfg.res:1000,a:S.cfg?S.cfg.res:1000},u:zeroU(),bq:[],uq:[],nq:[],rq:[],rs:{},sp:[null,null],sup:[],god:null,egide:0,vent:0,siege:null};
