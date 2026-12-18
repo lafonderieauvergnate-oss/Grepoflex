@@ -84,10 +84,14 @@ const dDkAvg=dk=>dk.reduce((s,k)=>s+DU[k].cost,0)/dk.length;
 // deck adverse : un archétype, cartes verrouillées remplacées par une carte débloquée du même rôle
 function dAIDeck(t,i){const base=(i!=null?DAIDK[i]:pick(DAIDK)).slice(),out=[];for(const k of base){let c=k;if(!dOpen(c,t)){const alt=DCARDS.filter(x=>dOpen(x,t)&&DU[x].ro==DU[k].ro&&!out.includes(x)&&!base.includes(x));
    c=alt.length?pick(alt):pick(DCARDS.filter(x=>dOpen(x,t)&&!out.includes(x)&&!base.includes(x)))}out.push(c)}return out}
-function duelNew(o={}){const dk0=(o.deck0||duelDeck()).slice().sort(()=>Math.random()-.5),dk1=(o.deck1||dAIDeck(o.tier??dTier())).slice().sort(()=>Math.random()-.5);
- const lv=[{},{}];for(const k in DU){lv[0][k]=o.lv0||dLv(0,k);lv[1][k]=o.lv1||dLv(1,k)}const tl=s=>{const dk=s?dk1:dk0;return dMul(dk.reduce((a,k)=>a+lv[s][k],0)/dk.length)};
+// adversaire : un Elo proche du vôtre ; tout son niveau en découle (réflexes, erreurs, ardeur, niveau des cartes)
+function dOpp(){const e=elo('duel'),me=e.r,oe=Math.max(400,Math.round(me+rnd(-90,50))),sk=Math.max(.05,Math.min(.95,(oe-650)/1300)),P=dP(),dk=P.deck&&P.deck.length?P.deck:DCARDS.slice(0,8);
+ const my=dk.reduce((a,k)=>a+dLv(0,k),0)/dk.length,lv=Math.max(1,Math.min(5,Math.round(my+(oe-me)/250+(oe>=1400?.5:0)-(oe<1050?.5:0))));
+ const bots=typeof S!='undefined'&&S&&S.players?Object.values(S.players).filter(p=>!p.hum&&!p.dead):[];return {oe,sk,lv,n:bots.length?pick(bots).name:'Héraut inconnu'}}
+function duelNew(o={}){const opp=o.opp||(o.sim||o.fair?null:dOpp());const dk0=(o.deck0||duelDeck()).slice().sort(()=>Math.random()-.5),dk1=(o.deck1||dAIDeck(o.tier??dTier())).slice().sort(()=>Math.random()-.5);
+ const lv=[{},{}];for(const k in DU){lv[0][k]=o.lv0||dLv(0,k);lv[1][k]=o.lv1||(opp?opp.lv:dLv(1,k))}const tl=s=>{const dk=s?dk1:dk0;return dMul(dk.reduce((a,k)=>a+lv[s][k],0)/dk.length)};
  const B=(side,kind,x,y)=>{const m=tl(side),hp=Math.round((kind=='king'?4824:3052)*m);return {side,kind,x,y,hp,max:hp,dmg:109*m,rate:kind=='king'?1:.8,rng:kind=='king'?350:375,cd:0,r:kind=='king'?52:38,act:kind!='king',bldg:1,lane:y<DMID?0:1,fl:0}};
- D={lv,tier:o.tier??dTier(),ed:o.ed??eloD('duel'),fair:!!o.fair,sim:!!o.sim,t:DTIME,ot:false,start:o.sim?0:3.2,a:[5,5],hand:dk0.slice(0,4),q:dk0.slice(4),dk:[dk0,dk1],
+ D={lv,tier:o.tier??dTier(),ed:o.ed??(opp?opp.sk:eloD('duel')),opp,fair:!!o.fair,sim:!!o.sim,t:DTIME,ot:false,start:o.sim?0:3.2,a:[5,5],hand:dk0.slice(0,4),q:dk0.slice(4),dk:[dk0,dk1],
   ai:{hand:dk1.slice(0,4),q:dk1.slice(4)},br:[o.ai0?{cd:1.5}:null,{cd:1.5}],sel:null,drag:null,m:null,
   u:[],pr:[],pa:[],ft:[],fx:[],zn:[],shake:0,flash:0,ban:{t:'3',l:1},over:null,endT:0,cr:[0,0],x2:false,last:0,spent:[0,0],used:{},
   b:[B(0,'tow',360,DLANE[0]),B(0,'tow',360,DLANE[1]),B(0,'king',140,DMID),B(1,'tow',1240,DLANE[0]),B(1,'tow',1240,DLANE[1]),B(1,'king',1460,DMID)]}}
@@ -152,7 +156,7 @@ function dStep(dt){
  if(D.start>0){const p=Math.ceil(D.start);D.start-=dt;const n=Math.ceil(D.start);if(n!=p){D.ban={t:n>0?String(n):'Combat !',l:n>0?1:1.2};dS(n>0?'beat':'go',DW/2)}return}
  D.t-=dt;if(!D.ot&&D.t<60&&!D.x2){D.x2=true;D.ban={t:'Ardeur ×2 !',l:1.8,c:'#c86bff'};if(!D.sim)sfx('msg')}
  if(D.ot&&D.t<60&&!D.x3){D.x3=true;D.ban={t:'Ardeur ×3 !',l:1.8,c:'#ff6bd0'};if(!D.sim)sfx('msg')}
- const em=D.x3?3:D.x2?2:1,reg=dt/DREG*em,am=D.fair?1:(.8+.04*diffLv(S))*(.85+.35*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
+ const em=D.x3?3:D.x2?2:1,reg=dt/DREG*em,am=D.fair?1:(.95+.01*diffLv(S))*(.82+.3*D.ed);D.a=[Math.min(DMAXA,D.a[0]+reg),Math.min(DMAXA,D.a[1]+reg*am)];
  for(const z of D.zn){z.t-=dt;for(const u of D.u)if(u.side==z.side&&u.hp>0&&dDist(u,z)<z.r)u.rage=Math.max(u.rage||0,.25)}D.zn=D.zn.filter(z=>z.t>0);
  for(const u of D.u)if(u.hp>0&&DU[u.k].aura&&!(u.dep>0))for(const v of D.u)if(v.side==u.side&&v.hp>0&&!DU[v.k].b&&dDist(u,v)<DU[u.k].aura)v.rage=Math.max(v.rage||0,.25);
  for(const u of D.u){if(u.hp<=0)continue;const s=DU[u.k];dSrc=u.k;u.fl=Math.max(0,u.fl-dt);u.at=Math.max(0,(u.at||0)-dt);u.lg=Math.max(0,u.lg-dt);if(u.sht>0){u.sht-=dt;if(u.sht<=0)u.sh=0}
@@ -211,6 +215,7 @@ function dPlay(side,i,x,y){const hand=side?D.ai.hand:D.hand,q=side?D.ai.q:D.q,k=
 function dUV(u){const s=DU[u.k];return (u.k=='recrue'?.45:s.cost/(s.cnt||1))*Math.max(.2,u.hp/u.max)}
 function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)return;
  const sk=br.sk??(D.fair||s==0?.75:D.ed),fair=br.sk==null&&(D.fair||s==0);br.cd=fair?rnd(.4,.6):rnd(.35,.8)*(1.45-.8*sk);
+ if(!fair&&Math.random()<.3*(1-sk)*(1-sk)){br.cd+=rnd(.4,1.4)*(1-sk);return}// hésitation d’un adversaire moins fort
  const X=x=>s?x:DW-x,hand=s?D.ai.hand:D.hand,el=D.a[s],lm=k=>dMul(D.lv[s][k]);
  const aff=hand.map((k,i)=>({k,i,s:DU[k]})).filter(o=>o.k&&o.s.cost<=el);
  const foes=D.u.filter(u=>u.side!=s&&u.hp>0&&!u.gone),mine=D.u.filter(u=>u.side==s&&u.hp>0);
@@ -225,7 +230,7 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
   const tw=D.b.find(b=>b.side!=s&&b.hp>0&&b.hp<=dm*(o.s.tw||.3));if(tw&&put(o,X(tw.x),tw.y))return}
  // 2. défense
  const th=foes.filter(u=>{const c=DU[u.k],f=fxOf(u);return c.b?f>520:f>(c.fly||c.spd>=75||c.jump?DRIV[0]-40:DRIV[1]+60)||u.dep>0&&f>DRIV[1]});
- if(th.length&&!(sk<.5&&Math.random()<.3*(1-sk))){const lv=[0,0];for(const u of th)lv[u.y<DMID?0:1]+=dUV(u)*(1+Math.max(0,fxOf(u)-800)/600);const l=lv[0]>=lv[1]?0:1;
+ if(th.length&&!(!fair&&Math.random()<.5*Math.pow(1-sk,1.6))){const lv=[0,0];for(const u of th)lv[u.y<DMID?0:1]+=dUV(u)*(1+Math.max(0,fxOf(u)-800)/600);const l=lv[0]>=lv[1]?0:1;
   const T=th.filter(u=>(u.y<DMID?0:1)==l||DU[u.k].b),val=T.reduce((n,u)=>n+dUV(u),0),lead=T.slice().sort((a,b)=>fxOf(b)-fxOf(a))[0];
   const myDef=mine.filter(u=>DU[u.k].tg!='b'&&(u.y<DMID?0:1)==l&&fxOf(u)>DRIV[0]-40).reduce((n,u)=>n+dUV(u),0);
   const towOK=D.b.some(b=>b.side==s&&b.kind=='tow'&&b.lane==l&&b.hp>b.max*.25),small=val<=1.3&&!T.some(u=>DU[u.k].tg=='b'||u.max>900||DU[u.k].b);
@@ -264,7 +269,7 @@ function dAI(s,dt){const br=D.br[s];br.cd-=dt;if(br.cd>0||D.start>0||D.over)retu
  if(!wc&&hasWC&&!th.length&&el>=(D.x2?5:7)){const o=aff.filter(o=>!o.s.spell&&!o.s.b&&o.s.cost<=3).sort((a,b)=>a.s.cost-b.s.cost)[0];
   if(o){const l=br.lane??(Math.random()*2|0);put(o,DW-70,DLANE[l]+(l?-60:60))}}}
 function duelEnd(){const cr=D.cr[0],g=D.over=='win'?mgG('duel',cr>=3?1.2:1):D.over=='draw'?mgG('duel',.3):cr?mgG('duel',.15):0;D.gain=mgPay('duel',g,'Duel des Hérauts',D.over=='win'?'win':D.over=='draw'?'draw':'lose');
- const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5);
+ const P=dP(),t0=dTier(),dt=D.over=='win'?28+cr*3:D.over=='lose'?-Math.max(0,Math.min(18,P.tr-DTIER[t0].min)):0;P.tr+=dt;P.best=Math.max(P.best,P.tr);if(D.over=='win')P.w++;if(D.over=='lose')P.l++;D.dtr=dt;D.delo=eloUpd('duel',D.over=='win'?1:D.over=='lose'?0:.5,D.opp&&D.opp.oe);
  if(D.over=='win')D.chest=dChestGive()||'full';const bx=D.over=='win'?6:D.over=='draw'?4:2;D.xp=[];for(const k of P.deck){const n=bx+2*Math.min(5,D.used[k]||0);D.xp.push([k,n,dXp(k,n)])}const t1=dTier();if(t1>t0){D.up=t1;sx('fanfare',{dl:1.4})}saveW();sx(D.over=='win'?'win':D.over=='draw'?'ok':'lose');setTimeout(duelBar,1400)}
 // ---- affichage
 function duelOpen(){closeM();duelNew();let el=$('#duel');if(!el){el=document.createElement('div');el.id='duel';document.body.appendChild(el)}
@@ -357,14 +362,14 @@ function duelBar(){const el=$('#dbar');if(!el||!D)return;
  if(D.over&&D.endT>=1.2||D.over&&!$('#dcv')){const P=dP(),T=DTIER[dTier()],ch=D.chest&&D.chest!='full'?DCH[D.chest.k]:null;
   el.innerHTML=`<div class="dover ${D.over}"><div class="drib" style="${A('ui_ruban')?`background-image:url(${A('ui_ruban')})`:''}"><h3>${D.over=='win'?'Victoire !':D.over=='draw'?'Égalité':'Défaite'}</h3></div>
   <div class="dlaur" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${D.cr[0]} – ${D.cr[1]}</b><span>couronnes</span></div>
-  <div class="dres">${D.why?`<p class="dwhy">${D.why}</p>`:''}<p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
+  <div class="dres">${D.why?`<p class="dwhy">${D.why}</p>`:''}${D.opp?`<p class="sub">Contre <b>${esc(D.opp.n)}</b> (Elo ${F(D.opp.oe)}) · votre Elo <b>${F(elo('duel').r)}</b> <span class="${D.delo>0?'okc':D.delo<0?'noc':'sub'}">(${D.delo>0?'+':''}${D.delo})</span></p>`:''}<p>🏆 <b>${F(P.tr)}</b> trophées <span class="${D.dtr>0?'okc':D.dtr<0?'noc':'sub'}">(${D.dtr>0?'+':''}${D.dtr})</span> · arène <b style="color:${T.c}">${T.n}</b></p>
   ${D.xp?`<p class="dxp">Expérience des cartes : ${D.xp.map(([k,n,u])=>`<span class="${u?'lvup':''}">${esc(DU[k].n)} +${n}${u?' · niveau '+dLv(0,k)+' !':''}</span>`).join('')}</p>`:''}
   ${D.up!=null?`<p class="dup">Nouvelle arène : ${DTIER[D.up].n} ! Adversaires plus coriaces, meilleurs coffres.</p>`:''}
   ${ch?`<p class="dchw">${IMG('ch_'+D.chest.k,'chimg sm')||IMG('ic_tresor','ri')} ${ch.n} gagné (${ch.h} h à déverrouiller).</p>`:D.chest=='full'?'<p class="sub">Vos emplacements de coffres sont pleins : ouvrez-en un au vestiaire.</p>':''}
   <p>${mgGainTxt('duel',D.gain)}</p></div>
   <div class="acts"><button class="up dbtn g" data-duel="again">Rejouer</button><button class="mini dbtn b" data-duel="quit">Vestiaire</button></div></div>`;return}
  const img=k=>A(dImK(k,0))||A('u_'+k),card=(k,i)=>{const s=DU[k];return `<button class="dcard ${D.sel===i?'sel':''} ${D.a[0]<s.cost?'off':''} ${s.spell?'spell':''}" data-dcard="${i}" style="--rc:${DRARC[s.rar]};${dFr(s.rar)}" title="${esc(dDesc(k,D.lv[0][k]))}">${img(k)?`<img src="${img(k)}" alt="" draggable="false">`:`<span class="dsp">✦</span>`}<b>${s.cost}</b><i class="dlvl">Niv. ${D.lv[0][k]}</i><span>${s.n}</span><kbd class="dkey">${i+1}</kbd></button>`};
- el.innerHTML=`<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
+ el.innerHTML=`${D.opp?`<div class="dopp" title="Son niveau de jeu (réflexes, erreurs, ardeur, cartes) dépend de son Elo">Contre <b>${esc(D.opp.n)}</b> · Elo ${F(D.opp.oe)} · cartes niv. ${D.opp.lv}</div>`:''}<div class="dcards">${D.hand.map(card).join('')}<div class="dnext"><span class="sub">Suivante</span>${img(D.q[0])?`<img src="${img(D.q[0])}" alt="">`:DU[D.q[0]].n}</div>
  ${A('dx_ardeur')?`<img class="dflask" src="${A('dx_ardeur')}" alt="Ardeur">`:''}<div class="dard"><div class="dafill" id="dafill"></div>${Array.from({length:DMAXA-1},(_,i)=>`<i style="left:${(i+1)*10}%"></i>`).join('')}<b id="danum">${Math.floor(D.a[0])}</b><em id="dax">${D.x3?'×3':D.x2?'×2':''}</em></div></div>`}
 function dArena(e){const cv=$('#dcv');if(!cv)return null;const r=cv.getBoundingClientRect(),sc=Math.min(r.width/DW,r.height/DH),ox=r.left+(r.width-DW*sc)/2,oy=r.top+(r.height-DH*sc)/2;
  const p={x:(e.clientX-ox)/sc,y:(e.clientY-oy)/sc};p.in=p.x>=0&&p.y>=0&&p.x<=DW&&p.y<=DH;return p}
@@ -436,7 +441,7 @@ function duelLobby(){const P=dP(),t=dTier(),T=DTIER[t],N=DTIER[t+1],pct=N?Math.m
  return ['Le Duel des Hérauts',`<div class="dlob">${rv?`<div class="drev">${IMG('ch_'+rv.k+'_o','chimg big')}<div><h3>${DCH[rv.k].n} ouvert !</h3><div class="drevl"><span style="--d:0s">+${rv.g} or</span>${rv.r.map((v,i)=>`<span style="--d:${.15*(i+1)}s">${IMG('ic_'+RES[i],'ri')} +${F(v)} ${RN[RES[i]]}</span>`).join('')}${rv.xp?`<span style="--d:.5s">+${rv.xp} XP à chaque carte du deck${rv.up.length?' · niveau supérieur : '+esc(rv.up.join(', ')):''}</span>`:''}${rv.b?`<span class="bless" style="--d:.6s">Bénédiction : +25 % de ${RN[rv.b]} pendant 2 h !</span>`:''}</div>${rv.city?`<p class="sub">Ressources livrées à ${esc(rv.city)}.</p>`:''}</div></div>`:''}
  <div class="dtier" style="--tc:${T.c}"><div class="dlaur sm" style="${A('ui_laurier')?`background-image:url(${A('ui_laurier')})`:''}"><b>${T.n}</b></div>
  <div><p>🏆 <b>${F(P.tr)}</b> trophées · record ${F(P.best)} · ${P.w} victoires, ${P.l} défaites · ${eloTxt('duel')} ${mgRankTxt('duel')}</p><p>${mgNextTxt('duel')}</p><div class="dtbar"><i style="width:${pct}%"></i></div>
- <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées : ${DCARDS.filter(k=>DU[k].ar==t+1).length} nouvelles cartes.`:'Vous êtes au sommet de l’Olympe : toutes les cartes sont débloquées.'} Adversaire : cartes niveau ${dLv(1)}, réglé sur votre Elo. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
+ <p class="sub">${N?`Arène ${N.n} à ${F(N.min)} trophées : ${DCARDS.filter(k=>DU[k].ar==t+1).length} nouvelles cartes.`:'Vous êtes au sommet de l’Olympe : toutes les cartes sont débloquées.'} Adversaires : un Elo proche du vôtre ; leur niveau de jeu (réflexes, erreurs, ardeur, niveau des cartes) suit leur Elo. Victoire +28 à +37, défaite −18 (jamais sous le seuil de votre arène).</p></div>
  <button class="up dbtn g" data-duel="go">Combattre !</button></div>
  <h3>Coffres (${P.ch.length} / ${DCHMAX})</h3><div class="dchs">${P.ch.map(chest).join('')||'<p class="sub">Chaque victoire rapporte un coffre : or, ressources pour la cité active et parfois une bénédiction (+25 % de production pendant 2 h).</p>'}</div>
  <h3>Votre deck <span class="sub">· ardeur moyenne ${dDkAvg(dk).toFixed(1).replace('.',',')}</span> <button class="mini" data-duel="deckdef">Deck de départ</button></h3>

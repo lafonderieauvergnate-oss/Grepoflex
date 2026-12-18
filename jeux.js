@@ -136,7 +136,7 @@ const mgDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 // classement Elo par mini-jeu : la difficulté suit votre niveau (montée rapide au début, descente quand vous perdez)
 function elo(k){S.elo=S.elo||{};return S.elo[k]||(S.elo[k]={r:1000,n:0,best:1000})}
 const eloD=k=>Math.max(0,Math.min(1,(elo(k).r-800)/1000));
-function eloUpd(k,sc){const e=elo(k),K=e.n<5?90:e.n<15?55:32,d=Math.round(K*(sc-.5));e.r=Math.max(400,Math.min(2400,e.r+d));e.n++;e.best=Math.max(e.best,e.r);e.last=d;return d}
+function eloUpd(k,sc,opp){const e=elo(k),K=e.n<5?90:e.n<15?55:32,E=opp?1/(1+Math.pow(10,(opp-e.r)/400)):.5,d=Math.round(K*(sc-E));e.r=Math.max(400,Math.min(2400,e.r+d));e.n++;e.best=Math.max(e.best,e.r);e.last=d;return d}
 const ELOT=[[0,'Novice'],[900,'Apprenti'],[1100,'Initié'],[1300,'Vétéran'],[1500,'Champion'],[1700,'Héros'],[1900,'Légende']];
 const eloRank=r=>ELOT.reduce((t,x)=>r>=x[0]?x[1]:t,'Novice');
 const eloTxt=k=>{const e=elo(k);return `<span class="elo" title="Votre niveau dans ce jeu. Il monte quand vous gagnez et descend quand vous perdez ; la difficulté s’y adapte.">Elo <b>${e.r}</b> · ${eloRank(e.r)}${e.last?` <i class="${e.last>0?'okc':'noc'}">${e.last>0?'+':''}${e.last}</i>`:''}</span>`};
