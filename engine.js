@@ -680,6 +680,8 @@ function answer(mid,yes){const m=S.msg.find(x=>x.id==mid);if(!m||!m.act||m.done)
  return''}
 // ---- IA
 const OFF=['frondeur','hoplite','cavalier','char','catapulte','epee'];
+// unités qui partent réellement en attaque (porte-épée et archers restent défendre) : attaque ≥ défense moyenne
+const ATKU=Object.keys(UN).filter(k=>UN[k].l&&k!='colon'&&UN[k].a>=(UN[k].d[0]+UN[k].d[1]+UN[k].d[2])/3);
 const BOT_OFF=globalThis.BOT_OFF_T??.6;
 function botThink(p){const D=DF(),P=PERS[p.ai],cs=citiesOf(p.id);if(!cs.length){if(botRespawn(p))return;p.dead=1;return}
  if(botLifeTick(p)){p.next=S.gt+3600e3;return}
@@ -740,9 +742,15 @@ function botTrain(c,p){const P=PERS[p.ai],free=popMax(c)-popUsed(c);if(free<8)re
  const ks=Object.keys(P.mix).filter(k=>uOk(c,k));if(!ks.length)return;
  for(let i=0;i<2;i++){let tot=ks.reduce((s,k)=>s+P.mix[k],0),r=Math.random()*tot,k=ks[0];for(const x of ks){r-=P.mix[x];if(r<=0){k=x;break}}
   const q=UN[k].l?c.uq:c.nq;if(q.length>1)continue;const n=Math.floor(maxTrain(c,k)*rnd(.3,.6));if(n>0)train(c,k,n)}}
-function botForce(c,t,nav,p){const u={};if(c.role=='bf'||c.role=='bir'||c.role=='dt')return null;for(const k of OFF)if(c.u[k])u[k]=c.u[k];if(c.role=='ot'&&c.u.galere)u.galere=c.u.galere;if(p&&blunder(p,.5))for(const k of ['archer','epee','hoplite'])if(c.u[k])u[k]=c.u[k];
+function botForce(c,t,nav,p){const u={};if(c.role=='bf'||c.role=='bir'||c.role=='dt')return null;for(const k of ATKU)if(c.u[k])u[k]=c.u[k];if(c.role=='ot'&&c.u.galere)u.galere=c.u.galere;if(p&&blunder(p,.5))for(const k of ['archer','epee','hoplite'])if(c.u[k])u[k]=c.u[k];
  if(nav>0){if((c.u.galere||0)*200<nav*1.2){if(!(p&&blunder(p,.8)))return null}else u.galere=c.u.galere}
- fitTransport(c,t,u,OFF);if(needTr(c,t,u)&&!u.transport&&!u.rapide)return null;if(uSum(u,x=>x.a)<100)return null;return u}
+ fitTransport(c,t,u,ATKU);if(needTr(c,t,u)&&!u.transport&&!u.rapide)return null;if(uSum(u,x=>x.a)<100)return null;return u}
+// ordre d'alliance : une vraie attaque, pas une fraction. ot = terrestre offensive + bateaux-feu d'escorte ; bf = bateaux-feu seuls
+function aoForce(c,t,kind,e){if(c.role=='dt'||c.role=='bir')return null;const busy=S.sched.some(x=>x.f==c.id)||S.mv.some(m=>m.f==c.id&&m.k=='atk');if(busy)return null;const g=c.u.galere||0,nd=e.nd||0;
+ if(kind=='bf'){if(g<20||g*200<nd*1.3)return null;const u={galere:g};if(c.u.leger)u.leger=c.u.leger;return u}
+ if(c.role=='bf')return null;const u={};for(const k of ATKU)if(c.u[k])u[k]=c.u[k];if(uSum(u,x=>x.a)<1500)return null;
+ const esc=Math.min(g,Math.max(nd>0?Math.ceil(nd*1.3/200):0,Math.min(g,Math.ceil(uCount(u)/60))));if(nd>0&&esc*200<nd*1.2)return null;if(esc)u.galere=esc;
+ const la0=uSum(u,x=>x.l?x.a:0);fitTransport(c,t,u,ATKU);if(needTr(c,t,u)&&!u.transport&&!u.rapide)return null;if(uSum(u,x=>x.l?x.a:0)<Math.max(1500,la0*.6))return null;return u}
 function estimate(p,t,D){const it=p.intel[t.id],fresh=it&&S.gt-it.at<8*H*1000/S.speed,units=fresh?it.u:(t.siege?t.siege.u:addTo(Object.assign({},t.u),t.sup.reduce((s,x)=>addTo(s,x.u),{})));
  const nz=fresh?1:1+rnd(-D.noise,D.noise);const ld=(uSum(units,x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:0)*(1+.04*t.b.muraille)*(t.sp[1]=='tour'?1.1:1)+30*t.b.muraille)*nz,nd=uSum(units,x=>x.l?0:x.d)*nz;return{ld,nd,fresh}}
 function botNaval(p,D,sk){const bf=citiesOf(p.id).filter(c=>c.role=='bf'&&(c.u.galere||0)>=10&&!S.mv.some(m=>m.f==c.id&&m.k=='atk'));if(!bf.length)return false;
@@ -754,7 +762,7 @@ function botWar(p,D,P){if(S.gt<S.prot)return;const cs=citiesOf(p.id),sk=skill(p)
   if((!t||cq&&Math.random()<.65)&&botConquer(p,D,c,sk))return;if(t&&Math.random()<.5){send('col',c,t.id,{colon:1});return}}
  if(!(p.alert>S.gt)&&Math.random()>.5*P.agg*D.agg*styAgg(p))return;
  if(Math.random()<.5&&botNaval(p,D,sk))return;
- const srcs=cs.map(c=>{const u={};for(const k of OFF)if(c.u[k])u[k]=c.u[k];return{c,la:uSum(u,x=>x.a)}}).filter(x=>x.la>=100&&!S.sched.some(s=>s.f==x.c.id));if(!srcs.length)return;
+ const srcs=cs.map(c=>{const u={};for(const k of ATKU)if(c.u[k])u[k]=c.u[k];return{c,la:uSum(u,x=>x.a)}}).filter(x=>x.la>=100&&!S.sched.some(s=>s.f==x.c.id));if(!srcs.length)return;
  const pin=S.mv.filter(m=>m.k=='atk'&&m.o!=S.pid&&S.cities[m.t]&&S.cities[m.t].o==S.pid).length+S.sched.filter(s=>S.cities[s.t]&&S.cities[s.t].o==S.pid).length;
  const okP=pin<D.pmax&&S.gt-(p.lpa??-1e15)>D.pcd*H*1000/S.speed;
  let best=null,bs=0;
@@ -1207,8 +1215,8 @@ const dAvg=x=>x.l?(x.d[0]+x.d[1]+x.d[2])/3:x.d||0;
 function alMates(){const a=me().al&&S.al[me().al];return a?a.m.filter(x=>x!=S.pid&&S.players[x]&&!S.players[x].dead).map(x=>S.players[x]):[]}
 // attaques lancées par vos alliés sur votre ordre : programmées (pas encore parties) ou en route
 // délai minimal de chaque allié pour atteindre la cible (ses cités dans le rayon, troupes offensives disponibles)
-function aoEta(tid){const t=S.cities[tid];if(!t)return [];const D=DF(),R=[];for(const p of alMates()){if(rel(p.id,t.o)=='ally'||p.id==t.o)continue;let best=null;
- for(const{c}of aoNear(p,t,AOR)){let u=null;try{u=botForce(c,t,estimate(p,t,D).nd,p)}catch(e){}if(!u||uSum(u,x=>x.a)<100)continue;const sec=travelSec(c,t,u,'atk');if(!best||sec<best.sec)best={p,c,sec}}
+function aoEta(tid,kind){kind=kind||'auto';const t=S.cities[tid];if(!t)return [];const D=DF(),R=[];for(const p of alMates()){if(rel(p.id,t.o)=='ally'||p.id==t.o)continue;let best=null;
+ const e=estimate(p,t,D);for(const{c}of aoNear(p,t,AOR)){let u=null;try{for(const k of kind=='auto'?['ot','bf']:[kind]){u=aoForce(c,t,k,e);if(u)break}}catch(x){}if(!u)continue;const sec=travelSec(c,t,u,'atk');if(!best||sec<best.sec)best={p,c,sec}}
  R.push(best||{p,c:null,sec:null})}return R.sort((a,b)=>(a.sec??1e12)-(b.sec??1e12))}
 function aoList(tid){const L=[];for(const x of S.sched)if(x.ao&&(tid==null||x.t==tid)){const f=S.cities[x.f],t=S.cities[x.t];if(!f||!t)continue;let sec=0;try{sec=travelSec(f,t,x.u,'atk')}catch(e){}L.push({p:S.players[x.o],f,t,dep:x.at,arr:x.at+sec*1000,u:x.u,st:0})}
  for(const m of S.mv)if(m.ao&&m.k=='atk'&&(tid==null||m.t==tid)){L.push({p:S.players[m.o],f:S.cities[m.f],t:S.cities[m.t],dep:m.st,arr:m.at,u:m.u,st:1})}return L.sort((a,b)=>a.arr-b.arr)}
@@ -1217,17 +1225,16 @@ function aoWill(p,k){const ch=.3+p.sc/140+(k=='atk'?(PERS[p.ai].agg-1)*.25:k=='r
 const DEFK=()=>UK().filter(k=>UN[k].l&&UN[k].d&&UN[k].d.length&&(UN[k].d[0]+UN[k].d[1]+UN[k].d[2])/3>=UN[k].a);
 function aoStart(k){const ms=alMates();if(!ms.length)return 'Il vous faut une alliance avec au moins un autre membre';if(aoWait(k))return 'Vos alliés ont déjà reçu cet ordre : patientez '+dur(aoWait(k)/1000);S.aoT=S.aoT||{};S.aoT[k]=S.gt+AOCD(k);return ''}
 const aoNear=(p,t,r)=>citiesOf(p.id).map(c=>({c,d:Math.hypot(c.x-t.x,c.y-t.y)})).filter(x=>x.d<r&&!x.c.siege).sort((a,b)=>a.d-b.d);
-function aoAttack(tid,atSec){const t=S.cities[tid];if(!t||t.o==S.pid)return{e:'Cible invalide'};const ms=alMates();if(ms.some(p=>p.id==t.o))return{e:'C’est un membre de votre alliance'};
+function aoAttack(tid,atSec,kind){kind=kind||'auto';const t=S.cities[tid];if(!t||t.o==S.pid)return{e:'Cible invalide'};const ms=alMates();if(ms.some(p=>p.id==t.o))return{e:'C’est un membre de votre alliance'};
  if(atSec<60)return{e:'Laissez au moins une minute à vos alliés'};const e0=aoStart('atk');if(e0)return{e:e0};const at=S.gt+atSec*1000,D=DF();let ok=0;
  for(const p of ms){const say=t2=>msg(p.id,t2);if(rel(p.id,t.o)=='ally'){say('Je ne frapperai pas '+S.players[t.o].name+' : nous sommes liés par un pacte.');continue}
   const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
   if(!aoWill(p,'atk')){say(pick(['Mes troupes sont épuisées, pas cette fois.','Je garde mes hommes pour défendre mes terres.','Une autre fois, ami.']));continue}
-  const e=estimate(p,t,D);let best=null;for(const{c}of cs){const u=botForce(c,t,e.nd,p);if(!u)continue;const sec=travelSec(c,t,u,'atk');const sa=at-sec*1000-rnd(40,160)*1000/S.speed;if(sa<S.gt)continue;const la=uSum(u,x=>x.a);if(!best||la>best.la)best={c,u,sec,sa,la}}
+  const e=estimate(p,t,D);let best=null;for(const{c}of cs){let u=null;for(const k of kind=='auto'?['ot','bf']:[kind]){u=aoForce(c,t,k,e);if(u)break}if(!u)continue;const sec=travelSec(c,t,u,'atk');const sa=at-sec*1000-rnd(40,160)*1000/S.speed;if(sa<S.gt)continue;const la=uSum(u,x=>x.a);if(!best||la>best.la)best={c,u,sec,sa,la,bf:!uSum(u,x=>x.l?1:0)}}
   if(ok>=AOMAX){say('D’autres alliés sont déjà en route vers '+t.n+' : je garde mes forces en réserve.');continue}
-  if(best){const myA=citiesOf(S.pid).reduce((a,x)=>a+uSum(x.u,u=>u.a),0),lim=Math.max(1500,myA*.5)/AOMAX,la=uSum(best.u,x=>x.a),f=Math.min(.65,lim/Math.max(1,la));for(const k in best.u)if(k!='transport')best.u[k]=Math.floor(best.u[k]*f)}
-  if(!best||uSum(best.u,x=>x.a)<100){say('Je ne peux pas arriver à temps devant '+t.n+' avec une armée digne de ce nom.');continue}
+  if(!best){say(kind=='bf'?'Je n’ai pas assez de bateaux-feu disponibles pour '+t.n+' à temps.':kind=='ot'?'Je n’ai pas d’armée offensive prête (ou d’escorte suffisante) pour frapper '+t.n+' à temps.':'Je ne peux pas arriver à temps devant '+t.n+' avec une armée digne de ce nom.');continue}
   const it={at:best.sa,k:'atk',o:p.id,f:best.c.id,t:t.id,nav:e.nd,u:best.u,ao:1};let i=S.sched.findIndex(x=>x.at>it.at);if(i<0)i=S.sched.length;S.sched.splice(i,0,it);
-  p.sc=Math.max(-100,p.sc-2);ok++;say('Compris ! Mes troupes de '+best.c.n+' partiront à '+clock(best.sa)+' et frapperont '+t.n+' vers '+clock(best.sa+best.sec*1000)+', juste avant vous.')}
+  p.sc=Math.max(-100,p.sc-2);ok++;say('Compris ! '+(best.bf?'Mes '+F(best.u.galere)+' bateaux-feu':'Mon OT ('+F(uSum(best.u,x=>x.l?x.a:0))+' d’attaque'+(best.u.galere?', '+best.u.galere+' bateaux-feu d’escorte':'')+')')+' de '+best.c.n+(best.bf?' partiront à ':' partira à ')+clock(best.sa)+(best.bf?' et frapperont ':' et frappera ')+t.n+' vers '+clock(best.sa+best.sec*1000)+', juste avant vous.')}
  return{ok,n:ms.length}}
 function aoSupport(tid){const t=S.cities[tid];if(!t||t.o!=S.pid)return{e:'Choisissez une de vos cités'};const e0=aoStart('sup');if(e0)return{e:e0};const ms=alMates();let ok=0;
  let bud=Math.max(1500,.5*uSum(t.u,dAvg));
