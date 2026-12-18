@@ -157,14 +157,31 @@ function vImg(ii,vi){const v=S.islands[ii].vil[vi],st=S.vs[vkey(ii,vi)],l=Math.m
 function ileSprite(i){const{w,h,x0,y0}=islRect(i),ar=.62,vw=Math.max(w*1.1,h*1.16/ar),vb=[i.x-vw/2,i.y-vw*ar/2-h*.03,vw,vw*ar],fs=vw*.016,cw=vw*(i.sk&&i.sk!='ilp_1'?.08:.07);
  let s=`<svg id="ile" class="isv" viewBox="${vb.map(v=>v.toFixed(1)).join(' ')}" role="img" aria-label="Île ${i.id+1}" style="--fs:${fs.toFixed(1)}px"><defs><pattern id="iwv" width="${fs*5}" height="${fs*3}" patternUnits="userSpaceOnUse"><path d="M2 ${fs*1.6}q${fs*.6}-${fs*.6} ${fs*1.2} 0t${fs*1.2} 0" stroke="#fff" stroke-opacity=".14" fill="none" stroke-width="${(fs*.12).toFixed(2)}"/></pattern></defs>
 <rect x="${vb[0]-200}" y="${vb[1]-200}" width="${vb[2]+400}" height="${vb[3]+400}" fill="#0f5f8e"/><rect x="${vb[0]-200}" y="${vb[1]-200}" width="${vb[2]+400}" height="${vb[3]+400}" fill="url(#iwv)"/>${islandArt(i)}`;
- i.vil.forEach((v,vi)=>{const st=S.vs[vkey(i.id,vi)],own=st&&st.own,vw=cw*1.05,vh=vw*.64,im=vImg(i.id,vi);
-  s+=`<g class="mv" data-v="${i.id}_${vi}" role="button"><title>Village ${esc(v.n)}</title><ellipse cx="${v.x}" cy="${v.y}" rx="${vw*.58}" ry="${vh*.5}" fill="${own?'#3bb27333':'#0000'}" stroke="${own?'#3bb273':'#fff8'}" stroke-width="${fs*.12}" stroke-dasharray="${own?'0':fs*.5+' '+fs*.35}"/>${im?img(im,v.x-vw/2,v.y-vh*.6,vw,vh):''}<text x="${v.x}" y="${v.y+vh*.55+fs*.4}" class="pl sm">${esc(v.n)} · ${st?st.lv:v.lv}</text></g>`});
+ // 1) position d'affichage des villages : écartés des cités et des autres villages (les données ne bougent pas)
+ const SL=i.slots.map(sl=>({x:sl.x,y:sl.y})),V=i.vil.map(v=>({x:v.x,y:v.y,x0:v.x,y0:v.y})),dC=cw*.95,dV=cw*.9,lim=cw*.75;
+ for(let it=0;it<40;it++){let mv=0;for(const v of V){let fx=0,fy=0;const push=(o,d)=>{const dx=v.x-o.x,dy=(v.y-o.y)*1.5,l=Math.hypot(dx,dy)||.01;if(l<d){fx+=dx/l*(d-l)*.5;fy+=dy/l*(d-l)*.35}};
+   for(const o of SL)push(o,dC);for(const o of V)if(o!==v)push(o,dV);if(fx||fy){v.x+=fx;v.y+=fy;const ox=v.x-v.x0,oy=v.y-v.y0,ol=Math.hypot(ox,oy);if(ol>lim){v.x=v.x0+ox/ol*lim;v.y=v.y0+oy/ol*lim}mv++}}if(!mv)break}
+ // 2) dessin des images (villages puis cités) ; les étiquettes viennent après, au-dessus de tout
+ const LB=[],BX=[],cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+ i.vil.forEach((v,vi)=>{const st=S.vs[vkey(i.id,vi)],own=st&&st.own,ww=cw*1.05,vh=ww*.64,im=vImg(i.id,vi),p=V[vi];
+  s+=`<g class="mv" data-v="${i.id}_${vi}" role="button"><title>Village ${esc(v.n)} · niveau ${st?st.lv:v.lv}</title><ellipse cx="${p.x}" cy="${p.y}" rx="${ww*.58}" ry="${vh*.5}" fill="${own?'#3bb27333':'#0000'}" stroke="${own?'#3bb273':'#fff8'}" stroke-width="${fs*.12}" stroke-dasharray="${own?'0':fs*.5+' '+fs*.35}"/>${im?img(im,p.x-ww/2,p.y-vh*.6,ww,vh):''}</g>`;
+  BX.push({x:p.x-ww*.5,y:p.y-vh*.6,w:ww,h:vh});LB.push({x:p.x,y:p.y,top:p.y-vh*.6,bot:p.y+vh*.45,l:[[cut(v.n,12)+' · '+(st?st.lv:v.lv),'sm']],pr:1})});
  i.slots.forEach((sl,si)=>{if(!sl.city){s+=`<g class="mf" data-s="S${i.id}_${si}" role="button"><title>Emplacement libre</title><ellipse cx="${sl.x}" cy="${sl.y}" rx="${cw*.42}" ry="${cw*.26}" fill="#ffffff22" stroke="#fff" stroke-width="${fs*.13}" stroke-dasharray="${fs*.45} ${fs*.3}"/><text x="${sl.x}" y="${sl.y+fs*.35}" class="pl xs">libre</text></g>`;return}
-  const c=S.cities[sl.city],st=c.o==S.pid?'self':rel(S.pid,c.o),t=cTier(c),ww=cw*(.78+t*.14),hh=ww*.85,pc=A('cite_'+t)||A('petite_cite')||'';
-  s+=`<g class="mc" data-c="${c.id}" role="button" tabindex="0"><title>${esc(c.n)} — ${esc(S.players[c.o].name)} (${F(pts(c))} pts)</title>${c.id==S.cur?`<ellipse cx="${sl.x}" cy="${sl.y}" rx="${ww*.6}" ry="${ww*.36}" fill="none" stroke="#fff" stroke-width="${fs*.15}" stroke-dasharray="${fs*.5} ${fs*.3}"/>`:''}${c.siege?`<ellipse cx="${sl.x}" cy="${sl.y}" rx="${ww*.66}" ry="${ww*.4}" fill="none" stroke="#ff5a45" stroke-width="${fs*.2}"/>`:''}
-${img(pc,sl.x-ww/2,sl.y-hh*.72,ww,hh)}<path d="M${sl.x+ww*.3} ${sl.y-hh*.45}v-${fs*1.6}" stroke="#3a2618" stroke-width="${fs*.12}"/><path d="M${sl.x+ww*.3} ${sl.y-hh*.45-fs*1.6}h${fs}l-${fs*.25} ${fs*.3} ${fs*.25} ${fs*.3}h-${fs}z" fill="${COL[st]}" stroke="#0006" stroke-width="${fs*.05}"/>
-<text x="${sl.x}" y="${sl.y+hh*.28+fs*.85}" class="pl">${esc(c.n)}</text><text x="${sl.x}" y="${sl.y+hh*.28+fs*1.75}" class="pl sm">${esc(S.players[c.o].name)} · ${F(pts(c))}</text></g>`});
- return s+'</svg>'}
+  const c=S.cities[sl.city],st=c.o==S.pid?'self':rel(S.pid,c.o),t=cTier(c),ww=cw*(.78+t*.14),hh=ww*.85,pc=A('cite_'+t)||A('petite_cite')||'',pn=S.players[c.o].name;
+  s+=`<g class="mc" data-c="${c.id}" role="button" tabindex="0"><title>${esc(c.n)} — ${esc(pn)} (${F(pts(c))} pts)</title>${c.id==S.cur?`<ellipse cx="${sl.x}" cy="${sl.y}" rx="${ww*.6}" ry="${ww*.36}" fill="none" stroke="#fff" stroke-width="${fs*.15}" stroke-dasharray="${fs*.5} ${fs*.3}"/>`:''}${c.siege?`<ellipse cx="${sl.x}" cy="${sl.y}" rx="${ww*.66}" ry="${ww*.4}" fill="none" stroke="#ff5a45" stroke-width="${fs*.2}"/>`:''}
+${img(pc,sl.x-ww/2,sl.y-hh*.72,ww,hh)}<path d="M${sl.x+ww*.3} ${sl.y-hh*.45}v-${fs*1.6}" stroke="#3a2618" stroke-width="${fs*.12}"/><path d="M${sl.x+ww*.3} ${sl.y-hh*.45-fs*1.6}h${fs}l-${fs*.25} ${fs*.3} ${fs*.25} ${fs*.3}h-${fs}z" fill="${COL[st]}" stroke="#0006" stroke-width="${fs*.05}"/></g>`;
+  // « Ville de X » appartenant à X : inutile de répéter le nom du joueur
+  const nm=cut(c.n,20),l2=c.n.includes(pn)?F(pts(c))+' pts':cut(pn,14)+' · '+F(pts(c));
+  BX.push({x:sl.x-ww*.42,y:sl.y-hh*.72,w:ww*.84,h:hh*.9,c:c.id});LB.push({x:sl.x,y:sl.y,top:sl.y-hh*.72-fs*1.7,bot:sl.y+hh*.2,l:[[nm,''],[l2,'sm']],pr:0,c:c.id,me:c.o==S.pid})});
+ // 3) placement des étiquettes : sous l'image, sinon au-dessus, sinon décalée ; on évite les autres étiquettes et les images
+ const W=(t,k)=>t.length*fs*(k=='sm'?.78:1)*.5+fs*.4,ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),put=[];let out='';
+ const TB={x:vb[0],y:vb[1],w:vb[2]*.36,h:vb[3]*.15};// cartouche « Île n · mer »
+ LB.sort((a,b)=>a.pr-b.pr||(b.me?1:0)-(a.me?1:0)||a.y-b.y);
+ for(const L of LB){const lw=Math.max(...L.l.map(([t,k])=>W(t,k))),lh=L.l.reduce((a,[t,k])=>a+fs*(k=='sm'?.9:1.02),0);
+  const cand=[[0,L.bot],[0,L.top-lh],[lw*.35,L.bot],[-lw*.35,L.bot],[0,L.bot+fs*.9],[lw*.35,L.top-lh],[-lw*.35,L.top-lh]];let best=null,bs=1e18;
+  for(const[dx,y]of cand){const r={x:L.x+dx-lw/2,y,w:lw,h:lh};let sc=put.reduce((a,b)=>a+ov(r,b)*3,0)+BX.reduce((a,b)=>a+(b.c&&b.c===L.c?0:ov(r,b)),0)+ov(r,TB)*6+(r.y<vb[1]+fs*.3||r.y+r.h>vb[1]+vb[3]-fs*.3||r.x<vb[0]||r.x+r.w>vb[0]+vb[2]?r.w*r.h*4:0)+Math.abs(dx)*fs*.2+(y<L.y?fs*fs*.3:0);if(sc<bs){bs=sc;best=r}if(!sc)break}
+  put.push(best);let yy=best.y;out+=`<g class="lbl">${L.l.map(([t,k])=>{const fz=fs*(k=='sm'?.9:1.02);yy+=fz;return `<text x="${(best.x+best.w/2).toFixed(1)}" y="${(yy-fz*.22).toFixed(1)}" class="pl ${k}">${esc(t)}</text>`}).join('')}</g>`}
+ return s+out+'</svg>'}
 function ileSVG(i){if(i.v2)return ileSprite(i);if(A('vue_ile'))return ilePaint(i);const vb=[i.x-i.r*1.7,i.y-i.r*1.3,i.r*3.4,i.r*2.6];let s=`<svg id="ile" viewBox="${vb.join(' ')}" role="img" aria-label="Île ${i.id+1}"><defs>
 <radialGradient id="mgr" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#a9c76c"/><stop offset="1" stop-color="#6f9142"/></radialGradient><filter id="mbl"><feGaussianBlur stdDeviation="9"/></filter>
 <pattern id="iwv" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M2 8q3-3 6 0t6 0" stroke="#fff" stroke-opacity=".15" fill="none" stroke-width=".8"/>${an('<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="24 0" dur="10s" repeatCount="indefinite"/>')}</pattern></defs>
