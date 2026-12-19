@@ -1413,10 +1413,10 @@ function chatBub(out){const b=[];out.forEach(x=>{const l=b[b.length-1];if(l&&(l.
 function chatTyping(pid){if((S.chatp||[]).some(x=>x.p==pid))return true;const q=(S.chatq||[]).find(x=>x.p==pid);return !!(q&&q.rd!=null&&S.gt>=q.rd+1500)}
 function chatSeen(pid){const q=(S.chatq||[]).find(x=>x.p==pid);return !q||q.rd!=null&&S.gt>=q.rd}
 function chatPut(pid,t){const p=S.players[pid];S.chat[pid].push({f:1,t,at:S.gt});S.chatNew=S.chatNew||{};S.chatNew[pid]=1;S.chatV=(S.chatV||0)+1;if(typeof ui!='undefined'&&ui.modal&&ui.modal.kind=='player'&&ui.modal.arg==pid){delete S.chatNew[pid];if(typeof sx=='function')sx('msg',{v:.6})}else note('Réponse de '+p.name,'msg')}
-function chatTick(){if(S.chatp&&S.chatp.length)S.chatp=S.chatp.filter(x=>{if(S.gt<x.at)return true;if(S.players[x.p]&&!S.players[x.p].dead)chatPut(x.p,x.t);return false});
+function chatTick(){if(typeof convTick=='function')convTick();if(S.chatp&&S.chatp.length)S.chatp=S.chatp.filter(x=>{if(S.gt<x.at)return true;if(S.players[x.p]&&!S.players[x.p].dead)chatPut(x.p,x.t);return false});
  if(!S.chatq||!S.chatq.length)return;S.chatq=S.chatq.filter(q=>{if(S.gt<q.at)return true;const p=S.players[q.p];if(!p||p.dead)return false;
  const t=botReply(p,q.m,q.late);if(t){const b=chatBub(t.split('\u0001').filter(Boolean));chatPut(q.p,b[0]);let w=S.gt;S.chatp=S.chatp||[];b.slice(1).forEach(x=>{w+=(1.5+Math.min(6,x.length/20))*1000;S.chatp.push({p:q.p,t:x,at:w})})}p.seen=S.gt;S.chatV=(S.chatV||0)+1;return false})}
-function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n '),t=norm(raw),has=re=>re.test(t),N=me().name=='Vous'?'':me().name,st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.id)||1,out=[];
+function botLegacy(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n '),t=norm(raw),has=re=>re.test(t),N=me().name=='Vous'?'':me().name,st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.id)||1,out=[];
  const say=x=>out.push(x.replace(/\{n\}/g,N)),yes=()=>say(pick(T.yes)),no=()=>say(pick(T.no));
  if(late&&Math.random()<.6)say(pick(['Dsl, j’étais pas connecté.','Désolé pour le délai.','Je viens de voir ton message.','Pardon, j’étais occupé ailleurs.']));
  if(ms.length>4){p.sc-=3;say(pick(['Doucement avec les messages…','Tu m’as écrit un roman là.','Ça fait beaucoup de messages d’un coup.']))}
@@ -1528,9 +1528,9 @@ function botReply(p,ms,late){const T=TONE[p.ai],P=PERS[p.ai],raw=ms.join(' \n ')
  if(how)say(pick(p.sc>20?['Ça va bien, et toi ?','Tranquille, ma cité grandit 🙂','Bien, je construis.']:['Ça va.','Comme d’hab.','Occupé.']));
   const W=st=='war',noU=W?['Je n’ai rien à te dire tant que la guerre dure. Si tu veux la paix, dis-le.','On est en guerre. Parle-moi de paix ou de tribut, sinon rien.','Pas de bavardage entre ennemis.']:['Je ne suis pas sûr de comprendre. Parle-moi de paix, d’alliance, de commerce, de renforts ou des nouvelles du coin.','Hmm, je ne vois pas ce que tu veux dire. Tu cherches un accord, un échange, de l’aide ?','Je n’ai pas compris. Sois plus précis : paix, alliance, échange, renforts, renseignements ?'];
  if(out.length==1&&greet&&!(late&&out.length<=1))say(W?'Qu’est-ce que tu veux ?':p.sc<-20?'Qu’est-ce que tu veux ?':pick(['Que puis-je pour toi ?','Quel bon vent t’amène ?','Tu voulais quelque chose ?']));
- else if(out.length<=(late?1:0)){if(q||t.length>12){say(pick(noU));p.nu=(p.nu||0)+1}else say(pick(W?['Hm.','Et ?','…']:p.sc>30?['Content d’avoir de tes nouvelles.','Toujours un plaisir de discuter avec toi.']:p.sc<-20?['Mouais.','Je t’écoute, fais court.']:['Je t’écoute.','Dis-moi ce que tu veux.']))}
+ else if(out.length<=(late?1:0)){out.push('\u0002');if(q||t.length>12)p.nu=(p.nu||0)+1}
  p.sc=Math.max(-100,Math.min(100,p.sc+(insult||threat?0:.5)));
- let r=[...new Set(out)].join('\u0001');if(r&&r===p.lastR)r=r+'\u0001'+pick(['Je me répète, mais c’est ainsi.','Je te l’ai déjà dit.','Toujours pareil.']);p.lastR=r;if(p.hpd<.5&&Math.random()<.5)r=r.replace(/^./,c=>c.toLowerCase()).replace(/\.$/,'');return r}
+ let r=[...new Set(out)].join('\u0001');if(r&&r===p.lastR&&!r.includes('\u0002'))r=r+'\u0001'+pick(['Je me répète, mais c’est ainsi.','Je te l’ai déjà dit.','Toujours pareil.']);p.lastR=r;if(p.hpd<.5&&Math.random()<.5)r=r.replace(/^./,c=>c.toLowerCase()).replace(/\.$/,'');return r}
 
 // ===== Vie « humaine » des dirigeants : messages spontanés (rares), mémoire, vie d'alliance, départs et arrivées, ruses, négociation =====
 const DM_GAP=2*3600e3,DM_DAY=4,DM_BACK=2;
@@ -1540,12 +1540,14 @@ function botLife(p){if(p.sty)return;const tot=Object.values(STY).reduce((s,x)=>s
 const styAgg=p=>(STY[p.sty]||STY.normal).agg*pagg(p);
 // file de messages spontanés : un toutes les 2 h au plus, 4 par jour, 2 au retour d'une absence ; les plus importants d'abord, les autres expirent
 function dmOk(){const day=Math.floor(S.gt/86400e3);if(S.dmDay!==day){S.dmDay=day;S.dmN=0}return S.gt-(S.lmsg??-1e15)>=DM_GAP&&(S.dmN||0)<DM_DAY&&!(S.catching&&(S.dmCatch||0)>=DM_BACK)}
+// messages liés à une situation en cours (demande de soutien, siège, promesse) : ils passent avant la limite des messages spontanés
+function dmUrg(){const day=Math.floor(S.gt/86400e3);if(S.dmUD!==day){S.dmUD=day;S.dmUN=0}return S.gt-(S.lurg??-1e15)>=10*60e3&&S.dmUN<10}
 function dmUse(){S.lmsg=S.gt;S.dmN=(S.dmN||0)+1;if(S.catching)S.dmCatch=(S.dmCatch||0)+1}
-function dm(p,t,prio=1,key,pend){if(!p||p.dead||p.quit)return;S.dmq=S.dmq||[];S.dmk=S.dmk||{};if(key&&S.gt-(S.dmk[key]??-1e15)<3*86400e3)return;if(S.dmq.some(x=>x.p==p.id))return;
- if(key)S.dmk[key]=S.gt;S.dmq.push({p:p.id,t,prio,at:S.gt,exp:S.gt+(prio>=2?6:3)*3600e3,pend})}
-function dmTick(){if(!S.dmq||!S.dmq.length)return;S.dmq=S.dmq.filter(x=>x.exp>S.gt&&S.players[x.p]&&!S.players[x.p].dead);if(!S.dmq.length||!dmOk())return;
- S.dmq.sort((a,b)=>b.prio-a.prio||a.at-b.at);const x=S.dmq.shift(),p=S.players[x.p];S.chat=S.chat||{};(S.chat[p.id]=S.chat[p.id]||[]).push({f:1,t:x.t,at:S.gt});
- S.chatNew=S.chatNew||{};S.chatNew[p.id]=1;if(x.pend)p.pend=Object.assign({at:S.gt},x.pend);dmUse();note('Message de '+p.name,'msg')}
+function dm(p,t,prio=1,key,pend,ctx){if(!p||p.dead||p.quit)return;S.dmq=S.dmq||[];S.dmk=S.dmk||{};if(key&&S.gt-(S.dmk[key]??-1e15)<3*86400e3)return;if(S.dmq.some(x=>x.p==p.id))return;
+ if(key)S.dmk[key]=S.gt;const ex=S.gt+(prio>=2?6:3)*3600e3;S.dmq.push({p:p.id,t,prio,at:S.gt,exp:ctx&&ctx.exp?Math.min(ex,ctx.exp):ex,pend,ctx})}
+function dmTick(){if(!S.dmq||!S.dmq.length)return;S.dmq=S.dmq.filter(x=>x.exp>S.gt&&S.players[x.p]&&!S.players[x.p].dead);if(!S.dmq.length)return;
+ S.dmq.sort((a,b)=>b.prio-a.prio||a.at-b.at);let x;if(dmOk())x=S.dmq.shift();else{const i=S.dmq.findIndex(y=>y.ctx);if(i<0||!dmUrg())return;x=S.dmq.splice(i,1)[0];S.dmUN++;S.lurg=S.gt}const p=S.players[x.p];S.chat=S.chat||{};(S.chat[p.id]=S.chat[p.id]||[]).push({f:1,t:x.t,at:S.gt});
+ S.chatNew=S.chatNew||{};S.chatNew[p.id]=1;if(x.pend)p.pend=Object.assign({at:S.gt},x.pend);if(x.ctx&&x.ctx.open&&typeof cvOpen=='function')cvOpen(p,x.ctx.open);dmUse();note('Message de '+p.name,'msg')}
 const hi=p=>pick(TONE[p.ai].hi).replace(/\s*\{n\}/g,'');
 // mémoire : attaques, cités perdues, aides reçues, trahisons ; la réputation circule dans l'alliance
 function alOf(p){return p.al&&S.al[p.al]?S.al[p.al].m.map(x=>S.players[x]).filter(q=>q&&!q.hum&&q!==p):[]}
@@ -1614,7 +1616,7 @@ function botLifeThink(p,P){const st=rel(S.pid,p.id),pp=ppts(S.pid)||1,bp=ppts(p.
 
 function botHelpAsk(m,tc,def){const q=S.players[def],a=S.players[m.o];if(!q||q.hum||!a||m.o==S.pid||m.k!='atk')return;
  alPost(q,'Attaque de '+a.name+' sur '+tc.n+', arrivée vers '+clock(m.at)+'. Du soutien svp !');
- const st=rel(S.pid,q.id);if((st=='ally'||st=='peace'&&q.sc>45)&&online(q))dm(q,pick(['Je me fais attaquer à '+tc.n+' par '+a.name+' (arrivée '+clock(m.at)+'). Tu peux m’envoyer du soutien ?','Au secours : '+a.name+' frappe '+tc.n+' vers '+clock(m.at)+'. Un coup de main ?']),2,'help'+q.id+Math.floor(S.gt/86400e3))}
+ const st=rel(S.pid,q.id),left=m.at-S.gt;if((st=='ally'||st=='peace'&&q.sc>45)&&online(q)&&left>8*60e3/S.speed)dm(q,pick(['Je me fais attaquer à '+tc.n+' par '+a.name+' : ça tombe à '+tclk(m.at)+'. Tu peux m’envoyer du soutien ?','Au secours, '+a.name+' frappe '+tc.n+' à '+tclk(m.at)+'. Un coup de main ?',''+a.name+' m’attaque à '+tc.n+' (arrivée '+tclk(m.at)+'). Tu aurais des défenseurs à m’envoyer ?']),2,'help'+q.id+Math.floor(S.gt/86400e3),null,{exp:m.at-4*60e3/S.speed,open:{k:'help',c:tc.id,a:m.o,arr:m.at,mv:m.id,exp:m.at}})}
 
 // ===== Niveau de jeu : les assidus jouent mieux en moyenne, mais pas toujours =====
 function skill(p){if(!p||p.hum)return 1;botReprof(p);if(p.sk==null)p.sk=+dsDraw('sk',dset().sk).toFixed(2);return p.sk}
