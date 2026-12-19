@@ -1320,6 +1320,12 @@ const sgAlly=(a,b)=>a===b||rel(a,b)=='ally'||!!(S.players[a]&&S.players[a].al&&S
 function sgShares(sg){const tot=sg.tot||sg.u0||sg.u,sur=k=>tot[k]?Math.min(1,(sg.u[k]||0)/tot[k]):1,R=[],rest=Object.assign({},sg.u);
  for(const a of sg.al||[]){const u={};for(const k in a.u){const n=Math.min(rest[k]||0,Math.floor(a.u[k]*sur(k)));if(n>0){u[k]=n;rest[k]-=n}}if(uCount(u))R.push({o:a.o,f:a.f,u})}
  if(uCount(rest))R.unshift({o:sg.o,f:sg.f,u:rest});return R}
+// rappel d’une partie de vos troupes d’un siège (le colonisateur reste ; les renforts alliés ne sont pas concernés)
+function sgMine(c){const sg=c&&c.siege;if(!sg||sg.o!==S.pid)return {};const z=sgShares(sg).find(x=>x.o===S.pid);const u=Object.assign({},z?z.u:{});delete u.colon;return u}
+function sgRecall(cid,u){const c=S.cities[cid],sg=c&&c.siege;if(!sg||sg.o!==S.pid)return 'Aucun siège de votre part ici';const mine=sgMine(c),out={};
+ for(const k in u){const n=Math.min(Math.floor(+u[k]||0),mine[k]||0);if(n>0&&k!='colon')out[k]=n}if(!uCount(out))return 'Choisissez des unités à rappeler';
+ for(const k in out){sg.u[k]-=out[k];if(sg.tot&&sg.tot[k])sg.tot[k]=Math.max(0,sg.tot[k]-out[k]);if(sg.u0&&sg.u0[k])sg.u0[k]=Math.max(0,sg.u0[k]-out[k])}
+ goBack({o:S.pid,f:sg.f,t:c.id,u:out});return ''}
 function sgSits(){const R=[],seen={};const add=x=>{const k=x.k+x.t.id;if(seen[k]){if(x.at&&(!seen[k].at||x.at<seen[k].at))seen[k].at=x.at;return}seen[k]=x;R.push(x)};
  for(const c of Object.values(S.cities))if(c.siege){if(c.siege.o==S.pid)add({k:'hold',t:c,end:c.siege.end});else if(c.o==S.pid)add({k:'brk',t:c,end:c.siege.end,by:c.siege.o})}
  for(const m of S.mv)if(m.k=='atk'&&m.u&&m.u.colon>0){const c=S.cities[m.t];if(!c||c.siege)continue;if(m.o==S.pid)add({k:'hold',t:c,at:m.at});else if(c.o==S.pid)add({k:'pre',t:c,at:m.at,by:m.o})}
