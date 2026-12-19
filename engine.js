@@ -650,11 +650,14 @@ const fxOn=(c,k)=>!!(c&&c.fx&&c.fx[k]>S.gt),zeusLv=o=>Object.values(S.cities).fi
 const WARSHIP=x=>!x.l&&x!==UN.transport&&x!==UN.rapide;
 function pwMv(m,name){(m.cast=m.cast||[]).push(name)}
 // lance un pouvoir : cible = id de cité (own/enemy), id de mouvement (in/out, ou selfout sur une attaque), rien pour la cité elle-même
-function cast(c,pw,target){castMsg='';const g=c.god;if(!g||!c.b.temple)return 'Aucun dieu vénéré dans cette cité';const P=GODS[g].pw[pw];if(!P)return 'Pouvoir inconnu';
+// la faveur est partagée par tout l’empire : tout pouvoir d’un dieu dont on a la faveur se lance sur n’importe quelle cité, même si elle vénère un autre dieu
+const myGods=()=>Object.keys(GODS).filter(g=>GODS[g].pw&&((S.fav[g]||0)>=1||citiesOf(S.pid).some(c=>c.god==g&&c.b.temple)));
+const pwGod=pw=>Object.keys(GODS).find(g=>GODS[g].pw&&GODS[g].pw[pw]);
+function cast(c,pw,target){castMsg='';const g=pwGod(pw);if(!g)return 'Pouvoir inconnu';const P=GODS[g].pw[pw];if(!c)return 'Cité introuvable';
  if((S.fav[g]||0)<P.c)return 'Faveur insuffisante';
  const onMv=P.tg=='in'||P.tg=='out'||(P.tg=='selfout'&&target!=null&&target!=='');let t=null,m=null;
  if(onMv){m=S.mv.find(x=>x.id==target);if(!m||m.k!='atk')return 'Choisissez une attaque en route';if(P.tg=='in'&&m.o==S.pid)return 'Choisissez une attaque ennemie';if(P.tg!='in'&&m.o!=S.pid)return 'Choisissez une de vos attaques'}
- else{t=P.tg=='self'||P.tg=='selfout'?c:S.cities[target];if(!t)return 'Cible invalide';if(P.tg=='own'&&t.o!=S.pid)return 'Choisissez une de vos cités';if(P.tg=='enemy'&&t.o==S.pid)return 'Choisissez une cité ennemie';
+ else{t=P.tg=='self'?(target&&S.cities[target]&&S.cities[target].o==S.pid?S.cities[target]:c):P.tg=='selfout'?c:S.cities[target];if(!t)return 'Cible invalide';if(P.tg=='own'&&t.o!=S.pid)return 'Choisissez une de vos cités';if(P.tg=='enemy'&&t.o==S.pid)return 'Choisissez une cité ennemie';
   if(fxOn(t,'prot'))return t.n+' est sous l’Égide : aucun pouvoir ne peut la toucher';t.fx=t.fx||{};if(P.fx&&fxOn(t,P.fx))return P.n+' agit déjà sur '+t.n}
  let kill=null;switch(pw){
   case 'signe':t.u.char=(t.u.char||0)+1;castMsg='Un char rejoint '+t.n;break;
