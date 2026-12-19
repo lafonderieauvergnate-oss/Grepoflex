@@ -565,7 +565,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),seeN:!uSum(before.a,x=>x.l?0:1),hidL:mine&&Object.keys(before.d).some(k=>UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),hidN:mine&&!!uSum(before.a,x=>x.l?0:1)&&Object.keys(before.d).some(k=>!UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:myBpD}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
-function conquer(c){onConquer(c.o,c.siege.o,c);polCq(c.o,c.siege.o);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;c.acq=S.nid++;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);{const sh=sgShares(s);for(const z of sh)if(z.o===s.o)lendU(c,s.o,s.f,z.u);else c.sup.push({o:z.o,f:z.f,u:z.u,until:0})}c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+function conquer(c){onConquer(c.o,c.siege.o,c);polCq(c.o,c.siege.o);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;c.acq=S.nid++;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);{const sh=sgShares(s);for(const z of sh)if(z.o===s.o)lendU(c,s.o,z.f,z.u);else c.sup.push({o:z.o,f:z.f,u:z.u,until:0})}c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
@@ -580,7 +580,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
  if(m.k=='vatk')return vBattle(m);
  if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m,m.hurtH);return}
  if(m.k=='qst')return qArrive(m);
- if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(m.sgd&&!(c.siege&&sgAlly(m.o,c.siege.o)))return goBack(m);if(c.siege){if(c.siege.o===m.o){addTo(c.siege.u,m.u);if(c.siege.tot)addTo(c.siege.tot,m.u)}else if(sgAlly(m.o,c.siege.o)){addTo(c.siege.u,m.u);(c.siege.al=c.siege.al||[]).push({o:m.o,f:m.f,u:Object.assign({},m.u)});addTo(c.siege.tot=c.siege.tot||Object.assign({},c.siege.u0||{}),m.u);if(c.siege.o==S.pid)note((S.players[m.o]||{}).name+' renforce votre siège de '+c.n,'sup')}else battle(m);return}
+ if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(m.sgd&&!(c.siege&&sgAlly(m.o,c.siege.o)))return goBack(m);if(c.siege){if(c.siege.o===m.o)sgAdd(c.siege,m);else if(sgAlly(m.o,c.siege.o)){sgAdd(c.siege,m);if(c.siege.o==S.pid)note((S.players[m.o]||{}).name+' renforce votre siège de '+c.n,'sup')}else battle(m);return}
   if(c.o===m.o){const h=m.h??m.f,hc=S.cities[h];if(h===c.id||!hc||hc.o!==m.o){addTo(c.u,m.u);return}lendU(c,m.o,h,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:['Envoyés depuis '+(S.cities[m.f]?S.cities[m.f].n:'?')+' : '+F(uCount(m.u))+' unités défendent désormais votre cité.'],units:Object.assign({},m.u)});return}
  if(m.k=='trade'){if(!c)return;gain(c,m.r);
@@ -1320,15 +1320,21 @@ function aoSupport(tid,before){const t=S.cities[tid];if(!t||t.o!=S.pid)return{e:
  return{ok,n:ms.length}}
 // ---- sièges : alliés qui renforcent un siège, brisent un siège, ou défendent avant l’arrivée d’un colonisateur
 const sgAlly=(a,b)=>a===b||rel(a,b)=='ally'||!!(S.players[a]&&S.players[a].al&&S.players[b]&&S.players[a].al===S.players[b].al);
+// chaque renfort d’un siège garde sa cité d’origine (y compris vos autres cités) : à la fin, chacun rentre ou reste en soutien depuis chez lui
+function sgAdd(sg,m){if(!sg.tot)sg.tot=Object.assign({},sg.u);addTo(sg.u,m.u);addTo(sg.tot,m.u);if(!(m.o===sg.o&&m.f===sg.f))(sg.al=sg.al||[]).push({o:m.o,f:m.f,u:Object.assign({},m.u)})}
+function sgNorm(sg){const sh=sgShares(sg);sg.al=sh.filter(z=>!(z.o===sg.o&&z.f===sg.f)).map(z=>({o:z.o,f:z.f,u:Object.assign({},z.u)}));sg.tot=Object.assign({},sg.u)}
 function sgShares(sg){const tot=sg.tot||sg.u0||sg.u,sur=k=>tot[k]?Math.min(1,(sg.u[k]||0)/tot[k]):1,R=[],rest=Object.assign({},sg.u);
  for(const a of sg.al||[]){const u={};for(const k in a.u){const n=Math.min(rest[k]||0,Math.floor(a.u[k]*sur(k)));if(n>0){u[k]=n;rest[k]-=n}}if(uCount(u))R.push({o:a.o,f:a.f,u})}
  if(uCount(rest))R.unshift({o:sg.o,f:sg.f,u:rest});return R}
 // rappel d’une partie de vos troupes d’un siège (le colonisateur reste ; les renforts alliés ne sont pas concernés)
-function sgMine(c){const sg=c&&c.siege;if(!sg||sg.o!==S.pid)return {};const z=sgShares(sg).find(x=>x.o===S.pid);const u=Object.assign({},z?z.u:{});delete u.colon;return u}
-function sgRecall(cid,u){const c=S.cities[cid],sg=c&&c.siege;if(!sg||sg.o!==S.pid)return 'Aucun siège de votre part ici';const mine=sgMine(c),out={};
- for(const k in u){const n=Math.min(Math.floor(+u[k]||0),mine[k]||0);if(n>0&&k!='colon')out[k]=n}if(!uCount(out))return 'Choisissez des unités à rappeler';
- for(const k in out){sg.u[k]-=out[k];if(sg.tot&&sg.tot[k])sg.tot[k]=Math.max(0,sg.tot[k]-out[k]);if(sg.u0&&sg.u0[k])sg.u0[k]=Math.max(0,sg.u0[k]-out[k])}
- goBack({o:S.pid,f:sg.f,t:c.id,u:out});return ''}
+function sgMine(c){const sg=c&&c.siege;if(!sg||sg.o!==S.pid)return {};const u={};for(const z of sgShares(sg))if(z.o===S.pid)addTo(u,z.u);delete u.colon;return u}
+function sgRecall(cid,u){const c=S.cities[cid],sg=c&&c.siege;if(!sg||sg.o!==S.pid)return 'Aucun siège de votre part ici';const mine=sgMine(c),want={};
+ for(const k in u){const n=Math.min(Math.floor(+u[k]||0),mine[k]||0);if(n>0&&k!='colon')want[k]=n}if(!uCount(want))return 'Choisissez des unités à rappeler';
+ sgNorm(sg);const back={};// d’abord les troupes de la cité qui assiège, puis celles de vos autres cités ; chacune rentre chez elle
+ const mineSh=sgShares(sg).filter(z=>z.o===S.pid).sort((a,b)=>(b.f===sg.f)-(a.f===sg.f));
+ for(const k in want){let need=want[k];for(const z of mineSh){if(need<=0)break;const t=Math.min(need,z.u[k]||0);if(t<=0)continue;need-=t;z.u[k]-=t;(back[z.f]=back[z.f]||{})[k]=((back[z.f]||{})[k]||0)+t;sg.u[k]-=t;
+  if(z.f!==sg.f){const a=sg.al.find(x=>x.o===S.pid&&x.f===z.f);if(a)a.u[k]=Math.max(0,(a.u[k]||0)-t)}}}
+ sg.tot=Object.assign({},sg.u);for(const f in back)goBack({o:S.pid,f,t:c.id,u:back[f]});return ''}
 function sgSits(){const R=[],seen={};const add=x=>{const k=x.k+x.t.id;if(seen[k]){if(x.at&&(!seen[k].at||x.at<seen[k].at))seen[k].at=x.at;return}seen[k]=x;R.push(x)};
  for(const c of Object.values(S.cities))if(c.siege){if(c.siege.o==S.pid)add({k:'hold',t:c,end:c.siege.end});else if(c.o==S.pid)add({k:'brk',t:c,end:c.siege.end,by:c.siege.o})}
  for(const m of S.mv)if(m.k=='atk'&&m.u&&m.u.colon>0){const c=S.cities[m.t];if(!c||c.siege)continue;if(m.o==S.pid)add({k:'hold',t:c,at:m.at});else if(c.o==S.pid)add({k:'pre',t:c,at:m.at,by:m.o})}
