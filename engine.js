@@ -393,7 +393,7 @@ function send(k,f,tid,u,extra){const t=tpos(tid);if(!t)return 'Cible introuvable
   if(S.gt<S.prot&&(tc.o==S.pid||f.o==S.pid))return 'Protection divine encore active';
   const r=rel(f.o,tc.o);if((r=='ally'||r=='peace')&&f.o!=S.pid&&!sieged)return 'Paix en vigueur';
   if(u.colon>0&&!hasRs(f,'conquete'))return 'Assiéger une cité demande la recherche Conquête (Académie 28)'}
- if(k=='sup'&&tc&&tc.siege&&tc.siege.o!==f.o)return 'Cité assiégée : attaquez les assiégeants pour briser le siège';
+ if(k=='sup'&&tc&&tc.siege&&!sgAlly(f.o,tc.siege.o))return 'Cité assiégée : attaquez les assiégeants pour briser le siège';
  if(k=='col'&&(tc||!u.colon))return 'Il faut un navire colonisateur et un emplacement libre';
  if(k=='vatk'&&!uSum(u,x=>x.l?1:0))return 'Il faut des troupes terrestres';
  if(u.colon&&k=='atk'&&!uSum(u,x=>x.l?1:0))return 'Le colonisateur doit être escorté de troupes terrestres';
@@ -419,7 +419,7 @@ function schedule(o){S.sched.push(Object.assign({id:S.nid++},o));S.sched.sort((a
 function runSched(s){const f=S.cities[s.f];if(!f||f.o!==s.o)return;const t=S.cities[s.t];
  let u=s.u;if(!u){if(!t)return;u=botForce(f,t,s.nav||0,S.players[s.o]);if(!u)return}else u=Object.fromEntries(Object.entries(u).map(([k,n])=>[k,Math.min(n,f.u[k]||0)]));
  if(s.o!=S.pid){const p=S.players[s.o];if(f.god=='zeus'&&p.fav>=250&&Object.keys(u).some(k=>u[k]>0&&WARSHIP(UN[k]))){f.vent=1;p.fav-=250}}
- if(s.colon&&(f.u.colon||0)>0)u.colon=1;const e=send(s.k,f,s.t,u,s.r?{r:s.r}:undefined);if(e&&s.o==S.pid)report({kind:'info',win:0,title:'Envoi programmé échoué depuis '+f.n,lines:[e]});else if(!e&&s.o==S.pid)note('Envoi programmé parti de '+f.n,'sup');else if(!e&&s.ao){const m=S.mv[S.mv.length-1];if(m&&m.f==s.f&&m.o==s.o){m.ao=1;note((S.players[s.o]?.name||'Un allié')+' lance son attaque sur '+(t?t.n:'?')+' : arrivée à '+clock(m.at),'atk')}}}
+ if(s.colon&&(f.u.colon||0)>0)u.colon=1;const ex=s.r?{r:s.r}:{};if(s.sgd)ex.sgd=1;const e=send(s.k,f,s.t,u,ex);if(!e&&s.aosup)note((S.players[s.o]?.name||'Un allié')+' envoie ses renforts vers '+(t?t.n:'?')+' : arrivée à '+clock(S.mv[S.mv.length-1].at),'sup');if(e&&s.o==S.pid)report({kind:'info',win:0,title:'Envoi programmé échoué depuis '+f.n,lines:[e]});else if(!e&&s.o==S.pid)note('Envoi programmé parti de '+f.n,'sup');else if(!e&&s.ao){const m=S.mv[S.mv.length-1];if(m&&m.f==s.f&&m.o==s.o){m.ao=1;note((S.players[s.o]?.name||'Un allié')+' lance son attaque sur '+(t?t.n:'?')+' : arrivée à '+clock(m.at),'atk')}}}
 // renforts automatiques : propre défense, alliés et membres d'alliance
 // rapport au joueur quand un défenseur lance un sort sur son attaque
 function spellHit(m,g,k,kill,p){if(m.o!=S.pid)return;const P=GODS[g].pw[k],tc=S.cities[m.t];report({kind:'spell',win:0,pw:k,god:g,title:'Sort subi : '+P.n+' sur votre attaque',lines:[(p&&p.name||'Le défenseur')+' invoque '+GODS[g].n+' pour protéger '+(tc?tc.n:'sa cité')+'.',P.d],kill:kill&&uCount(kill)?kill:null,bp:0})}
@@ -535,7 +535,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
   if(navW||landW){sunk=true;const left=c.siege.u.colon||0;if(left){c.siege.u.colon=0;lossD.colon=(lossD.colon||0)+left}}
   else if((c.siege.u.colon||0)<sgCol){const back=sgCol-(c.siege.u.colon||0);c.siege.u.colon=sgCol;lossD.colon-=back;if(!lossD.colon)delete lossD.colon}}
  if(sunk){broke=true;const sg=c.siege,so=S.players[sg.o];c.siege=null;delete sg.u.colon;L.push('Le navire colonisateur est coulé : le siège de '+c.n+' est levé !'+(uCount(sg.u)?' Les assiégeants survivants rentrent chez eux.':''));
-  if(uCount(sg.u))goBack({o:sg.o,f:sg.f,t:c.id,u:sg.u});if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')');if(c.o==S.pid&&m.o!=S.pid)note('Le siège de '+c.n+' est levé !','sup')}
+  for(const z of sgShares(sg))goBack({o:z.o,f:z.f,t:c.id,u:z.u});if(rlv(m.o,so.id,c.o))news(S.players[m.o].name+' brise le siège de '+c.n+' ('+so.name+')');if(c.o==S.pid&&m.o!=S.pid)note('Le siège de '+c.n+' est levé !','sup')}
  if(c.dg&&c.dg.out&&uCount(c.dg.u)&&c.dg.o===dOwner)L.push('Le défenseur vous a vu venir : ses troupes offensives ont quitté la cité avant l’assaut.');const win=r.win;let loot=[0,0,0],siege=false;if(win&&!r.naval0&&milOn(c)){c.mil=0;L.push('La milice levée a été dispersée.')}
  const kA=uPop(lossA),kD=uPop(lossD);if(m.o==S.pid)addBp(kD);else if(S.players[m.o])S.players[m.o].bpt=(S.players[m.o].bpt||0)+kD;
  // points de la défense : partagés entre le propriétaire et les soutiens, au prorata de la population engagée par chacun (comme sur Grepolis)
@@ -549,7 +549,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
   if(breaking){}
   else{let carry=uSum(A,x=>x.cap||0)*(o.hL||1);const hd=hideCap(c),av=RES.map(k=>Math.max(0,c.r[k]-hd)),tl=av.reduce((s,v)=>s+v,0);
    if(tl>0)RES.forEach((k,i)=>{const x=Math.min(av[i],R(carry*av[i]/tl));loot[i]=x;c.r[k]-=x});if(hd&&tl<carry&&RES.some(k=>c.r[k]>0))L.push('Cachette de l’entrepôt : '+F(hd)+' de chaque ressource restaient hors d’atteinte.');
-   if(A.colon>0){siege=true;heroHome(m);c.siege={o:m.o,f:m.f,u:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()*(hasRs(c,'demo')?1.1:1)};for(const k in A)A[k]=0;sgAlert(c);
+   if(A.colon>0){siege=true;heroHome(m);c.siege={o:m.o,f:m.f,u:Object.assign({},A),u0:Object.assign({},A),st:S.gt,end:S.gt+SIEGE()*(hasRs(c,'demo')?1.1:1)};for(const k in A)A[k]=0;sgAlert(c);
     L.push('Le colonisateur jette l’ancre : siège de '+c.n+' jusqu’à '+clock(c.siege.end)+'. Il reste sur place : si un attaquant gagne le combat naval ou terrestre, il coule et le siège est levé.');
     if(rlv(m.o,c.o))news(S.players[m.o].name+' assiège '+c.n+' ('+S.players[c.o].name+')');
     if(c.o==S.pid)note(c.n+' est assiégée ! Brisez le siège avant '+clock(c.siege.end),'atk')}}}
@@ -565,7 +565,7 @@ function battle(m,tac){const c=S.cities[m.t];if(!c){heroHome(m);return goBack(m)
    who:pa.name+' ('+(S.cities[m.f]?.n||'?')+') → '+pd.name+' ('+c.n+')',lines:L,before,lossA,lossD,loot,siege,broke,cid:c.id,hid:mine&&Object.keys(before.d).some(k=>(before.d[k]||0)-(lossD[k]||0)>0),seeN:!uSum(before.a,x=>x.l?0:1),hidL:mine&&Object.keys(before.d).some(k=>UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),hidN:mine&&!!uSum(before.a,x=>x.l?0:1)&&Object.keys(before.d).some(k=>!UN[k].l&&(before.d[k]||0)-(lossD[k]||0)>0),
    mods:{mor:o.mor,luck:o.luck,night:o.night,wall:r.wall||0,ah:o.ah?[o.ah.k,o.ah.lv]:null,dh:o.dh?[o.dh.k,o.dh.lv]:null,bp:mine?kD:myBpD}})}
  onBattle(m,dOwner,win);if(m.hurtH&&m.hero&&m.o==S.pid)note(HEROS[m.hero].n+' est tombé sur le champ de bataille','atk');if(uCount(A))goBack(m,loot);else heroBack(m)}
-function conquer(c){onConquer(c.o,c.siege.o,c);polCq(c.o,c.siege.o);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;c.acq=S.nid++;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);lendU(c,s.o,s.f,s.u);c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
+function conquer(c){onConquer(c.o,c.siege.o,c);polCq(c.o,c.siege.o);const s=c.siege,prev=c.o,pa=S.players[s.o],pd=S.players[prev];c.o=s.o;c.acq=S.nid++;coReset();c.hero=null;S.fest=(S.fest||[]).filter(f=>f.c!==c.id);c.u=zeroU();c.sup=[];s.u.colon=Math.max(0,(s.u.colon||0)-1);{const sh=sgShares(s);for(const z of sh)if(z.o===s.o)lendU(c,s.o,s.f,z.u);else c.sup.push({o:z.o,f:z.f,u:z.u,until:0})}c.from=s.f;c.fromAt=S.gt;c.bq=[];c.uq=[];c.nq=[];c.rq=[];c.god=null;c.siege=null;
  if(rlv(pa.id,prev))news(pa.name+' a conquis '+c.n+' ('+pd.name+')');for(const mv of S.mv)if(mv.t===c.id&&mv.k=='ret')mv.lost=1;
  if(s.o==S.pid){report({kind:'info',win:1,title:c.n+' vous appartient !',lines:['Le siège a tenu : la cité est conquise.']});qf('conq')}
  if(prev==S.pid){report({kind:'info',win:0,title:c.n+' est tombée',lines:['Le siège n’a pas été brisé à temps.']});note(c.n+' est tombée !','atk')}
@@ -580,7 +580,7 @@ function arrive(m){const c=S.cities[m.t];if(m.k=='atk'&&c&&c.o!=S.pid&&S.players
  if(m.k=='vatk')return vBattle(m);
  if(m.k=='ret'){const o=S.cities[m.t];if(!o||o.o!==m.o||m.lost){heroHome(m);return}addTo(o.u,m.u);gain(o,m.r);if(m.fav&&o.god&&o.o==S.pid)S.fav[o.god]=Math.min(500,S.fav[o.god]+m.fav);heroHome(m,m.hurtH);return}
  if(m.k=='qst')return qArrive(m);
- if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(c.siege){if(c.siege.o===m.o)addTo(c.siege.u,m.u);else battle(m);return}
+ if(m.k=='sup'){if(c&&m.o==S.pid&&c.o!=S.pid&&S.players[c.o]&&!S.players[c.o].hum)S.players[c.o].sc=Math.min(100,S.players[c.o].sc+4);if(!c)return goBack(m);if(m.sgd&&!(c.siege&&sgAlly(m.o,c.siege.o)))return goBack(m);if(c.siege){if(c.siege.o===m.o){addTo(c.siege.u,m.u);if(c.siege.tot)addTo(c.siege.tot,m.u)}else if(sgAlly(m.o,c.siege.o)){addTo(c.siege.u,m.u);(c.siege.al=c.siege.al||[]).push({o:m.o,f:m.f,u:Object.assign({},m.u)});addTo(c.siege.tot=c.siege.tot||Object.assign({},c.siege.u0||{}),m.u);if(c.siege.o==S.pid)note((S.players[m.o]||{}).name+' renforce votre siège de '+c.n,'sup')}else battle(m);return}
   if(c.o===m.o){const h=m.h??m.f,hc=S.cities[h];if(h===c.id||!hc||hc.o!==m.o){addTo(c.u,m.u);return}lendU(c,m.o,h,m.u);return}c.sup.push({o:m.o,f:m.f,u:m.u,until:m.until||0});
   if(c.o==S.pid&&m.o!=S.pid)report({kind:'info',win:1,title:'Renforts de '+S.players[m.o].name+' arrivés à '+c.n,lines:['Envoyés depuis '+(S.cities[m.f]?S.cities[m.f].n:'?')+' : '+F(uCount(m.u))+' unités défendent désormais votre cité.'],units:Object.assign({},m.u)});return}
  if(m.k=='trade'){if(!c)return;gain(c,m.r);
@@ -1305,15 +1305,46 @@ function aoAttack(tid,atSec,kind){kind=kind||'auto';const t=S.cities[tid];if(!t|
   const it={at:best.sa,k:'atk',o:p.id,f:best.c.id,t:t.id,nav:e.nd,u:best.u,ao:1};let i=S.sched.findIndex(x=>x.at>it.at);if(i<0)i=S.sched.length;S.sched.splice(i,0,it);
   p.sc=Math.max(-100,p.sc-2);ok++;say('Compris ! '+(best.bf?'Mes '+F(best.u.galere)+' bateaux-feu':'Mon OT ('+F(uSum(best.u,x=>x.l?x.a:0))+' d’attaque'+(best.u.galere?', '+best.u.galere+' bateaux-feu d’escorte':'')+')')+' de '+best.c.n+(best.bf?' partiront à ':' partira à ')+clock(best.sa)+(best.bf?' et frapperont ':' et frappera ')+t.n+' vers '+clock(best.sa+best.sec*1000)+', juste avant vous.')}
  return{ok,n:ms.length}}
-function aoSupport(tid){const t=S.cities[tid];if(!t||t.o!=S.pid)return{e:'Choisissez une de vos cités'};const e0=aoStart('sup');if(e0)return{e:e0};const ms=alMates();let ok=0;
+function aoSupport(tid,before){const t=S.cities[tid];if(!t||t.o!=S.pid)return{e:'Choisissez une de vos cités'};const e0=aoStart(before?'sg':'sup');if(e0)return{e:e0};const ms=alMates();let ok=0;
  let bud=Math.max(1500,.5*uSum(t.u,dAvg));
  for(const p of ms){const say=t2=>msg(p.id,t2),cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
   if(!aoWill(p,'sup')){say(pick(['Je ne peux dégarnir mes murailles en ce moment.','Mes troupes sont déjà engagées ailleurs.']));continue}
   if(ok>=AOMAX||bud<300){say('Vos autres alliés vous envoient déjà du renfort : je reste prêt si besoin.');continue}
   let sent=0;for(const{c}of cs){let u={};for(const k of DEFK())if(c.u[k]>3)u[k]=Math.floor(c.u[k]*.2);if(!uCount(u))for(const k of UK())if(UN[k].l&&c.u[k]>3&&k!='colon')u[k]=Math.floor(c.u[k]*.12);if(!uCount(u))continue;
-   const dv=uSum(u,dAvg),sh=bud/(AOMAX-ok);if(dv>sh){const f=sh/dv;for(const k in u)u[k]=Math.floor(u[k]*f)}u=Object.fromEntries(Object.entries(u).filter(([,n])=>n>0));if(!uCount(u))continue;fitTransport(c,t,u,DEFK());if(needTr(c,t,u)&&!u.transport)continue;
-   if(!send('sup',c,t.id,u)){sent=uCount(u)-(u.transport||0);bud-=uSum(u,dAvg);say('Mes '+F(sent)+' soldats de '+c.n+' marchent vers '+t.n+'.');break}}
-  if(sent){ok++;p.sc=Math.max(-100,p.sc-2)}else say('Je n’ai personne à vous envoyer, hélas.')}
+   const dv=uSum(u,dAvg),sh=bud/(AOMAX-ok);if(dv>sh){const f=sh/dv;for(const k in u)u[k]=Math.floor(u[k]*f)}u=Object.fromEntries(Object.entries(u).filter(([,n])=>n>0));if(!uCount(u))continue;fitTransport(c,t,u,DEFK());if(needTr(c,t,u)&&!u.transport)continue;if(before&&S.gt+travelSec(c,t,u,'sup')*1000>=before-30e3/S.speed)continue;
+   if(!send('sup',c,t.id,u)){sent=uCount(u)-(u.transport||0);bud-=uSum(u,dAvg);say('Mes '+F(sent)+' soldats de '+c.n+' marchent vers '+t.n+(before?' : arrivée vers '+clock(S.mv[S.mv.length-1].at)+', avant le colonisateur.':'.'));break}}
+  if(sent){ok++;p.sc=Math.max(-100,p.sc-2)}else say(before?'Je ne peux pas arriver à '+t.n+' avant le colonisateur, hélas.':'Je n’ai personne à vous envoyer, hélas.')}
+ return{ok,n:ms.length}}
+// ---- sièges : alliés qui renforcent un siège, brisent un siège, ou défendent avant l’arrivée d’un colonisateur
+const sgAlly=(a,b)=>a===b||rel(a,b)=='ally'||!!(S.players[a]&&S.players[a].al&&S.players[b]&&S.players[a].al===S.players[b].al);
+function sgShares(sg){const tot=sg.tot||sg.u0||sg.u,sur=k=>tot[k]?Math.min(1,(sg.u[k]||0)/tot[k]):1,R=[],rest=Object.assign({},sg.u);
+ for(const a of sg.al||[]){const u={};for(const k in a.u){const n=Math.min(rest[k]||0,Math.floor(a.u[k]*sur(k)));if(n>0){u[k]=n;rest[k]-=n}}if(uCount(u))R.push({o:a.o,f:a.f,u})}
+ if(uCount(rest))R.unshift({o:sg.o,f:sg.f,u:rest});return R}
+function sgSits(){const R=[],seen={};const add=x=>{const k=x.k+x.t.id;if(seen[k]){if(x.at&&(!seen[k].at||x.at<seen[k].at))seen[k].at=x.at;return}seen[k]=x;R.push(x)};
+ for(const c of Object.values(S.cities))if(c.siege){if(c.siege.o==S.pid)add({k:'hold',t:c,end:c.siege.end});else if(c.o==S.pid)add({k:'brk',t:c,end:c.siege.end,by:c.siege.o})}
+ for(const m of S.mv)if(m.k=='atk'&&m.u&&m.u.colon>0){const c=S.cities[m.t];if(!c||c.siege)continue;if(m.o==S.pid)add({k:'hold',t:c,at:m.at});else if(c.o==S.pid)add({k:'pre',t:c,at:m.at,by:m.o})}
+ return R.sort((a,b)=>(a.at||a.end)-(b.at||b.end))}
+function aoSiege(tid,kind){const sit=sgSits().find(x=>x.t.id==tid&&x.k==kind);if(!sit)return{e:'Cette situation de siège n’existe plus'};if(kind=='pre')return aoSupport(tid,sit.at);if(kind=='brk')return aoBreak(sit);
+ const t=sit.t,e0=aoStart('sg');if(e0)return{e:e0};const ms=alMates(),t0=sit.at||S.gt;let ok=0;
+ for(const p of ms){const say=t2=>msg(p.id,t2);if(p.id==t.o||rel(p.id,t.o)=='ally'){say('Je ne t’aiderai pas à prendre une cité de '+S.players[t.o].name+' : nous sommes alliés.');continue}
+  const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
+  if(!aoWill(p,'sup')){say(pick(['Je ne peux pas dégarnir mes murailles en ce moment.','Mes défenseurs sont déjà engagés ailleurs.']));continue}
+  if(ok>=AOMAX){say('D’autres alliés tiennent déjà ton siège de '+t.n+' : je reste en réserve.');continue}
+  let done=0;for(const{c}of cs){const u={};for(const k of DEFK())if(c.u[k]>3)u[k]=Math.floor(c.u[k]*rnd(.3,.45));if(c.u.bireme>3)u.bireme=Math.floor(c.u.bireme*rnd(.3,.45));if(!uCount(u))continue;
+   fitTransport(c,t,u,DEFK());if(needTr(c,t,u)&&landPop(u)>hold(u,c))continue;const sec=travelSec(c,t,u,'sup'),arr=Math.max(S.gt+sec*1000,t0+rnd(20,90)*1000/S.speed);if(sit.end&&arr>=sit.end-60e3/S.speed)continue;
+   const dep=arr-sec*1000,dv=F(Math.round(uSum(u,dAvg)));if(dep<=S.gt+2000){if(send('sup',c,t.id,u,{sgd:1}))continue}else schedule({at:dep,o:p.id,k:'sup',f:c.id,t:t.id,u,sgd:1,aosup:1});
+   say('Compris : mes défenseurs de '+c.n+' ('+dv+' de défense) '+(sit.at?'partiront à '+clock(Math.max(dep,S.gt))+' et ':'')+'rejoindront ton siège de '+t.n+' vers '+clock(arr)+(sit.at?', juste après ton colonisateur.':'.'));done=1;break}
+  if(done){ok++;p.sc=Math.max(-100,p.sc-2)}else say('Je n’ai pas de défenseurs disponibles pour arriver à temps à '+t.n+'.')}
+ return{ok,n:ms.length}}
+function aoBreak(sit){const t=sit.t,e0=aoStart('sg');if(e0)return{e:e0};const ms=alMates(),D=DF(),so=t.siege.o;let ok=0;
+ for(const p of ms){const say=t2=>msg(p.id,t2);if(p.id==so||rel(p.id,so)=='ally'){say('Je ne peux pas frapper '+S.players[so].name+' : nous sommes liés par un pacte.');continue}
+  const cs=aoNear(p,t,AOR);if(!cs.length){say(t.n+' est trop loin de mes cités.');continue}
+  if(!aoWill(p,'atk')){say(pick(['Mes troupes sont épuisées, pas cette fois.','Je ne peux rien faire pour ce siège, désolé.']));continue}
+  if(ok>=AOMAX){say('D’autres alliés sont déjà en route pour briser le siège : je garde mes forces.');continue}
+  const e=estimate(p,t,D);let best=null;for(const{c}of cs){let u=null;for(const k of ['ot','bf']){u=aoForce(c,t,k,e,p);if(u)break}if(!u)continue;const sec=travelSec(c,t,u,'atk');if(S.gt+sec*1000+ATJ()*1000>=sit.end)continue;const la=uSum(u,x=>x.a);if(!best||la>best.la)best={c,u,sec,la,bf:!uSum(u,x=>x.l?1:0)}}
+  if(!best){say('Je ne peux pas arriver devant '+t.n+' avant la fin du siège avec une armée suffisante.');continue}
+  if(send('atk',best.c,t.id,best.u)){say('Impossible de partir de '+best.c.n+'.');continue}const m=S.mv[S.mv.length-1];m.ao=1;
+  ok++;p.sc=Math.max(-100,p.sc-2);say('J’arrive ! '+(best.bf?'Mes '+F(best.u.galere)+' bateaux-feu':'Mon OT ('+F(uSum(best.u,x=>x.l?x.a:0))+' d’attaque)')+' de '+best.c.n+' frappera les assiégeants de '+t.n+' vers '+clock(m.at)+', avant la fin du siège ('+clock(sit.end)+').')}
  return{ok,n:ms.length}}
 function aoRes(tid,r){const t=S.cities[tid];if(!t||t.o!=S.pid||!RES.includes(r))return{e:'Choix invalide'};const inb=S.mv.filter(m=>m.k=='trade'&&m.t==t.id).reduce((a,m)=>a+(m.r?m.r[RES.indexOf(r)]:0),0),free=cap(t)-t.r[r]-inb;if(free<300)return{e:'Votre entrepôt de '+t.n+' est déjà presque plein en '+RN[r]};
  const e0=aoStart('res');if(e0)return{e:e0};const ms=alMates();let ok=0,bud=Math.min(free,Math.round(cap(t)*.2));
