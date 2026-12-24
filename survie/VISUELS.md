@@ -19,3 +19,7 @@ Changer la description pour : naufragé (tunique turquoise, bandoulière claire)
 ## Décor (intégré, v0.5)
 
 Images générées puis préparées par `outils/matieres.py` : `flore.webp` (feuillages, herbes, fleurs, palmes détourés), `matieres.jpg` (bois, pierre, bronze, cuir, toile, poil, chaume, marbre, silex), `ecorce_pin.jpg`, `ecorce_olivier.jpg`, `foret.jpg`, `pre.jpg`. `vagues.jpg` est calculée par le script.
+
+## Soldats détaillés (intégrés, v0.6)
+
+Frondeur, épéiste, archer, pillard : image en T, modèle 3D 8 000 faces, squelette, puis `outils/convertir.py` (paumes `avant`, sauf le pillard : `bas`). L'archer pillard et le chef pillard sont les modèles de l'archer et de l'hoplite reteints par `outils/teinte.py`.

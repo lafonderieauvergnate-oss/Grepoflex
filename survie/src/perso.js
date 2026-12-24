@@ -65,7 +65,7 @@ export function habille(R,k){
  for(const n of['body','head','aL','aR','lL','lR'])for(const c of[...R[n].children])if(c.isMesh)R[n].remove(c);
  const m=new T.SkinnedMesh(K.g,K.mat),B=K.bs.map(()=>new T.Bone());B.forEach(b=>m.add(b));
  m.bind(new T.Skeleton(B,K.bs.map(b=>new T.Matrix4().makeTranslation(-b.v.x,-b.v.y,-b.v.z))),new T.Matrix4());
- const sc=K.ht/K.h;m.scale.setScalar(sc);m.castShadow=true;m.frustumCulled=false;R.g.add(m);
+ const sc=K.ht/K.h;m.scale.setScalar(sc);m.castShadow=true;m.boundingSphere=new T.Sphere(new V(0,K.h*.5,0),K.h*1.1);R.g.add(m);
  const gr=()=>{const o=new T.Group();R.g.add(o);return o};R.gR=gr();R.gL=gr();R.gR.add(R.hand);R.hand.position.set(0,0,0);
  for(const c of[...R.aL.children]){R.gL.add(c);c.position.set(.02,.04,.1);c.rotation.y=.25;R.sh=1}
  const no=x=>K.bs.findIndex(b=>x.test(b.n)),hR=no(/^(right|r_?)hand$/i),hL=no(/^(left|l_?)hand$/i),hip=K.bs.findIndex(b=>b.r=='hip');
@@ -88,7 +88,7 @@ export function habille(R,k){
   for(const [g,i,G,s,c]of[[R.gR,hR,K.gr[1],1,'R'],[R.gL,hL,K.gr[0],-1,'L']])if(i>=0){g.quaternion.copy(D['g'+c]);g.position.copy(v.set(s*G[0],-G[1],G[2]).applyQuaternion(g.quaternion)).add(B[i].position).multiplyScalar(sc)}
   // outil court au repos : un peu écarté du corps, bien visible de dos
   if(P.ec>.01)R.gR.quaternion.premultiply(q.setFromAxisAngle(Y_,-.62*P.ec)).premultiply(q.setFromAxisAngle(X,-.12*P.ec));
-  if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp(q.setFromAxisAngle(X,-1.6).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);
+  if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp((R.w=='arc'||R.w=='fronde'?q.setFromAxisAngle(Y_,1.5):q.setFromAxisAngle(X,-1.6)).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);
  };
  R.anime=(...a)=>anime(R,...a);
  const up=T.Group.prototype.updateMatrixWorld;R.g.updateMatrixWorld=function(f){if(this.visible)sync();up.call(this,f)};
