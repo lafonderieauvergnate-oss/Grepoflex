@@ -2,7 +2,8 @@
 import * as T from '../lib/three.module.js';
 import {DAY,ITEMS,RECIPES,BUILDS,U,NODES,BLESS,GOALS} from './data.js';
 import {makeWorld,setNode,foret,H,slope,inLake,LAKE,PLACES,SPAWN} from './world.js';
-import {makeUnit,pose,hold,itemMesh,buildMesh,BG,VMAT,nodeMs} from './models.js';
+import {makeUnit,pose,hold,itemMesh,buildMesh,buildGeo,toit,BG,VMAT,nodeMs} from './models.js';
+import {hauteur} from './batis.js';
 import {U0,portee} from './matieres.js';
 import {VAR,ARBRE} from './flore.js';
 import {makeVie,vie} from './vie.js';
@@ -43,9 +44,15 @@ function aabb(s){const d=BUILDS[s.k]||{};let a=1.5,b=1.5,h=2.9,y=s.y;
  if(d.g=='sol'){h=2.1;y=s.y-2.1}else if(s.k=='toit'){h=.22;y=s.y-.1;a=b=1.6}else if(d.g=='bord'){a=s.r?.12:1.5;b=s.r?1.5:.12;if(s.k=='palissade'){a=s.r?.24:1.5;b=s.r?1.5:.24;h=3}}
  else{a=b=d.r||0;h={coffre:.85,etabli:1,forge:2.6,autel:1.1,feu:.3,etendard:4,tente:0}[s.k]??0;if(s.k=='feu')a=b=.5}
  s.bb={x0:s.x-a,x1:s.x+a,z0:s.z-b,z1:s.z+b,y0:y,y1:y+h}}
-function rehash(){SG.clear();for(const s of G.structs){aabb(s);if(s.bb.y1<=s.bb.y0)continue;for(let i=Math.floor((s.bb.x0-1)/6);i<=Math.floor((s.bb.x1+1)/6);i++)for(let j=Math.floor((s.bb.z0-1)/6);j<=Math.floor((s.bb.z1+1)/6);j++){const k=i+','+j;SG.has(k)||SG.set(k,[]);SG.get(k).push(s)}}}
+function rehash(){SG.clear();for(const s of G.structs){aabb(s);if(s.bb.y1<=s.bb.y0)continue;for(let i=Math.floor((s.bb.x0-1)/6);i<=Math.floor((s.bb.x1+1)/6);i++)for(let j=Math.floor((s.bb.z0-1)/6);j<=Math.floor((s.bb.z1+1)/6);j++){const k=i+','+j;SG.has(k)||SG.set(k,[]);SG.get(k).push(s)}}couvre()}
+// toitures : chaque groupe de cases voisines est couvert de tuiles, ou devient un plancher si on bâtit dessus
+function couvre(){const L=G.structs.filter(s=>s.k=='toit');if(!L.length)return;const K=(i,j,y)=>i+','+j+','+Math.round(y*2),m=new Map();for(const s of L){s.i=Math.round((s.x-1.5)/3);s.j=Math.round((s.z-1.5)/3);s.gr=0;m.set(K(s.i,s.j,s.y),s)}
+ for(const s of L){if(s.gr)continue;const g=[s];s.gr=1;for(let a=0;a<g.length;a++)for(const [i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=m.get(K(g[a].i+i,g[a].j+j,g[a].y));if(n&&!n.gr){n.gr=1;g.push(n)}}
+  const plat=g.some(t=>G.structs.some(o=>{const d=BUILDS[o.k].g;return d=='bord'?Math.abs(o.y-t.y-.12)<.3&&Math.abs(o.x-t.x)+Math.abs(o.z-t.z)<1.7:!d&&Math.abs(o.x-t.x)<1.6&&Math.abs(o.z-t.z)<1.6&&o.y>t.y-.05&&o.y<t.y+2.4}));
+  for(const t of g){const v=[];for(let i=-3;i<4;i++)for(let j=-3;j<4;j++)if((i||j)&&!m.has(K(t.i+i,t.j+j,t.y)))v.push([i,j]);t.vides=plat?null:v;t.m.geometry=plat?buildGeo('toitplat'):toit(v);
+   if(plat)for(const o of G.structs)if(!BUILDS[o.k].g&&Math.abs(o.x-t.x)<1.5&&Math.abs(o.z-t.z)<1.5&&o.y>t.y-.05&&o.y<t.y+2.4){o.y=t.y+.12;o.m.position.y=o.y}}}}
 const nearS=(x,z)=>SG.get(sk(x,z))||[];
-export function gy(x,z,y=999){let h=H(x,z);const c=PLACES.sanct;if(Math.hypot(x-c.x,z-c.z)<13.2)h+=.26;for(const s of nearS(x,z)){const b=s.bb;if(x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&b.y1<=y+.62&&b.y1>h&&!(s.k=='porte'))h=b.y1}return h}
+export function gy(x,z,y=999){let h=H(x,z);const c=PLACES.sanct;if(Math.hypot(x-c.x,z-c.z)<13.2)h+=.26;for(const s of nearS(x,z)){const b=s.bb;if(x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&!(s.k=='porte')){const t=b.y1+(s.vides?hauteur(s.vides,x-s.x,z-s.z):0);if(t<=y+.62&&t>h)h=t}}return h}
 function nodesNear(x,z,f){const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=W.grid.get((i+a)+','+(j+b));if(l)for(const n of l)if(n.on)f(n)}}
 function collide(o,r,h=1.7){let hit=null;nodesNear(o.x,o.z,n=>{const R=(n.r??((NODES[n.k].r||0)*n.s));if(!R)return;const dx=o.x-n.x,dz=o.z-n.z,d=Math.hypot(dx,dz),m=R+r;if(d<m&&d>1e-4&&o.y<n.y+4){o.x=n.x+dx/d*m;o.z=n.z+dz/d*m}});
  for(const s of nearS(o.x,o.z)){const b=s.bb;if(o.y+h<b.y0+.02||o.y+.6>=b.y1)continue;if(s.k=='porte'){const u=s.r?o.z-s.z:o.x-s.x;if(s.open?Math.abs(u)<.75-r*.4:0)continue}
@@ -104,13 +111,20 @@ function populate(first){
   comp.forEach((k,i)=>{const a=i*6.28/comp.length;spawn(k,PLACES[c].x+Math.cos(a)*6.5,PLACES[c].z+Math.sin(a)*6.5,{fac:'bandit',camp:c,l:l+(Math.random()*2|0)})})}
 }
 function decor(){const put=(k,x,z,r=0,rad=0,y)=>{const m=buildMesh(k);m.position.set(x,y??H(x,z)-.05,z);m.rotation.y=r;scene.add(m);if(rad){const g=Math.floor(x/8)+','+Math.floor(z/8),n={x,z,y:m.position.y,r:rad,on:true,k:'_'};W.grid.has(g)||W.grid.set(g,[]);W.grid.get(g).push(n)}return m};
- const s=PLACES.sanct;put('dalle',s.x,s.z,0,0,s.h);for(let i=0;i<14;i++){const a=i*6.283/14+.22,x=s.x+Math.cos(a)*17,z=s.z+Math.sin(a)*17;put(i%5==2?'ruine':i%7==4?'couche':'colonne',x,z,a,i%7==4?1:.8)}put('socle',s.x-10.5,s.z+4,.4,1.3,s.h+.2);G.socle={x:s.x-10.5,z:s.z+4};
+ const s=PLACES.sanct;put('dalle',s.x,s.z,0,0,s.h);for(let i=0;i<14;i++){const a=i*6.283/14+.22,x=s.x+Math.cos(a)*17,z=s.z+Math.sin(a)*17;put(i%5==2?'ruine':i%7==4?'couche':'colonne',x,z,a,i%7==4?1:.8)}for(const i of[0,5,8,9,13]){const P=q=>{const a=q*6.283/14+.22;return[s.x+Math.cos(a)*17,s.z+Math.sin(a)*17]},A=P(i),B=P((i+1)%14),ya=H(...A),yb=H(...B);if(Math.abs(ya-yb)<.35)put('linteau',(A[0]+B[0])/2,(A[1]+B[1])/2,Math.atan2(A[1]-B[1],B[0]-A[0]),0,Math.max(ya,yb)+5.81)}put('socle',s.x-10.5,s.z+4,.4,1.3,s.h+.2);G.socle={x:s.x-10.5,z:s.z+4};
  for(const c of['ouest','est','nord']){const p=PLACES[c];for(let i=0;i<4;i++){const a=i*1.57+.7;put('tentep',p.x+Math.cos(a)*11.5,p.z+Math.sin(a)*11.5,-a-1.57,1.7)}put('pique',p.x+4,p.z-5,.4,.2);put('pique',p.x-5,p.z+4,2,.2);const f=put('feu',p.x,p.z,0,.6);G.fires.push({x:p.x,y:f.position.y,z:p.z})}
  put('epave',SPAWN.x+7,SPAWN.z+6,.5,1.6);
 }
 
 // ---- constructions
-export function addStruct(o){const s={r:0,hp:BUILDS[o.k].hp,...o};if(s.k=='coffre')s.inv=s.inv||{};s.m=buildMesh(s.k);s.m.position.set(s.x,s.y,s.z);s.m.rotation.y=(BUILDS[s.k].g=='bord'?(s.r?Math.PI/2:0):s.r);if(s.k=='porte'){const b=buildMesh('battant');b.position.set(-.73,0,0);s.m.add(b);s.b=b;b.rotation.y=s.open?-1.7:0}for(const [n,c]of W.blocs)if(c.on&&Math.hypot(n.x-s.x,n.z-s.z)<c.r+2){c.on=false;setNode(n,false)}scene.add(s.m);G.structs.push(s);rehash();return s}
+// l'herbe et les fougères s'effacent sous ce qu'on bâtit (remises en place à la partie suivante)
+const TONTE=[],mt0=new T.Matrix4().makeScale(0,0,0),mt1=new T.Matrix4();
+function tond(s){const d=BUILDS[s.k];if(s.y-H(s.x,s.z)>2.4)return;const g=d.g,a=g=='sol'?1.72:g=='bord'?(s.r?.35:1.5):Math.max(.8,(d.r||.8)*.95),b=g=='bord'?(s.r?1.5:.35):a,in_=(x,z,m=0)=>Math.abs(x-s.x)<a+m&&Math.abs(z-s.z)<b+m;
+ for(const n of W.deco)if(n.k=='fougere'&&n.on&&in_(n.x,n.z,.35)){n.on=false;setNode(n,false);TONTE.push(n)}
+ for(const c of W.chunks)if(c.h&&Math.abs(c.x-s.x)<15&&Math.abs(c.z-s.z)<15)for(const m of c.ms){const A=m.instanceMatrix.array;let q=0;for(let i=0;i<m.count;i++)if(A[i*16+5]&&in_(A[i*16+12],A[i*16+14],.1)){TONTE.push([m,i,mt1.fromArray(A,i*16).clone()]);m.setMatrixAt(i,mt0);q=1}if(q)m.instanceMatrix.needsUpdate=true}
+ for(const n of W.nodes)if(n.on&&!NODES[n.k].r&&in_(n.x,n.z,.1)){n.on=false;setNode(n,false);n.back=now()+DAY*3}}
+const gene=(x,z,m)=>W.nodes.find(n=>n.on&&NODES[n.k].r&&Math.max(Math.abs(n.x-x),Math.abs(n.z-z))<m+NODES[n.k].r*n.s*.7);
+export function addStruct(o){const s={r:0,hp:BUILDS[o.k].hp,...o};if(s.k=='coffre')s.inv=s.inv||{};s.m=buildMesh(s.r==1&&BG[s.k+'1']&&BUILDS[s.k].g?s.k+'1':s.k);s.m.position.set(s.x,s.y,s.z);s.m.rotation.y=(BUILDS[s.k].g=='bord'?(s.r?Math.PI/2:0):s.r);if(s.k=='porte'){const b=buildMesh('battant');b.position.set(-.73,0,0);s.m.add(b);s.b=b;b.rotation.y=s.open?-1.7:0}for(const [n,c]of W.blocs)if(c.on&&Math.hypot(n.x-s.x,n.z-s.z)<c.r+2){c.on=false;setNode(n,false)}scene.add(s.m);G.structs.push(s);tond(s);rehash();return s}
 export function delStruct(s){scene.remove(s.m);G.structs.splice(G.structs.indexOf(s),1);rehash();if(s.inv&&Object.keys(s.inv).length)sack(s.x,s.z,s.inv);chips(s.x,s.y+1,s.z,'#96683d',16,4)}
 export function hurtS(s,d){s.hp-=d;chips(s.x,s.y+1,s.z,'#96683d',4);fx('bois',dst(s,S.p));if(s.hp<=0){G.ui.toast(`${BUILDS[s.k].n} détruit${/e$/.test(BUILDS[s.k].n)?'e':''} !`,'mal');delStruct(s)}}
 const GR=3;
@@ -119,13 +133,14 @@ function place(k){const p=S.p,d=BUILDS[k],yaw=G.cam.yaw,ds=clamp(5.2-G.cam.p*5,2
  if(d.g=='sol'){o.x=(Math.floor(x/GR)+.5)*GR;o.z=(Math.floor(z/GR)+.5)*GR;const n=[[3,0],[-3,0],[0,3],[0,-3]].map(a=>at('sol',o.x+a[0],o.z+a[1])).find(Boolean);let mx=-99,mn=99;for(const a of[-1.4,0,1.4])for(const b of[-1.4,0,1.4]){const h=H(o.x+a,o.z+b);mx=Math.max(mx,h);mn=Math.min(mn,h)}o.y=n&&n.y>mx-.1&&n.y-mn<2?n.y:mx+.15;if(o.y-mn>2||mn<.3)o.ok=false,o.why='Terrain trop pentu ou trop bas';if(at('sol',o.x,o.z)){o.ok=false;o.why='Déjà construit'}}
  else if(d.g=='bord'){const i=Math.floor(x/GR),j=Math.floor(z/GR),fx_=x/GR-i,fz=z/GR-j,m=[fx_,1-fx_,fz,1-fz],q=m.indexOf(Math.min(...m));if(q<2){o.r=1;o.x=(i+q)*GR;o.z=(j+.5)*GR}else{o.x=(i+.5)*GR;o.z=(j+q-2)*GR}
   const adj=o.r?[[-1.5,0],[1.5,0]]:[[0,-1.5],[0,1.5]];let best=null;for(const a of adj)for(const kk of['sol','toit'])for(const s of G.structs)if(s.k==kk&&Math.abs(s.x-o.x-a[0])<.1&&Math.abs(s.z-o.z-a[1])<.1){const t=s.y+(kk=='toit'?.12:0);if(Math.abs(t-p.y)<1.9&&(best==null||Math.abs(t-p.y)<Math.abs(best-p.y)))best=t}
-  o.y=best??Math.max(H(o.x-(o.r?0:1.2),o.z-(o.r?1.2:0)),H(o.x+(o.r?0:1.2),o.z+(o.r?1.2:0)))-.25;if(H(o.x,o.z)<.2)o.ok=false,o.why='Trop près de la mer';if(['mur','porte','palissade'].some(w=>at(w,o.x,o.z,o.y))){o.ok=false;o.why='Déjà construit'}}
- else if(d.g=='toit'){o.x=(Math.floor(x/GR)+.5)*GR;o.z=(Math.floor(z/GR)+.5)*GR;let y=null;for(const s of G.structs){if((s.k=='mur'||s.k=='porte')&&Math.abs(s.x-o.x)+Math.abs(s.z-o.z)<1.7)y=Math.max(y??-99,s.y+2.92);if(s.k=='toit'&&Math.abs(s.x-o.x)+Math.abs(s.z-o.z)<3.1&&y==null)y=s.y}if(y==null){o.ok=false;o.why='Il faut un mur ou un toit voisin';o.y=H(o.x,o.z)+3}else o.y=y;if(at('toit',o.x,o.z,o.y)){o.ok=false;o.why='Déjà construit'}}
+  o.y=best??Math.max(H(o.x-(o.r?0:1.2),o.z-(o.r?1.2:0)),H(o.x+(o.r?0:1.2),o.z+(o.r?1.2:0)))-.25;if(H(o.x,o.z)<.2)o.ok=false,o.why='Trop près de la mer';if(['mur','porte','fenetre','palissade'].some(w=>at(w,o.x,o.z,o.y))){o.ok=false;o.why='Déjà construit'}}
+ else if(d.g=='toit'){o.x=(Math.floor(x/GR)+.5)*GR;o.z=(Math.floor(z/GR)+.5)*GR;let y=null;for(const s of G.structs){if((s.k=='mur'||s.k=='porte'||s.k=='fenetre')&&Math.abs(s.x-o.x)+Math.abs(s.z-o.z)<1.7)y=Math.max(y??-99,s.y+2.92);if(s.k=='toit'&&Math.abs(s.x-o.x)+Math.abs(s.z-o.z)<3.1&&y==null)y=s.y}if(y==null){o.ok=false;o.why='Il faut un mur ou un toit voisin';o.y=H(o.x,o.z)+3}else o.y=y;if(at('toit',o.x,o.z,o.y)){o.ok=false;o.why='Déjà construit'}}
  else{o.y=gy(x,z,p.y+1);o.r=yaw+Math.PI+(G.brot||0);if(slope(x,z)>.6||o.y<.3||inLake(x,z)){o.ok=false;o.why='Terrain inadapté'}if(G.structs.some(s=>!BUILDS[s.k].g&&dst(s,o)<(BUILDS[s.k].r||.8)+(d.r||.8)+.1)){o.ok=false;o.why='Pas assez de place'}if(k=='etendard'&&near('etendard',9999)){o.ok=false;o.why='Un seul étendard à la fois'}}
+ if(o.ok&&!(o.y-H(o.x,o.z)>2.4)&&d.g!='bord'&&d.g!='toit'){const n=gene(o.x,o.z,d.g=='sol'?1.45:(d.r||.6)*.8);if(n){o.ok=false;o.why=`${NODES[n.k].n} dans le passage : récolte d'abord`}}
  if(!has(d.c)){o.ok=false;o.why='Il te manque des ressources'}return o}
 const okM=new T.MeshBasicMaterial({color:'#7df0c8',transparent:true,opacity:.5,depthWrite:false}),noM=new T.MeshBasicMaterial({color:'#ff5a4a',transparent:true,opacity:.45,depthWrite:false});
 export function setBuild(k){if(ghost){scene.remove(ghost);ghost=null}G.build=k;if(k){ghost=buildMesh(k);ghost.castShadow=ghost.receiveShadow=false;scene.add(ghost);G.brot=0}}
-function doBuild(){const o=G.bp;if(!o)return;if(!o.ok){fx('no');G.ui.toast(o.why,'mal');return}take(BUILDS[o.k].c);addStruct({k:o.k,x:o.x,y:o.y,z:o.z,r:o.r});S.st.built[o.k]=(S.st.built[o.k]||0)+1;xp(5);fx('build');if(o.k=='paillasse'){S.sp={x:o.x,z:o.z};G.ui.toast('Tu te réveilleras ici si tu tombes')}if(o.k=='etendard'){S.raidDay=Math.max(S.day+2,3);G.ui.toast('Ton étendard flotte ! Les pirates finiront par le voir…','or')}if(!has(BUILDS[o.k].c)&&!BUILDS[o.k].g||!has(BUILDS[o.k].c))setBuild(null)}
+function doBuild(){const o=G.bp;if(!o)return;if(!o.ok){fx('no');G.ui.toast(o.why,'mal');return}take(BUILDS[o.k].c);const ns=addStruct({k:o.k,x:o.x,y:o.y,z:o.z,r:o.r});ns.nait=0;G.nes=(G.nes||[]).concat(ns);chips(o.x,o.y+.4,o.z,'#d9c69c',14,3);S.st.built[o.k]=(S.st.built[o.k]||0)+1;xp(5);fx('build');if(o.k=='paillasse'){S.sp={x:o.x,z:o.z};G.ui.toast('Tu te réveilleras ici si tu tombes')}if(o.k=='etendard'){S.raidDay=Math.max(S.day+2,3);G.ui.toast('Ton étendard flotte ! Les pirates finiront par le voir…','or')}if(!has(BUILDS[o.k].c)&&!BUILDS[o.k].g||!has(BUILDS[o.k].c))setBuild(null)}
 
 // ---- fabrication, consommation
 export function canCraft(r){return S.p.l>=r.l&&has(r.c)&&(!r.st||near(r.st))}
@@ -321,12 +336,13 @@ let acc=0,sv=0,pop=0,gt=0,chk=0;
 export function step(dt){const p=S.p;
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;S.day++;newDay();G.ui.toast(`Jour ${S.day}`)}
  stepP(dt);stepChutes(dt);for(const e of G.ents)stepEnt(e,dt);if(G.ents.some(e=>e.gone))G.ents=G.ents.filter(e=>!e.gone);
- for(const s of G.shots){s.life-=dt;s.vy-=9*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;let end=s.life<=0||s.y<gy(s.x,s.z,s.y);if(!end)for(const b of nearS(s.x,s.z)){const q=b.bb;if(s.x>q.x0&&s.x<q.x1&&s.z>q.z0&&s.z<q.z1&&s.y>q.y0&&s.y<q.y1&&!(b.k=='porte'&&b.open)){end=true;if(s.from.fac=='bandit')hurtS(b,s.dmg);break}}
+ for(const s of G.shots){s.life-=dt;s.vy-=9*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;let end=s.life<=0||s.y<gy(s.x,s.z,s.y);if(!end)for(const b of nearS(s.x,s.z)){const q=b.bb;if(s.x>q.x0&&s.x<q.x1&&s.z>q.z0&&s.z<q.z1&&s.y>q.y0&&s.y<q.y1&&!(b.k=='porte'&&b.open)&&!(b.k=='fenetre'&&s.y>b.y+1.1&&s.y<b.y+2.15&&Math.abs(b.r?s.z-b.z:s.x-b.x)<.52)){end=true;if(s.from.fac=='bandit')hurtS(b,s.dmg);break}}
   if(!end)for(const o of[p,...G.ents]){if(o===s.from||o.dead||o.down>0||o===G.mount&&s.from===p)continue;if(o===p?s.from===p||s.from.fac=='ally':human(s.from)?(o.fac=='ally'||o.fac=='neutral'&&!o.duel):!hostile(s.from,o))continue;const r=o===p?.5:o.rad+(s.from===p?.28:.15),h=o===p?1.8:o.ht;if(Math.hypot(o.x-s.x,o.z-s.z)<r&&s.y>o.y-.1&&s.y<o.y+h+.15){hurt(o,s.dmg,s.from,s.tor);if(s.from===p)G.pt=o;end=true;break}}
   if(end){scene.remove(s.m);s.end=1}else{s.m.position.set(s.x,s.y,s.z);if(s.k!='balle')s.m.quaternion.setFromUnitVectors(UP,tmp.set(s.vx,s.vy,s.vz).normalize())}}
  G.shots=G.shots.filter(s=>!s.end);
  if(G.raid&&G.raid.L.every(e=>e.dead||e.gone)){scene.remove(G.raid.m);G.raid=null;xp(60+S.day*10);give('bronze',3+S.day/2);give('cuivre',5);G.ui.toast('Raid repoussé ! Tu récupères leur bronze','or')}
  if(!G.raid&&S.raidDay&&S.day>=S.raidDay&&S.t>DAY*.45&&S.t<DAY*.75&&G.structs.some(s=>s.k=='etendard'))raidGo();
+ if(G.nes&&G.nes.length){for(const s of G.nes){s.nait+=dt*3.4;const k=Math.min(1,s.nait),e=1+2.2*Math.pow(k-1,3)+1.2*Math.pow(k-1,2);s.m.scale.set(1,Math.max(.02,e),1)}G.nes=G.nes.filter(s=>s.nait<1)}
  for(const n of wob){n.wob-=dt;setNode(n,n.on,n.wob>0?Math.sin(n.wob*40)*.03*n.wob*3:0);if(n.wob<=0||!n.on)wob.delete(n)}
  chk+=dt;if(chk>.12){chk=0;G.foc=S.dead?null:focus()}
  pop+=dt;if(pop>9){pop=0;const t=now();for(const n of W.nodes)if(!n.on&&n.back<t&&dst(n,p)>22&&!G.structs.some(s=>dst(s,n)<4))setNode(n,true);if(Math.random()<.35)populate(false);see()}
@@ -347,7 +363,7 @@ export function boot(cv,ql){const q=QUAL[ql]||QUAL.moyenne;R3=new T.WebGLRendere
  scene=new T.Scene();scene.fog=new T.Fog('#bfe3ee',90,560);cam=new T.PerspectiveCamera(64,1,.1,1200);sunL=new T.DirectionalLight('#fff',3);sunL.castShadow=true;const c=sunL.shadow.camera;c.left=c.bottom=-55;c.right=c.top=55;c.near=10;c.far=260;sunL.shadow.mapSize.set(q.sh,q.sh);sunL.shadow.bias=-.0006;sunL.shadow.normalBias=.05;scene.add(sunL,sunL.target);hemi=new T.HemisphereLight('#fff','#fff',1);scene.add(hemi);for(let i=0;i<3;i++){const l=new T.PointLight('#ff9a45',0,19,1.6);lamps.push(l);scene.add(l)}
  U0.fin.value=q.fin;G.fires=[];W=makeWorld(scene,q);makeVie(scene,W);G.W=W;pim=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),260);pim.frustumCulled=false;for(let i=0;i<260;i++){parts.push({i,t:0});pim.setMatrixAt(i,M4.makeScale(0,0,0));pim.setColorAt(i,col.set('#fff'))}scene.add(pim);decor();
  const rs=()=>{R3.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();skinP();S.p.y=gy(S.p.x,S.p.z);G.cam.yaw=Math.PI}
-export function begin(cont){for(const e of G.ents)scene.remove(e.R.g);G.ents=[];for(const s of G.structs)scene.remove(s.m);G.structs=[];for(const s of G.sacks)scene.remove(s.m);G.sacks=[];for(const s of G.shots)scene.remove(s.m);G.shots=[];if(G.raid){scene.remove(G.raid.m);G.raid=null}G.mount=null;G.fly=false;G.pt=null;G.vy=0;RSPOT.length=0;for(const n of W.nodes)if(!n.on)setNode(n,true);for(const [n,c]of W.blocs)if(!c.on){c.on=true;setNode(n,true)}
+export function begin(cont){for(const e of G.ents)scene.remove(e.R.g);G.ents=[];for(const s of G.structs)scene.remove(s.m);G.structs=[];for(const s of G.sacks)scene.remove(s.m);G.sacks=[];for(const s of G.shots)scene.remove(s.m);G.shots=[];if(G.raid){scene.remove(G.raid.m);G.raid=null}G.mount=null;G.fly=false;G.pt=null;G.vy=0;RSPOT.length=0;for(const t of TONTE.splice(0).reverse())if(t.k){t.on=true;setNode(t,true)}else{t[0].setMatrixAt(t[1],t[2]);t[0].instanceMatrix.needsUpdate=true}for(const n of W.nodes)if(!n.on)setNode(n,true);for(const [n,c]of W.blocs)if(!c.on){c.on=true;setNode(n,true)}
  S=fresh();if(cont)try{const o=JSON.parse(localStorage.getItem(KEY)),f=fresh();S={...f,...o,p:{...f.p,...o.p,at:{...f.p.at,...o.p.at}},st:{...f.st,...o.st}}}catch(e){}
  S.p.atk=-1;S.p.cd=0;S.p.roll=0;S.dead=0;if(S.p.hp<=0)S.p.hp=maxHp()*.5;for(const id in S.lost){const n=W.nodes[id];if(n){setNode(n,false);n.back=now()+S.lost[id]}}
  for(const s of S.structs)addStruct({...s});rehash();for(const s of S.sacks)sack(s.x,s.z,s.inv,s.y);for(const a of S.allies)spawn(a.k,a.x,a.z,{...a,nm:a.n,fac:'ally',o:a.o?.k=='attaquer'?{k:'suivre'}:a.o||{k:'suivre'}});S.p.y=cont?Math.max(S.p.y,H(S.p.x,S.p.z)):gy(S.p.x,S.p.z);G.cam.yaw=cont?S.p.yaw:Math.PI;G.cam.py=null;

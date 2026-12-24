@@ -40,7 +40,7 @@ function anime(R,dt,v0,at,dn,air,shot){
  if(R.sh){L=[-.45+sw*s*.3,0,.2];eL=1.25}
  let kb=22,fente=0;
  if(hit){kb=34;
-  if(arc){const d=kf(at,[0,0],[.34,1],[.41,1],[.47,.75],[1,0]);cy=.75;hy=.4;ty=0;cx=0;P.tir=d;kb=20;fente=.5}
+  if(arc){const d=kf(at,[0,0],[.34,1],[.41,1],[.47,.75],[1,0]);cy=.75;hy=.4;ty=0;cx=0;P.tir=d;P.cor=at<.42?d:0;kb=20;fente=.5}
   else if(pique){D=[kf(at,[0,-.1],[.27,.55],[.41,-1.45],[.55,-1.4],[1,-.1]),0,-.12];eR=kf(at,[0,.9],[.27,1.9],[.41,.08],[.55,.12],[1,.9]);cy=kf(at,[0,0],[.27,-.5],[.42,.5],[.58,.45],[1,0]);cx=kf(at,[0,0],[.27,-.04],[.42,.2],[1,0]);fente=kf(at,[0,0],[.25,.2],[.42,1],[.6,.9],[1,0])}
   else{D=[kf(at,[0,-.2],[.27,-2.75],[.43,-.75],[.56,-.35],[1,-.15]),0,kf(at,[0,-.05],[.27,-.4],[.45,.3],[.6,.35],[1,0])];eR=kf(at,[0,.6],[.27,1.55],[.41,.1],[.56,.2],[1,.6]);cy=kf(at,[0,0],[.27,-.5],[.44,.42],[.58,.42],[1,0]);cx=kf(at,[0,0],[.27,-.12],[.44,.3],[.58,.28],[1,0]);fente=kf(at,[0,0],[.25,.15],[.44,.9],[.6,.8],[1,0])}
   if(!R.sh&&!arc){L=[mix(-.2,.35,fente),0,.25];eL=1.1}
@@ -58,8 +58,12 @@ function anime(R,dt,v0,at,dn,air,shot){
  P.mode=mode;const kj=R.roul?30:mode=='sol'?34:12,kq=dn&&!R.roul?8:kb;
  set('hip',hx,hy,hz,18);set('chest',cx,cy,cz,hit?30:16);set('head',tx,ty,0,10);
  set('aL',...L,kq);set('aR',...D,kq);set('fL',-eL,0,0,kq);set('fR',-eR,0,0,kq);set('lL',l[0],-.03,l[3],kj);set('lR',d[0],.03,d[3],kj);num('kL',l[1],kj);num('kR',d[1],kj);num('pL',l[2],kj);num('pR',d[2],kj);
- num('lev',pique&&W&&hit?kf(at,[0,0],[.2,1],[.62,1],[1,0]):0,30);num('sol',dn&&!R.roul?1:0,6);num('ec',W&&!pique&&!arc&&W!='fronde'&&!hit&&!dn&&mode=='sol'?1:0,hit?30:8);P.arc=arc&&hit;P.ok=1;
+ num('lev',pique&&W&&hit?kf(at,[0,0],[.2,1],[.62,1],[1,0]):0,30);num('sol',dn&&!R.roul?1:0,6);num('ec',W&&!pique&&!arc&&W!='fronde'&&!hit&&!dn&&mode=='sol'?1:0,hit?30:8);P.arc=arc&&hit;if(!P.arc)P.cor=0;P.ok=1;
 }
+// arc : la corde suit la main qui tire, une flèche encochée attend le tir
+const CO=new T.MeshLambertMaterial({color:'#eee6d2'}),FL=new T.MeshLambertMaterial({color:'#a87a4a'}),PT=new T.MeshLambertMaterial({color:'#6e6962'}),PL=new T.MeshLambertMaterial({color:'#f4efe2',side:T.DoubleSide}),cg=new T.CylinderGeometry(.007,.007,1,5),UPV=new V(0,1,0),c1=new V(),c2=new V(),c3=new V(),qc=new Qt();
+function corde(R,m){const g=new T.Group(),h=new T.Mesh(cg,CO),b=new T.Mesh(cg,CO),f=new T.Group(),t=new T.Mesh(new T.CylinderGeometry(.009,.009,.8,6),FL),p=new T.Mesh(new T.ConeGeometry(.024,.09,6),PT);t.position.y=.4;p.position.y=.84;f.add(t,p);for(let i=0;i<3;i++){const e=new T.Mesh(new T.PlaneGeometry(.04,.13),PL);e.position.set(Math.cos(i*2.09)*.02,.12,Math.sin(i*2.09)*.02);e.rotation.y=-i*2.09;f.add(e)}g.add(h,b,f);m.add(g);R.cd={m,h,b,f}}
+function tend(o,a,b){c3.subVectors(b,a);const l=c3.length();o.scale.y=l;o.position.copy(a).addScaledVector(c3,.5);o.quaternion.setFromUnitVectors(UPV,c3.multiplyScalar(1/l))}
 export function habille(R,k){
  const K=kit[k];if(!K)return R;
  for(const n of['body','head','aL','aR','lL','lR'])for(const c of[...R[n].children])if(c.isMesh)R[n].remove(c);
@@ -89,6 +93,9 @@ export function habille(R,k){
   // outil court au repos : un peu écarté du corps, bien visible de dos
   if(P.ec>.01)R.gR.quaternion.premultiply(q.setFromAxisAngle(Y_,-.62*P.ec)).premultiply(q.setFromAxisAngle(X,-.12*P.ec));
   if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp((R.w=='arc'||R.w=='fronde'?q.setFromAxisAngle(Y_,1.5):q.setFromAxisAngle(X,-1.6)).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);
+  if(R.w=='arc'){const m=R.hand.children[0];if(m){if(!R.cd||R.cd.m!==m)corde(R,m);const o=R.cd,k=P.cor||0;c1.set(-.2,0,0);
+    if(k>.01){c2.copy(R.gL.position).sub(R.gR.position).applyQuaternion(qc.copy(R.gR.quaternion).invert()).applyAxisAngle(UPV,1.57);c2.y=mix(0,c2.y,.35);const l=c2.length();if(l>.78)c2.multiplyScalar(.78/l);if(c2.x>-.2)c2.x=-.2;c1.lerp(c2,k)}
+    tend(o.h,c2.set(-.2,.49,0),c1);tend(o.b,c1,c2.set(-.2,-.49,0));o.f.visible=k>.03;if(k>.03){o.f.position.copy(c1);o.f.quaternion.setFromUnitVectors(UPV,c3.copy(c1).multiplyScalar(-1).normalize())}}}
  };
  R.anime=(...a)=>anime(R,...a);
  const up=T.Group.prototype.updateMatrixWorld;R.g.updateMatrixWorld=function(f){if(this.visible)sync();up.call(this,f)};

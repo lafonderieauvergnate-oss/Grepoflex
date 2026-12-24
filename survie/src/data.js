@@ -40,8 +40,8 @@ export const BUILDS={
  tente:{n:'Tente',c:{bois:20,peau:12,fibre:20},l:4,hp:260,r:1.6,d:'+2 places dans ta troupe (4 tentes au plus).'},
  forge:{n:'Forge',c:{pierre:50,bois:20,peau:6},l:5,hp:500,r:1.3,d:'Fond le cuivre et l\'étain en bronze.'},
  autel:{n:'Autel',c:{pierre:40,bois:10,baies:20},l:5,hp:500,r:1.1,d:'Offre des vivres pour obtenir une bénédiction d\'une journée.'},
- sol:{n:'Plancher',c:{bois:10,pierre:4},l:2,hp:400,g:'sol'},mur:{n:'Mur',c:{bois:12,fibre:4},l:2,hp:450,g:'bord'},porte:{n:'Porte',c:{bois:14,fibre:6},l:2,hp:350,g:'bord'},
- toit:{n:'Toit',c:{bois:12,fibre:10},l:3,hp:300,g:'toit'},palissade:{n:'Palissade',c:{bois:16},l:3,hp:700,g:'bord'},
+ sol:{n:'Plancher',c:{bois:10,pierre:4},l:2,hp:400,g:'sol'},mur:{n:'Mur',c:{bois:12,fibre:4},l:2,hp:450,g:'bord'},porte:{n:'Porte',c:{bois:14,fibre:6},l:2,hp:350,g:'bord'},fenetre:{n:'Fenêtre',c:{bois:12,fibre:6},l:3,hp:380,g:'bord',d:'Un mur ajouré : tes flèches passent, pas les pillards.'},
+ toit:{n:'Toit',c:{bois:12,fibre:10},l:3,hp:300,g:'toit',d:'Les cases voisines se raccordent. Bâtis dessus et il devient un étage.'},palissade:{n:'Palissade',c:{bois:16},l:3,hp:700,g:'bord'},
  tour:{n:'Plateforme de guet',c:{bois:45,fibre:20},l:6,hp:900,g:'sol',d:'Un poste élevé avec une rampe. Tes tireurs y voient plus loin.'}
 };
 delete BUILDS.tour;

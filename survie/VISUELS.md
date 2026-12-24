@@ -18,7 +18,7 @@ Changer la description pour : naufragé (tunique turquoise, bandoulière claire)
 
 ## Décor (intégré, v0.5)
 
-Images générées puis préparées par `outils/matieres.py` : `flore.webp` (feuillages, herbes, fleurs, palmes détourés), `matieres.jpg` (bois, pierre, bronze, cuir, toile, poil, chaume, marbre, silex), `ecorce_pin.jpg`, `ecorce_olivier.jpg`, `foret.jpg`, `pre.jpg`. `vagues.jpg` est calculée par le script.
+Les étages tuiles, maçonnerie et enduit de `matieres.jpg` sont calculés par `outils/tuile.py` (à relancer après `matieres.py`). Images générées puis préparées par `outils/matieres.py` : `flore.webp` (feuillages, herbes, fleurs, palmes détourés), `matieres.jpg` (bois, pierre, bronze, cuir, toile, poil, chaume, marbre, silex), `ecorce_pin.jpg`, `ecorce_olivier.jpg`, `foret.jpg`, `pre.jpg`. `vagues.jpg` est calculée par le script.
 
 ## Soldats détaillés (intégrés, v0.6)
 
