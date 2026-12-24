@@ -76,12 +76,12 @@ export const BLESS={
 };
 // Objectifs guidés ; f(G) renvoie [fait, total]
 export const GOALS=[
- {t:'Ramasse des pierres et du bois flotté sur la plage',f:g=>[Math.min(g.st.got.bois|0,6)+Math.min(g.st.got.pierre|0,4),10],x:'Approche-toi et appuie sur E'},
+ {t:'Ramasse des pierres et du bois flotté sur la plage',f:g=>[Math.min(g.st.got.bois|0,6)+Math.min(g.st.got.pierre|0,4),10],x:'Approche-toi et appuie sur {KeyE}'},
  {t:'Arrache des hautes herbes pour leurs fibres',f:g=>[g.st.got.fibre|0,20],x:'E sur les touffes hautes, dans les prés'},
  {t:'Fabrique une hache de pierre',f:g=>[g.st.made.hachep|0,1],x:'I ouvre le sac et la fabrication'},
  {t:'Bois au lac, au milieu de l\'île',f:g=>[g.st.drink|0,1],x:"Suis l'icône de goutte sur la boussole, puis E au bord de l'eau"},
  {t:'Construis un feu de camp',f:g=>[g.st.built.feu|0,1],x:'B ouvre les constructions'},
- {t:'Chasse et grille 3 viandes',f:g=>[g.st.made.viandec|0,3],x:'Chèvres dans les prés. Appuie sur E devant le feu'},
+ {t:'Chasse et grille 3 viandes',f:g=>[g.st.made.viandec|0,3],x:'Chèvres dans les prés. Appuie sur {KeyE} devant le feu'},
  {t:'Pose une paillasse',f:g=>[g.st.built.paillasse|0,1],x:"Tu y reviendras si tu tombes au combat"},
  {t:'Rallie un premier soldat',f:g=>[g.st.tamed|0,1],x:'Frondeurs et épéistes errent dans les prés : parle-leur avec E'},
  {t:'Construis un établi',f:g=>[g.st.built.etabli|0,1],x:'Niveau 2 requis'},

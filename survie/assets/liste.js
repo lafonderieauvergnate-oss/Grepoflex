@@ -6,4 +6,4 @@ export const PORTRAIT=Object.fromEntries('frondeur epeiste archer hoplite cavali
 export const ICON={};
 
 // personnages détaillés : clé du jeu -> {m: modèle m_<nom>.js, t: texture, ht: taille en mètres}
-export const PERSO={joueur:{},joueur_cuir:{m:'joueur',t:'m_joueur_cuir.jpg'}};
+export const PERSO={joueur:{},joueur_cuir:{m:'joueur',t:'m_joueur_cuir.jpg'},hoplite:{ht:2.1},joueur_bronze:{m:'hoplite',t:'m_joueur_bronze.jpg',ht:2.1}};

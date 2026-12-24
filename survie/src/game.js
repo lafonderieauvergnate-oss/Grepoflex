@@ -166,7 +166,7 @@ function strike(){const p=S.p,t=p.cur,yaw=G.cam.yaw;
 // ---- ordres
 export function order(k,e,extra={}){const l=e?[e]:allies().filter(a=>!a.down&&a!==G.mount);if(!l.length)return;const p=S.p;l.forEach((a,i)=>{a.o={k,x:k=='garder'||k=='recolter'?a.x:p.x,z:k=='garder'||k=='recolter'?a.z:p.z,...extra};a.foe=null;a.node=null});fx('order');G.ui.dirty=1;
  if(!e)G.ui.toast({suivre:'Tous : suivez-moi !',garder:'Tous : tenez la position !',recolter:'Tous : récoltez aux alentours',attaquer:'À l\'attaque !'}[k])}
-export function orderAttack(){let t=aim(70).e||G.pt;if(!t||t.dead||t.fac=='ally'||t.fac=='neutral'){fx('no');G.ui.toast('Vise un ennemi, puis appuie sur V');return}if(t.ko){G.ui.toast('Cette créature est à terre : ne la tue pas','mal');return}t.ang=20;for(const a of allies())if(!a.down&&a!==G.mount){a.o={k:'attaquer',b:a.o.k=='attaquer'?a.o.b:a.o};a.foe=t}fx('horn');G.ui.toast(`À l'attaque : ${t.d.n} !`)}
+export function orderAttack(){let t=aim(70).e||G.pt;if(!t||t.dead||t.fac=='ally'||t.fac=='neutral'){fx('no');G.ui.toast('Vise un ennemi, puis appuie sur {KeyV}');return}if(t.ko){G.ui.toast('Cette créature est à terre : ne la tue pas','mal');return}t.ang=20;for(const a of allies())if(!a.down&&a!==G.mount){a.o={k:'attaquer',b:a.o.k=='attaquer'?a.o.b:a.o};a.foe=t}fx('horn');G.ui.toast(`À l'attaque : ${t.d.n} !`)}
 
 // ---- cerveau
 function hit(e,t){const p=e.d.rng>6&&!e.d.heal||e.k=='pretresse';if(p){shoot(e,e.x,e.y+e.ht*.75,e.z,{x:t.x+rnd(-.5,.5),y:t.y+(t===S.p?1.1:t.ht*.5)+rnd(-.2,.3),z:t.z+rnd(-.5,.5)},e.k=='frondeur'?30:42,dmgOf(e.d,e.l),e.d.tor||0,e.k=='frondeur'?'balle':'fleche');return}
@@ -229,8 +229,8 @@ function stepEnt(e,dt){const p=S.p,D=dst(e,p);
 }
 function boss(e,t,d,dt){e.bt=(e.bt??5)-dt;if(e.hp<e.max*.5&&!e.rage){e.rage=1;fx('roar');G.ui.toast('Le Minotaure entre en rage !','mal');G.shake=.5}if(e.bt<=0&&e.atk<0){e.bt=e.rage?4.5:7;if(d>5){e.charge=1.1;e.cy=Math.atan2(t.x-e.x,t.z-e.z);e.chit=[];fx('roar')}else{fx('slam');G.shake=.6;e.atk=.2;for(let i=0;i<20;i++){const a=i*.314;chips(e.x+Math.cos(a)*5,e.y+.3,e.z+Math.sin(a)*5,'#c9ab6a',2,3)}for(const o of[S.p,...G.ents])if(o!==e&&hostile(e,o)&&dst(e,o)<6.5&&(o!==S.p||S.p.y<e.y+1))hurt(o,dmgOf(e.d,e.l)*.7,e)}}}
 export function summon(){if(!S.inv.idole||S.inv.idole<3){G.ui.toast(`Il faut trois idoles (tu en as ${S.inv.idole||0})`,'mal');return}if(G.ents.some(e=>e.k=='minotaure'&&!e.dead))return;take({idole:3});const c=PLACES.sanct;fx('roar');G.shake=.8;const e=spawn('minotaure',c.x,c.z,{l:1,ang:9,nm:' '});for(let i=0;i<8;i++)chips(e.x,e.y+1,e.z,'#c9ab6a',8,6);G.ui.toast('Le Minotaure se dresse au centre du sanctuaire !','mal')}
-export function mount(e){if(!S.inv.harnais){G.ui.toast('Il te faut un harnais (établi, niveau 6)','mal');return}G.mount=e;e.foe=null;e.atk=-1;e.fst=e.fst??100;G.vy=0;setBuild(null);G.ui.toast(e.d.mount=='air'?'Espace : monter. C : descendre. E : mettre pied à terre':'Clic : frapper et récolter. E : mettre pied à terre')}
-export function unmount(){const e=G.mount;if(!e)return;const g=gy(e.x,e.z,e.y+1);if(e.y>g+2.5){G.ui.toast('Pose-toi d\'abord (C)','mal');return}S.p.x=e.x+Math.cos(e.yaw)*1.8;S.p.z=e.z-Math.sin(e.yaw)*1.8;S.p.y=gy(S.p.x,S.p.z,e.y+1);e.o={k:'suivre'};G.mount=null;G.fly=false}
+export function mount(e){if(!S.inv.harnais){G.ui.toast('Il te faut un harnais (établi, niveau 6)','mal');return}G.mount=e;e.foe=null;e.atk=-1;e.fst=e.fst??100;G.vy=0;setBuild(null);G.ui.toast(e.d.mount=='air'?'{Space} : monter. {KeyC} : descendre. {KeyE} : mettre pied à terre':'Clic : frapper et récolter. E : mettre pied à terre')}
+export function unmount(){const e=G.mount;if(!e)return;const g=gy(e.x,e.z,e.y+1);if(e.y>g+2.5){G.ui.toast('Pose-toi d\'abord ({KeyC})','mal');return}S.p.x=e.x+Math.cos(e.yaw)*1.8;S.p.z=e.z-Math.sin(e.yaw)*1.8;S.p.y=gy(S.p.x,S.p.z,e.y+1);e.o={k:'suivre'};G.mount=null;G.fly=false}
 function mountHit(e){const yaw=e.yaw,x=e.x+Math.sin(yaw)*2,z=e.z+Math.cos(yaw)*2,p=S.p;let n=0;for(const o of G.ents)if(o!==e&&!o.dead&&(o.fac=='bandit'||o.fac=='wild')&&Math.hypot(o.x-x,o.z-z)<e.d.rng+o.rad&&Math.abs(o.y-e.y)<4){hurt(o,dmgOf(e.d,e.l)*1.15,p);n++}
  if(e.k=='cyclope'){fx('slam');G.shake=.2;nodesNear(x,z,q=>{if(q.k!='_'&&Math.hypot(q.x-x,q.z-z)<4){harvest(q,byP,NODES[q.k].t?9:1);n++}})}if(n)uxp(e,1)}
 
@@ -251,7 +251,7 @@ export function interact(){const f=G.foc;if(!f||S.dead)return;const e=f.e;
  else if(f.k=='door'){f.s.open=!f.s.open;f.s.b.rotation.y=f.s.open?-1.7:0;fx('bois')}
  else if(f.k=='node'){harvest(f.n,byP,1);fx('pick');xp(1);S.p.face=.3}
  else if(f.k=='water')drink();else if(f.k=='socle')summon();
- else if(f.k=='st'&&f.s.k=='paillasse')sleep(f.s);else if(f.k=='st'&&BUILDS[f.s.k].g)G.ui.toast('X : démolir');else if(f.k=='st'||f.k=='unit')G.ui.open(f.k=='unit'?'unit':'st',f.k=='unit'?e:f.s)}
+ else if(f.k=='st'&&f.s.k=='paillasse')sleep(f.s);else if(f.k=='st'&&BUILDS[f.s.k].g)G.ui.toast('{KeyX} : démolir');else if(f.k=='st'||f.k=='unit')G.ui.open(f.k=='unit'?'unit':'st',f.k=='unit'?e:f.s)}
 function sleep(s){S.sp={x:s.x,z:s.z};if(nightF()<.3){G.ui.toast('Point de retour enregistré. Tu pourras dormir ici la nuit');save();return}if(G.ents.some(e=>(e.fac=='bandit'||e.k=='loup')&&!e.dead&&dst(e,s)<30)){G.ui.toast('Impossible de dormir : un ennemi rôde','mal');return}G.ui.fade(()=>{const d=(DAY-S.t)/DAY;S.t=DAY*.02;S.day++;newDay();S.p.f=Math.max(8,S.p.f-d*45);S.p.s=Math.max(8,S.p.s-d*55);S.p.hp=maxHp();for(const a of allies())a.hp=a.down?a.hp:a.max;save();G.ui.toast(`Jour ${S.day}. Tu te sens reposé`,'or')})}
 export function demolish(){const f=G.foc;if(f&&(f.k=='st'||f.k=='door')){for(const k in BUILDS[f.s.k].c)give(k,Math.floor(BUILDS[f.s.k].c[k]/2));delStruct(f.s);fx('build')}}
 function newDay(){populate(false)}
@@ -269,7 +269,7 @@ function stepP(dt){const p=S.p,K=G.keys,act=!G.pause&&!S.dead,cy=G.cam.yaw;let i
   if(Math.hypot(nx,nz)<232&&(G.fly||H(nx,nz)>-1.6&&(H(nx,nz)-H(ox,oz))/(m.v*dt+1e-4)<2)){m.x=nx;m.z=nz}if(!G.fly)collide(m,m.rad);
   const g=Math.max(gy(m.x,m.z,m.y+.4),G.fly?(inLake(m.x,m.z)?LAKE+.3:.3):-9);if(air){const up=act&&K.Space&&m.fst>0,dn=act&&K.KeyC||m.fst<=0;if(up&&!G.fly){G.fly=true;m.y+=.3}if(G.fly){G.vy=lerp(G.vy,up?7:dn?-8:0,dt*3);m.y=Math.min(75,m.y+G.vy*dt);m.fst-=dt*1.1;if(m.y<=g){m.y=g;if(!up&&H(m.x,m.z)>-.4&&!(inLake(m.x,m.z)&&H(m.x,m.z)<LAKE-.4)){G.fly=false;G.vy=0}}}else{m.fst=Math.min(100,m.fst+dt*7);m.y=lerp(m.y,g,dt*12)}}else m.y=lerp(m.y,g,dt*12);
   pose(m.R,dt,G.fly?2.5:m.v,m.atk,0,G.fly);m.R.g.position.set(m.x,m.y,m.z);m.R.g.rotation.y=m.yaw;p.x=m.x;p.z=m.z;p.y=m.y;p.yaw=m.yaw;
-  const sh=m.k=='cyclope'?[3.15,-.15]:[1.32,.05];hero.g.position.set(m.x+Math.sin(m.yaw)*sh[1],m.y+sh[0]-.55,m.z+Math.cos(m.yaw)*sh[1]);hero.g.rotation.y=m.yaw;pose(hero,dt,0,-1);hero.lL.rotation.set(-1.2,0,.5);hero.lR.rotation.set(-1.2,0,-.5);
+  const sh=m.k=='cyclope'?[3.15,-.15]:[1.32,.05];hero.g.position.set(m.x+Math.sin(m.yaw)*sh[1],m.y+sh[0]-.55,m.z+Math.cos(m.yaw)*sh[1]);hero.g.rotation.y=m.yaw;hero.monte=1;hero.saut=hero.nage=hero.roul=0;pose(hero,dt,0,-1);hero.lL.rotation.set(-1.2,0,.5);hero.lR.rotation.set(-1.2,0,-.5);
   p.st=Math.min(maxSt(),p.st+dt*14)}
  else{
   const wl=inLake(p.x,p.z)?LAKE:0,bed=H(p.x,p.z);G.swim=wl-bed>1.35&&p.y<wl-.9;const run=act&&K.ShiftLeft&&mv&&p.st>1&&!over&&!(p.atk>=0);
@@ -284,7 +284,7 @@ function stepP(dt){const p=S.p,K=G.keys,act=!G.pause&&!S.dead,cy=G.cam.yaw;let i
   if(p.atk>=0){const o=p.atk;p.atk+=dt/(p.cur.cd*.85);if(o<.4&&p.atk>=.4)strike();if(p.atk>=1)p.atk=-1}
   if(p.face>0||p.atk>=0)p.yaw=angTo(p.yaw,cy,dt*16);else if(mv)p.yaw=angTo(p.yaw,wa,dt*11);
   p.stp=(p.stp||0)+G.pv*dt;if(p.stp>2.1&&!G.swim&&G.vy==0){p.stp=0;fx(H(p.x,p.z)<0?'splash':'step')}
-  pose(hero,dt,G.pv,p.atk,S.dead||p.roll>0?1:0,0,p.atk>=0&&!!p.cur?.shot);if(p.roll>0)hero.root.rotation.x=(1-p.roll/.42)*6.28;hero.g.position.set(p.x,p.y-(G.swim?.25:0),p.z);hero.g.rotation.y=p.yaw;if(G.swim)hero.root.rotation.x=.9}
+  hero.monte=0;hero.nage=G.swim;hero.roul=p.roll>0&&!S.dead;hero.saut=!G.swim&&(G.vy>1||p.y>g+.45);pose(hero,dt,G.pv,p.atk,S.dead||p.roll>0?1:0,0,p.atk>=0&&!!p.cur?.shot);if(p.roll>0)hero.root.rotation.x=(1-p.roll/.42)*6.28;hero.g.position.set(p.x,p.y-(G.swim?.25:0),p.z);hero.g.rotation.y=p.yaw;if(G.swim)hero.root.rotation.x=.9}
  // besoins
  if(!S.dead){p.f=Math.max(0,p.f-dt*100/900);p.s=Math.max(0,p.s-dt*100/680);const reg=blessed('vigueur')?3:1;if(p.f<=0||p.s<=0){p.hp-=dt*.9;if(p.hp<=0)dieP()}else if(p.f>25&&p.s>25&&!(p.noReg>0))p.hp=Math.min(maxHp(),p.hp+dt*1.1*reg)}
  G.held!=S.bar[S.sel]+(S.inv[S.bar[S.sel]]?1:0)&&(G.held=S.bar[S.sel]+(S.inv[S.bar[S.sel]]?1:0),hold(hero,S.inv[S.bar[S.sel]]?S.bar[S.sel]:null))}
