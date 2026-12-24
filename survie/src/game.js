@@ -1,8 +1,11 @@
 // Ophioussa : logique du jeu.
 import * as T from '../lib/three.module.js';
 import {DAY,ITEMS,RECIPES,BUILDS,U,NODES,BLESS,GOALS} from './data.js';
-import {makeWorld,setNode,H,slope,inLake,LAKE,PLACES,SPAWN} from './world.js';
-import {makeUnit,pose,hold,itemMesh,buildMesh,BG,VMAT} from './models.js';
+import {makeWorld,setNode,foret,H,slope,inLake,LAKE,PLACES,SPAWN} from './world.js';
+import {makeUnit,pose,hold,itemMesh,buildMesh,BG,VMAT,nodeMs} from './models.js';
+import {U0,portee} from './matieres.js';
+import {VAR,ARBRE} from './flore.js';
+import {makeVie,vie} from './vie.js';
 import {fx,ambient} from './snd.js';
 export const KEY='ophioussa_1';
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -107,7 +110,7 @@ function decor(){const put=(k,x,z,r=0,rad=0,y)=>{const m=buildMesh(k);m.position
 }
 
 // ---- constructions
-export function addStruct(o){const s={r:0,hp:BUILDS[o.k].hp,...o};if(s.k=='coffre')s.inv=s.inv||{};s.m=buildMesh(s.k);s.m.position.set(s.x,s.y,s.z);s.m.rotation.y=(BUILDS[s.k].g=='bord'?(s.r?Math.PI/2:0):s.r);if(s.k=='porte'){const b=buildMesh('battant');b.position.set(-.73,0,0);s.m.add(b);s.b=b;b.rotation.y=s.open?-1.7:0}scene.add(s.m);G.structs.push(s);rehash();return s}
+export function addStruct(o){const s={r:0,hp:BUILDS[o.k].hp,...o};if(s.k=='coffre')s.inv=s.inv||{};s.m=buildMesh(s.k);s.m.position.set(s.x,s.y,s.z);s.m.rotation.y=(BUILDS[s.k].g=='bord'?(s.r?Math.PI/2:0):s.r);if(s.k=='porte'){const b=buildMesh('battant');b.position.set(-.73,0,0);s.m.add(b);s.b=b;b.rotation.y=s.open?-1.7:0}for(const [n,c]of W.blocs)if(c.on&&Math.hypot(n.x-s.x,n.z-s.z)<c.r+2){c.on=false;setNode(n,false)}scene.add(s.m);G.structs.push(s);rehash();return s}
 export function delStruct(s){scene.remove(s.m);G.structs.splice(G.structs.indexOf(s),1);rehash();if(s.inv&&Object.keys(s.inv).length)sack(s.x,s.z,s.inv);chips(s.x,s.y+1,s.z,'#96683d',16,4)}
 export function hurtS(s,d){s.hp-=d;chips(s.x,s.y+1,s.z,'#96683d',4);fx('bois',dst(s,S.p));if(s.hp<=0){G.ui.toast(`${BUILDS[s.k].n} détruit${/e$/.test(BUILDS[s.k].n)?'e':''} !`,'mal');delStruct(s)}}
 const GR=3;
@@ -140,7 +143,10 @@ function harvest(n,by,mul){const d=NODES[n.k],bl=blessed('moisson')?1.5:1;
  const t=d.t,q=Math.max(1,mul*(d.ore?.55:1));n.hp-=Math.min(3,mul*.8+.4);by(t,q*bl);if(d.extra&&Math.random()<d.extra[1])by(d.extra[0],1);
  chips(n.x,n.y+1.1,n.z,t=='bois'?'#a87a4a':'#a29b8f',6);if(n.hp<=0){kill(n);chips(n.x,n.y+1.5,n.z,t=='bois'?'#4d8241':'#8d877c',18,4)}else{n.wob=.3;wob.add(n)}return true}
 const wob=new Set();
-function kill(n){setNode(n,false);n.back=now()+rnd(1,1.6)*DAY*.8;n.hp=NODES[n.k].hp||1}
+const chutes=[];
+function chute(n){const g=new T.Group();for(const p of nodeMs(n.k,n.id%(VAR[n.k]||1))){const m=new T.Mesh(p.g,p.m);m.castShadow=true;g.add(m)}g.position.set(n.x,n.y,n.z);g.scale.set(n.s,n.s*(n.sy||1),n.s);const pv=new T.Group(),a=Math.atan2(n.x-S.p.x,n.z-S.p.z);pv.position.copy(g.position);pv.rotation.y=a;g.position.set(0,0,0);g.rotation.y=n.rot-a;const q=new T.Group();q.add(g);pv.add(q);scene.add(pv);chutes.push({pv,q,t:0,n});fx('chute',dst(n,S.p))}
+function stepChutes(dt){for(const c of chutes){const a=c.t;c.t+=dt;c.q.rotation.x=Math.min(1.5,c.t*c.t*.95)-(c.t>1.26?Math.sin((c.t-1.26)*14)*.05*Math.exp(-(c.t-1.26)*5):0);if(a<1.26&&c.t>=1.26){const y=c.pv.rotation.y,h=3.6*c.n.s;fx('boum',dst(c.n,S.p));for(let i=0;i<3;i++)chips(c.n.x+Math.sin(y)*h*(.6+i*.3),c.n.y+.7,c.n.z+Math.cos(y)*h*(.6+i*.3),['#7f9a4a','#a08a60','#5f7a38'][i],7,2.2)}if(c.t>2.4)c.pv.position.y-=dt*1.6;if(c.t>3.6){scene.remove(c.pv);c.end=1}}if(chutes.some(c=>c.end))chutes.splice(0,chutes.length,...chutes.filter(c=>!c.end))}
+function kill(n){if(ARBRE[n.k]&&dst(n,S.p)<60)chute(n);setNode(n,false);n.back=now()+rnd(1,1.6)*DAY*.8;n.hp=NODES[n.k].hp||1}
 const byP=(k,n)=>give(k,Math.floor(n)+(Math.random()<n%1?1:0));
 
 // ---- joueur : attaque
@@ -283,7 +289,7 @@ function stepP(dt){const p=S.p,K=G.keys,act=!G.pause&&!S.dead,cy=G.cam.yaw;let i
   if(!K.Space)p.jl=0;
   if(p.atk>=0){const o=p.atk;p.atk+=dt/(p.cur.cd*.85);if(o<.4&&p.atk>=.4)strike();if(p.atk>=1)p.atk=-1}
   if(p.face>0||p.atk>=0)p.yaw=angTo(p.yaw,cy,dt*16);else if(mv)p.yaw=angTo(p.yaw,wa,dt*11);
-  p.stp=(p.stp||0)+G.pv*dt;if(p.stp>2.1&&!G.swim&&G.vy==0){p.stp=0;fx(H(p.x,p.z)<0?'splash':'step')}
+  p.stp=(p.stp||0)+G.pv*dt;if(p.stp>2.1&&!G.swim&&G.vy==0){p.stp=0;const h=H(p.x,p.z);fx(h<0||inLake(p.x,p.z)?'splash':p.y>h+.25||h>24||slope(p.x,p.z)>.8?'proc':h<2.3?'psable':'pherbe');if(h>=2.3)fx('step')}
   hero.monte=0;hero.nage=G.swim;hero.roul=p.roll>0&&!S.dead;hero.saut=!G.swim&&(G.vy>1||p.y>g+.45);pose(hero,dt,G.pv,p.atk,S.dead||p.roll>0?1:0,0,p.atk>=0&&!!p.cur?.shot);if(p.roll>0)hero.root.rotation.x=(1-p.roll/.42)*6.28;hero.g.position.set(p.x,p.y-(G.swim?.25:0),p.z);hero.g.rotation.y=p.yaw;if(G.swim)hero.root.rotation.x=.9}
  // besoins
  if(!S.dead){p.f=Math.max(0,p.f-dt*100/900);p.s=Math.max(0,p.s-dt*100/680);const reg=blessed('vigueur')?3:1;if(p.f<=0||p.s<=0){p.hp-=dt*.9;if(p.hp<=0)dieP()}else if(p.f>25&&p.s>25&&!(p.noReg>0))p.hp=Math.min(maxHp(),p.hp+dt*1.1*reg)}
@@ -296,19 +302,25 @@ function stepCam(dt){const p=S.p,c=G.cam,m=G.mount,tz=G.zoom&&!m;c.dd=lerp(c.dd|
 const C1=new T.Color(),C2=new T.Color(),mix=(o,a,b,t)=>o.copy(C1.set(a)).lerp(C2.set(b),t);
 function stepSky(dt){const a=S.t/DAY,n=nightF(),th=a<.72?a/.72*Math.PI:Math.PI+(a-.72)/.28*Math.PI,el=Math.sin(th),low=clamp(1-Math.abs(el)*2.6,0,1)*(1-n*.6);
  const sun=tmp.set(Math.cos(th)*.8,el,.45).normalize();W.wu.sun.value.copy(sun);W.wu.t.value+=dt;W.wu.day.value=clamp(1-n*.88,.12,1);W.su.night.value=n;
- mix(W.su.top.value,'#2f7fd0','#070d22',n);mix(W.su.bot.value,'#bfe3ee','#16223f',n);W.su.bot.value.lerp(C1.set('#ffa45c'),low*.6);W.su.top.value.lerp(C1.set('#7a5a9a'),low*.35);
+ mix(W.su.top.value,'#2f7fd0','#070d22',n);mix(W.su.bot.value,'#bfe3ee','#16223f',n);W.su.bot.value.lerp(C1.set('#ff9a4c'),low*.72);W.su.top.value.lerp(C1.set('#7a5a9a'),low*.35);
  scene.fog.color.copy(W.su.bot.value);W.wu.fogC.value.copy(W.su.bot.value);
- const L=n>.5?tmp.set(-sun.x,Math.max(.45,-sun.y),-sun.z).normalize():tmp.set(sun.x,Math.max(.16,sun.y),sun.z).normalize(),p=S.p;sunL.intensity=n>.5?.9*(n-.5)*2:3*clamp((.5-n)*2,0,1)*(.45+.55*clamp(el*2.2,0,1));mix(sunL.color,n>.5?'#9db8ff':'#fff1d6','#ff9a55',n>.5?0:low);
+ const L=n>.5?tmp.set(-sun.x,Math.max(.45,-sun.y),-sun.z).normalize():tmp.set(sun.x,Math.max(.16,sun.y),sun.z).normalize(),p=S.p;sunL.intensity=n>.5?1.5*(n-.5)*2:3*clamp((.5-n)*2,0,1)*(.45+.55*clamp(el*2.2,0,1));mix(sunL.color,n>.5?'#9db8ff':'#fff1d6','#ff9a55',n>.5?0:low);W.wu.sunC.value.copy(sunL.color).multiplyScalar(n>.5?.5:1);
  const sn=2.2/(2048/110),bx=Math.round(p.x/4)*4,bz=Math.round(p.z/4)*4;sunL.position.set(bx+L.x*120,p.y+L.y*120,bz+L.z*120);sunL.target.position.set(bx,p.y,bz);sunL.target.updateMatrixWorld();
- hemi.intensity=lerp(1.7,1.15,n);mix(hemi.color,'#cfe8ff','#4a64a8',n);mix(hemi.groundColor,'#b39a6a','#1c2238',n);W.sky.position.set(cam.position.x,0,cam.position.z);W.sea.position.set(cam.position.x,0,cam.position.z);
+ hemi.intensity=lerp(1.7,2.7,n);mix(hemi.color,'#cfe8ff','#4a64a8',n);mix(hemi.groundColor,'#b39a6a','#1c2238',n);W.sky.position.set(cam.position.x,0,cam.position.z);W.sea.position.set(cam.position.x,0,cam.position.z);
  // lumières de feu : les plus proches
  const fl=[...G.fires];for(const s of G.structs)if(s.k=='feu'||s.k=='forge'||s.k=='autel')fl.push(s);if(S.bar[S.sel]=='torche'&&S.inv.torche)fl.push({x:p.x-Math.cos(p.yaw)*.5,y:p.y+1.1,z:p.z+Math.sin(p.yaw)*.5,me:1});fl.sort((a,b)=>(a.me?-1:dst(a,p))-(b.me?-1:dst(b,p)));lamps.forEach((l,i)=>{const f=fl[i];if(f&&dst(f,p)<70){l.position.set(f.x,f.y+1.1,f.z);l.intensity=(n*26+4)*(1+Math.sin(W.wu.t.value*11+i*3)*.1+Math.sin(W.wu.t.value*23)*.06)}else l.intensity=0});
- if(fl[0]&&dst(fl[0],p)<30&&Math.random()<.3){const f=fl[Math.random()*Math.min(2,fl.length)|0];if(dst(f,p)<30)chips(f.x,f.y+(f.me?1.5:.7),f.z,'#ffb13b',1,.6)}
+ vie(dt,p,n,W.wu.t.value,fl,cam);
+ if(fl[0]&&dst(fl[0],p)<30&&Math.random()<.12){const f=fl[Math.random()*Math.min(2,fl.length)|0];if(dst(f,p)<30)chips(f.x,f.y+(f.me?1.5:.7),f.z,'#ffb13b',1,.3)}
  G.fireD=fl[0]?dst(fl[0],p):99}
+// fluidité : la finesse d'image et la portée de l'herbe s'adaptent à la machine
+const FL={n:0,s:0,k:1,max:1,h:1,att:0};
+export function fluide(ms){if(ms<=0||ms>1500||document.hidden)return;FL.n++;FL.s+=ms;if(FL.n<70)return;const m=FL.s/FL.n;FL.n=FL.s=0;if(FL.att>0){FL.att--;return}
+ if(m>27&&(FL.k>.55||FL.h>.55)){FL.k=Math.max(.55,FL.k*(m>45?.75:.86));if(FL.k<.75)FL.h=Math.max(.55,FL.h-.15);FL.att=1}else if(m<18.5&&FL.k<1&&!FL.stop){FL.k=Math.min(1,FL.k*1.1);FL.h=Math.min(1,FL.h+.15);FL.att=3;FL.up=(FL.up||0)+1;if(FL.up>4)FL.stop=1}else return;
+ R3.setPixelRatio(FL.max*FL.k);R3.setSize(innerWidth,innerHeight,false);portee.value=FL.pf*FL.h}
 let acc=0,sv=0,pop=0,gt=0,chk=0;
 export function step(dt){const p=S.p;
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;S.day++;newDay();G.ui.toast(`Jour ${S.day}`)}
- stepP(dt);for(const e of G.ents)stepEnt(e,dt);if(G.ents.some(e=>e.gone))G.ents=G.ents.filter(e=>!e.gone);
+ stepP(dt);stepChutes(dt);for(const e of G.ents)stepEnt(e,dt);if(G.ents.some(e=>e.gone))G.ents=G.ents.filter(e=>!e.gone);
  for(const s of G.shots){s.life-=dt;s.vy-=9*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;let end=s.life<=0||s.y<gy(s.x,s.z,s.y);if(!end)for(const b of nearS(s.x,s.z)){const q=b.bb;if(s.x>q.x0&&s.x<q.x1&&s.z>q.z0&&s.z<q.z1&&s.y>q.y0&&s.y<q.y1&&!(b.k=='porte'&&b.open)){end=true;if(s.from.fac=='bandit')hurtS(b,s.dmg);break}}
   if(!end)for(const o of[p,...G.ents]){if(o===s.from||o.dead||o.down>0||o===G.mount&&s.from===p)continue;if(o===p?s.from===p||s.from.fac=='ally':human(s.from)?(o.fac=='ally'||o.fac=='neutral'&&!o.duel):!hostile(s.from,o))continue;const r=o===p?.5:o.rad+(s.from===p?.28:.15),h=o===p?1.8:o.ht;if(Math.hypot(o.x-s.x,o.z-s.z)<r&&s.y>o.y-.1&&s.y<o.y+h+.15){hurt(o,s.dmg,s.from,s.tor);if(s.from===p)G.pt=o;end=true;break}}
   if(end){scene.remove(s.m);s.end=1}else{s.m.position.set(s.x,s.y,s.z);if(s.k!='balle')s.m.quaternion.setFromUnitVectors(UP,tmp.set(s.vx,s.vy,s.vz).normalize())}}
@@ -318,7 +330,7 @@ export function step(dt){const p=S.p;
  for(const n of wob){n.wob-=dt;setNode(n,n.on,n.wob>0?Math.sin(n.wob*40)*.03*n.wob*3:0);if(n.wob<=0||!n.on)wob.delete(n)}
  chk+=dt;if(chk>.12){chk=0;G.foc=S.dead?null:focus()}
  pop+=dt;if(pop>9){pop=0;const t=now();for(const n of W.nodes)if(!n.on&&n.back<t&&dst(n,p)>22&&!G.structs.some(s=>dst(s,n)<4))setNode(n,true);if(Math.random()<.35)populate(false);see()}
- gt+=dt;if(gt>.6){gt=0;const g=GOALS[S.goal];if(g&&!g.end){const [a,b]=g.f(G0);if(a>=b){S.goal++;xp(12+S.goal*4);fx('level');G.ui.toast(`Objectif atteint : ${g.t}`,'or')}}for(const c of W.chunks){const d=Math.hypot(c.x-p.x,c.z-p.z);c.m.visible=d<c.far*(G.fly?1.4:1)+30}}
+ gt+=dt;if(gt>.6){gt=0;const g=GOALS[S.goal];if(g&&!g.end){const [a,b]=g.f(G0);if(a>=b){S.goal++;xp(12+S.goal*4);fx('level');G.ui.toast(`Objectif atteint : ${g.t}`,'or')}}for(const c of W.chunks){const d=Math.hypot(c.x-p.x,c.z-p.z);const v=d<c.far*(c.h?FL.h:G.fly?1.4:1)+30;for(const m of c.ms)m.visible=v;if(c.loin)for(const m of c.loin)m.visible=!v}}
  sv+=dt;if(sv>20){sv=0;save()}
  if(G.build){const o=G.bp=place(G.build);ghost.position.set(o.x,o.y,o.z);ghost.rotation.y=BUILDS[o.k].g=='bord'?(o.r?Math.PI/2:0):BUILDS[o.k].g?0:o.r;ghost.material=o.ok?okM:noM}
 }
@@ -328,14 +340,14 @@ export const seen=(x,z)=>(S.seen||'')[Math.floor((z+240)/16)*30+Math.floor((x+24
 export function click(){if(G.build)doBuild();else attack()}
 export function frame(dt){if(!G.pause){acc+=dt;let n=0;while(acc>0&&n<3){const d=Math.min(acc,1/30);step(d);acc-=d;n++}if(n>=3)acc=0;for(const q of parts){if(q.t>0){q.t-=dt;q.vy-=9*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const s=q.t>0?q.s:0;M4.makeScale(s,s,s).setPosition(q.x,q.y,q.z);pim.setMatrixAt(q.i,M4);pim.instanceMatrix.needsUpdate=true}}
   if(G.mouse&&!G.build&&!G.pause)attack()}
- stepCam(dt);stepSky(G.pause?0:dt);ambient(clamp(1.2-H(S.p.x,S.p.z)/14,0,1),clamp(H(S.p.x,S.p.z)/30,.2,1),G.fireD<9?1:0,nightF(),now());R3.render(scene,cam)}
+ stepCam(dt);stepSky(G.pause?0:dt);ambient(clamp(1.2-H(S.p.x,S.p.z)/14,0,1),clamp(H(S.p.x,S.p.z)/30,.2,1),G.fireD<9?1:0,nightF(),now(),foret(S.p.x,S.p.z,H(S.p.x,S.p.z)));R3.render(scene,cam)}
 export const camera=()=>cam;
-export const QUAL={basse:{grass:18,grassFar:45,sh:1024,pr:.8},moyenne:{grass:90,grassFar:62,sh:2048,pr:1},haute:{grass:190,grassFar:85,sh:2048,pr:1.75}};
-export function boot(cv,ql){const q=QUAL[ql]||QUAL.moyenne;R3=new T.WebGLRenderer({canvas:cv,antialias:ql!='basse',powerPreference:'high-performance'});R3.setPixelRatio(Math.min(devicePixelRatio,q.pr));R3.shadowMap.enabled=true;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;
- scene=new T.Scene();scene.fog=new T.Fog('#bfe3ee',90,330);cam=new T.PerspectiveCamera(64,1,.1,1200);sunL=new T.DirectionalLight('#fff',3);sunL.castShadow=true;const c=sunL.shadow.camera;c.left=c.bottom=-55;c.right=c.top=55;c.near=10;c.far=260;sunL.shadow.mapSize.set(q.sh,q.sh);sunL.shadow.bias=-.0006;sunL.shadow.normalBias=.05;scene.add(sunL,sunL.target);hemi=new T.HemisphereLight('#fff','#fff',1);scene.add(hemi);for(let i=0;i<3;i++){const l=new T.PointLight('#ff9a45',0,19,1.6);lamps.push(l);scene.add(l)}
- G.fires=[];W=makeWorld(scene,q);G.W=W;pim=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),260);pim.frustumCulled=false;for(let i=0;i<260;i++){parts.push({i,t:0});pim.setMatrixAt(i,M4.makeScale(0,0,0));pim.setColorAt(i,col.set('#fff'))}scene.add(pim);decor();
+export const QUAL={basse:{grass:110,grassFar:40,croix:2,fern:120,lod:45,sh:1024,pr:.8,fin:0},moyenne:{grass:430,grassFar:58,croix:2,fern:350,lod:75,sh:2048,pr:1,fin:1},haute:{grass:820,grassFar:78,croix:3,fern:700,lod:110,sh:2048,pr:1.75,fin:1}};
+export function boot(cv,ql){const q=QUAL[ql]||QUAL.moyenne;R3=new T.WebGLRenderer({canvas:cv,antialias:ql!='basse',powerPreference:'high-performance'});FL.max=Math.min(devicePixelRatio,q.pr);FL.pf=q.grassFar;R3.setPixelRatio(FL.max);R3.shadowMap.enabled=true;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;
+ scene=new T.Scene();scene.fog=new T.Fog('#bfe3ee',90,560);cam=new T.PerspectiveCamera(64,1,.1,1200);sunL=new T.DirectionalLight('#fff',3);sunL.castShadow=true;const c=sunL.shadow.camera;c.left=c.bottom=-55;c.right=c.top=55;c.near=10;c.far=260;sunL.shadow.mapSize.set(q.sh,q.sh);sunL.shadow.bias=-.0006;sunL.shadow.normalBias=.05;scene.add(sunL,sunL.target);hemi=new T.HemisphereLight('#fff','#fff',1);scene.add(hemi);for(let i=0;i<3;i++){const l=new T.PointLight('#ff9a45',0,19,1.6);lamps.push(l);scene.add(l)}
+ U0.fin.value=q.fin;G.fires=[];W=makeWorld(scene,q);makeVie(scene,W);G.W=W;pim=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),260);pim.frustumCulled=false;for(let i=0;i<260;i++){parts.push({i,t:0});pim.setMatrixAt(i,M4.makeScale(0,0,0));pim.setColorAt(i,col.set('#fff'))}scene.add(pim);decor();
  const rs=()=>{R3.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();skinP();S.p.y=gy(S.p.x,S.p.z);G.cam.yaw=Math.PI}
-export function begin(cont){for(const e of G.ents)scene.remove(e.R.g);G.ents=[];for(const s of G.structs)scene.remove(s.m);G.structs=[];for(const s of G.sacks)scene.remove(s.m);G.sacks=[];for(const s of G.shots)scene.remove(s.m);G.shots=[];if(G.raid){scene.remove(G.raid.m);G.raid=null}G.mount=null;G.fly=false;G.pt=null;G.vy=0;RSPOT.length=0;for(const n of W.nodes)if(!n.on)setNode(n,true);
+export function begin(cont){for(const e of G.ents)scene.remove(e.R.g);G.ents=[];for(const s of G.structs)scene.remove(s.m);G.structs=[];for(const s of G.sacks)scene.remove(s.m);G.sacks=[];for(const s of G.shots)scene.remove(s.m);G.shots=[];if(G.raid){scene.remove(G.raid.m);G.raid=null}G.mount=null;G.fly=false;G.pt=null;G.vy=0;RSPOT.length=0;for(const n of W.nodes)if(!n.on)setNode(n,true);for(const [n,c]of W.blocs)if(!c.on){c.on=true;setNode(n,true)}
  S=fresh();if(cont)try{const o=JSON.parse(localStorage.getItem(KEY)),f=fresh();S={...f,...o,p:{...f.p,...o.p,at:{...f.p.at,...o.p.at}},st:{...f.st,...o.st}}}catch(e){}
  S.p.atk=-1;S.p.cd=0;S.p.roll=0;S.dead=0;if(S.p.hp<=0)S.p.hp=maxHp()*.5;for(const id in S.lost){const n=W.nodes[id];if(n){setNode(n,false);n.back=now()+S.lost[id]}}
  for(const s of S.structs)addStruct({...s});rehash();for(const s of S.sacks)sack(s.x,s.z,s.inv,s.y);for(const a of S.allies)spawn(a.k,a.x,a.z,{...a,nm:a.n,fac:'ally',o:a.o?.k=='attaquer'?{k:'suivre'}:a.o||{k:'suivre'}});S.p.y=cont?Math.max(S.p.y,H(S.p.x,S.p.z)):gy(S.p.x,S.p.z);G.cam.yaw=cont?S.p.yaw:Math.PI;G.cam.py=null;

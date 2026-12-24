@@ -15,3 +15,7 @@ Tout le jeu fonctionne sans ces images : chacune remplace un dessin provisoire. 
 > Character turnaround sheet for a 3D game model: ancient Greek hoplite, bronze helmet with red crest, bronze cuirass, red tunic, sandals. Exactly three full-body views side by side: front, right side, back. Neutral A-pose, arms slightly away from the body, empty hands, no weapon, no shield. Same height and proportions in all views, stylized game proportions, clean flat lighting, plain white background, no text.
 
 Changer la description pour : naufragé (tunique turquoise, bandoulière claire), frondeur, épéiste, archer à capuche verte, prêtresse, pillard, cyclope, minotaure, griffon, centaure.
+
+## Décor (intégré, v0.5)
+
+Images générées puis préparées par `outils/matieres.py` : `flore.webp` (feuillages, herbes, fleurs, palmes détourés), `matieres.jpg` (bois, pierre, bronze, cuir, toile, poil, chaume, marbre, silex), `ecorce_pin.jpg`, `ecorce_olivier.jpg`, `foret.jpg`, `pre.jpg`. `vagues.jpg` est calculée par le script.

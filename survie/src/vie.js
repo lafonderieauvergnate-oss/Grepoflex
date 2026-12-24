@@ -1,0 +1,34 @@
+// Vie de l'île : mouettes, papillons, lucioles et poussières, flammes et fumée.
+import * as T from '../lib/three.module.js';
+import {H} from './world.js';
+let W,ois,pap,pou,fla,fum,L=[],Pp=[],tl=0;
+const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),S=new T.Vector3(),E=new T.Euler(),Y=new T.Vector3(0,1,0),r=Math.random,ut={value:0},un={value:0},uc={value:new T.Vector3()};
+// deux ailes articulées ; aile = distance au corps
+function ailes(corps,env,corde,fl){const p=[],c=[],q=(a,k)=>{p.push(...a);const C=new T.Color(k);c.push(C.r,C.g,C.b)};
+ for(const s of[-1,1]){const a=[0,0,corde*.5],b=[0,0,-corde*.5],m=[s*env*.5,0,corde*.42],n=[s*env*.5,0,-corde*.35],t=[s*env,0,-corde*(fl?.1:.45)];for(const f of[[a,m,b],[m,n,b],[m,t,n]])f.forEach(v=>q(v,Math.abs(v[0])>env*.9?(fl?'#ffffff':'#4a4d55'):'#ffffff'))}
+ if(corps){const C=[[0,0,corde*1.5],[corde*.22,.02,.1],[-corde*.22,.02,.1],[0,0,-corde*1.4]];for(const f of[[C[0],C[1],C[2]],[C[1],C[3],C[2]]])f.forEach((v,i)=>q(v,f[0]==C[0]&&i==0?'#e8a13a':'#f4f6f8'))}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3==1?1:0),3));return g}
+const vol=(v,a)=>{const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});m.onBeforeCompile=s=>{s.uniforms.t=ut;s.vertexShader='uniform float t;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\nfloat id=float(gl_InstanceID)*1.7;float b=sin(t*${v}+id)*${a}*(${v<9?'.35+.65*smoothstep(-.2,.6,sin(t*.5+id))':'1.'});transformed.y+=abs(position.x)*b;`)};return m};
+export function makeVie(scene,w){W=w;
+ ois=new T.InstancedMesh(ailes(1,.75,.26,0),vol('6.5','.75'),16);ois.frustumCulled=false;scene.add(ois);L=[];for(let i=0;i<16;i++){const a=(i/4|0)*1.6+r()*.5;L.push({x:Math.cos(a)*165,z:Math.sin(a)*165,R:14+r()*26,h:13+r()*16,v:(.18+r()*.1)*(i%3?1:-1),a:r()*6})}
+ pap=new T.InstancedMesh(ailes(0,.085,.1,1),vol('19.','1.4'),26);pap.frustumCulled=false;for(let i=0;i<26;i++){Pp.push({a:r()*6,t:0});pap.setColorAt(i,new T.Color(['#f7f3e4','#f5b83d','#e8743b','#7fb4e8','#f3e27a'][i%5]));pap.setMatrixAt(i,M.makeScale(0,0,0))}scene.add(pap);
+ // particules : poussière dorée le jour, lucioles la nuit ; elles suivent la caméra
+ const N=170,p=new Float32Array(N*3);for(let i=0;i<N*3;i++)p[i]=r();const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+ pou=new T.Points(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{t:ut,n:un,c:uc},vertexShader:`uniform float t,n;uniform vec3 c;varying float al;void main(){vec3 B=vec3(44.,9.,44.);vec3 q=position*B+vec3(sin(t*.3+position.y*40.)*1.6+t*.35*(1.-n),sin(t*.5+position.x*50.)*.7,cos(t*.27+position.z*30.)*1.6);q=mod(q-c,B)-B*.5+c;vec4 m=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;float d=length(m.xyz);
+   float cl=pow(max(sin(t*(.9+position.x)+position.z*60.),0.),3.);al=mix(.20,cl,n)*smoothstep(22.,12.,d)*smoothstep(1.,3.,d)*(n>.5?step(position.y,.55):1.);gl_PointSize=mix(16.,60.,n)/d*(1.+.4*position.x);}`,
+  fragmentShader:`uniform float n;varying float al;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(1.-d,0.),2.)*al;gl_FragColor=vec4(mix(vec3(1.,.9,.66),vec3(.75,1.,.3)*1.6,n)*a,a);}`}));pou.frustumCulled=false;scene.add(pou);
+ // flammes et fumée : panneaux tournés vers la caméra
+ const pl=new T.PlaneGeometry(1,1);const pan=(fs,bl,vs)=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:bl,uniforms:{t:ut,n:un},vertexShader:`uniform float t;varying vec2 v;varying float id,al;void main(){v=uv;id=float(gl_InstanceID);vec4 b=instanceMatrix*vec4(0.,0.,0.,1.);float s=length(instanceMatrix[0].xyz);vec2 q=position.xy;al=1.;${vs}vec3 rt=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 w=b.xyz+rt*q.x*s+vec3(0.,q.y*s,0.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`uniform float t,n;varying vec2 v;varying float id,al;float R(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(R(i),R(i+vec2(1,0)),f.x),mix(R(i+vec2(0,1)),R(i+vec2(1,1)),f.x),f.y);}void main(){${fs}\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`});
+ fla=new T.InstancedMesh(pl,pan(`vec2 p=v;float w=(n2(vec2(p.x*3.+id*7.,p.y*3.-t*2.6))-.5)*.5*p.y+(n2(vec2(p.x*8.,p.y*7.-t*4.5+id))-.5)*.22*p.y;float x=abs(p.x-.5+w)*2.;float f=(1.-p.y)*.72*smoothstep(0.,.12,p.y+.05);float a=smoothstep(f,f*.35,x)*smoothstep(1.,.5,p.y);float k=smoothstep(f*.75,0.,x)*(1.-p.y);vec3 c=mix(vec3(1.,.16,.02),vec3(1.,.62,.14),k)+vec3(.9,.7,.4)*pow(k,3.);gl_FragColor=vec4(c*2.2*a,a);`,T.AdditiveBlending,'q.y+=.42;'),8);
+ fum=new T.InstancedMesh(pl,pan(`float d=length(v-.5)*2.;float a=smoothstep(1.,.1,d+(n2(v*4.+id+t*.2)-.5)*.7)*al*.26;gl_FragColor=vec4(vec3(.62,.6,.58)*mix(1.,.16,n),a);`,T.NormalBlending,'float k=fract(t*.13+id*.125+floor(id/8.)*.31);al=smoothstep(0.,.18,k)*(1.-k);q=q*(.7+k*3.2)+vec2(k*k*2.6+sin(k*7.+id)*.25,1.1+k*6.5);'),64);
+ for(const m of[fla,fum]){m.frustumCulled=false;m.count=0;m.renderOrder=3;scene.add(m)}}
+export function vie(dt,p,n,t,feux,cam){ut.value=t;un.value=n>.5?1:0;uc.value.copy(cam.position);
+ L.forEach((o,i)=>{o.a+=o.v*dt;const x=o.x+Math.cos(o.a)*o.R,z=o.z+Math.sin(o.a)*o.R*.7,y=Math.max(o.h,H(x,z)+7)+Math.sin(t*.4+i)*2,s=n>.6?0:1.15;ois.setMatrixAt(i,M.compose(P.set(x,y,z),Q.setFromEuler(E.set(0,-o.a+(o.v>0?0:Math.PI),o.v>0?.32:-.32,'YXZ')),S.set(s,s,s)))});ois.instanceMatrix.needsUpdate=true;
+ // papillons autour des fleurs proches
+ if((tl-=dt)<0){tl=2;L.f=W.fleurs.filter(f=>Math.hypot(f[0]-p.x,f[2]-p.z)<26)}
+ Pp.forEach((o,i)=>{if(!o.f||Math.hypot(o.x-p.x,o.z-p.z)>32){o.f=L.f&&L.f.length?L.f[r()*L.f.length|0]:null;if(o.f){o.x=o.f[0];o.z=o.f[2];o.y=o.f[1]+.6}}
+  if(!o.f||n>.4){pap.setMatrixAt(i,M.makeScale(0,0,0));return}if((o.t-=dt)<0){o.t=1.5+r()*3;o.g=L.f.length?L.f[r()*L.f.length|0]:o.f;if(Math.hypot(o.g[0]-o.x,o.g[2]-o.z)>9)o.g=o.f}
+  const dx=o.g[0]-o.x,dz=o.g[2]-o.z,d=Math.hypot(dx,dz)||1,w=Math.sin(t*2.3+i)*1.2;o.a=Math.atan2(dx,dz)+w;const v=Math.min(1.3,d*2+.25)*dt;o.x+=Math.sin(o.a)*v;o.z+=Math.cos(o.a)*v;o.y+=((o.g[1]+.55+Math.sin(t*3+i*2)*.25+Math.min(d,2)*.25)-o.y)*dt*2.5;pap.setMatrixAt(i,M.compose(P.set(o.x,o.y,o.z),Q.setFromAxisAngle(Y,o.a),S.set(1,1,1)))});pap.instanceMatrix.needsUpdate=true;
+ let a=0,b=0;for(const f of feux){if(a>7||Math.hypot(f.x-p.x,f.z-p.z)>140)break;const k=f.me?.34:f.k=='autel'?.75:f.k=='forge'?.5:1.15,y=f.me?f.y+.42:f.y+(f.k=='autel'?1.22:f.k=='forge'?1:.16);fla.setMatrixAt(a++,M.makeScale(k,k,k).setPosition(f.x,y,f.z));if(!f.me)for(let i=0;i<8;i++)fum.setMatrixAt(b++,M.makeScale(.62,.62,.62).setPosition(f.x,y+(f.k=='forge'?1.7:0),f.z))}
+ fla.count=a;fum.count=b;fla.instanceMatrix.needsUpdate=fum.instanceMatrix.needsUpdate=true}

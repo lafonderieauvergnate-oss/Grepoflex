@@ -2,7 +2,7 @@
 // Chaque os reçoit une rotation en repère du modèle ; les coudes et les genoux sont déduits du mouvement.
 import * as T from '../lib/three.module.js';
 import {PERSO} from '../assets/liste.js';
-const kit={},V=T.Vector3,Qt=T.Quaternion,X=new V(1,0,0),Z=new V(0,0,1);
+const kit={},V=T.Vector3,Qt=T.Quaternion,X=new V(1,0,0),Y_=new V(0,1,0),Z=new V(0,0,1);
 const un=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 // rôle de chaque os selon son nom (deux fournisseurs, deux façons de nommer)
 const RO=[[/^(hips?|pelvis|root)$/i,'hip'],[/^(spine02|waist)$/i,'s1'],[/^(spine01|spine)$/i,'s2'],[/head/i,'head'],[/neck/i,'neck'],[/^(left|l_?)(shoulder|clavicle)$/i,'cL'],[/^(right|r_?)(shoulder|clavicle)$/i,'cR'],[/^(left|l_?)(arm|upperarm)$/i,'aL'],[/^(right|r_?)(arm|upperarm)$/i,'aR'],[/^(left|l_?)forearm$/i,'fL'],[/^(right|r_?)forearm$/i,'fR'],[/^(left|l_?)hand/i,'fL'],[/^(right|r_?)hand/i,'fR'],
@@ -58,7 +58,7 @@ function anime(R,dt,v0,at,dn,air,shot){
  P.mode=mode;const kj=R.roul?30:mode=='sol'?34:12,kq=dn&&!R.roul?8:kb;
  set('hip',hx,hy,hz,18);set('chest',cx,cy,cz,hit?30:16);set('head',tx,ty,0,10);
  set('aL',...L,kq);set('aR',...D,kq);set('fL',-eL,0,0,kq);set('fR',-eR,0,0,kq);set('lL',l[0],-.03,l[3],kj);set('lR',d[0],.03,d[3],kj);num('kL',l[1],kj);num('kR',d[1],kj);num('pL',l[2],kj);num('pR',d[2],kj);
- num('lev',pique&&W&&hit?kf(at,[0,0],[.2,1],[.62,1],[1,0]):0,30);num('sol',dn&&!R.roul?1:0,6);P.arc=arc&&hit;P.ok=1;
+ num('lev',pique&&W&&hit?kf(at,[0,0],[.2,1],[.62,1],[1,0]):0,30);num('sol',dn&&!R.roul?1:0,6);num('ec',W&&!pique&&!arc&&W!='fronde'&&!hit&&!dn&&mode=='sol'?1:0,hit?30:8);P.arc=arc&&hit;P.ok=1;
 }
 export function habille(R,k){
  const K=kit[k];if(!K)return R;
@@ -85,7 +85,9 @@ export function habille(R,k){
    l.premultiply(qr);k.premultiply(qr);D['p'+c].copy(qr).multiply(q.setFromAxisAngle(X,ft))}
   const hy=K.bs[hip].v.y,y=P.mode=='sol'?-bas:P.mode=='bas'?R.root.position.y/sc+(R.roul?-.1:0):R.monte?R.base/sc:hy;P.y=P.y==null||R.monte||P.mode=='bas'?y:mix(P.y,y,.6);
   for(const i of K.or){const b=K.bs[i],o=B[i];o.quaternion.copy(D[b.r]);if(b.p<0)o.position.set(0,P.y,b.v.z);else o.position.copy(v.copy(b.v).sub(K.bs[b.p].v).applyQuaternion(D[K.bs[b.p].r])).add(B[b.p].position)}
-  for(const [g,i,G,s,c]of[[R.gR,hR,K.gr[1],1,'R'],[R.gL,hL,K.gr[0],-1,'L']])if(i>=0){g.quaternion.copy(D['g'+c]);g.position.copy(v.set(-s*G[1],-G[0],G[2]).applyQuaternion(g.quaternion)).add(B[i].position).multiplyScalar(sc)}
+  for(const [g,i,G,s,c]of[[R.gR,hR,K.gr[1],1,'R'],[R.gL,hL,K.gr[0],-1,'L']])if(i>=0){g.quaternion.copy(D['g'+c]);g.position.copy(v.set(s*G[0],-G[1],G[2]).applyQuaternion(g.quaternion)).add(B[i].position).multiplyScalar(sc)}
+  // outil court au repos : un peu écarté du corps, bien visible de dos
+  if(P.ec>.01)R.gR.quaternion.premultiply(q.setFromAxisAngle(Y_,-.62*P.ec)).premultiply(q.setFromAxisAngle(X,-.12*P.ec));
   if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp(q.setFromAxisAngle(X,-1.6).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);
  };
  R.anime=(...a)=>anime(R,...a);
