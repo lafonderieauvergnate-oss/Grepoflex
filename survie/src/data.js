@@ -78,6 +78,8 @@ export const OFFR=[
  {n:"Offrande d'argent",l:5,c:'#8fe0ff',xp:80,i:{bandage:3,bronze:5,cuivre:6,fleche:14},u:[{flechep:8},{peau:18},{etain:6}]},
  {n:"Offrande d'or",l:10,c:'#d39bff',xp:170,i:{bandage:5,bronze:12,etain:5,flechep:12},u:[{epee:1},{lanceb:1},{hacheb:1},{piocheb:1},{harnais:1}]}
 ];
+// premier compagnon proposé en début de partie
+export const DEPART={frondeur:'Frappe de loin et étourdit : idéal pour assommer ta première créature.',epeiste:'Solide et rapide : le plus simple pour débuter.',archer:'Touche de très loin, mais tombe vite si on l\'approche.',hoplite:'Encaisse à ta place, lent mais très résistant.'};
 export const BLESS={
  force:{n:'Souffle de guerre',d:'+25 % de dégâts pour toi et ta troupe',c:{viandec:8}},
  vigueur:{n:'Faveur des guérisseuses',d:'Ta vie remonte trois fois plus vite',c:{galette:6}},
@@ -93,7 +95,7 @@ export const GOALS=[
  {t:'Chasse et grille 3 viandes',f:g=>[g.st.made.viandec|0,3],x:'Chèvres dans les prés. Appuie sur {KeyE} devant le feu'},
  {t:'Pose une paillasse',f:g=>[g.st.built.paillasse|0,1],x:"Tu y reviendras si tu tombes au combat"},
  {t:'Ouvre une offrande tombée du ciel',f:g=>[g.st.off|0,1],x:'Une colonne de lumière la signale. Elle ne reste que quelques minutes'},
- {t:'Rallie un premier soldat',f:g=>[g.st.tamed|0,1],x:'Frondeurs et épéistes errent dans les prés : parle-leur avec E'},
+ {t:'Rallie un soldat errant',f:g=>[g.st.tamed|0,1],x:'Frondeurs et épéistes errent dans les prés : parle-leur avec E'},
  {t:'Construis un établi',f:g=>[g.st.built.etabli|0,1],x:'Niveau 2 requis'},
  {t:'Dresse ton étendard',f:g=>[g.st.built.etendard|0,1],x:'Niveau 3. Le camp accueille plus de soldats, mais attire les pirates'},
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},

@@ -100,6 +100,10 @@ export function uxp(e,n){e.xp+=n;const c=30+e.l*22;if(e.xp>=c&&e.l<30){e.xp-=c;e
 export function join(e,txt){if(allies().length>=maxTroop()){G.ui.toast(`Troupe au complet (${maxTroop()}). Pose un étendard ou une tente`,'mal');return false}
  if(!e.d.h&&e.eff!=null){const n=bonus(e);if(n){e.l+=n;e.pts+=n;maj(e);txt+=` avec ${n} niveau${n>1?'x':''} de plus`}e.eff=null}
  e.fac='ally';e.o={k:'suivre'};e.ko=0;e.tor=0;e.ang=0;e.foe=null;e.camp=null;e.bag={};S.st.tamed=(S.st.tamed||0)+1;if(!e.d.h)S.st.beast=(S.st.beast||0)+1;xp(e.d.xp);fx('join');G.ui.toast(`${e.nm} (${e.d.n}, niv. ${e.l}) ${txt}`,'or');G.ui.dirty=1;return true}
+// compagnon de départ : proposé tant que personne n'a rejoint la troupe
+export const aChoisir=()=>!S.st.choix&&!S.st.tamed&&!allies().length;
+export function choisir(k){if(!aChoisir())return null;S.st.choix=1;if(!k){save();return null}const p=S.p;let x=p.x,z=p.z;for(const a of[1.2,-1.2,2.4,-2.4,0,3.14]){const X=p.x+Math.sin(p.yaw+a)*2.2,Z=p.z+Math.cos(p.yaw+a)*2.2;if(H(X,Z)>.3&&Math.abs(gy(X,Z,p.y+1)-p.y)<1.2){x=X;z=Z;break}}
+ const e=spawn(k,x,z,{fac:'ally',l:1,o:{k:'suivre'}});e.y=gy(x,z,p.y+1);fx('join');G.ui.dirty=1;save();return e}
 export function sack(x,z,inv,y){const s={x,z,y:y??gy(x,z),inv};s.m=buildMesh('sac');s.m.position.set(x,s.y,z);scene.add(s.m);G.sacks.push(s);return s}
 function hurtP(d,src){const p=S.p;if(p.roll>0||S.dead||G.wake>0)return;const a=S.arm?ITEMS[S.arm].arm:0;d*=1-a;if(G.mount&&src){hurt(G.mount,d*.6,src);d*=.4}p.hp-=d;p.noReg=6;G.ui.hit();fx('hurt');G.shake=.25;if(src)G.lastFoe=src;
  const du=G.ents.find(e=>e.duel);if(du&&p.hp<=maxHp()*.12){p.hp=maxHp()*.2;du.duel=0;du.ang=0;du.hp=du.max;G.wake=2;G.ui.toast(`${du.nm} retient son dernier coup : « Reviens quand tu seras prêt. »`,'mal');return}
