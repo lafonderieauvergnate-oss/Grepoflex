@@ -1,5 +1,6 @@
 // Modèles 3D construits par le code : décor, objets tenus, personnages, créatures, bâtiments.
 import * as T from '../lib/three.module.js';
+import {habille} from './perso.js';
 export const VMAT=new T.MeshLambertMaterial({vertexColors:true,flatShading:true});
 const C=new T.Color(),V3=T.Vector3;
 // assemble des morceaux [géométrie, couleur, x,y,z, rx,ry,rz, sx,sy,sz] en une seule géométrie colorée
@@ -128,12 +129,13 @@ export function makeUnit(k){
  const g=new T.Group();let R;
  if(k=='centaure'){R=quad('centaure',g);HUM.centaure=HUM.centaure||{t:'#b57a4c',t2:'#8f5a33',skin:'#b57a4c',hair:'#3a2218',beard:1,w:'arc',quiver:1,noleg:1,band:'#d9b23c'};const s=new T.Group();s.position.set(0,.3,.62);R.root.add(s);R.rider=human('centaure',s,0)}
  else if(k=='cavalier'){R=quad('cheval',g);const s=new T.Group();s.position.set(0,.34,-.05);R.root.add(s);R.rider=human('cavalier',s,0);R.rider.lL.rotation.set(-1.1,0,.45);R.rider.lR.rotation.set(-1.1,0,-.45)}
- else R=Q[k]?quad(k,g):human(k,g);
+ else R=Q[k]?quad(k,g):habille(human(k,g),k);
  R.ph=Math.random()*6;return R;
 }
 // pose : v = vitesse au sol, atk = avancement 0..1 de l'attaque (ou -1), dn = à terre
 export function pose(R,dt,v,atk,dn,air,shot){
- R.ph+=dt*(R.k=='q'?3+v*1.35:2.2+v*1.75);const s=Math.sin(R.ph),a=Math.min(1,v/4.5),m=R.k=='q'?R.rider:R,br=Math.sin(R.ph*.5)*.02;
+ R.at=atk;
+ R.ph+=dt*(R.k=='q'?3+v*1.35:2.2+v*1.75);const s=Math.sin(R.ph),a=R.a=Math.min(1,v/4.5),m=R.k=='q'?R.rider:R,br=Math.sin(R.ph*.5)*.02;
  const t=dn?(R.k=='q'?1.45:-1.45):0;R.tl=(R.tl||0)+(t-(R.tl||0))*Math.min(1,dt*6);
  if(R.k=='q'){R.root.rotation.z=R.tl;R.root.position.y=R.base*(1-Math.abs(R.tl)*.42)+Math.abs(s)*.06*a}else{R.root.rotation.x=R.tl;R.root.position.y=R.base*(1-Math.abs(R.tl)*.55)+Math.abs(Math.cos(R.ph))*.05*a}
  if(R.k=='q'){const w=.75*a;R.legs[0].rotation.x=s*w;R.legs[3].rotation.x=s*w;R.legs[1].rotation.x=-s*w;R.legs[2].rotation.x=-s*w;if(R.head)R.head.rotation.x=(atk>=0?Math.sin(atk*Math.PI)*.7:0)+br*3+Math.abs(s)*.08*a;if(R.tail)R.tail.rotation.y=s*.3;

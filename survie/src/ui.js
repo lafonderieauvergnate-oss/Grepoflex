@@ -3,6 +3,7 @@ import * as T from '../lib/three.module.js';
 import {ITEMS,RECIPES,BUILDS,U,BLESS,GOALS,DAY} from './data.js';
 import {H,PLACES,SPAWN,slope,inLake} from './world.js';
 import {itemGeo,buildGeo,makeUnit,pose,VMAT} from './models.js';
+import {chargePersos} from './perso.js';
 import {PORTRAIT,ICON} from '../assets/liste.js';
 import {fx,sndInit,sndVol,SV} from './snd.js';
 import * as g from './game.js';
@@ -147,7 +148,7 @@ addEventListener('pagehide',()=>g.save());document.addEventListener('visibilityc
 
 // ---- démarrage
 const start=c=>{sndInit();const v=LS('ophioussa_vol');if(v!=null)sndVol(+v);$('#home').hidden=true;$('#hud').hidden=false;g.begin(c);G.pause=false;UI.dirty=1;lock();if(!c)UI.toast('Ton navire s\'est brisé cette nuit. Tu es seul, vivant, sur une plage inconnue.')};
-async function init(){const st=$('#load');const wait=()=>new Promise(r=>setTimeout(r,30));try{await wait();g.boot(cv,ql());st.textContent='Taille des outils…';await wait();makeIcons()}catch(e){st.textContent='Ton navigateur ne peut pas afficher la 3D (WebGL). Active l\'accélération matérielle, puis recharge la page.';console.error(e);return}
+async function init(){const st=$('#load');const wait=()=>new Promise(r=>setTimeout(r,30));try{await wait();await chargePersos();g.boot(cv,ql());st.textContent='Taille des outils…';await wait();makeIcons()}catch(e){st.textContent='Ton navigateur ne peut pas afficher la 3D (WebGL). Active l\'accélération matérielle, puis recharge la page.';console.error(e);return}
  st.hidden=true;$('#menu').hidden=false;$('#cont').hidden=!g.hasSave();$('#cont').onclick=()=>start(true);const nb=$('#neuf');nb.onclick=()=>{if(g.hasSave()&&!nb.ok){nb.ok=1;nb.textContent='Effacer l\'ancienne partie ?';return}start(false)};
  let last=performance.now(),t=0,fps=60,slow=0;G.home=1;const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.1,(n-last)/1000);last=n;if(!G.on){G.cam.yaw+=dt*.04;G.cam.p=.16}g.frame(dt);if(G.on){t+=dt;if(t>.05){t=0;hud()}fps+=(1/Math.max(dt,.001)-fps)*.02;slow=fps<24?slow+dt:0;if(slow>12&&!UI.told&&ql()!='basse'){UI.told=1;UI.toast('Le jeu rame ? Échap, puis Graphismes : basse')}}};requestAnimationFrame(loop)}
 window.OPH={G,g,UI,show,close};init();

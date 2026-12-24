@@ -4,3 +4,6 @@ export const TEX={sable:'sable.jpg',herbe:'herbe.jpg',roche:'roche.jpg',terre:'t
 // Portraits et icônes découpés : identifiant (voir src/data.js) -> fichier
 export const PORTRAIT=Object.fromEntries('frondeur epeiste archer hoplite cavalier centaure griffon cyclope pretresse pillard pillarda chef minotaure chevre sanglier loup'.split(' ').map(k=>[k,`p_${k}.webp`]));
 export const ICON={};
+
+// personnages détaillés : clé du jeu -> {m: modèle m_<nom>.js, t: texture, ht: taille en mètres}
+export const PERSO={joueur:{},joueur_cuir:{m:'joueur',t:'m_joueur_cuir.jpg'}};
