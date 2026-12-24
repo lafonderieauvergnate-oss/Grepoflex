@@ -79,11 +79,16 @@ export function makeWorld(scene,q){
  for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;idx[k++]=a;idx[k++]=a+N+1;idx[k++]=a+1;idx[k++]=a+N+1;idx[k++]=a+N+2;idx[k++]=a+1}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('wt',new T.BufferAttribute(wt,4));g.setAttribute('wf',new T.BufferAttribute(wf,1));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(new T.BufferAttribute(idx,1));g.computeVertexNormals();
  const tx={tS:getTex('sable',()=>canvasTex([226,200,150],36,{n:900,w:3,h:2,a:.5})),tG:getTex('herbe',()=>canvasTex([112,142,62],64,{n:1700,w:7,h:1.6,a:.5})),tR:getTex('roche',()=>canvasTex([150,140,128],56,{n:260,w:26,h:12,a:.35})),tD:getTex('terre',()=>canvasTex([164,124,84],44,{n:500,w:8,h:5,a:.4})),tF:getTex('foret',()=>canvasTex([120,90,60],44,{n:500,w:8,h:5,a:.4}))};
- const tV=getTex('vagues',()=>canvasTex([128,128,128],60,{n:300,w:12,h:12,a:.4}));tV.colorSpace=T.NoColorSpace;tx.tV=tV;
+ const tV=getTex('vagues',()=>canvasTex([128,128,128],60,{n:300,w:12,h:12,a:.4}));tV.colorSpace=T.NoColorSpace;tx.tV=tV;tx.tP=getTex('paves',()=>canvasTex([150,140,128],56,{n:260,w:26,h:12,a:.35}));
+ // carte des pavés : R rues, G places ; elle se fond dans l'herbe pierre par pierre
+ const PM=1024,pd=new Uint8Array(PM*PM*2),mR=new T.DataTexture(pd,PM,PM,T.RGFormat);mR.magFilter=mR.minFilter=T.LinearFilter;mR.needsUpdate=true;tx.mR=mR;
+ W.pave=(l,tout)=>{if(tout)pd.fill(0);const q=v=>(v/SIZE+.5)*PM-.5,u=v=>(v+.5)/PM*SIZE-SIZE/2;for(const r of l){const D=r.length==3,R=D?r[2]:1.35,X=D?[r[0],r[0]]:[r[0],r[2]],Z=D?[r[1],r[1]]:[r[1],r[3]],a=X[1]-X[0],b=Z[1]-Z[0],L=a*a+b*b||1;
+  for(let j=Math.max(0,Math.floor(q(Math.min(...Z)-R-1)));j<=Math.min(PM-1,q(Math.max(...Z)+R+1));j++)for(let i=Math.max(0,Math.floor(q(Math.min(...X)-R-1)));i<=Math.min(PM-1,q(Math.max(...X)+R+1));i++){const x=u(i),z=u(j),t=Math.min(1,Math.max(0,((x-X[0])*a+(z-Z[0])*b)/L)),d=Math.hypot(x-X[0]-a*t,z-Z[0]-b*t),k=(j*PM+i)*2+(D?1:0);pd[k]=Math.max(pd[k],255*ss(R+.35,R-.45,d))}}mR.needsUpdate=true};
+ W.sur=(x,z)=>{const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
  const mat=new T.MeshLambertMaterial({vertexColors:true}),wt_={value:0};
  mat.onBeforeCompile=s=>{for(const k in tx)s.uniforms[k]={value:tx[k]};s.uniforms.t=wt_;s.uniforms.fin=U0.fin;s.uniforms.lac={value:new T.Vector3(PLACES.lac.x,LAKE,PLACES.lac.z)};
   s.vertexShader='attribute vec4 wt;attribute float wf;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWf=wf;vPw=position;vNw=normal;');
-  s.fragmentShader=`uniform sampler2D tS,tG,tR,tD,tF,tV;uniform float t,fin;uniform vec3 lac;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;float gH;
+  s.fragmentShader=`uniform sampler2D tS,tG,tR,tD,tF,tV,tP,mR;uniform float t,fin;uniform vec3 lac;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;float gH;
   vec3 two(sampler2D q,vec2 p){return mix(texture2D(q,p*.24).rgb,texture2D(q,vec2(p.y,-p.x)*.061).rgb,.38);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 p=vPw.xz;vec3 m1=texture2D(tV,p*.0043).rgb,m2=texture2D(tV,p*.017+.3).rgb;float ma=m1.b*.6+m2.b*.4;
@@ -92,7 +97,9 @@ export function makeWorld(scene,q){
    vec3 gr=two(tG,p)*mix(vec3(1.3,1.38,1.0),vec3(1.85,1.55,.9),smoothstep(.42,.6,ma));vec3 fo=two(tF,p)*vec3(1.05,1.1,1.05);vec3 di=two(tD,p)*vec3(.86,.97,1.08);
    vec4 w=vWt;float wF=w.y*vWf;w.y-=wF;
    vec4 hh=vec4(dot(sa,vec3(.4)),dot(gr,vec3(.9)),dot(rk,vec3(.55)),dot(di,vec3(.5)));vec4 q=w*(.25+hh);float qf=wF*(.25+dot(fo,vec3(.7)));float mx=max(max(max(q.x,q.y),max(q.z,q.w)),qf)-.1;q=max(q-mx,0.);qf=max(qf-mx,0.);float su=q.x+q.y+q.z+q.w+qf;q/=su;qf/=su;
-   vec3 c=sa*q.x+gr*q.y+rk*q.z+di*q.w+fo*qf;gH=dot(c,vec3(.333));
+   vec3 c=sa*q.x+gr*q.y+rk*q.z+di*q.w+fo*qf;
+   vec2 pm=texture2D(mR,p/480.+.5).rg;float pv=max(pm.r,pm.g);if(pv>.02){vec3 pa=mix(texture2D(tP,p*.33).rgb*vec3(1.22,1.17,1.1),texture2D(tP,p.yx*.25+.37).rgb*vec3(1.5,1.42,1.27),step(pm.r*.8,pm.g));float hp=clamp(dot(pa,vec3(.333))*1.7,0.,1.);pa=mix(pa,gr*.42+di*.25,smoothstep(.5,.24,hp)*.75);c=mix(c,pa,smoothstep(.3,.42,pv-.55*(1.-hp)+(ma-.5)*.25+pv*pv*.35));}
+   gH=dot(c,vec3(.333));
    c*=.82+.36*ma;float wet=smoothstep(.75+sin(t*.55+ma*9.)*.16,.1,vPw.y);c*=mix(vec3(1.),vec3(.62,.57,.5),wet);
    float pr=vPw.y<0.?-vPw.y:(distance(p,lac.xz)<30.?lac.y-vPw.y:-1.);if(pr>0.){float k1=texture2D(tV,p*.09+t*.012).b,k2=texture2D(tV,p*.11-t*.014+.5).b;float ca=pow(1.-abs(k1-k2),14.);c*=1.+ca*1.3*smoothstep(0.,.5,pr)*smoothstep(7.,1.,pr);}
    diffuseColor.rgb*=c;`)};

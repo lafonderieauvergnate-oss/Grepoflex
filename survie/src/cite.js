@@ -1,10 +1,11 @@
 // La cité : chantiers, métiers des compagnons et rangs du camp.
 // (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
 import * as T from '../lib/three.module.js';
-import {ITEMS,BUILDS,NODES,PLANTS,METIERS,APT,RANGS,PIECES} from './data.js';
+import {ITEMS,BUILDS,NODES,PLANTS,METIERS,APT,RANGS,PIECES,TEINT} from './data.js';
 import {H,slope,inLake} from './world.js';
 import {buildMesh,hold} from './models.js';
 import {fx} from './snd.js';
+import {ruban,seg,ajouteRues} from './rues.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n};
 const RAYON=75,FORCE=[0,1,1.6,2.4];
@@ -13,12 +14,12 @@ const vit=(e,j)=>FORCE[apt(e,j)||1]*(1+.06*(e.l-1))*(1+RANGS[rang()].v);
 
 // ---- chantiers : un plan au sol, des matériaux à livrer, puis des coups de marteau
 const PLAN=new T.MeshBasicMaterial({color:'#ffd27a',transparent:true,opacity:.28,depthWrite:false});
-const PIECE={sol:0,mur:1,porte:1,fenetre:1,palissade:1,escalier:1.5,toit:2},ordre=c=>c.y*.5+(PIECE[c.k]??1.2);
-export function addSite(o){const G=g.G,c={r:0,pr:0,...o,mis:o.mis||{...BUILDS[o.k].c}};c.m=buildMesh(c.k);c.m.material=PLAN;c.m.castShadow=c.m.receiveShadow=false;c.m.position.set(c.x,c.y,c.z);c.m.rotation.y=BUILDS[c.k].g=='bord'?(c.r?Math.PI/2:0):c.r;g.ajoute(c.m);G.sites.push(c);G.sites.sort((a,b)=>ordre(a)-ordre(b));avance(c);return c}
-function avance(c){if(c.pr<=0)return;if(!c.v){c.v=buildMesh(c.k);c.m.add(c.v)}c.v.scale.set(1,Math.max(.04,Math.min(1,c.pr)),1)}
+const PIECE={sol:0,mur:1,porte:1,fenetre:1,comptoir:1,parapet:1,rue:.6,place:.6,palissade:1,escalier:1.5,toit:2},ordre=c=>c.y*.5+(PIECE[c.k]??1.2);
+export function addSite(o){const G=g.G,c={r:0,pr:0,...o,mis:o.mis||{...BUILDS[o.k].c}};c.m=BUILDS[c.k].g=='rue'?new T.Mesh(ruban(c)):buildMesh(c.k);c.m.material=PLAN;c.m.castShadow=c.m.receiveShadow=false;c.m.position.set(c.x,c.y,c.z);c.m.rotation.y=g.rot(c);g.ajoute(c.m);G.sites.push(c);G.sites.sort((a,b)=>ordre(a)-ordre(b));avance(c);return c}
+function avance(c){if(c.pr<=0)return;if(BUILDS[c.k].g=='rue')return;if(!c.v){c.v=buildMesh(c.k,c.t);c.m.add(c.v)}c.v.scale.set(1,Math.max(.04,Math.min(1,c.pr)),1)}
 export function delSite(c,rend){const G=g.G;g.retire(c.m);G.sites=G.sites.filter(o=>o!==c);if(rend){const d=BUILDS[c.k].c;for(const k in d){const n=d[k]-(c.mis[k]||0);if(n>0)g.give(k,n)}}}
 const pret=c=>!Object.keys(c.mis).length;
-function finir(c,moi){const G=g.G;delSite(c);g.addStruct({k:c.k,x:c.x,y:c.y,z:c.z,r:c.r});const b=g.S.st.built;b[c.k]=(b[c.k]||0)+1;g.xp(moi?5:3);g.chips(c.x,c.y+.6,c.z,'#d9c69c',12,3);fx('build',dst(c,g.S.p));g.pose_(c);
+function finir(c,moi){const G=g.G;delSite(c);if(BUILDS[c.k].g=='rue')ajouteRues([seg(c)]);else g.addStruct({k:c.k,x:c.x,y:c.y,z:c.z,r:c.r,f:c.f,t:c.t});const b=g.S.st.built;b[c.k]=(b[c.k]||0)+1;g.xp(moi?5:3);g.chips(c.x,c.y+.6,c.z,'#d9c69c',12,3);fx('build',dst(c,g.S.p));g.pose_(c);
  if(c.gr){if(!G.sites.some(o=>o.gr==c.gr))G.ui.toast(`${BUILDS[c.gn].n} : terminée !`,'or')}else if(!BUILDS[c.k].g&&!moi)G.ui.toast(`${BUILDS[c.k].n} : chantier terminé`)}
 // le joueur livre ce qu'il porte aux chantiers voisins ; ceux qui ont tout sont bâtis aussitôt
 export function livrer(c0){const G=g.G,p=g.S.p;let n=0,f=0;for(const c of[c0,...G.sites.filter(o=>o!==c0&&dst(o,p)<9)]){for(const k in c.mis){const q=Math.min(c.mis[k],g.S.inv[k]||0);if(q>0){g.take({[k]:q});c.mis[k]-=q;n+=q;if(!c.mis[k])delete c.mis[k]}}if(pret(c)){finir(c,true);f++}}
@@ -27,9 +28,10 @@ export const manqueTxt=m=>Object.keys(m).map(k=>`${m[k]} ${ITEMS[k].n.toLowerCas
 // emplacement d'un plan entier (maison) : cases alignées, sol commun, porte vers le joueur
 export function placePlan(k){const p=g.S.p,G=g.G,P=PIECES[k],q=Math.round((G.cam.yaw+(G.brot||0)*2)/(Math.PI/2)),th=q*Math.PI/2,sn=Math.round(Math.sin(th)),cs=Math.round(Math.cos(th)),W=sn?P.h:P.w,D=sn?P.w:P.h,av=P.h*1.5+2.4,X=p.x+Math.sin(th)*av,Z=p.z+Math.cos(th)*av,al=(v,n)=>n%2?(Math.floor(v/3)+.5)*3:Math.round(v/3)*3;
  const o={k,x:al(X,W),z:al(Z,D),r:th,ok:true,ch:true};let mx=-99,mn=99;for(let x=-W*1.5;x<=W*1.5+.01;x+=1.5)for(let z=-D*1.5;z<=D*1.5+.01;z+=1.5){const h=H(o.x+x,o.z+z);mx=Math.max(mx,h);mn=Math.min(mn,h)}o.y=mx+.15;const non=w=>{if(o.ok){o.ok=false;o.why=w}};
- if(mn<.3||inLake(o.x,o.z))non('Trop près de l\'eau');if(o.y-mn>2)non('Terrain trop pentu pour cette maison');if(g.tout().some(s=>Math.abs(s.x-o.x)<W*1.5+(BUILDS[s.k].g?.1:.8)&&Math.abs(s.z-o.z)<D*1.5+(BUILDS[s.k].g?.1:.8)))non('La place est déjà prise');
- for(const s of P.l){if(s.k!='sol')continue;if(g.gene2(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.5))non('La place est déjà prise');const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.45);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}
- o.l=P.l.map(s=>({k:s.k,x:o.x+s.x*cs+s.z*sn,y:o.y+s.y,z:o.z-s.x*sn+s.z*cs,r:BUILDS[s.k].g=='bord'?(sn?1-s.r:s.r):0}));return o}
+ if(mn<.3||inLake(o.x,o.z))non('Trop près de l\'eau');if(o.y-mn>2.75)non(k=='agora'?'Terrain trop pentu pour une place':'Terrain trop pentu pour cette maison');if(g.tout().some(s=>BUILDS[s.k].g!='rue'&&Math.abs(s.x-o.x)<W*1.5+(BUILDS[s.k].g?.1:.8)&&Math.abs(s.z-o.z)<D*1.5+(BUILDS[s.k].g?.1:.8)))non('La place est déjà prise');
+ for(const s of P.l){if(s.lib&&BUILDS[s.k].r&&s.k!='jarre'){const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,BUILDS[s.k].r*.8);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}if(s.k!='sol')continue;if(g.gene2(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.5))non('La place est déjà prise');const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.45);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}
+ o.l=P.l.map(s=>{const x=o.x+s.x*cs+s.z*sn,z=o.z-s.x*sn+s.z*cs,q={k:s.k,x,z,y:s.lib?H(x,z):o.y+s.y,r:0,t:TEINT.has(s.k)?G.teinte:undefined};
+  if(BUILDS[s.k].g=='bord'){const a=s.r?(s.f?-1:1):0,b=s.r?0:(s.f?-1:1),nx=a*cs+b*sn,nz=-a*sn+b*cs;q.r=sn?1-s.r:s.r;q.f=(q.r?nx:nz)<0?1:0}else if(s.r||s.lib||BUILDS[s.k].g=='marche')q.r=s.r+th;return q});return o}
 
 // ---- réserves : coffres du camp, ou tas commun quand il n'y en a pas encore
 const depots=o=>[...g.G.structs.filter(s=>s.k=='coffre'&&dst(s,o)<RAYON),...g.G.sacks.filter(s=>s.dep&&dst(s,o)<RAYON)];
@@ -61,9 +63,11 @@ const outil=(e,k)=>{if(e.R.k!='h'||!e.R.hand)return;if(e.w0===undefined)e.w0=e.R
 export function repos(e){if(e.w0!==undefined&&e.R.w!==e.w0)outil(e);e.dec=e.tk=null;e.act=''}
 function depose(e){const L=depots(e.o),c=L.filter(s=>s.bb).sort((a,b)=>dst(a,e)-dst(b,e))[0]||L[0],o=c||e.o;e.act='Rapporte au camp';e.tk=e.node=null;if(!va(e,o.x,o.z,2))return;let d=c;if(!d){d=g.sack(o.x+.6,o.z+.6,{});d.dep=1}for(const k in e.bag)d.inv[k]=(d.inv[k]||0)+e.bag[k];e.bag={};e.dec=null;g.G.ui.dirty=1}
 function prendre(e,veut){const L=depots(e.o).filter(s=>Object.keys(veut).some(k=>s.inv[k])).sort((a,b)=>dst(a,e)-dst(b,e))[0];if(!L){e.dec=null;return}e.act='Va chercher de quoi travailler';if(!va(e,L.x,L.z,2))return;let q=cap(e);for(const k in veut){const n=Math.min(veut[k],L.inv[k]||0,q);if(n>0){e.bag[k]=(e.bag[k]||0)+n;q-=n;L.inv[k]-=n;if(!L.inv[k])delete L.inv[k]}}if(L.dep&&!somme(L.inv)){g.retire(L.m);g.G.sacks=g.G.sacks.filter(s=>s!==L)}g.G.ui.dirty=1}
+// sans ouvrage : un tour sur la place, devant la fontaine
+function flane(e){const f=g.G.structs.find(s=>s.k=='fontaine'&&dst(s,e.o)<RAYON);if(!(e.flT>g.now())){e.flT=g.now()+12+Math.random()*22;e.fla=Math.random()*6.28}const c=f||e.o,R=f?3.2+(e.fla*7%1)*2.6:4;if(f&&e.act=='Rien à faire ici')e.act='Flâne sur la place';va(e,c.x+Math.sin(e.fla)*R,c.z+Math.cos(e.fla)*R,1.2,{run:0})}
 export function travail(e){const G=g.G,n=somme(e.bag);e.goal=null;
  let d=e.dec;if(d&&(d.c&&!G.sites.includes(d.c)||d.s&&!G.structs.includes(d.s)))d=null;if(!d||g.now()>e.decT){d=decide(e);if(d?.r!=e.dec?.r||d?.j!=e.dec?.j)e.node=null;e.dec=d;e.decT=g.now()+6}
- if(!d){e.tk=e.node=null;outil(e);if(n){depose(e);return}const mq=Object.keys(manque(e.o));e.act=mq.length?`Il manque : ${mq.map(k=>ITEMS[k].n.toLowerCase()).join(', ')}`:e.o.j=='bat'?'Attend un chantier':'Rien à faire ici';va(e,e.o.x+Math.sin(e.hx*9)*4,e.o.z+Math.cos(e.hx*9)*4,1.6,{run:0});return}
+ if(!d){e.tk=e.node=null;outil(e);if(n){depose(e);return}const mq=Object.keys(manque(e.o));e.act=mq.length?`Il manque : ${mq.map(k=>ITEMS[k].n.toLowerCase()).join(', ')}`:e.o.j=='bat'?'Attend un chantier':'Rien à faire ici';flane(e);return}
  const seul=(...L)=>Object.keys(e.bag).every(k=>L.includes(k));
  if(d.j=='bat'){const c=d.c,b=Object.keys(c.mis).some(k=>e.bag[k]);outil(e,'hachep');e.node=null;
   if(!pret(c)){if(b){e.act=`Livre : ${BUILDS[c.k].n}`;e.tk=null;if(va(e,c.x,c.z,2.8)){for(const k in c.mis){const q=Math.min(c.mis[k],e.bag[k]||0);if(q>0){c.mis[k]-=q;e.bag[k]-=q;if(!e.bag[k])delete e.bag[k];if(!c.mis[k])delete c.mis[k]}}fx('bois',dst(e,g.S.p));g.chips(c.x,c.y+.4,c.z,'#96683d',5,2)}return}
@@ -84,7 +88,7 @@ export function coup(e){const t=e.tk,D=dst(e,g.S.p),V=j=>vit(e,j);if(!t)return;
 export const force=e=>e.k=='cyclope'?9:2*vit(e,e.dec?.j);
 
 // ---- rangs du camp
-const MAISON=['sol','mur','porte','fenetre','toit','escalier'];
-export const compte=k=>k=='@hab'?g.allies().length:k=='@mur'?g.G.structs.filter(s=>MAISON.includes(s.k)).length:g.G.structs.filter(s=>s.k==k).length;
+const MAISON=['sol','mur','porte','fenetre','comptoir','parapet','toit','escalier'];
+export const compte=k=>k=='@hab'?g.allies().length:k=='@rue'?g.S.rues.length:k=='@mur'?g.G.structs.filter(s=>MAISON.includes(s.k)).length:g.G.structs.filter(s=>s.k==k).length;
 export const places=()=>RANGS.slice(1,rang()+1).reduce((a,r)=>a+r.p,0)+Math.min(8,g.G.structs.filter(s=>s.k=='toit').length>>2);
 export function stepCite(){const r=RANGS[rang()+1];if(!r||!r.q.every(([k,n])=>compte(k)>=n))return;g.S.st.cite=rang()+1;fx('level');g.xp(60*rang());g.G.ui.toast(`Ton camp devient : ${r.n} ! +${r.p} places dans ta troupe`,'or');g.G.ui.dirty=1;g.save()}

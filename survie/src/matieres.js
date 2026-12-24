@@ -2,12 +2,12 @@
 import * as T from '../lib/three.module.js';
 export const MT={rien:0,bois:1,pierre:2,metal:3,cuir:4,toile:5,poil:6,chaume:7,marbre:8,silex:9,feu:10,tuile:11,moellon:12,enduit:13};
 const L=(t,s)=>s.split(' ').map(c=>['#'+c,MT[t]]);
-export const DE=new Map([...L('bois','7a5230 a87a4a 8a5e36 96683d 75502e 6d4a30 7d6a52 8d785d b98a4e c49a64 c2ab8a ad9675 93734c a07f55'),
+export const DE=new Map([...L('bois','5d7a52 3f6f8f 2b5f9e 8a3b32 6f8244 7a5230 a87a4a 8a5e36 96683d 75502e 6d4a30 7d6a52 8d785d b98a4e c49a64 c2ab8a ad9675 93734c a07f55'),
  ...L('pierre','9a948a a29b8f 8d877c b0a99c 847d73 756f66 99938a b5afa4 857f77 a59f95 7f776e 6f6c70 1c1512'),...L('metal','d09a3c f0c468 efbe5c eec573 b8812f c08a30 4f5157 e8c25a f3d183 d9b23c'),
  ...L('cuir','b5652f 9a6236 7d4d29 5a3a22 8a5a34 6e4425 7a4a28 a4683a b07a4a c79a62 3a3029'),
  ...L('toile','2f8f9d e8dabb d9c69c b63f34 efe6d4 7a2f2a e4d9bf f0ead9 d6cdb5 6b4a3a 3a2a22 d8c79a e2cf9f e9dfc6 d9c58c b58e4a e3cfa2 4f8052 cdb98a 3d6841 a3322c c9403a 365f94 e3dcc8 f4efe2 4a4038 57493c 2e2723 d9552f f2efe6'),
  ...L('poil','c9b48f 5c4433 3c2c22 77787c 8f5a33 4a2c1a e6dfd2 8b8174 c99b55 f1e8d4 b57a4c 5a2c25 6e4630 3a2218 8a5c40 d8bd88 a87634 4a2f1c 2f2018 1e1712'),
- ...L('chaume','cdb560 c9bf62 a9ab4c 8a7a3a'),...L('moellon','a59a88 93897a'),...L('enduit','e9dcc0 a8674a'),...L('marbre','c98a6a b8612f c2683f a9552f efe8da e2d8c3 e9e0cf d9cfbb eae1cf c9ab6a'),...L('silex','8f8a82 b8b2a8 a49e94 6e6962 5d5a60 77737a d97b3e 46ac90 dfe6ea a9b6c2')]);
+ ...L('chaume','cdb560 c9bf62 a9ab4c 8a7a3a'),...L('moellon','a59a88 93897a'),...L('enduit','e9dcc0 a8674a d6ad66 d99a80 f3eee2 cf8a68 a3bcc4'),...L('marbre','c98a6a b8612f b5613c 9a4c2e c97a50 b0623c b8573a 9c452c a8553a 8c4229 bd6a48 a3532f c2683f a9552f efe8da e2d8c3 e9e0cf d9cfbb eae1cf c9ab6a'),...L('silex','8f8a82 b8b2a8 a49e94 6e6962 5d5a60 77737a d97b3e 46ac90 dfe6ea a9b6c2')]);
 // taille du motif (répétitions par mètre)
 export const ECH=[1,1.1,.7,1.5,1.8,2.2,1.6,1.1,.45,1.6,1,1,.8,.6];
 const gris=n=>{const d=new Uint8Array(4*n).fill(128),t=new T.DataArrayTexture(d,1,1,n);t.needsUpdate=true;return t};

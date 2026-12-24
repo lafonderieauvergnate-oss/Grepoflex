@@ -1,5 +1,5 @@
 // Modèles 3D construits par le code : décor, objets tenus, personnages, créatures, bâtiments.
-import {PIECES} from './data.js';
+import {PIECES,NUANCES} from './data.js';
 import * as T from '../lib/three.module.js';
 import {habille} from './perso.js';
 import {VMAT,DE,ECH} from './matieres.js';
@@ -170,9 +170,13 @@ export const BG={
 
 };
 Object.assign(BG,BAT);
-export const toit=vides=>{const c=vides.map(v=>v.join()).join(' ');return memo('T'+c,()=>toitGeo(vides,merge))};
+export const toit=(vides,t=0)=>{const c=vides.map(v=>v.join()).join(' ');return memo('T'+t+c,()=>toitGeo(vides,merge,NUANCES[t]))};
+// repeint les pièces d'une maison selon sa teinte
+const N0=NUANCES[0],teinte=(L,t)=>{if(!t)return L;const n=NUANCES[t],m={[N0.e]:n.e,[N0.v]:n.v,[N0.t]:n.t,[N0.f]:n.f};return L.map(p=>m[p[1]]?[p[0],m[p[1]],...p.slice(2)]:p)};
 // plan de maison : ses pièces réunies en une seule géométrie
-function assemble(P){const L=P.l.map(s=>{const v=[];if(s.k=='toit')for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const a=s.i+i,b=s.j+j;if((i||j)&&!(a>=0&&a<P.w&&b>=0&&b<P.h))v.push([i,j])}const q=(s.k=='toit'?toit(v):buildGeo(s.k)).clone();if(s.r)q.rotateY(Math.PI/2);return q.translate(s.x,s.y,s.z)}),o=new T.BufferGeometry();
+function assemble(P){const L=P.l.map(s=>{const v=[];if(s.k=='toit')for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const a=s.i+i,b=s.j+j;if((i||j)&&!P.l.some(q=>q.k=='toit'&&q.y==s.y&&q.i==a&&q.j==b))v.push([i,j])}const q=(s.k=='toit'?s.pl?buildGeo('toitplat'):toit(v):buildGeo(s.k)).clone(),ry=s.r==1?Math.PI/2:s.r||0;if(s.k=='place')q.scale(4.67,1,4.67);if(ry||s.f)q.rotateY(ry+(s.f?Math.PI:0));return q.translate(s.x,s.y,s.z)}),o=new T.BufferGeometry();
  for(const n in L[0].attributes){const A=L[0].attributes[n],t=new A.array.constructor(L.reduce((a,q)=>a+q.attributes[n].array.length,0));let i=0;for(const q of L){t.set(q.attributes[n].array,i);i+=q.attributes[n].array.length}o.setAttribute(n,new T.BufferAttribute(t,A.itemSize,A.normalized))}return o}
-export const buildGeo=k=>memo('B'+k,()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL):merge(BG[k]()));
-export function buildMesh(k){const m=new T.Mesh(buildGeo(k),VMAT);m.castShadow=m.receiveShadow=true;return m}
+// vignette d'un plan : sans les fondations
+export const planGeo=k=>assemble({l:PIECES[k].l.filter(s=>s.k!='sol')});
+export const buildGeo=(k,t=0)=>memo('B'+k+(t||''),()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL,t):merge(teinte(BG[k](),t)));
+export function buildMesh(k,t){const m=new T.Mesh(buildGeo(k,t),VMAT);m.castShadow=m.receiveShadow=true;return m}

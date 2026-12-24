@@ -1,6 +1,6 @@
 // Images fournies (générées à part). Ajouter ici le nom du fichier dès qu'il est dans assets/ ; sinon le jeu dessine un remplacement.
 // Sols possibles : sable, herbe, roche, terre
-export const TEX={sable:'sable.jpg',herbe:'pre.jpg',roche:'roche.jpg',terre:'terre.jpg',foret:'foret.jpg',vagues:'vagues.jpg'};
+export const TEX={sable:'sable.jpg',herbe:'pre.jpg',roche:'roche.jpg',terre:'terre.jpg',foret:'foret.jpg',vagues:'vagues.jpg',paves:'paves.jpg'};
 // Portraits et icônes découpés : identifiant (voir src/data.js) -> fichier
 export const PORTRAIT=Object.fromEntries('frondeur epeiste archer hoplite cavalier centaure griffon cyclope pretresse pillard pillarda chef minotaure chevre sanglier loup'.split(' ').map(k=>[k,`p_${k}.webp`]));
 export const ICON={};
