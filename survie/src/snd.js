@@ -1,0 +1,18 @@
+// Sons synthétisés : aucun fichier audio.
+let A,out,amb={};export const SV={vol:.6};
+export function sndInit(){if(A){A.resume();return}try{A=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ out=A.createGain();out.gain.value=SV.vol;out.connect(A.destination);
+ const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;amb.buf=b;
+ const loop=(f,q,type)=>{const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=b;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl).connect(g).connect(out);s.start(0,Math.random()*2);return g};
+ amb.sea=loop(420,.4,'lowpass');amb.wind=loop(700,.8,'bandpass');amb.fire=loop(2600,.7,'highpass')}
+export function sndVol(v){SV.vol=v;if(out)out.gain.value=v}
+export function ambient(sea,wind,fire,night,t){if(!A)return;const k=A.currentTime+.3;amb.sea.gain.linearRampToValueAtTime(sea*(.14+.07*Math.sin(t*.7)),k);amb.wind.gain.linearRampToValueAtTime(wind*(.03+.015*Math.sin(t*.31)),k);amb.fire.gain.linearRampToValueAtTime(fire*.02*(.6+Math.random()*.8),k);
+ if(Math.random()<.02){if(night>.5){for(let i=0;i<3;i++)tone(4200,4200,.03,.012,'sine',i*.07)}else{const f=2200+Math.random()*1600;tone(f,f*1.25,.09,.018,'sine');tone(f*1.1,f*.9,.1,.015,'sine',.13)}}}
+function tone(f,f2,d,v,type='sine',at=0){const o=A.createOscillator(),g=A.createGain(),t=A.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+function nz(f,q,d,v,type='bandpass',at=0){const s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain(),t=A.currentTime+at;s.buffer=amb.buf;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(out);s.start(t,Math.random()*2,d+.05)}
+const FX={swing:()=>nz(900,.8,.16,.16),bois:()=>{nz(500,2,.12,.5);tone(170,80,.12,.35,'triangle')},pierre:()=>{nz(2600,4,.07,.35);tone(900,500,.06,.14,'square')},pick:()=>{nz(1800,1,.09,.14);tone(520,700,.07,.08)},
+ hit:()=>{nz(300,1,.12,.6,'lowpass');tone(150,60,.14,.4)},stun:()=>{tone(110,50,.2,.5);nz(200,1,.12,.5,'lowpass')},hurt:()=>{tone(220,110,.2,.28,'sawtooth');nz(400,1,.12,.35)},shot:()=>{tone(600,140,.12,.2,'triangle');nz(2400,1,.09,.12)},
+ step:()=>nz(240+Math.random()*120,1,.07,.09,'lowpass'),craft:()=>{nz(1200,3,.07,.3);tone(640,640,.05,.12,'triangle',.1);tone(860,860,.1,.12,'triangle',.18)},build:()=>{for(let i=0;i<3;i++){nz(600,2,.08,.4,'bandpass',i*.12);tone(180,90,.08,.3,'triangle',i*.12)}},
+ level:()=>[392,494,587,784].forEach((f,i)=>tone(f,f,.5,.13,'triangle',i*.1)),join:()=>[294,370,440,587].forEach((f,i)=>tone(f,f,.6,.12,'triangle',i*.13)),eat:()=>{nz(900,2,.06,.25);nz(700,2,.06,.25,'bandpass',.14)},drink:()=>{for(let i=0;i<3;i++)tone(300+i*60,600,.09,.12,'sine',i*.14)},
+ horn:()=>{tone(147,147,1.1,.25,'sawtooth');tone(220,220,1.1,.16,'sawtooth',.05)},order:()=>{tone(440,440,.12,.12,'triangle');tone(660,660,.16,.12,'triangle',.09)},no:()=>tone(160,120,.15,.18,'square'),slam:()=>{tone(80,28,.6,.9);nz(160,.7,.5,.9,'lowpass')},roar:()=>{tone(140,60,.9,.45,'sawtooth');nz(260,1.5,.8,.5)},die:()=>{tone(200,60,.4,.25,'sawtooth')},ui:()=>tone(700,800,.04,.05),splash:()=>nz(900,.6,.3,.25)};
+export function fx(k,dist=0){if(!A||A.state!='running'||dist>45)return;if(dist>8&&Math.random()<dist/70)return;const o=out;if(dist>4){const g=A.createGain();g.gain.value=1/(1+dist*.12);g.connect(o);out=g;try{FX[k]()}finally{out=o}}else FX[k]&&FX[k]()}
