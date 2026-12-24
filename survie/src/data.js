@@ -17,7 +17,7 @@ export const ITEMS={
  epee:{n:'Épée de bronze',w:1.8,t:{dmg:36,cd:.5}},lanceb:{n:'Lance de bronze',w:2,t:{dmg:42,cd:.75,r:3.8}},
  fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','fleche'],dmg:30,cd:.95,v:55},d:"Tire d'abord les flèches au pavot si tu en as."},
  torche:{n:'Torche',w:.6,t:{dmg:9,cd:.7,light:1},d:'Éclaire la nuit et tient les loups à distance.'},
- cuir:{n:'Tenue de cuir',w:4,arm:.15},panoplie:{n:'Panoplie de bronze',w:9,arm:.38}
+ cuir:{n:'Tenue de cuir',w:4,arm:.15,d:'Réduit les dégâts de 15 %. Tient chaud la nuit et sur les hauteurs.'},panoplie:{n:'Panoplie de bronze',w:9,arm:.38,d:'Réduit les dégâts de 38 %. Étouffante en plein soleil, peu utile contre le froid.'}
 };
 // st : poste nécessaire (main, feu, etabli, forge) ; l : niveau
 export const RECIPES=[
@@ -42,6 +42,8 @@ export const BUILDS={
  autel:{n:'Autel',c:{pierre:40,bois:10,baies:20},l:5,hp:500,r:1.1,d:'Offre des vivres pour obtenir une bénédiction d\'une journée.'},
  sol:{n:'Plancher',c:{bois:10,pierre:4},l:2,hp:400,g:'sol'},mur:{n:'Mur',c:{bois:12,fibre:4},l:2,hp:450,g:'bord'},porte:{n:'Porte',c:{bois:14,fibre:6},l:2,hp:350,g:'bord'},fenetre:{n:'Fenêtre',c:{bois:12,fibre:6},l:3,hp:380,g:'bord',d:'Un mur ajouré : tes flèches passent, pas les pillards.'},
  toit:{n:'Toit',c:{bois:12,fibre:10},l:3,hp:300,g:'toit',d:'Les cases voisines se raccordent. Bâtis dessus et il devient un étage.'},palissade:{n:'Palissade',c:{bois:16},l:3,hp:700,g:'bord'},
+ escalier:{n:'Escalier',c:{bois:18,fibre:4},l:3,hp:380,g:'marche',d:"Se pose sur un plancher et mène à l'étage. Le toit voisin devient une terrasse."},
+ potager:{n:'Potager',c:{bois:16,pierre:6,fibre:10},l:3,hp:160,r:1.25,d:'Baies, pavots ou fibres poussent ici. À arroser avec ton outre.'},
  tour:{n:'Plateforme de guet',c:{bois:45,fibre:20},l:6,hp:900,g:'sol',d:'Un poste élevé avec une rampe. Tes tireurs y voient plus loin.'}
 };
 delete BUILDS.tour;
@@ -69,6 +71,13 @@ export const NODES={
  rocher:{n:'Rocher',t:'pierre',hp:10,r:1.3,extra:['silex',.35]},veinec:{n:'Veine de cuivre',t:'cuivre',hp:9,r:1.2,ore:1,extra:['pierre',.5]},veinee:{n:"Veine d'étain",t:'etain',hp:8,r:1.2,ore:1,extra:['pierre',.5]},
  buisson:{n:'Buisson à baies',p:{baies:5,fibre:2}},herbe:{n:'Hautes herbes',p:{fibre:7}},fleur:{n:'Pavot',p:{pavot:2}},galet:{n:'Pierres au sol',p:{pierre:2,silex:1}},branche:{n:'Bois flotté',p:{bois:3}}
 };
+// potager : semence, récolte ; offrandes : niveau pour ouvrir, couleur, contenu, un lot au choix du sort
+export const PLANTS={baies:{n:'Baies',g:4,q:26},pavot:{n:'Pavots',g:2,q:10},fibre:{n:'Fibres',g:6,q:45}};
+export const OFFR=[
+ {n:'Offrande de bronze',l:1,c:'#ffb648',xp:30,i:{bandage:3,viandec:4,baies:15},u:[{fibre:40},{peau:8},{silex:10,bois:20}]},
+ {n:"Offrande d'argent",l:5,c:'#8fe0ff',xp:80,i:{bandage:3,bronze:5,cuivre:6,fleche:14},u:[{flechep:8},{peau:18},{etain:6}]},
+ {n:"Offrande d'or",l:10,c:'#d39bff',xp:170,i:{bandage:5,bronze:12,etain:5,flechep:12},u:[{epee:1},{lanceb:1},{hacheb:1},{piocheb:1},{harnais:1}]}
+];
 export const BLESS={
  force:{n:'Souffle de guerre',d:'+25 % de dégâts pour toi et ta troupe',c:{viandec:8}},
  vigueur:{n:'Faveur des guérisseuses',d:'Ta vie remonte trois fois plus vite',c:{galette:6}},
@@ -83,9 +92,11 @@ export const GOALS=[
  {t:'Construis un feu de camp',f:g=>[g.st.built.feu|0,1],x:'B ouvre les constructions'},
  {t:'Chasse et grille 3 viandes',f:g=>[g.st.made.viandec|0,3],x:'Chèvres dans les prés. Appuie sur {KeyE} devant le feu'},
  {t:'Pose une paillasse',f:g=>[g.st.built.paillasse|0,1],x:"Tu y reviendras si tu tombes au combat"},
+ {t:'Ouvre une offrande tombée du ciel',f:g=>[g.st.off|0,1],x:'Une colonne de lumière la signale. Elle ne reste que quelques minutes'},
  {t:'Rallie un premier soldat',f:g=>[g.st.tamed|0,1],x:'Frondeurs et épéistes errent dans les prés : parle-leur avec E'},
  {t:'Construis un établi',f:g=>[g.st.built.etabli|0,1],x:'Niveau 2 requis'},
  {t:'Dresse ton étendard',f:g=>[g.st.built.etendard|0,1],x:'Niveau 3. Le camp accueille plus de soldats, mais attire les pirates'},
+ {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},
  {t:'Construis une forge et fonds du bronze',f:g=>[g.st.made.bronze|0,2],x:'Cuivre et étain se trouvent sur les hauteurs'},
