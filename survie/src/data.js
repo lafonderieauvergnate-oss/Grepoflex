@@ -71,6 +71,23 @@ export const NODES={
  rocher:{n:'Rocher',t:'pierre',hp:10,r:1.3,extra:['silex',.35]},veinec:{n:'Veine de cuivre',t:'cuivre',hp:9,r:1.2,ore:1,extra:['pierre',.5]},veinee:{n:"Veine d'étain",t:'etain',hp:8,r:1.2,ore:1,extra:['pierre',.5]},
  buisson:{n:'Buisson à baies',p:{baies:5,fibre:2}},herbe:{n:'Hautes herbes',p:{fibre:7}},fleur:{n:'Pavot',p:{pavot:2}},galet:{n:'Pierres au sol',p:{pierre:2,silex:1}},branche:{n:'Bois flotté',p:{bois:3}}
 };
+// plans de maisons : assemblage de pièces, posé d'un coup sous forme de chantiers
+export const PIECES={};
+function maison(k,n,w,h,l,fen,d){const L=[],X=i=>(i-(w-1)/2)*3,Z=j=>(j-(h-1)/2)*3;for(let i=0;i<w;i++)for(let j=0;j<h;j++)L.push({k:'sol',x:X(i),y:0,z:Z(j),r:0},{k:'toit',x:X(i),y:2.92,z:Z(j),r:0,i,j});
+ for(let i=0;i<w;i++)L.push({k:i==(w>>1)?'porte':'mur',x:X(i),y:0,z:-h*1.5,r:0},{k:fen&&i==0?'fenetre':'mur',x:X(i),y:0,z:h*1.5,r:0});for(let j=0;j<h;j++)L.push({k:fen&&j==h-1?'fenetre':'mur',x:-w*1.5,y:0,z:Z(j),r:1},{k:fen&&j==0?'fenetre':'mur',x:w*1.5,y:0,z:Z(j),r:1});
+ const c={};for(const s of L)for(const q in BUILDS[s.k].c)c[q]=(c[q]||0)+BUILDS[s.k].c[q];PIECES[k]={w,h,l:L};BUILDS[k]={n,c,l,hp:1,g:'plan',d}}
+maison('maisonnette','Maisonnette',1,2,2,0,'Un plan complet, que tes bâtisseurs réalisent pièce par pièce.');
+maison('maison','Maison',2,2,3,1,'Quatre cases et trois fenêtres. Quatre toits logent un habitant de plus.');
+maison('grandemaison','Grande maison',3,2,5,1,'Pour donner des airs de ville à ton camp.');
+// métiers et aptitudes de 1 à 3
+export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron'};
+export const APT={frondeur:{cueil:2,ferme:2,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,pierre:1,cueil:1,forge:2},archer:{cueil:2,cuis:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,bois:1,cueil:1},cavalier:{bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,cueil:1,bat:1},centaure:{cueil:3,bois:2,bat:1},griffon:{minerai:3,pierre:2},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
+// rangs du camp : à réunir, places gagnées, vitesse de travail
+export const RANGS=[{n:'Campement',v:0},
+ {n:'Hameau',v:.1,p:2,q:[['etendard',1],['feu',1],['coffre',1],['@hab',3]]},
+ {n:'Village',v:.2,p:2,q:[['@mur',24],['etabli',1],['potager',1],['@hab',5]]},
+ {n:'Bourg',v:.35,p:3,q:[['@mur',60],['forge',1],['potager',2],['coffre',2],['@hab',8]]},
+ {n:'Cité',v:.5,p:4,q:[['@mur',120],['autel',1],['potager',4],['palissade',12],['@hab',12]]}];
 // potager : semence, récolte ; offrandes : niveau pour ouvrir, couleur, contenu, un lot au choix du sort
 export const PLANTS={baies:{n:'Baies',g:4,q:26},pavot:{n:'Pavots',g:2,q:10},fibre:{n:'Fibres',g:6,q:45}};
 export const OFFR=[
@@ -88,6 +105,7 @@ export const BLESS={
 // Objectifs guidés ; f(G) renvoie [fait, total]
 export const GOALS=[
  {t:'Ramasse des pierres et du bois flotté sur la plage',f:g=>[Math.min(g.st.got.bois|0,6)+Math.min(g.st.got.pierre|0,4),10],x:'Approche-toi et appuie sur {KeyE}'},
+ {t:'Mets ton compagnon au travail',f:g=>[g.st.trav||g.st.solo?1:0,1],x:'{KeyJ} près de lui : il récolte et bâtit pour toi. {KeyJ} encore pour le rappeler'},
  {t:'Arrache des hautes herbes pour leurs fibres',f:g=>[g.st.got.fibre|0,20],x:'E sur les touffes hautes, dans les prés'},
  {t:'Fabrique une hache de pierre',f:g=>[g.st.made.hachep|0,1],x:'I ouvre le sac et la fabrication'},
  {t:'Bois au lac, au milieu de l\'île',f:g=>[g.st.drink|0,1],x:"Suis l'icône de goutte sur la boussole, puis E au bord de l'eau"},
@@ -98,11 +116,14 @@ export const GOALS=[
  {t:'Rallie un soldat errant',f:g=>[g.st.tamed|0,1],x:'Frondeurs et épéistes errent dans les prés : parle-leur avec E'},
  {t:'Construis un établi',f:g=>[g.st.built.etabli|0,1],x:'Niveau 2 requis'},
  {t:'Dresse ton étendard',f:g=>[g.st.built.etendard|0,1],x:'Niveau 3. Le camp accueille plus de soldats, mais attire les pirates'},
+ {t:'Fais de ton camp un hameau',f:g=>[g.st.cite|0,1],x:'Un étendard, un feu, un coffre et trois compagnons. Suis tes progrès dans l\'onglet Cité'},
+ {t:'Pose le plan d\'une maison',f:g=>[g.st.plan|0,1],x:'B, puis Maisonnette. Tes bâtisseurs apportent les matériaux et la construisent'},
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},
  {t:'Construis une forge et fonds du bronze',f:g=>[g.st.made.bronze|0,2],x:'Cuivre et étain se trouvent sur les hauteurs'},
  {t:'Réunis les trois idoles',f:g=>[g.st.got.idole|0,3],x:'Un camp à l\'ouest, un à l\'est, un au nord'},
  {t:'Dépose les idoles au sanctuaire et bats le Minotaure',f:g=>[g.st.boss|0,1],x:'Au nord-est. Viens avec toute ta troupe'},
+ {t:'Fais de ton camp une cité',f:g=>[g.st.cite|0,4],x:'Hameau, village, bourg, cité : tout est dans l\'onglet Cité'},
  {t:"L'île est à toi. Continue à agrandir ton camp !",f:g=>[0,1],x:'',end:1}
 ];

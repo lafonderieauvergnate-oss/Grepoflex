@@ -1,4 +1,5 @@
 // Modèles 3D construits par le code : décor, objets tenus, personnages, créatures, bâtiments.
+import {PIECES} from './data.js';
 import * as T from '../lib/three.module.js';
 import {habille} from './perso.js';
 import {VMAT,DE,ECH} from './matieres.js';
@@ -170,5 +171,8 @@ export const BG={
 };
 Object.assign(BG,BAT);
 export const toit=vides=>{const c=vides.map(v=>v.join()).join(' ');return memo('T'+c,()=>toitGeo(vides,merge))};
-export const buildGeo=k=>memo('B'+k,()=>k=='toit'?toit(SEUL):merge(BG[k]()));
+// plan de maison : ses pièces réunies en une seule géométrie
+function assemble(P){const L=P.l.map(s=>{const v=[];if(s.k=='toit')for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const a=s.i+i,b=s.j+j;if((i||j)&&!(a>=0&&a<P.w&&b>=0&&b<P.h))v.push([i,j])}const q=(s.k=='toit'?toit(v):buildGeo(s.k)).clone();if(s.r)q.rotateY(Math.PI/2);return q.translate(s.x,s.y,s.z)}),o=new T.BufferGeometry();
+ for(const n in L[0].attributes){const A=L[0].attributes[n],t=new A.array.constructor(L.reduce((a,q)=>a+q.attributes[n].array.length,0));let i=0;for(const q of L){t.set(q.attributes[n].array,i);i+=q.attributes[n].array.length}o.setAttribute(n,new T.BufferAttribute(t,A.itemSize,A.normalized))}return o}
+export const buildGeo=k=>memo('B'+k,()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL):merge(BG[k]()));
 export function buildMesh(k){const m=new T.Mesh(buildGeo(k),VMAT);m.castShadow=m.receiveShadow=true;return m}

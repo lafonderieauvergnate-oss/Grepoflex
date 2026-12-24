@@ -1,0 +1,90 @@
+// La cité : chantiers, métiers des compagnons et rangs du camp.
+// (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
+import * as T from '../lib/three.module.js';
+import {ITEMS,BUILDS,NODES,PLANTS,METIERS,APT,RANGS,PIECES} from './data.js';
+import {H,slope,inLake} from './world.js';
+import {buildMesh,hold} from './models.js';
+import {fx} from './snd.js';
+import * as g from './game.js';
+const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n};
+const RAYON=75,FORCE=[0,1,1.6,2.4];
+export const apt=(e,j)=>(APT[e.k]||{})[j]||0,rang=()=>g.S.st.cite||0;
+const vit=(e,j)=>FORCE[apt(e,j)||1]*(1+.06*(e.l-1))*(1+RANGS[rang()].v);
+
+// ---- chantiers : un plan au sol, des matériaux à livrer, puis des coups de marteau
+const PLAN=new T.MeshBasicMaterial({color:'#ffd27a',transparent:true,opacity:.28,depthWrite:false});
+const PIECE={sol:0,mur:1,porte:1,fenetre:1,palissade:1,escalier:1.5,toit:2},ordre=c=>c.y*.5+(PIECE[c.k]??1.2);
+export function addSite(o){const G=g.G,c={r:0,pr:0,...o,mis:o.mis||{...BUILDS[o.k].c}};c.m=buildMesh(c.k);c.m.material=PLAN;c.m.castShadow=c.m.receiveShadow=false;c.m.position.set(c.x,c.y,c.z);c.m.rotation.y=BUILDS[c.k].g=='bord'?(c.r?Math.PI/2:0):c.r;g.ajoute(c.m);G.sites.push(c);G.sites.sort((a,b)=>ordre(a)-ordre(b));avance(c);return c}
+function avance(c){if(c.pr<=0)return;if(!c.v){c.v=buildMesh(c.k);c.m.add(c.v)}c.v.scale.set(1,Math.max(.04,Math.min(1,c.pr)),1)}
+export function delSite(c,rend){const G=g.G;g.retire(c.m);G.sites=G.sites.filter(o=>o!==c);if(rend){const d=BUILDS[c.k].c;for(const k in d){const n=d[k]-(c.mis[k]||0);if(n>0)g.give(k,n)}}}
+const pret=c=>!Object.keys(c.mis).length;
+function finir(c,moi){const G=g.G;delSite(c);g.addStruct({k:c.k,x:c.x,y:c.y,z:c.z,r:c.r});const b=g.S.st.built;b[c.k]=(b[c.k]||0)+1;g.xp(moi?5:3);g.chips(c.x,c.y+.6,c.z,'#d9c69c',12,3);fx('build',dst(c,g.S.p));g.pose_(c);
+ if(c.gr){if(!G.sites.some(o=>o.gr==c.gr))G.ui.toast(`${BUILDS[c.gn].n} : terminée !`,'or')}else if(!BUILDS[c.k].g&&!moi)G.ui.toast(`${BUILDS[c.k].n} : chantier terminé`)}
+// le joueur livre ce qu'il porte aux chantiers voisins ; ceux qui ont tout sont bâtis aussitôt
+export function livrer(c0){const G=g.G,p=g.S.p;let n=0,f=0;for(const c of[c0,...G.sites.filter(o=>o!==c0&&dst(o,p)<9)]){for(const k in c.mis){const q=Math.min(c.mis[k],g.S.inv[k]||0);if(q>0){g.take({[k]:q});c.mis[k]-=q;n+=q;if(!c.mis[k])delete c.mis[k]}}if(pret(c)){finir(c,true);f++}}
+ if(!n&&!f){fx('no');G.ui.toast(`Il manque : ${manqueTxt(c0.mis)}`,'mal')}else if(!f){fx('pick');G.ui.toast(`Livré. Il manque encore : ${manqueTxt(c0.mis)}`)}}
+export const manqueTxt=m=>Object.keys(m).map(k=>`${m[k]} ${ITEMS[k].n.toLowerCase()}`).join(', ');
+// emplacement d'un plan entier (maison) : cases alignées, sol commun, porte vers le joueur
+export function placePlan(k){const p=g.S.p,G=g.G,P=PIECES[k],q=Math.round((G.cam.yaw+(G.brot||0)*2)/(Math.PI/2)),th=q*Math.PI/2,sn=Math.round(Math.sin(th)),cs=Math.round(Math.cos(th)),W=sn?P.h:P.w,D=sn?P.w:P.h,av=P.h*1.5+2.4,X=p.x+Math.sin(th)*av,Z=p.z+Math.cos(th)*av,al=(v,n)=>n%2?(Math.floor(v/3)+.5)*3:Math.round(v/3)*3;
+ const o={k,x:al(X,W),z:al(Z,D),r:th,ok:true,ch:true};let mx=-99,mn=99;for(let x=-W*1.5;x<=W*1.5+.01;x+=1.5)for(let z=-D*1.5;z<=D*1.5+.01;z+=1.5){const h=H(o.x+x,o.z+z);mx=Math.max(mx,h);mn=Math.min(mn,h)}o.y=mx+.15;const non=w=>{if(o.ok){o.ok=false;o.why=w}};
+ if(mn<.3||inLake(o.x,o.z))non('Trop près de l\'eau');if(o.y-mn>2)non('Terrain trop pentu pour cette maison');if(g.tout().some(s=>Math.abs(s.x-o.x)<W*1.5+(BUILDS[s.k].g?.1:.8)&&Math.abs(s.z-o.z)<D*1.5+(BUILDS[s.k].g?.1:.8)))non('La place est déjà prise');
+ for(const s of P.l){if(s.k!='sol')continue;if(g.gene2(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.5))non('La place est déjà prise');const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.45);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}
+ o.l=P.l.map(s=>({k:s.k,x:o.x+s.x*cs+s.z*sn,y:o.y+s.y,z:o.z-s.x*sn+s.z*cs,r:BUILDS[s.k].g=='bord'?(sn?1-s.r:s.r):0}));return o}
+
+// ---- réserves : coffres du camp, ou tas commun quand il n'y en a pas encore
+const depots=o=>[...g.G.structs.filter(s=>s.k=='coffre'&&dst(s,o)<RAYON),...g.G.sacks.filter(s=>s.dep&&dst(s,o)<RAYON)];
+export function stock(o){const s={};for(const d of depots(o))for(const k in d.inv)s[k]=(s[k]||0)+d.inv[k];return s}
+export const chantiers=o=>g.G.sites.filter(c=>dst(c,o)<RAYON);
+export function manque(o,st=stock(o)){const m={};for(const c of chantiers(o))for(const k in c.mis)m[k]=(m[k]||0)+c.mis[k];for(const k in m){m[k]-=st[k]||0;if(m[k]<=0)delete m[k]}return m}
+export function centre(p){const L=g.G.structs,q=k=>L.filter(s=>s.k==k&&dst(s,p)<60).sort((a,b)=>dst(a,p)-dst(b,p))[0],s=q('etendard')||q('coffre')||q('feu')||p;return{x:s.x,z:s.z}}
+
+// ---- décider quoi faire
+const PROD={buisson:'baies',herbe:'fibre',fleur:'pavot',galet:'pierre',branche:'bois'},produit=n=>NODES[n.k]?.t||PROD[n.k];
+const RES=[['bois','bois',120],['pierre','pierre',90],['fibre','cueil',90],['baies','cueil',60],['cuivre','minerai',40],['etain','minerai',18],['pavot','cueil',16]];
+const ATEL={cuis:{st:'feu',i:{viande:1},o:{viandec:1},n:8,a:'Grille la viande'},forge:{st:'forge',i:{cuivre:3,etain:1,bois:4},o:{bronze:2},n:3,a:'Fond du bronze'}};
+const autres=(e,f)=>{let n=0;for(const a of g.G.ents)if(a!==e&&a.fac=='ally'&&!a.down&&a.o.k=='recolter'&&a.dec&&f(a.dec))n++;return n};
+function decide(e){const o=e.o,m=o.j,G=g.G,can=j=>apt(e,j)&&(!m||m==j),st=stock(o);
+ if(can('bat'))for(const c of chantiers(o)){if(autres(e,d=>d.c===c)>1)continue;if(pret(c)||Object.keys(c.mis).some(k=>e.bag[k]||st[k]))return{j:'bat',c}}
+ if(can('ferme')){const s=G.structs.find(s=>s.k=='potager'&&s.pl&&(s.cr>=1||s.eau<35)&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j:'ferme',s}}
+ for(const j of['cuis','forge']){const A=ATEL[j];if(!can(j)||!Object.keys(A.i).every(k=>(st[k]||0)>=A.i[k]))continue;const s=G.structs.find(s=>s.k==A.st&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
+ const mq=manque(o,st);let best=null,bs=-1e9;for(const [r,j,cible]of RES){if(!apt(e,j)||m&&m!=j&&!(m=='bat'&&mq[r])||(e.sans?.[r]||0)>g.now())continue;const plein=(st[r]||0)/cible;if(!mq[r]&&(!m||m=='cueil'||m=='minerai')&&plein>4)continue;
+  const v=(mq[r]?160+Math.min(80,mq[r]):0)+(1-Math.min(2,plein))*60+apt(e,j)*14-autres(e,d=>d.r==r)*45+(e.bag[r]?70:0);if(v>bs){bs=v;best={j,r}}}
+ return best}
+
+// ---- agir. Appelé à chaque « réflexion » d'un compagnon au travail ; règle son but et son geste
+const cap=e=>e.k=='cyclope'?140:45;
+function va(e,x,z,r,o){const c=x.toFixed(1)+z.toFixed(1),D=Math.hypot(x-e.x,z-e.z);if(e.but!=c){e.but=c;e.butT=g.now();e.butD=D}const t=g.now()-e.butT;
+ // un mur ou un arbre bloque : il se débrouille d'un peu plus loin, puis contourne pour de bon
+ if(D<e.butD-2){e.butD=D;e.butT=g.now()}if(t>7&&D<r+5)r=D+.4;else if(t>16&&D>=r){const a=Math.atan2(e.x-x,e.z-z);for(const w of[0,1.6,-1.6,3.1]){const X=x+Math.sin(a+w)*(r-.2),Z=z+Math.cos(a+w)*(r-.2);if(H(X,Z)>.2){e.x=X;e.z=Z;e.y=g.gy(X,Z,e.y+3);break}}e.but=null}
+ e.goal={x,z,r,run:1,...o};return D<r}
+const outil=(e,k)=>{if(e.R.k!='h'||!e.R.hand)return;if(e.w0===undefined)e.w0=e.R.w??null;const w=k||e.w0;if(e.R.w!==w)hold(e.R,w)};
+export function repos(e){if(e.w0!==undefined&&e.R.w!==e.w0)outil(e);e.dec=e.tk=null;e.act=''}
+function depose(e){const L=depots(e.o),c=L.filter(s=>s.bb).sort((a,b)=>dst(a,e)-dst(b,e))[0]||L[0],o=c||e.o;e.act='Rapporte au camp';e.tk=e.node=null;if(!va(e,o.x,o.z,2))return;let d=c;if(!d){d=g.sack(o.x+.6,o.z+.6,{});d.dep=1}for(const k in e.bag)d.inv[k]=(d.inv[k]||0)+e.bag[k];e.bag={};e.dec=null;g.G.ui.dirty=1}
+function prendre(e,veut){const L=depots(e.o).filter(s=>Object.keys(veut).some(k=>s.inv[k])).sort((a,b)=>dst(a,e)-dst(b,e))[0];if(!L){e.dec=null;return}e.act='Va chercher de quoi travailler';if(!va(e,L.x,L.z,2))return;let q=cap(e);for(const k in veut){const n=Math.min(veut[k],L.inv[k]||0,q);if(n>0){e.bag[k]=(e.bag[k]||0)+n;q-=n;L.inv[k]-=n;if(!L.inv[k])delete L.inv[k]}}if(L.dep&&!somme(L.inv)){g.retire(L.m);g.G.sacks=g.G.sacks.filter(s=>s!==L)}g.G.ui.dirty=1}
+export function travail(e){const G=g.G,n=somme(e.bag);e.goal=null;
+ let d=e.dec;if(d&&(d.c&&!G.sites.includes(d.c)||d.s&&!G.structs.includes(d.s)))d=null;if(!d||g.now()>e.decT){d=decide(e);if(d?.r!=e.dec?.r||d?.j!=e.dec?.j)e.node=null;e.dec=d;e.decT=g.now()+6}
+ if(!d){e.tk=e.node=null;outil(e);if(n){depose(e);return}const mq=Object.keys(manque(e.o));e.act=mq.length?`Il manque : ${mq.map(k=>ITEMS[k].n.toLowerCase()).join(', ')}`:e.o.j=='bat'?'Attend un chantier':'Rien à faire ici';va(e,e.o.x+Math.sin(e.hx*9)*4,e.o.z+Math.cos(e.hx*9)*4,1.6,{run:0});return}
+ const seul=(...L)=>Object.keys(e.bag).every(k=>L.includes(k));
+ if(d.j=='bat'){const c=d.c,b=Object.keys(c.mis).some(k=>e.bag[k]);outil(e,'hachep');e.node=null;
+  if(!pret(c)){if(b){e.act=`Livre : ${BUILDS[c.k].n}`;e.tk=null;if(va(e,c.x,c.z,2.8)){for(const k in c.mis){const q=Math.min(c.mis[k],e.bag[k]||0);if(q>0){c.mis[k]-=q;e.bag[k]-=q;if(!e.bag[k])delete e.bag[k];if(!c.mis[k])delete c.mis[k]}}fx('bois',dst(e,g.S.p));g.chips(c.x,c.y+.4,c.z,'#96683d',5,2)}return}
+   if(n>cap(e)*.6){depose(e);return}e.tk=null;prendre(e,c.mis);return}
+  e.act=`Bâtit : ${BUILDS[c.k].n}`;e.tk={c};va(e,c.x,c.z,2.8,{work:1});return}
+ if(d.j=='ferme'){const s=d.s;outil(e);e.node=null;if(s.cr<1&&s.eau>=35){e.dec=null;return}e.act=s.cr>=1?'Récolte le potager':'Arrose le potager';e.tk={s};va(e,s.x,s.z,2.4,{work:1});return}
+ const A=ATEL[d.j];if(A){outil(e);e.node=null;const tot={};if(!seul(...Object.keys(A.i),...Object.keys(A.o))){depose(e);return}if(!Object.keys(A.i).every(k=>(e.bag[k]||0)>=A.i[k])){e.tk=null;if(n){depose(e);return}for(const k in A.i)tot[k]=A.i[k]*A.n;prendre(e,tot);return}e.act=A.a;e.tk={A};va(e,d.s.x,d.s.z,2.2,{work:1});return}
+ // récolte
+ e.tk=null;if(n>=cap(e)||n&&!e.bag[d.r]){depose(e);return}outil(e,d.j=='bois'?'hachep':d.j=='cueil'?null:'piochep');
+ if(!e.node||!e.node.on||produit(e.node)!=d.r){let b=1e9,t=null;for(const q of G.W.nodes){if(!q.on||produit(q)!=d.r)continue;const R=dst(q,e.o);if(R>RAYON)continue;const v=dst(q,e)+R*.4;if(v<b&&!G.ents.some(a=>a!==e&&a.node===q)){b=v;t=q}}e.node=t;if(!t){(e.sans||(e.sans={}))[d.r]=g.now()+50;e.dec=null;if(n)depose(e);return}}
+ e.act=d.r=='bois'?'Coupe du bois':d.r=='pierre'?'Casse des pierres':d.r=='fibre'?'Ramasse des fibres':d.r=='baies'?'Cueille des baies':d.r=='pavot'?'Cueille des pavots':`Extrait : ${ITEMS[d.r].n.toLowerCase()}`;
+ va(e,e.node.x,e.node.z,(NODES[e.node.k].r||.2)*e.node.s+1.1+e.rad*.6,{work:1})}
+// un coup porté sur l'ouvrage en cours
+export function coup(e){const t=e.tk,D=dst(e,g.S.p),V=j=>vit(e,j);if(!t)return;
+ if(t.c){const c=t.c;if(!g.G.sites.includes(c)||!pret(c))return;c.pr+=.2*V('bat')/Math.max(.6,Math.min(3,somme(BUILDS[c.k].c)/18));fx('bois',D);g.chips(c.x,c.y+.5,c.z,'#d9c69c',4,2);g.uxp(e,1);avance(c);if(c.pr>=1){finir(c);e.dec=null}}
+ else if(t.s){const s=t.s;e.gst=(e.gst||0)+V('ferme');if(e.gst<2)return;e.gst=0;if(s.pl&&s.cr>=1){const k=s.pl;e.bag[k]=(e.bag[k]||0)+PLANTS[k].q;s.cr=0;g.taille(s);fx('pick',D)}else{s.eau=100;fx('splash',D)}g.uxp(e,2);e.dec=null}
+ else if(t.A){const A=t.A;e.gst=(e.gst||0)+V(A.st=='feu'?'cuis':'forge');fx(A.st=='feu'?'pick':'pierre',D);if(e.gst<2.4)return;e.gst=0;if(!Object.keys(A.i).every(k=>(e.bag[k]||0)>=A.i[k]))return;for(const k in A.i){e.bag[k]-=A.i[k];if(!e.bag[k])delete e.bag[k]}for(const k in A.o){e.bag[k]=(e.bag[k]||0)+A.o[k];if(k=='bronze')g.S.st.made[k]=(g.S.st.made[k]||0)+A.o[k]}g.uxp(e,2)}}
+export const force=e=>e.k=='cyclope'?9:2*vit(e,e.dec?.j);
+
+// ---- rangs du camp
+const MAISON=['sol','mur','porte','fenetre','toit','escalier'];
+export const compte=k=>k=='@hab'?g.allies().length:k=='@mur'?g.G.structs.filter(s=>MAISON.includes(s.k)).length:g.G.structs.filter(s=>s.k==k).length;
+export const places=()=>RANGS.slice(1,rang()+1).reduce((a,r)=>a+r.p,0)+Math.min(8,g.G.structs.filter(s=>s.k=='toit').length>>2);
+export function stepCite(){const r=RANGS[rang()+1];if(!r||!r.q.every(([k,n])=>compte(k)>=n))return;g.S.st.cite=rang()+1;fx('level');g.xp(60*rang());g.G.ui.toast(`Ton camp devient : ${r.n} ! +${r.p} places dans ta troupe`,'or');g.G.ui.dirty=1;g.save()}

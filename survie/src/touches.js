@@ -7,7 +7,7 @@ if(vu.KeyQ||vu.KeyW||vu.KeyA||vu.Semicolon)az=vu.KeyQ=='A'||vu.KeyW=='Z'||vu.Key
 export const ACTIONS=[
  ['Se déplacer',[['KeyW','Avancer'],['KeyS','Reculer'],['KeyA','Aller à gauche'],['KeyD','Aller à droite'],['ShiftLeft','Courir'],['Space','Sauter, monter en vol'],['KeyC','Roulade, descendre en vol']]],
  ['Agir',[['Frappe','Frapper, récolter, poser'],['Vise','Viser de près'],['KeyE','Interagir'],['KeyF','Boire à l\'outre'],['KeyR','Tourner la construction'],['KeyX','Démolir la construction visée']]],
- ['Troupe',[['KeyG','Suivez-moi'],['KeyH','Tenez la position'],['KeyV','Attaquez ma cible']]],
+ ['Troupe',[['KeyG','Suivez-moi'],['KeyH','Tenez la position'],['KeyV','Attaquez ma cible'],['KeyJ','Au travail, ou avec moi']]],
  ['Fenêtres',[['KeyI','Sac et fabrication'],['KeyB','Construire'],['KeyM','Carte']]],
  ['Objets en main',[1,2,3,4,5,6,7,8].map(i=>['Digit'+i,'Objet '+i])]];
 const TOUT=ACTIONS.flatMap(a=>a[1]),AUTRE={ArrowUp:'KeyW',ArrowDown:'KeyS',ArrowLeft:'KeyA',ArrowRight:'KeyD',Tab:'KeyI',ShiftRight:'ShiftLeft'};
