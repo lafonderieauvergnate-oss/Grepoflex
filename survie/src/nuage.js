@@ -15,6 +15,10 @@ const passe=async(o,f)=>new Uint8Array(await new Response(new Blob([o]).stream()
 export async function emballe(j){if(j.length<40000||typeof CompressionStream=='undefined')return{z:0,d:j};return{z:1,d:b64(await passe(j,new CompressionStream('gzip')))}}
 export async function deballe(o){if(!o.z)return o.d;return new TextDecoder().decode(await passe(Uint8Array.from(atob(o.d),c=>c.charCodeAt(0)),new DecompressionStream('gzip')))}
 
+// un code à copier d'un appareil à l'autre quand ils ne partagent pas de compte (l'appli Android)
+export async function enCode(j){return typeof CompressionStream=='undefined'?'OPH0.'+b64(new TextEncoder().encode(j)):'OPH1.'+b64(await passe(j,new CompressionStream('gzip')))}
+export async function duCode(c){const m=/OPH([01])\.([A-Za-z0-9+/=\s]+)/.exec(c||'');if(!m)return null;try{const o=m[2].replace(/\s+/g,''),j=m[1]=='1'?await deballe({z:1,d:o}):new TextDecoder().decode(Uint8Array.from(atob(o),x=>x.charCodeAt(0))),s=JSON.parse(j);return s&&s.v>0&&s.p?.at&&s.day>0&&Array.isArray(s.allies)?{j,s}:null}catch(e){return null}}
+
 const resume=s=>({j:s.day,l:s.p.l,h:(s.allies||[]).length}),temps=s=>s.t+s.day*720;
 export const enAvance=()=>!!vu&&vu.app!=app&&vu.r>su.r;
 export const autrePartie=()=>vu&&{...vu.info,nom:vu.nom,maj:vu.maj};

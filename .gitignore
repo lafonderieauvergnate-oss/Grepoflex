@@ -1,3 +1,6 @@
 *.png
 *.wav
 *.mp3
+*.p12
+mdp.txt
+!survie/android/res/**/*.png
