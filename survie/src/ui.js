@@ -6,6 +6,7 @@ import {planGeo,BG,chargeMatieres,itemGeo,buildGeo,makeUnit,pose,VMAT} from './m
 import {chargePersos} from './perso.js';
 import {chargeBetes,chargeLieux} from './bete.js';
 import {PORTRAIT,ICON} from '../assets/liste.js';
+import ICO from '../assets/icones.js';
 import {ACTIONS,auDoigt,canon,nom,tx,apprend,interdit,lie,raz,modifie,nomCode} from './touches.js';
 import {fx,sndInit,sndVol,SV} from './snd.js';
 import {tactile,vibre,vibreRegle,vibreOk} from './tactile.js';
@@ -19,13 +20,17 @@ const APP=window.OphApp; // présent seulement dans l'appli Android
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const icons={},faces={};
 // icônes : rendues à partir des modèles 3D
-export function makeIcons(){const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(96,96);const s=new T.Scene(),c=new T.PerspectiveCamera(28,1,.01,60);s.add(new T.HemisphereLight('#fff','#a08a70',2.2));const l=new T.DirectionalLight('#fff3dd',3);l.position.set(2,4,3);s.add(l);const b=new T.Box3(),v=new T.Vector3();
+// (assets/icones.js les contient toutes prêtes : à refaire avec outils/icones.cjs quand un objet ou un bâtiment change d'aspect)
+export function makeIcons(){let rendu=null;const manque=()=>rendu||(rendu=atelier());
+ const pret=(o,D,L,k,f)=>{o[k]=L[k]?'./assets/'+L[k]:D[k]||manque()[f](k)};
+ for(const k in ITEMS)pret(icons,ICO.icons,ICON,k,'objet');for(const k in BUILDS)pret(icons,ICO.icons,{},k,'bati');for(const k in U)pret(faces,ICO.faces,PORTRAIT,k,'tete');rendu?.fin()}
+function atelier(){const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.setSize(96,96);const s=new T.Scene(),c=new T.PerspectiveCamera(28,1,.01,60);s.add(new T.HemisphereLight('#fff','#a08a70',2.2));const l=new T.DirectionalLight('#fff3dd',3);l.position.set(2,4,3);s.add(l);const b=new T.Box3(),v=new T.Vector3();
  const shot=(o,yaw,pit,zoom=1,cy=null)=>{s.add(o);b.setFromObject(o);b.getCenter(v);const R=b.getSize(new T.Vector3()).length()*.5/zoom,d=R/Math.sin(.244);if(cy!=null)v.y=cy;c.position.set(v.x+Math.sin(yaw)*Math.cos(pit)*d,v.y+Math.sin(pit)*d,v.z+Math.cos(yaw)*Math.cos(pit)*d);c.lookAt(v);r.render(s,c);s.remove(o);return r.domElement.toDataURL('image/webp',.9)};
  const long=k=>ITEMS[k].t||k=='fleche'||k=='flechep';
- for(const k in ITEMS)if(ICON[k])icons[k]='./assets/'+ICON[k];else{const m=new T.Mesh(itemGeo(k),VMAT),p=new T.Group();if(long(k))m.rotation.set(0,.9,-.75);p.add(m);icons[k]=shot(p,long(k)?-.35:.5,long(k)?.1:.5,long(k)?1.42:1.12)}
- for(const k in BUILDS){const P=BUILDS[k].g=='plan';icons[k]=shot(new T.Mesh(P?planGeo(k):buildGeo(BG[k+'_i']?k+'_i':k),VMAT),P?Math.PI+.6:.6,k=='agora'?.6:.35,P?1.3:1.12)};
- for(const k in U)if(PORTRAIT[k])faces[k]='./assets/'+PORTRAIT[k];else{const m=makeUnit(k);pose(m,.01,0,-1);m.g.updateMatrixWorld(true);const h={h:1.5,q:1.05}[m.k]*(m.rider?1.75:1);faces[k]=shot(m.g,.55,.12,m.rider?2:m.k=='q'?1.35:2.3,h)}
- r.dispose();r.forceContextLoss()}
+ return{objet:k=>{const m=new T.Mesh(itemGeo(k),VMAT),p=new T.Group();if(long(k))m.rotation.set(0,.9,-.75);p.add(m);return shot(p,long(k)?-.35:.5,long(k)?.1:.5,long(k)?1.42:1.12)},
+ bati:k=>{const P=BUILDS[k].g=='plan';return shot(new T.Mesh(P?planGeo(k):buildGeo(BG[k+'_i']?k+'_i':k),VMAT),P?Math.PI+.6:.6,k=='agora'?.6:.35,P?1.3:1.12)},
+ tete:k=>{const m=makeUnit(k);pose(m,.01,0,-1);m.g.updateMatrixWorld(true);const h={h:1.5,q:1.05}[m.k]*(m.rider?1.75:1);return shot(m.g,.55,.12,m.rider?2:m.k=='q'?1.35:2.3,h)},
+ fin(){r.dispose();r.forceContextLoss()}}}
 const ic=k=>`<img src="${icons[k]}" alt="" draggable="false">`,fc=k=>`<img class="face" src="${faces[k]}" alt="" draggable="false">`;
 
 // ---- messages et chiffres
@@ -225,4 +230,4 @@ const start=c=>{sndInit();const v=LS('ophioussa_vol');if(v!=null)sndVol(+v);$('#
 async function init(){modeDoigt(DOIGT);ouvre();const st=$('#load');const wait=()=>new Promise(r=>setTimeout(r,30));try{await wait();await Promise.all([chargePersos(),chargeBetes(),chargeLieux(),chargeMatieres()]);g.boot(cv,ql());st.textContent='Taille des outils…';await wait();makeIcons()}catch(e){st.textContent='Ton navigateur ne peut pas afficher la 3D (WebGL). Active l\'accélération matérielle, puis recharge la page.';console.error(e);return}
  st.textContent='Recherche de ta partie…';await Promise.race([nuage.pret,new Promise(r=>setTimeout(r,6000))]);st.hidden=true;$('#menu').hidden=false;accueil();
  let last=performance.now(),t=0,fps=60,slow=0;G.home=1;const loop=n=>{requestAnimationFrame(loop);if(G.tac&&ips=='60'&&n-last<10.5)return;const dt=Math.min(.1,(n-last)/1000);g.fluide(n-last);last=n;if(!G.on){G.cam.yaw+=dt*.04;G.cam.p=.16}if(!(G.tac&&G.on&&UI.pan&&!live2[UI.pan]))g.frame(dt);if(G.on){if(nuage.bloque&&UI.pan!='autre'&&!S().dead&&!$('#home:not([hidden])'))show('autre');t+=dt;if(t>.05){t=0;hud()}fps+=(1/Math.max(dt,.001)-fps)*.02;slow=fps<24?slow+dt:0;if(slow>12&&!UI.told&&ql()!='basse'){UI.told=1;UI.toast(G.tac?'Le jeu rame ? Pause, puis Graphismes : basse':'Le jeu rame ? Échap, puis Graphismes : basse')}}};requestAnimationFrame(loop)}
-window.OPH={G,g,UI,show,close,retour};init();
+window.OPH={icons,faces,G,g,UI,show,close,retour};init();

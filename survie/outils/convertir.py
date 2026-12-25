@@ -1,4 +1,4 @@
-# GLB avec squelette -> assets/m_<nom>.js (géométrie compacte + os) et assets/m_<nom>.jpg (texture).
+# GLB avec squelette -> assets/m_<nom>.js (géométrie compacte + os) et assets/m_<nom>.webp (texture).
 # usage : python3 convertir.py modele.glb nom [taille_texture] [avant|bas]   (sens des paumes sur le modèle en T)
 # Les doigts sont refermés en poing ouvert autour d'un manche, pour tenir les armes.
 import sys,json,struct,base64,io,os
@@ -46,6 +46,6 @@ umax=max(1,np.abs(U).max())
 d=dict(m=float(m),um=float(umax),h=float(P[:,1].max()),bones=bones,grip=grip,p=e(np.round(P/m*32767),'<i2'),n=e(np.round(np.clip(Nn,-1,1)*127),'i1'),u=e(np.round(U/umax*32767),'<i2'),j=e(JI,'u1'),w=e(w,'u1'),i=e(I,'<u2'))
 open(f'{out}/m_{nom}.js','w').write('export default '+json.dumps(d,separators=(',',':')))
 mt=J['materials'][pr['material']]['pbrMetallicRoughness']['baseColorTexture']['index'];im=J['images'][J['textures'][mt].get('source',0)];v=J['bufferViews'][im['bufferView']];o=v.get('byteOffset',0)
-Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB').resize((TX,TX),Image.LANCZOS).save(f'{out}/m_{nom}.jpg',quality=86)
+Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGB').resize((TX,TX),Image.LANCZOS).save(f'{out}/m_{nom}.webp',quality=82,method=6)
 for x in bones:print(x)
-print(len(P),'sommets',len(I)//3,'faces',os.path.getsize(f'{out}/m_{nom}.js')//1024,'Ko',os.path.getsize(f'{out}/m_{nom}.jpg')//1024,'Ko')
+print(len(P),'sommets',len(I)//3,'faces',os.path.getsize(f'{out}/m_{nom}.js')//1024,'Ko',os.path.getsize(f'{out}/m_{nom}.webp')//1024,'Ko')

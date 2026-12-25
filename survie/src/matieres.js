@@ -71,7 +71,7 @@ GMAT.onBeforeCompile=s=>{s.uniforms.vent=U0.vent;s.uniforms.portee=portee;
 export let FLORE=null;
 export async function chargeMatieres(base='./'){
  const tl=new T.TextureLoader(),ld=(f,rep)=>new Promise(r=>tl.load(base+'assets/'+f,t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;r(t)},undefined,()=>{console.warn('image absente',f);r(null)}));
- const [m,ro,ep,eo,fl]=await Promise.all([ld('matieres.jpg'),ld('roche.jpg',1),ld('ecorce_pin.jpg',1),ld('ecorce_olivier.jpg',1),ld('flore.webp')]);
+ const [m,ro,ep,eo,fl]=await Promise.all([ld('matieres.webp'),ld('roche.webp',1),ld('ecorce_pin.jpg',1),ld('ecorce_olivier.jpg',1),ld('flore.webp')]);
  if(m){const c=document.createElement('canvas'),S=512,E=Math.round(m.image.height/S);c.width=S;c.height=S*E;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(m.image,0,0);
   const t=new T.DataArrayTexture(new Uint8Array(g.getImageData(0,0,S,S*E).data.buffer),S,S,E);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;U0.mats.value=t}
  U0.roche.value=ro;EPIN.map=ep;EOLI.map=eo;FLORE=FMAT.map=GMAT.map=fl;

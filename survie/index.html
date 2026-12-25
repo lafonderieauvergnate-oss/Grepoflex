@@ -80,7 +80,53 @@ kbd{font:700 13px "Alegreya Sans",sans-serif;background:var(--w);color:var(--n);
 .tac #home{padding:calc(18px + var(--t)) calc(22px + var(--r)) calc(22px + var(--b)) calc(22px + var(--l))}.tac #home h1{font-size:clamp(46px,13vmin,90px);margin-bottom:8px}.tac #home p{font-size:16px;margin-bottom:14px}.tac #menu button{padding:14px 20px;font-size:17px}.tac #death h2{font-size:46px}.tac #death p{padding:0 24px}
 @media(max-width:560px){.attrs div{grid-template-columns:1fr auto;gap:2px 8px}.attrs p{grid-column:1/-1;margin:0}.rangs p{grid-template-columns:112px 1fr 62px}.hab{flex-wrap:wrap}.hab select{width:100%}.troc .rec{grid-template-columns:1fr auto 1fr;gap:8px}.troc .rec button{grid-column:1/-1}.rec{flex-wrap:wrap}.big{width:120px}.two{grid-template-columns:minmax(0,1fr)}}
 @media(orientation:portrait){.tac .bats:not(.uni){grid-template-columns:1fr 1fr}.tac .dep.uni{grid-template-columns:1fr 1fr}.tac .map{grid-template-columns:minmax(0,1fr)}.tac .map canvas{width:100%;height:auto}body.t-ordres :is(#stats,#comp){visibility:hidden}.tac #zj{top:50%;width:50%}.tac #zv{left:50%}.tac #man{top:calc(100% - 172px - var(--b));left:calc(86px + var(--l))}.tac #tb{--h:64px}.tac #tb button{bottom:calc(var(--y) + var(--b) + 64px)}.tac #th{left:10px;justify-content:space-between}.tac #th button{flex:1;max-width:66px}.tac #comp{top:calc(60px + var(--t));left:50%;width:calc(100% - 24px)}.tac #stats{top:calc(112px + var(--t))}.tac #goal{top:calc(140px + var(--sn,1)*20px + var(--t));width:62vw}#gm{bottom:calc(236px + var(--b))}#gv{left:72%;top:55%;width:44vw;text-align:center}.tac #jour{top:calc(112px + var(--t))}.tac #troop{top:calc(150px + var(--t))}.tac #bar{left:8px;right:8px;transform:none;justify-content:center}.tac #bar button{flex:1;max-width:48px;height:46px}.tac #prompt{bottom:calc(296px + var(--b));max-width:80vw}.tac #gains{bottom:calc(250px + var(--b))}.tac #poids{bottom:calc(58px + var(--b))}.tac #toasts{top:calc(262px + var(--t));width:88vw}.tac #boss{top:calc(262px + var(--t));width:80vw}#home{background:linear-gradient(0deg,rgba(8,30,38,.94),rgba(8,30,38,.3) 70%,transparent)}}
-</style></head><body>
+</style><!-- avance --><!-- tout part en même temps au lieu de fichier après fichier -->
+<link rel="modulepreload" href="./lib/three.module.js">
+<link rel="modulepreload" href="./assets/liste.js">
+<link rel="modulepreload" href="./assets/icones.js">
+<link rel="modulepreload" href="./src/batis.js">
+<link rel="modulepreload" href="./src/bete.js">
+<link rel="modulepreload" href="./src/chemin.js">
+<link rel="modulepreload" href="./src/cite.js">
+<link rel="modulepreload" href="./src/data.js">
+<link rel="modulepreload" href="./src/elevage.js">
+<link rel="modulepreload" href="./src/flore.js">
+<link rel="modulepreload" href="./src/foyer.js">
+<link rel="modulepreload" href="./src/game.js">
+<link rel="modulepreload" href="./src/matieres.js">
+<link rel="modulepreload" href="./src/models.js">
+<link rel="modulepreload" href="./src/nuage.js">
+<link rel="modulepreload" href="./src/perso.js">
+<link rel="modulepreload" href="./src/rues.js">
+<link rel="modulepreload" href="./src/series.js">
+<link rel="modulepreload" href="./src/snd.js">
+<link rel="modulepreload" href="./src/tactile.js">
+<link rel="modulepreload" href="./src/touches.js">
+<link rel="modulepreload" href="./src/vie.js">
+<link rel="modulepreload" href="./src/world.js">
+<link rel="modulepreload" href="./assets/m_archer.js">
+<link rel="modulepreload" href="./assets/m_autelsanc.js">
+<link rel="modulepreload" href="./assets/m_barque.js">
+<link rel="modulepreload" href="./assets/m_centaure.js">
+<link rel="modulepreload" href="./assets/m_cheval.js">
+<link rel="modulepreload" href="./assets/m_chevre.js">
+<link rel="modulepreload" href="./assets/m_colonne.js">
+<link rel="modulepreload" href="./assets/m_cyclope.js">
+<link rel="modulepreload" href="./assets/m_epave.js">
+<link rel="modulepreload" href="./assets/m_epeiste.js">
+<link rel="modulepreload" href="./assets/m_frondeur.js">
+<link rel="modulepreload" href="./assets/m_griffon.js">
+<link rel="modulepreload" href="./assets/m_hoplite.js">
+<link rel="modulepreload" href="./assets/m_joueur.js">
+<link rel="modulepreload" href="./assets/m_loup.js">
+<link rel="modulepreload" href="./assets/m_minotaure.js">
+<link rel="modulepreload" href="./assets/m_pillard.js">
+<link rel="modulepreload" href="./assets/m_pretresse.js">
+<link rel="modulepreload" href="./assets/m_sanglier.js">
+<link rel="modulepreload" href="./assets/m_statue.js">
+<link rel="modulepreload" href="./assets/m_tentep.js">
+<!-- /avance -->
+</head><body>
 <canvas id="cv" tabindex="0" aria-label="Île d'Ophioussa, vue 3D"></canvas>
 <div id="tac" hidden></div>
 <div id="hud" hidden><div id="labels"></div><div id="men"></div><div id="dgt"></div><div id="cross"></div><div id="comp"></div><div id="goal"><b></b><span></span></div><div id="jour"><b></b><span></span></div><div id="troop"></div>

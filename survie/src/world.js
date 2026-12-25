@@ -2,6 +2,7 @@
 import * as T from '../lib/three.module.js';
 import {NODES} from './data.js';
 import {nodeMs} from './models.js';
+import {serie,place as range} from './series.js';
 import {nodeParts,VAR,ARBRE,touffeHerbe,fougere,falaise,pilier,cel} from './flore.js';
 import {GMAT,U0,portee} from './matieres.js';
 import {TEX} from '../assets/liste.js';
@@ -89,23 +90,27 @@ export function makeWorld(scene,q){
  mat.onBeforeCompile=s=>{for(const k in tx)s.uniforms[k]={value:tx[k]};s.uniforms.t=wt_;s.uniforms.fin=U0.fin;s.uniforms.lac={value:new T.Vector3(PLACES.lac.x,LAKE,PLACES.lac.z)};
   s.vertexShader='attribute vec4 wt;attribute float wf;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWf=wf;vPw=position;vNw=normal;');
   s.fragmentShader=`uniform sampler2D tS,tG,tR,tD,tF,tV,tP,mR;uniform float t,fin;uniform vec3 lac;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;float gH;
-  vec3 two(sampler2D q,vec2 p){return mix(texture2D(q,p*.24).rgb,texture2D(q,vec2(p.y,-p.x)*.061).rgb,.38);}
+  // chaque matière n'est lue que là où elle se voit (le bord des tests tombe où son poids est presque nul)
+  vec3 two(sampler2D q,vec2 p,float k){return mix(texture2D(q,p*.24*k).rgb,texture2D(q,vec2(p.y,-p.x)*.061*k).rgb,.38);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 p=vPw.xz;vec3 m1=texture2D(tV,p*.0043).rgb,m2=texture2D(tV,p*.017+.3).rgb;float ma=m1.b*.6+m2.b*.4;
-   vec3 nb=pow(abs(vNw),vec3(5.));nb/=nb.x+nb.y+nb.z;vec3 rk=texture2D(tR,vPw.zy*.13).rgb*nb.x+two(tR,p*.6)*nb.y+texture2D(tR,vPw.xy*.13).rgb*nb.z;vec3 rg=texture2D(tR,vec2(p.x+p.y*.6,vPw.y*2.2)*.028).rgb;float cr=dot(rg,vec3(.333));rk=pow(rk,vec3(1.35))*(.25+cr*cr*2.1)*vec3(1.12,1.07,1.0)*1.25;rk=mix(rk,rk*vec3(.62,.72,.42)*1.1,smoothstep(.55,.7,m2.b)*smoothstep(.72,.9,vNw.y)*.8);
-   vec3 sa=two(tS,p);sa=mix(vec3(dot(sa,vec3(.33))),sa,.6)*vec3(1.27,1.26,1.27);
-   vec3 gr=two(tG,p)*mix(vec3(1.3,1.38,1.0),vec3(1.85,1.55,.9),smoothstep(.42,.6,ma));vec3 fo=two(tF,p)*vec3(1.05,1.1,1.05);vec3 di=two(tD,p)*vec3(.86,.97,1.08);
-   vec4 w=vWt;float wF=w.y*vWf;w.y-=wF;
+   vec4 w=vWt;float wF=w.y*vWf;w.y-=wF;vec2 pm=texture2D(mR,p/480.+.5).rg;float pv=max(pm.r,pm.g);bool pa_=pv>.02;
+   vec3 sa=vec3(0.),gr=sa,rk=sa,di=sa,fo=sa;
+   if(w.z>.015){vec3 nb=pow(abs(vNw),vec3(5.));nb/=nb.x+nb.y+nb.z;rk=two(tR,p,.6)*nb.y;if(nb.x>.01)rk+=texture2D(tR,vPw.zy*.13).rgb*nb.x;if(nb.z>.01)rk+=texture2D(tR,vPw.xy*.13).rgb*nb.z;
+    vec3 rg=texture2D(tR,vec2(p.x+p.y*.6,vPw.y*2.2)*.028).rgb;float cr=dot(rg,vec3(.333));rk=pow(rk,vec3(1.35))*(.25+cr*cr*2.1)*vec3(1.12,1.07,1.0)*1.25;rk=mix(rk,rk*vec3(.62,.72,.42)*1.1,smoothstep(.55,.7,m2.b)*smoothstep(.72,.9,vNw.y)*.8);}
+   if(w.x>.015){sa=two(tS,p,1.);sa=mix(vec3(dot(sa,vec3(.33))),sa,.6)*vec3(1.27,1.26,1.27);}
+   if(w.y>.015||pa_)gr=two(tG,p,1.)*mix(vec3(1.3,1.38,1.0),vec3(1.85,1.55,.9),smoothstep(.42,.6,ma));
+   if(wF>.015)fo=two(tF,p,1.)*vec3(1.05,1.1,1.05);if(w.w>.015||pa_)di=two(tD,p,1.)*vec3(.86,.97,1.08);
    vec4 hh=vec4(dot(sa,vec3(.4)),dot(gr,vec3(.9)),dot(rk,vec3(.55)),dot(di,vec3(.5)));vec4 q=w*(.25+hh);float qf=wF*(.25+dot(fo,vec3(.7)));float mx=max(max(max(q.x,q.y),max(q.z,q.w)),qf)-.1;q=max(q-mx,0.);qf=max(qf-mx,0.);float su=q.x+q.y+q.z+q.w+qf;q/=su;qf/=su;
    vec3 c=sa*q.x+gr*q.y+rk*q.z+di*q.w+fo*qf;
-   vec2 pm=texture2D(mR,p/480.+.5).rg;float pv=max(pm.r,pm.g);if(pv>.02){vec3 pa=mix(texture2D(tP,p*.33).rgb*vec3(1.22,1.17,1.1),texture2D(tP,p.yx*.25+.37).rgb*vec3(1.5,1.42,1.27),step(pm.r*.8,pm.g));float hp=clamp(dot(pa,vec3(.333))*1.7,0.,1.);pa=mix(pa,gr*.42+di*.25,smoothstep(.5,.24,hp)*.75);c=mix(c,pa,smoothstep(.3,.42,pv-.55*(1.-hp)+(ma-.5)*.25+pv*pv*.35));}
+   if(pa_){vec3 pa=mix(texture2D(tP,p*.33).rgb*vec3(1.22,1.17,1.1),texture2D(tP,p.yx*.25+.37).rgb*vec3(1.5,1.42,1.27),step(pm.r*.8,pm.g));float hp=clamp(dot(pa,vec3(.333))*1.7,0.,1.);pa=mix(pa,gr*.42+di*.25,smoothstep(.5,.24,hp)*.75);c=mix(c,pa,smoothstep(.3,.42,pv-.55*(1.-hp)+(ma-.5)*.25+pv*pv*.35));}
    gH=dot(c,vec3(.333));
    c*=.82+.36*ma;float wet=smoothstep(.75+sin(t*.55+ma*9.)*.16,.1,vPw.y);c*=mix(vec3(1.),vec3(.62,.57,.5),wet);
-   float pr=vPw.y<0.?-vPw.y:(distance(p,lac.xz)<30.?lac.y-vPw.y:-1.);if(pr>0.){float k1=texture2D(tV,p*.09+t*.012).b,k2=texture2D(tV,p*.11-t*.014+.5).b;float ca=pow(1.-abs(k1-k2),14.);c*=1.+ca*1.3*smoothstep(0.,.5,pr)*smoothstep(7.,1.,pr);}
+   float pr=vPw.y<0.?-vPw.y:(distance(p,lac.xz)<30.?lac.y-vPw.y:-1.);if(pr>0.&&pr<7.){float k1=texture2D(tV,p*.09+t*.012).b,k2=texture2D(tV,p*.11-t*.014+.5).b;float ca=pow(1.-abs(k1-k2),14.);c*=1.+ca*1.3*smoothstep(0.,.5,pr)*smoothstep(7.,1.,pr);}
    diffuseColor.rgb*=c;`)};
  // le sol est découpé en carrés : ceux qui sont dans le dos du joueur ne sont pas dessinés
  W.sols=[];const TU=8,TC=N/TU;for(let a=0;a<TU;a++)for(let b=0;b<TU;b++){const ix=new idx.constructor(TC*TC*6);let k=0,lo=1e9,hi=-1e9;for(let j=0;j<TC;j++)for(let i=0;i<TC;i++){const o=((a*TC+j)*N+b*TC+i)*6;for(let c=0;c<6;c++)ix[k++]=idx[o+c];const y=HF[(a*TC+j)*(N+1)+b*TC+i];lo=Math.min(lo,y);hi=Math.max(hi,y)}
-  const s=new T.BufferGeometry();for(const n in g.attributes)s.setAttribute(n,g.attributes[n]);s.setIndex(new T.BufferAttribute(ix,1));const w=TC*CELL;s.boundingSphere=new T.Sphere(new T.Vector3((b+.5)*w-SIZE/2,(lo+hi)/2,(a+.5)*w-SIZE/2),Math.hypot(w*.71,(hi-lo)/2+4));const m=new T.Mesh(s,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);W.sols.push(m)}
+  const s=new T.BufferGeometry();for(const n in g.attributes)s.setAttribute(n,g.attributes[n]);s.setIndex(new T.BufferAttribute(ix,1));const w=TC*CELL;s.boundingSphere=new T.Sphere(new T.Vector3((b+.5)*w-SIZE/2,(lo+hi)/2,(a+.5)*w-SIZE/2),Math.hypot(w*.71,(hi-lo)/2+4));const m=new T.Mesh(s,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.renderOrder=2;scene.add(m);W.sols.push(m)}
  // --- mer (la profondeur vient du relief : lagon clair et écume au bord)
  const hd=new Float32Array(V);hd.set(HF);const ht=new T.DataTexture(hd,N+1,N+1,T.RedFormat,T.FloatType);ht.magFilter=ht.minFilter=T.NearestFilter;ht.needsUpdate=true;
  const top={value:new T.Color()},wu=W.wu={t:wt_,ht:{value:ht},tV:{value:tV},top,sun:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color('#fff')},day:{value:1},fogC:{value:new T.Color()},fogN:{value:90},fogF:{value:560},lvl:{value:0}};U0.vent=wt_;
@@ -135,7 +140,7 @@ export function makeWorld(scene,q){
  const lake=new T.Mesh(new T.CircleGeometry(30,40).rotateX(-Math.PI/2),wm(LAKE));lake.position.set(PLACES.lac.x,LAKE,PLACES.lac.z);scene.add(lake);
  // --- ciel
  const su=W.su={top,bot:{value:new T.Color()},sun:wu.sun,sunC:wu.sunC,night:{value:0},t:wu.t};
- const sky=new T.Mesh(new T.SphereGeometry(900,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:su,vertexShader:`varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ const sky=new T.Mesh(new T.SphereGeometry(900,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:su,vertexShader:`varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,
   fragmentShader:`uniform vec3 top,bot,sun,sunC;uniform float night,t;varying vec3 d;
   float R(vec2 q){q=fract(q*vec2(.1031,.1030));q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x);}
   float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(R(i),R(i+vec2(1,0)),f.x),mix(R(i+vec2(0,1)),R(i+vec2(1,1)),f.x),f.y);}
@@ -154,7 +159,7 @@ export function makeWorld(scene,q){
    gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>
-  }`}));sky.renderOrder=-1;sky.frustumCulled=false;scene.add(sky);W.sky=sky;
+  }`}));sky.renderOrder=3;sky.frustumCulled=false;scene.add(sky);W.sky=sky;
  // --- végétation
  const r=rngOf(4242),free=(x,z,m=2)=>{for(const k in PLACES){const p=PLACES[k];if(Math.hypot(x-p.x,z-p.z)<p.r+m-(k=='lac'?2:4))return false}return true};
  const used=new Map(),far=(x,z,d)=>{const c=6,i=Math.floor(x/c),j=Math.floor(z/c);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const o of used.get((i+a)+','+(j+b))||[])if(Math.hypot(o[0]-x,o[1]-z)<d)return false;const k=i+','+j;used.has(k)||used.set(k,[]);used.get(k).push([x,z]);return true};
@@ -177,25 +182,24 @@ export function makeWorld(scene,q){
  for(const n of W.nodes){const gk=Math.floor(n.x/8)+','+Math.floor(n.z/8);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n)}
  // affichage en série : par carrés, avec une version légère des arbres au loin
  const r2=rngOf(99),cc=new T.Color(),small={herbe:1,fleur:1,galet:1,branche:1,buisson:1};
- const serie=(l,parts,ombre,recoit,teinte)=>parts.map(p=>{const m=new T.InstancedMesh(p.g,p.m,l.length);m.castShadow=ombre;m.receiveShadow=recoit;l.forEach((n,a)=>{if(!n.ms)n.ms=[];if(!n.ms.includes(m))n.ms.push(m);n.i=a;setNode(n,true);if(teinte)m.setColorAt(a,n.c)});m.computeBoundingSphere();scene.add(m);return m});
- const range=(l,CH,f)=>{const by=new Map();for(const n of l){const c=Math.floor(n.x/CH)+','+Math.floor(n.z/CH)+','+f(n);by.has(c)||by.set(c,[]);by.get(c).push(n)}return [...by].map(([c,l])=>{const p=c.split(',');return{l,k:p[2],v:+p[3],x:(+p[0]+.5)*CH,z:(+p[1]+.5)*CH}})};
+ const groupe=(L,f)=>{const by=new Map();for(const n of L){const c=f(n);by.has(c)||by.set(c,[]);by.get(c).push(n)}return by.values()},pose=(l,o)=>{serie(scene,l,o);for(const n of l)setNode(n,n.on)};
  for(const n of W.nodes){const a=.86+r2()*.28;n.c=new T.Color(a*(.94+r2()*.14),a,a*(.9+r2()*.12));if(ARBRE[n.k])n.sy=.88+r2()*.32}
- for(const b of range(W.nodes,60,n=>n.k+','+n.id%(VAR[n.k]||1))){const A=ARBRE[b.k]||!small[b.k],c={ms:serie(b.l,nodeMs(b.k,b.v),true,!small[b.k],1),x:b.x,z:b.z,far:small[b.k]?95:A?q.lod:420};if(A){c.loin=serie(b.l,nodeMs(b.k,b.v,true),false,false,1);for(const m of c.loin)m.visible=false}W.chunks.push(c)}
+ for(const l of groupe(W.nodes,n=>n.k+n.id%(VAR[n.k]||1))){const k=l[0].k,v=l[0].id%(VAR[k]||1),p=small[k];pose(l,{pres:nodeMs(k,v),loin:p?null:nodeMs(k,v,true),dl:q.lod+14,max:p?(k=='buisson'?110:q.lod>45?85:62):460,ombre:true,recoit:!p})}
  // décor sans récolte : fougères des sous-bois, gros blocs sur les pentes, rochers en mer
  W.blocs=[];const deco=W.deco=[],poser=(k,x,z,s,y,R)=>{const n={k,x,z,y,s,rot:r2()*6.28,sy:.85+r2()*.4,on:true,v:r2()*2|0};const a=.9+r2()*.2;n.c=new T.Color(a,a,a*.97);deco.push(n);if(R){const c={x,z,y,r:R*s,on:true,k:'_'},i=W.blocs.push([n,c])&&Math.ceil(R*s/8);for(let a=-i+1;a<i;a++)for(let b=-i+1;b<i;b++){const gk=(Math.floor(x/8)+a)+','+(Math.floor(z/8)+b);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(c)}}};
  for(let i=0;i<q.fern*14;i++){const x=(r2()-.5)*430,z=(r2()-.5)*430,h=H(x,z);if(h<2.6||h>19||r2()>foret(x,z,h)*1.1-.1||slope(x,z)>.7||!free(x,z))continue;poser('fougere',x,z,.7+r2()*.7,h-.03)}
  for(let i=0,n=0;i<60000&&n<190;i++){const x=(r2()-.5)*430,z=(r2()-.5)*430,h=H(x,z),s=slope(x,z);if(h<3||s<.62||s>1.5||!free(x,z,5)||Math.hypot(x-SPAWN.x,z-SPAWN.z)<25||!far(x,z,3.8))continue;const e=(.4+r2()*r2()*1.1)*(h>18?1.25:1);poser('falaise',x,z,e,h-.5*e,2.3);n++}
  for(let i=0,n=0;i<9000&&n<26;i++){const x=(r2()-.5)*474,z=(r2()-.5)*474,h=H(x,z);if(h>-1.2||h<-9||Math.hypot(x-SPAWN.x,z-SPAWN.z)<30||inLake(x,z)||!far(x,z,5.5)||deco.some(d=>d.k=='pilier'&&Math.hypot(d.x-x,d.z-z)<16&&r2()<.7))continue;const e=.35+r2()*1.15;poser('pilier',x,z,e,Math.max(h,-3.2*e)-.3,2.9);n++}
  const DP={fougere:()=>fougere(),falaise,pilier};// de loin, une forme simplifiée suffit
- for(const b of range(deco,60,n=>n.k+','+(n.k=='fougere'?0:n.v))){const F=b.k=='fougere',c={ms:serie(b.l,DP[b.k](b.v),!F||q.sh>1024,true,1),x:b.x,z:b.z,far:F?q.grassFar:q.lod*1.3};if(!F){c.loin=serie(b.l,DP[b.k](b.v,true),false,true,1);for(const m of c.loin)m.visible=false}W.chunks.push(c)}
+ for(const l of groupe(deco,n=>n.k+(n.k=='fougere'?0:n.v))){const k=l[0].k,v=l[0].v,F=k=='fougere';pose(l,{pres:DP[k](v),loin:F?null:DP[k](v,true),dl:q.lod*1.3+14,max:F?q.grassFar+12:1e4,ombre:!F||q.sh>1024,recoit:true})}
  // herbes, graminées et fleurs, par carrés affichés seulement près du joueur
  const GC=24,M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3(),Y=new T.Vector3(0,1,0),gg=touffeHerbe(q.croix),C4={h:cel('herbe'),s:cel('sec'),p:cel('pavot'),l:cel('lavande')},TL={h:[.95,.42],s:[.85,.72],p:[.62,.62],l:[.75,.62]};portee.value=q.grassFar;W.fleurs=[];
  for(let i=-10;i<10;i++)for(let j=-10;j<10;j++){const l=[];for(let a=0;a<q.grass;a++){const x=(i+r2())*GC,z=(j+r2())*GC,h=H(x,z);if(h<1.7||h>27||inLake(x,z)||slope(x,z)>.72||!free(x,z,-1))continue;const u=r2();if(u>.42&&fbm(x*.04+90,z*.04+20)>.6)continue;
    if(h<2.7){if(u<.22)l.push([x,h,z,'s',.8]);continue}if(u<foret(x,z,h)*.8)continue;const f=fbm(x*.045+33,z*.045+8),dry=fbm(x*.015+3,z*.015+60),v=r2();const k=f>.56&&v<(f-.5)*4?(fbm(x*.02+7,z*.02+71)>.47?'l':'p'):v>1-Math.max(.05,(dry-.4)*2.2)?'s':'h';l.push([x,h,z,k,1])}
   if(l.length<4)continue;const ge=new T.BufferGeometry();for(const k in gg.attributes)ge.setAttribute(k,gg.attributes[k]);ge.setIndex(gg.index);const ce=new Float32Array(l.length*4),m=new T.InstancedMesh(ge,GMAT,l.length);
   l.forEach((p,a)=>{const s=.7+r2()*.6,[w,h]=TL[p[3]];m.setMatrixAt(a,M.compose(P.set(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,r2()*6.28),SC.set(s*w,s*h*(.8+r2()*.5)*p[4],s*w)));const d=fbm(p[0]*.015+3,p[2]*.015+60),t=.82+r2()*.3;ce.set(C4[p[3]],a*4);m.setColorAt(a,p[3]=='h'?cc.setRGB((.66+d*.6)*t,.82*t,.6*t):cc.setRGB(t,t,t));if((p[3]=='p'||p[3]=='l')&&r2()<.1)W.fleurs.push(p)});
-  ge.setAttribute('cel',new T.InstancedBufferAttribute(ce,4));m.receiveShadow=true;m.computeBoundingSphere();scene.add(m);W.chunks.push({h:1,ms:[m],x:(i+.5)*GC,z:(j+.5)*GC,far:q.grassFar-14})}
+  ge.setAttribute('cel',new T.InstancedBufferAttribute(ce,4));m.receiveShadow=true;m.matrixAutoUpdate=false;m.computeBoundingSphere();scene.add(m);W.chunks.push({h:1,ms:[m],x:(i+.5)*GC,z:(j+.5)*GC,far:q.grassFar-14})}
  return W;
 }
 const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3(),E=new T.Euler();
-export function setNode(n,on,tilt=0){n.on=on;const s=on?n.s:0.0001;M.compose(P.set(n.x,n.y,n.z),Q.setFromEuler(E.set(tilt,n.rot,0,'YXZ')),SC.set(s,s*(n.sy||1),s));for(const m of n.ms){m.setMatrixAt(n.i,M);m.instanceMatrix.needsUpdate=true}}
+export function setNode(n,on,tilt=0){n.on=on;const s=on?n.s:0.0001;M.compose(P.set(n.x,n.y,n.z),Q.setFromEuler(E.set(tilt,n.rot,0,'YXZ')),SC.set(s,s*(n.sy||1),s));range(n,on,M)}

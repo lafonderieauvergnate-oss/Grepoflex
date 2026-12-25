@@ -2,20 +2,21 @@
 // Les os sont alignés sur le monde au repos : tourner en x fait balancer une patte (positif : vers l'arrière).
 import * as T from '../lib/three.module.js';
 import {BETE,LIEU} from '../assets/liste.js';
+import {allege} from './perso.js';
 const kit={},V=T.Vector3,un=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 export async function chargeBetes(){const tl=new T.TextureLoader();
  await Promise.all(Object.entries(BETE).map(async([k,o])=>{try{const [m,t]=await Promise.all([import(`../assets/m_${k}.js`),tl.loadAsync(`./assets/m_${k}.webp`)]),d=m.default,g=new T.BufferGeometry(),p=un(d.p,Int16Array),u=un(d.u,Int16Array),P=new Float32Array(p.length),U=new Float32Array(u.length);
   for(let i=0;i<p.length;i++)P[i]=p[i]/32767*d.m;for(let i=0;i<u.length;i++)U[i]=u[i]/32767*d.um;
   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(un(d.n,Int8Array),3,true));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('skinIndex',new T.BufferAttribute(un(d.j,Uint8Array),4));g.setAttribute('skinWeight',new T.BufferAttribute(un(d.w,Uint8Array),4,true));g.setIndex(new T.BufferAttribute(un(d.i,Uint16Array),1));
   t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
-  kit[k]={g,o,h:d.h,bs:d.bones.map(b=>({n:b[0],p:b[1],v:new V(b[2],b[3],b[4]),e:new V(b[5],b[6],b[7])})),mat:new T.MeshLambertMaterial({map:t}),mats:{}}}catch(e){console.warn('bête absente, version simple gardée :',k,e)}}))}
+  kit[k]={g,gl:allege(g,d.l&&un(d.l,Uint16Array)),o,h:d.h,bs:d.bones.map(b=>({n:b[0],p:b[1],v:new V(b[2],b[3],b[4]),e:new V(b[5],b[6],b[7])})),mat:new T.MeshLambertMaterial({map:t}),mats:{}}}catch(e){console.warn('bête absente, version simple gardée :',k,e)}}))}
 export const aBete=k=>!!kit[k];
 // lieux de l'île : objets fixes, un seul maillage texturé chacun
 const pose0={};export async function chargeLieux(){const tl=new T.TextureLoader();
  await Promise.all(Object.entries(LIEU).map(async([k,o])=>{try{const s=o.m||k,[m,t]=await Promise.all([import(`../assets/m_${s}.js`),tl.loadAsync(`./assets/m_${s}.webp`)]),d=m.default,g=new T.BufferGeometry(),p=un(d.p,Int16Array),u=un(d.u,Int16Array),P=new Float32Array(p.length),U=new Float32Array(u.length),c=o.ht/d.t[1]*d.m/32767;
   for(let i=0;i<p.length;i++)P[i]=p[i]*c;for(let i=0;i<u.length;i++)U[i]=u[i]/32767*d.um;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(un(d.n,Int8Array),3,true));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(new T.BufferAttribute(un(d.i,Uint16Array),1));
-  if(o.pen)g.rotateZ(o.pen);if(o.enf)g.translate(0,-o.enf,0);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;pose0[k]={g,m:new T.MeshLambertMaterial({map:t})}}catch(e){console.warn('lieu absent, version simple gardée :',k,e)}}))}
-export const lieu=k=>{const o=pose0[k];if(!o)return null;const m=new T.Mesh(o.g,o.m);m.castShadow=m.receiveShadow=true;return m};
+  if(o.pen)g.rotateZ(o.pen);if(o.enf)g.translate(0,-o.enf,0);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;pose0[k]={g,gl:allege(g,d.l&&un(d.l,Uint16Array)),m:new T.MeshLambertMaterial({map:t})}}catch(e){console.warn('lieu absent, version simple gardée :',k,e)}}))}
+export const lieu=k=>{const o=pose0[k];if(!o)return null;const m=new T.Mesh(o.g,o.m);m.castShadow=m.receiveShadow=true;m.leger=v=>{m.geometry=v?o.gl:o.g};return m};
 const CO=new T.MeshLambertMaterial({color:'#eee6d2'}),FL=new T.MeshLambertMaterial({color:'#a87a4a'}),cg=new T.CylinderGeometry(.007,.007,1,5),UP=new V(0,1,0),c1=new V(),c2=new V(),c3=new V();
 const tend=(o,a,b)=>{c3.subVectors(b,a);const l=c3.length();o.scale.y=l;o.position.copy(a).addScaledVector(c3,.5);o.quaternion.setFromUnitVectors(UP,c3.multiplyScalar(1/l))};
 // archer à quatre sabots : l'arc dans la main gauche, la droite tire la corde
@@ -32,7 +33,7 @@ export function pelage(R,k){const K=kit[k];if(!K)return R;
  const m=new T.SkinnedMesh(K.g,K.mat),B=K.bs.map(()=>new T.Bone()),I={};K.bs.forEach((b,i)=>{I[b.n]=i;(b.p<0?m:B[b.p]).add(B[i]);B[i].position.copy(b.v);if(b.p>=0)B[i].position.sub(K.bs[b.p].v)});
  m.bind(new T.Skeleton(B,K.bs.map(b=>new T.Matrix4().makeTranslation(-b.v.x,-b.v.y,-b.v.z))),new T.Matrix4());
  const sc=K.o.ht/K.h;m.scale.setScalar(sc);m.castShadow=true;m.boundingSphere=new T.Sphere(new V(0,K.h*.5,0),K.h*1.6);
- R.base=R.root.position.y=K.bs[0].v.y*sc;m.position.y=-R.base;R.plat=K.o.plat??.52;R.root.add(m);R.mesh=m;R.K=K;R.os=n=>B[I[n]];
+ R.base=R.root.position.y=K.bs[0].v.y*sc;m.position.y=-R.base;R.plat=K.o.plat??.52;R.root.add(m);R.mesh=m;const up=T.Group.prototype.updateMatrixWorld;R.g.updateMatrixWorld=function(f){if(this.visible)up.call(this,f)};R.leger=v=>{m.geometry=v?K.gl:K.g;R.rider?.leger?.(v)};R.K=K;R.os=n=>B[I[n]];
  R.robe=c=>{m.material=c?K.mats[c]||(K.mats[c]=new T.MeshLambertMaterial({map:K.mat.map,color:new T.Color(...c)})):K.mat};
  const A={f:Math.random()*6,t:Math.random()*30,v:0,s:{},c:0,ai:0},y0=K.bs[0].v.y,hc=K.bs[I.AGu].v.y,ec=1/K.o.ht;
  const S=(n,x,y,z,q)=>{const i=I[n];if(i==null)return;const s=A.s[n]||(A.s[n]=[x,y,z]);s[0]+=(x-s[0])*q;s[1]+=(y-s[1])*q;s[2]+=(z-s[2])*q;B[i].rotation.set(s[0],s[1],s[2])};

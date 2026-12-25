@@ -1,7 +1,7 @@
-# Ajoute à matieres.jpg l'étage neutre (feu) et l'étage « tuiles ». À relancer après matieres.py.
+# Ajoute à matieres.webp l'étage neutre (feu) et l'étage « tuiles ». À relancer après matieres.py.
 import os,numpy as np
 from PIL import Image,ImageFilter
-F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','matieres.jpg')
+F=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','matieres.webp')
 anc=np.asarray(Image.open(F).convert('RGB'))[:512*9];N=512;rng=np.random.default_rng(4)
 def bruit(s):
     q=Image.fromarray((np.tile(rng.random((N//s,N//s)),(3,3))*255).astype('uint8')).resize((N*3,N*3),3).filter(ImageFilter.GaussianBlur(s*.3));return np.asarray(q)[N:2*N,N:2*N]/255-.5

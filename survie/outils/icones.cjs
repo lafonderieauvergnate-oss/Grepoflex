@@ -1,0 +1,6 @@
+// Dessine toutes les icônes une fois pour toutes dans assets/icones.js (le jeu n'a plus à le faire à chaque lancement).
+// Usage : node outils/icones.cjs http://localhost:8765/survie/   (le jeu servi en local, Playwright installé)
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage();
+ await p.route('**/assets/icones.js',r=>r.fulfill({contentType:'text/javascript',body:'export default {icons:{},faces:{}};'}));await p.addInitScript(()=>localStorage.setItem('ophioussa_q','basse'));await p.goto(process.argv[2]);await p.waitForSelector('#menu:not([hidden])',{timeout:50000});
+ const o=await p.evaluate(()=>{const f=o=>Object.fromEntries(Object.entries(o).filter(x=>x[1].startsWith('data:')));return{icons:f(OPH.icons),faces:f(OPH.faces)}});await b.close();
+ const s='// icônes toutes prêtes, faites par outils/icones.cjs\nexport default '+JSON.stringify(o)+';\n';fs.writeFileSync(path.join(__dirname,'../assets/icones.js'),s);console.log(Object.keys(o.icons).length,'icônes',Object.keys(o.faces).length,'têtes',s.length>>10,'Ko')})()

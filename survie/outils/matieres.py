@@ -64,7 +64,7 @@ for j in range(3):
     for i in range(3):
         a=M[int(j*s)+8:int(j*s+s)-8,int(i*s)+8:int(i*s+s)-8];fl=np.asarray(Image.fromarray((a*255).astype('uint8')).filter(ImageFilter.GaussianBlur(130))).astype(float)/255;a=a/np.maximum(fl,.05)*.5
         a=raccord(a);g=a.mean(2,keepdims=True);a=g*.65+a*.35;R.append(np.asarray(Image.fromarray((np.clip(a,0,1)*255).astype('uint8')).resize((512,512),3)))
-Image.fromarray(np.concatenate(R,0)).save(f'{out}/matieres.jpg',quality=86)
+Image.fromarray(np.concatenate(R,0)).save(f'{out}/matieres.webp',quality=82)
 def norm(n,o,sat=1,t=1024,mul=(1,1,1)):
     a=np.asarray(op(n).resize((t,t),3)).astype(float)/255;g=a.mean(2,keepdims=True);a=np.clip((g+(a-g)*sat)*np.array(mul),0,1);Image.fromarray((a*255).astype('uint8')).save(f'{out}/{o}.jpg',quality=82)
 norm('ecpin','ecorce_pin',.34,512,(1.12,1.1,1.05));norm('ecol','ecorce_olivier',1,512);norm('foret','foret',.8);norm('pre','pre',.72,1024,(1.12,1.0,1.25))
@@ -73,4 +73,4 @@ N=512;rng=np.random.default_rng(7);kx=np.fft.fftfreq(N)*N;KX,KY=np.meshgrid(kx,k
 sp=np.where((k>2)&(k<90),k**-1.75,0)*np.exp(-((np.arctan2(KY,KX)%np.pi-1)**2)*.5);h=np.fft.ifft2(sp*np.exp(2j*np.pi*rng.random((N,N)))).real;h/=h.std();h=h+.35*np.maximum(h,0)**2
 dx=(np.roll(h,-1,1)-np.roll(h,1,1))*3.2;dy=(np.roll(h,-1,0)-np.roll(h,1,0))*3.2;l=np.sqrt(dx*dx+dy*dy+1)
 h01=(h-h.min())/(h.max()-h.min());Image.fromarray((np.dstack([(-dx/l+1)/2,(-dy/l+1)/2,h01])*255).astype('uint8')).save(f'{out}/vagues.jpg',quality=92)
-for f in'flore.webp matieres.jpg ecorce_pin.jpg ecorce_olivier.jpg foret.jpg pre.jpg vagues.jpg'.split():print(f,os.path.getsize(f'{out}/{f}')//1024,'Ko')
+for f in'flore.webp matieres.webp ecorce_pin.jpg ecorce_olivier.jpg foret.jpg pre.jpg vagues.jpg'.split():print(f,os.path.getsize(f'{out}/{f}')//1024,'Ko')
