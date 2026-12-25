@@ -1,4 +1,5 @@
 // Touches modifiables. Le jeu raisonne en codes « maison » (ceux d'origine) ; ici on traduit la vraie touche vers eux.
+import {NOMS} from './tactile.js';
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 // disposition : devinée par la langue, puis corrigée dès qu'on tape
 const AZ={KeyQ:'A',KeyA:'Q',KeyW:'Z',KeyZ:'W',KeyM:',',Semicolon:'M',Comma:';',Period:':',Slash:'!',Minus:')',Equal:'=',BracketLeft:'^',BracketRight:'$',Quote:'ù',Backslash:'*',IntlBackslash:'<',Backquote:'²'};
@@ -18,7 +19,8 @@ export const code=k=>choix[k]||orig(k);
 export function canon(c){if(c=='Escape')return c;for(const [k]of TOUT)if(code(k)==c)return k;if(/^Numpad[1-8]$/.test(c))return'Digit'+c[6];return AUTRE[c]||null}
 const FIX={Space:'Espace',ShiftLeft:'Maj',ShiftRight:'Maj droite',ControlLeft:'Ctrl',ControlRight:'Ctrl droite',AltLeft:'Alt',AltRight:'Alt Gr',Tab:'Tab',Enter:'Entrée',Backspace:'Retour',CapsLock:'Verr. maj',Delete:'Suppr',Insert:'Inser',Home:'Début',End:'Fin',PageUp:'Page haut',PageDown:'Page bas',ArrowUp:'Flèche haut',ArrowDown:'Flèche bas',ArrowLeft:'Flèche gauche',ArrowRight:'Flèche droite',Mouse0:'Clic gauche',Mouse1:'Clic molette',Mouse2:'Clic droit',Mouse3:'Souris 4',Mouse4:'Souris 5',NumpadEnter:'Entrée pavé',NumpadAdd:'+ pavé',NumpadSubtract:'- pavé',NumpadMultiply:'* pavé',NumpadDivide:'/ pavé',NumpadDecimal:'. pavé'};
 export const nomCode=c=>FIX[c]||(/^Digit/.test(c)?c[5]:/^Numpad\d/.test(c)?c[6]+' pavé':vu[c]||(az&&AZ[c])||(/^Key/.test(c)?c[3]:c));
-export const nom=k=>nomCode(code(k));
+let tac=false;export const auDoigt=v=>{tac=v};
+export const nom=k=>tac&&NOMS[k]?`« ${NOMS[k]} »`:nomCode(code(k));
 export const tx=t=>String(t).replace(/\{(\w+)\}/g,(m,k)=>TOUT.some(a=>a[0]==k)?nom(k):m);
 // retient ce que chaque touche écrit vraiment
 export function apprend(e){if(e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||!e.key||e.key.length!=1||e.key==' '||/^(Digit|Numpad)/.test(e.code)||e.getModifierState?.('CapsLock'))return;const l=e.key.toUpperCase();if(vu[e.code]==l)return;vu[e.code]=l;if(e.code=='KeyQ')az=l=='A';if(e.code=='KeyW')az=l=='Z';if(e.code=='KeyA')az=l=='Q';if(e.code=='Semicolon')az=l=='M';LS('ophioussa_clavier',JSON.stringify(vu))}
