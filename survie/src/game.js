@@ -228,7 +228,7 @@ const non=t=>{fx('no');G.ui.toast(t)};
 export function eat(k){const e=ITEMS[k]?.eat,p=S.p;if(!e||!S.inv[k])return;const w=trop(k);if(w)return non(w);take({[k]:1});if(k=='bandage')p.ven=0;p.f=Math.min(100,p.f+(e.f||0));p.s=Math.min(100,p.s+(e.s||0));p.hp=clamp(p.hp+(e.h||0),1,maxHp());fx('eat')}
 export function wear(k){S.arm=S.arm==k?null:k;skinP();G.ui.dirty=1}
 function skinP(){if(hero)scene.remove(hero.g);hero=makeUnit(S.arm=='panoplie'||S.arm=='cuirasse'?'joueur_bronze':S.arm=='cuir'?'joueur_cuir':'joueur');scene.add(hero.g);hold(hero,S.bar[S.sel]&&S.inv[S.bar[S.sel]]?S.bar[S.sel]:null)}
-export function select(i){const k=S.bar[i];if(k&&ITEMS[k].eat){eat(k);return}S.sel=i;setBuild(null);hold(hero,k&&S.inv[k]?k:null);G.ui.bar()}
+export function select(i){const k=S.bar[i];if(k&&ITEMS[k].eat){eat(k);return}if(i!=S.sel)detend();S.sel=i;setBuild(null);hold(hero,k&&S.inv[k]?k:null);G.ui.bar()}
 export function drink(){const p=S.p;S.st.drink=1;if(!soif()&&!(S.inv.outre&&p.gorg<4))return non('Tu n\'as plus soif');if(!soif())G.ui.toast('Outre remplie');p.s=100;if(S.inv.outre)p.gorg=4;fx('drink')}
 export function gorgee(){if(!S.inv.outre||!(S.p.gorg>0))return;if(!soif())return non('Tu n\'as plus soif');{S.p.gorg--;S.p.s=Math.min(100,S.p.s+30);fx('drink')}}
 
@@ -478,10 +478,14 @@ export function step(dt){const p=S.p;
 const UP=new T.Vector3(0,1,0),G0={get st(){return S.st}};
 function see(){const p=S.p,a=S.seen?S.seen.split(''):Array(900).fill('0');for(let j=0;j<30;j++)for(let i=0;i<30;i++)if(Math.hypot((i+.5)*16-240-p.x,(j+.5)*16-240-p.z)<(G.fly?70:42))a[j*30+i]='1';S.seen=a.join('')}
 export const seen=(x,z)=>(S.seen||'')[Math.floor((z+240)/16)*30+Math.floor((x+240)/16)]=='1';
+// une arme de trait en main, à pied : on la tend tant que le clic est tenu
+export const aTirer=()=>!G.mount&&!G.swim&&!G.build&&!G.casse&&!!tool()?.shot&&!!S.inv[S.bar[S.sel]];
+// menu ouvert ou arme changée pendant qu'on vise : la corde se détend, rien ne part
+export function detend(){if(G.tend&&S?.p&&S.p.atk>=0&&S.p.atk<.4&&S.p.cur?.shot){S.p.atk=-1;S.p.cd=.2}G.tend=0}
 export function click(){if(G.casse)PO.casse();else if(G.build)doBuild();else attack()}
 export {tourne,oriente,retablis,nomVu,rendu,casse,mode as modeCasse,touche as touchCasse} from './pose.js';
 export function frame(dt){if(!G.pause){acc+=dt;let n=0;while(acc>0&&n<3){const d=Math.min(acc,1/30);step(d);acc-=d;n++}if(n>=3)acc=0;for(const q of parts){if(q.t>0){q.t-=dt;q.vy-=9*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const s=q.t>0?q.s:0;M4.makeScale(s,s,s).setPosition(q.x,q.y,q.z);pim.setMatrixAt(q.i,M4);pim.instanceMatrix.needsUpdate=true}}
-  if(G.mouse&&!G.build&&!G.casse&&!G.pause)attack()}
+  if(G.mouse&&!G.build&&!G.casse&&!G.pause)attack();else if(G.tend&&!G.tac&&!G.pause&&S.p.atk<0&&aTirer()&&tool().shot.some(k=>S.inv[k]))attack()}
  stepCam(dt);stepSky(G.pause?0:dt);ambient(clamp(1.2-H(S.p.x,S.p.z)/14,0,1),clamp(H(S.p.x,S.p.z)/30,.2,1),G.fireD<9?1:0,nightF(),now(),G.sous?0:foret(S.p.x,S.p.z,H(S.p.x,S.p.z)),G.sous);if(FL.om>1&&FL.im++%FL.om==0)R3.shadowMap.needsUpdate=true;tri(dt);R3.render(scene,cam)}
 const LOIN=[];let lots,VF=new T.Frustum(),VM=new T.Matrix4(),VS=new T.Sphere(tmp.clone(),0);
 // avant chaque image : séries à jour, personnages hors champ laissés de côté, formes légères à distance

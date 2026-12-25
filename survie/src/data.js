@@ -16,7 +16,7 @@ export const ITEMS={
  hacheb:{n:'Hache de bronze',w:2,t:{dmg:24,cd:.55,bois:6,pierre:1}},piocheb:{n:'Pioche de bronze',w:2,t:{dmg:18,cd:.6,bois:1,pierre:6}},
  lance:{n:'Lance de bois',w:1.4,t:{dmg:20,cd:.75,r:3.5}},gourdin:{n:'Gourdin',w:1.6,t:{dmg:6,tor:24,cd:.75},d:'Frappe pour assommer plutôt que pour tuer.'},
  epee:{n:'Épée de bronze',w:1.8,t:{dmg:36,cd:.5}},lanceb:{n:'Lance de bronze',w:2,t:{dmg:42,cd:.75,r:3.8}},
- fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','fleche'],dmg:30,cd:.95,v:55},d:"Tire d'abord les flèches au pavot si tu en as."},
+ fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','fleche'],dmg:30,cd:.95,v:55},d:"Tiens pour bander, relâche pour tirer. Les flèches au pavot partent d'abord si tu en as."},
  bolas:{n:'Bolas',w:.3,t:{shot:['bolas'],dmg:2,cd:.9,v:30},d:'Entrave les pattes ou les jambes quelques secondes. Sans effet sur les cyclopes et les meneurs.'},
  croc:{n:"Croc d'Ophion",w:1.5,t:{dmg:42,cd:.46,ven:3.5},d:'Chaque coup empoisonne. Il n\'en existe qu\'un, au fond de l\'antre.'},
  torche:{n:'Torche',w:.6,t:{dmg:9,cd:.7,light:1},d:'Éclaire la nuit et tient les loups à distance.'},
