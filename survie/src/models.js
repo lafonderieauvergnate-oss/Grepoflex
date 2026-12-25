@@ -6,6 +6,7 @@ import {pelage,aBete,lieu,arme} from './bete.js';
 import {VMAT,DE,ECH} from './matieres.js';
 import {nodeParts,lisse} from './flore.js';
 import {BAT,toitGeo,SEUL} from './batis.js';
+import {serpent,anime,SERP} from './serpent.js';
 export {VMAT};export {chargeMatieres} from './matieres.js';
 const C=new T.Color(),V3=T.Vector3;
 // assemble des morceaux [géométrie, couleur, x,y,z, rx,ry,rz, sx,sy,sz] en une seule géométrie colorée
@@ -63,6 +64,9 @@ const IT={
  harnais:()=>[[tor(.26,.045),'#8a5a34',0,.3,0],[tor(.18,.035),'#6e4425',0,.3,.08],[box(.12,.12,.06),BRZ,0,.05,.02],[box(.06,.5,.03),'#8a5a34',.24,.1,0,0,0,.3]],
  bolas:()=>[[box(.016,.46,.016),'#c79a62',.07,-.22,0,0,0,.3],[box(.016,.46,.016),'#c79a62',-.07,-.22,.02,0,0,-.3],[box(.016,.5,.016),'#b58a55',0,-.25,-.03,.16],[ico(.062,1),'#99938a',.14,-.45,0],[ico(.062,1),'#857f77',-.14,-.45,.03],[ico(.066,1),'#a59f95',0,-.5,-.07]],
  lait:()=>[[cyl(.13,.17,.3,14),'#b5652f',0,.16,0],[cyl(.09,.13,.12,14),'#a5592a',0,.37,0],[cyl(.11,.09,.04,14),'#c67a45',0,.45,0],[cyl(.085,.085,.012,14),'#fbf6ea',0,.468,0],[tor(.135,.012),'#f0dcb0',0,.27,0,1.57]],
+ ecaille:()=>[[.0,.06,0,0],[.2,.05,.1,.5],[-.17,.05,.12,-.6]].map(([x,y,z,r],i)=>[lame([[-.24,0],[-.12,.16],[.1,.17],[.3,0],[.1,-.17],[-.12,-.16]],.05,.02,0),['#2f6b52','#3f8a68','#c79a3a'][i],x,y+.05,z,0,r,1.2]),
+ croc:()=>[[cyl(.026,.03,.2),'#5a3a22',0,-.01,0],[tor(.028,.006),'#c79a62',0,.05,0,1.57],[tor(.03,.006),'#c79a62',0,-.05,0,1.57],[ico(.045,1),BRZ,0,-.13,0],[box(.06,.05,.2),BRZ,0,.11,0],[ico(.036,1),'#6fbf5a',.035,.11,0],[ico(.036,1),'#6fbf5a',-.035,.11,0],[lame([[-.07,.13],[.07,.13],[.1,.36],[.09,.58],[.02,.78],[-.13,.95],[-.04,.7],[-.03,.42]],.024,.03,.42),'#f1e6cf'],[lame([[-.02,.72],[.03,.74],[-.13,.955]],.012,-.03,.82),'#8df05a']],
+ cuirasse:()=>[[box(.5,.55,.28),'#2f6b52',0,.35,0],...[0,1,2,3].flatMap(j=>[-1.5,-.5,.5,1.5].map(i=>[cone(.085,.17,5),(i+j*2)%4<1?'#c79a3a':'#3f8a68',(i+(j%2?.25:-.25))*.115,.17+j*.13,.15,Math.PI-.18,0,0,1,1,.35])),[ico(.17,1),'#c79a3a',.32,.56,0,0,0,0,1,.7,1.1],[ico(.17,1),'#c79a3a',-.32,.56,0,0,0,0,1,.7,1.1],[box(.53,.08,.31),'#5a3a22',0,.09,0]],
  balle:()=>[[ico(.12,1),'#99938a',0,.1,0],[ico(.12,1),'#b5afa4',.2,.1,.08],[ico(.12,1),'#857f77',.1,.1,-.15],[ico(.12,1),'#a59f95',.1,.27,0]],
  fleche:()=>[[cyl(.014,.014,.8,4),BOISC,0,.4,0],[cone(.04,.12,4),'#6e6962',0,.85,0],[box(.09,.14,.01),'#f4efe2',0,.08,0]],flechep:()=>[[cyl(.014,.014,.8,4),BOISC,0,.4,0],[cone(.045,.13,4),'#e8452f',0,.85,0],[box(.09,.14,.01),'#e8452f',0,.08,0]],
  cuir:()=>[[box(.5,.55,.28),'#9a6236',0,.35,0],[box(.18,.2,.3),'#7d4d29',.32,.52,0],[box(.18,.2,.3),'#7d4d29',-.32,.52,0],[box(.52,.07,.3),'#5a3a22',0,.18,0]],panoplie:()=>[[box(.5,.55,.28),BRZ,0,.35,0],[ico(.13,0),'#efbe5c',.13,.48,.1],[ico(.13,0),'#efbe5c',-.13,.48,.1],[box(.16,.16,.32),'#b8812f',.32,.55,0],[box(.16,.16,.32),'#b8812f',-.32,.55,0],[box(.52,.12,.3),'#c9403a',0,.06,0]]
@@ -133,7 +137,7 @@ function quad(k,parent){
  return R;
 }
 export function makeUnit(k){
- const g=new T.Group();let R;
+ const g=new T.Group();let R;if(SERP[k])return serpent(k,g);
  if(k=='centaure'&&aBete(k)){R=pelage(quad(k,g),k);arme(R,itemMesh('arc0'));R.ph=0;return R}
  if(k=='centaure'){R=quad('centaure',g);HUM.centaure=HUM.centaure||{t:'#b57a4c',t2:'#8f5a33',skin:'#b57a4c',hair:'#3a2218',beard:1,w:'arc',quiver:1,noleg:1,band:'#d9b23c'};const s=new T.Group();s.position.set(0,.3,.62);R.root.add(s);R.rider=human('centaure',s,0)}
  else if(k=='cavalier'){R=quad('cheval',g);const s=new T.Group();s.position.set(0,.34,-.05);R.root.add(s);R.rider=human('cavalier',s,0);R.rider.lL.rotation.set(-1.1,0,.45);R.rider.lR.rotation.set(-1.1,0,-.45);if(aBete('cheval')){R.sel=s;s.y0=.2;s.position.set(0,.2,.12);habille(R.rider,k)}}
@@ -143,7 +147,9 @@ export function makeUnit(k){
  R.ph=Math.random()*6;return R;
 }
 // pose : v = vitesse au sol, atk = avancement 0..1 de l'attaque (ou -1), dn = à terre
+const FAUX={x:0,y:0,z:0,yaw:0},plat=()=>0;
 export function pose(R,dt,v,atk,dn,air,shot){
+ if(R.serp)return anime(R,R.e||FAUX,dt,v,atk,dn,R.sol||plat);
  if(R.bete){const t=dn&&!R.dodo?1.45:0;R.tl=(R.tl||0)+(t-(R.tl||0))*Math.min(1,dt*6);R.root.rotation.z=R.tl;R.root.position.y=R.base*(1-Math.abs(R.tl)*R.plat);R.bete(dt,v,atk,dn,air);if(R.rider?.anime){R.rider.monte=1;pose(R.rider,dt,0,atk,0,0)}return}
  if(R.anime){const t=dn?-1.45:0;R.tl=(R.tl||0)+(t-(R.tl||0))*Math.min(1,dt*6);R.root.rotation.x=R.tl;R.root.position.y=R.base*(1-Math.abs(R.tl)*.55);R.anime(dt,v,atk,dn,air,shot);return}
  R.ph+=dt*(R.k=='q'?3+v*1.35:2.2+v*1.75);const s=Math.sin(R.ph),a=Math.min(1,v/4.5),m=R.k=='q'?R.rider:R,br=Math.sin(R.ph*.5)*.02;

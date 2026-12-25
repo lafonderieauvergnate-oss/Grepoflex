@@ -41,7 +41,10 @@ function rawH(x,z){
 }
 const HF=new Float32Array((N+1)*(N+1));
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)HF[j*(N+1)+i]=rawH(i*CELL-SIZE/2,j*CELL-SIZE/2);
+// sous terre, loin au large, un autre relief prend le relais (voir antre.js)
+let dessous=null;export const relief=f=>{dessous=f};
 export function H(x,z){
+ if(x>700&&dessous)return dessous(x,z);
  let u=(x+SIZE/2)/CELL,v=(z+SIZE/2)/CELL;if(u<0||v<0||u>=N||v>=N)return -16;
  const i=u|0,j=v|0,k=j*(N+1)+i;u-=i;v-=j;const a=HF[k],d=HF[k+1],b=HF[k+N+1],c=HF[k+N+2];
  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
@@ -85,7 +88,7 @@ export function makeWorld(scene,q){
  const PM=1024,pd=new Uint8Array(PM*PM*2),mR=new T.DataTexture(pd,PM,PM,T.RGFormat);mR.magFilter=mR.minFilter=T.LinearFilter;mR.needsUpdate=true;tx.mR=mR;
  W.pave=(l,tout)=>{if(tout)pd.fill(0);const q=v=>(v/SIZE+.5)*PM-.5,u=v=>(v+.5)/PM*SIZE-SIZE/2;for(const r of l){const D=r.length==3,R=D?r[2]:1.35,X=D?[r[0],r[0]]:[r[0],r[2]],Z=D?[r[1],r[1]]:[r[1],r[3]],a=X[1]-X[0],b=Z[1]-Z[0],L=a*a+b*b||1;
   for(let j=Math.max(0,Math.floor(q(Math.min(...Z)-R-1)));j<=Math.min(PM-1,q(Math.max(...Z)+R+1));j++)for(let i=Math.max(0,Math.floor(q(Math.min(...X)-R-1)));i<=Math.min(PM-1,q(Math.max(...X)+R+1));i++){const x=u(i),z=u(j),t=Math.min(1,Math.max(0,((x-X[0])*a+(z-Z[0])*b)/L)),d=Math.hypot(x-X[0]-a*t,z-Z[0]-b*t),k=(j*PM+i)*2+(D?1:0);pd[k]=Math.max(pd[k],255*ss(R+.35,R-.45,d))}}mR.needsUpdate=true};
- W.sur=(x,z)=>{const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
+ W.sur=(x,z)=>{if(Math.abs(x)>240||Math.abs(z)>240)return 0;const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
  const mat=new T.MeshLambertMaterial({vertexColors:true}),wt_={value:0};
  mat.onBeforeCompile=s=>{for(const k in tx)s.uniforms[k]={value:tx[k]};s.uniforms.t=wt_;s.uniforms.fin=U0.fin;s.uniforms.lac={value:new T.Vector3(PLACES.lac.x,LAKE,PLACES.lac.z)};
   s.vertexShader='attribute vec4 wt;attribute float wf;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWf=wf;vPw=position;vNw=normal;');

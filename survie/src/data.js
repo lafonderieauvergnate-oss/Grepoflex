@@ -5,7 +5,7 @@ export const ITEMS={
  pavot:{n:'Pavot',w:.05,d:'Endort les créatures. Glissé dans une offrande, il prolonge leur sommeil.'},
  cuivre:{n:'Cuivre',w:.6},etain:{n:'Étain',w:.6},bronze:{n:'Bronze',w:.8},
  baies:{n:'Baies',w:.1,eat:{f:6,s:4}},viande:{n:'Viande crue',w:.3,eat:{f:9,h:-4}},viandec:{n:'Viande grillée',w:.25,eat:{f:32,h:4}},
- galette:{n:'Galette aux baies',w:.2,eat:{f:22,s:8,h:8}},bandage:{n:'Bandage',w:.1,eat:{h:35},d:'Rend 35 points de vie. Sert aussi à relever un allié à terre.'},
+ galette:{n:'Galette aux baies',w:.2,eat:{f:22,s:8,h:8}},bandage:{n:'Bandage',w:.1,eat:{h:35},d:'Rend 35 points de vie et arrête le venin. Sert aussi à relever un allié à terre.'},
  lait:{n:'Lait',w:.2,eat:{f:12,s:20,h:10},d:'Une chèvre apprivoisée en donne deux fois par jour. Nourrit aussi les petits.'},
  outre:{n:'Outre',w:.4,d:"Se remplit toute seule quand tu bois au lac. 4 gorgées."},
  idole:{n:'Idole volée',w:1,d:"Les pillards en gardent une dans chacun de leurs trois camps. Il en faut trois au sanctuaire."},
@@ -18,8 +18,11 @@ export const ITEMS={
  epee:{n:'Épée de bronze',w:1.8,t:{dmg:36,cd:.5}},lanceb:{n:'Lance de bronze',w:2,t:{dmg:42,cd:.75,r:3.8}},
  fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','fleche'],dmg:30,cd:.95,v:55},d:"Tire d'abord les flèches au pavot si tu en as."},
  bolas:{n:'Bolas',w:.3,t:{shot:['bolas'],dmg:2,cd:.9,v:30},d:'Entrave les pattes ou les jambes quelques secondes. Sans effet sur les cyclopes et les meneurs.'},
+ croc:{n:"Croc d'Ophion",w:1.5,t:{dmg:42,cd:.46,ven:3.5},d:'Chaque coup empoisonne. Il n\'en existe qu\'un, au fond de l\'antre.'},
  torche:{n:'Torche',w:.6,t:{dmg:9,cd:.7,light:1},d:'Éclaire la nuit et tient les loups à distance.'},
- cuir:{n:'Tenue de cuir',w:4,arm:.15,d:'Réduit les dégâts de 15 %. Tient chaud la nuit et sur les hauteurs.'},panoplie:{n:'Panoplie de bronze',w:9,arm:.38,d:'Réduit les dégâts de 38 %. Étouffante en plein soleil, peu utile contre le froid.'}
+ cuir:{n:'Tenue de cuir',w:4,arm:.15,d:'Réduit les dégâts de 15 %. Tient chaud la nuit et sur les hauteurs.'},panoplie:{n:'Panoplie de bronze',w:9,arm:.38,d:'Réduit les dégâts de 38 %. Étouffante en plein soleil, peu utile contre le froid.'},
+ ecaille:{n:'Écaille de serpent',w:.3,d:"Laissée par les vipères et par leur maître. Quatorze font une cuirasse."},
+ cuirasse:{n:"Cuirasse d'écailles",w:6,arm:.48,d:'Réduit les dégâts de 48 %. Plus légère que le bronze, et tempérée en toute saison.'}
 };
 // st : poste nécessaire (main, feu, etabli, forge) ; l : niveau
 export const RECIPES=[
@@ -30,7 +33,7 @@ export const RECIPES=[
  {o:'cuir',c:{peau:14,fibre:30},l:3,st:'etabli'},{o:'arc',c:{bois:18,fibre:30,peau:4},l:4,st:'etabli'},{o:'fleche',q:8,c:{bois:3,silex:2,fibre:4},l:4,st:'etabli'},
  {o:'flechep',q:4,c:{fleche:4,pavot:3},l:5,st:'etabli'},{o:'harnais',c:{peau:25,fibre:50,bronze:4},l:6,st:'etabli'},
  {o:'bronze',q:2,c:{cuivre:3,etain:1,bois:4},l:5,st:'forge'},{o:'hacheb',c:{bronze:5,bois:6},l:5,st:'forge'},{o:'piocheb',c:{bronze:5,bois:6},l:5,st:'forge'},
- {o:'epee',c:{bronze:8,bois:3,peau:2},l:6,st:'forge'},{o:'lanceb',c:{bronze:7,bois:12},l:7,st:'forge'},{o:'panoplie',c:{bronze:20,peau:10,fibre:20},l:8,st:'forge'}
+ {o:'epee',c:{bronze:8,bois:3,peau:2},l:6,st:'forge'},{o:'lanceb',c:{bronze:7,bois:12},l:7,st:'forge'},{o:'panoplie',c:{bronze:20,peau:10,fibre:20},l:8,st:'forge'},{o:'cuirasse',c:{ecaille:14,peau:12,bronze:10},l:9,st:'forge'}
 ];
 // g : place sur la grille (sol, bord, toit) ; hp ; r : rayon de collision pour les objets libres
 export const BUILDS={
@@ -99,7 +102,9 @@ export const U={
  pillard:{n:'Pillard',hp:80,dmg:9,rng:2.1,cd:1.35,sp:4.9,agg:20,loot:{silex:2,bandage:1},xp:22,h:1},
  pillarda:{n:'Pillard archer',hp:58,dmg:8,rng:20,cd:2.3,sp:4.7,agg:26,loot:{fleche:4,silex:1},xp:22,h:1,k:'pillard'},
  chef:{n:'Chef pillard',hp:260,dmg:19,rng:2.6,cd:1.5,sp:4.9,agg:22,arm:.15,loot:{bronze:4,bandage:2,cuivre:4},xp:80,h:1,k:'pillard',size:1.15},
- minotaure:{n:'Le Minotaure',hp:2600,dmg:42,rng:4,cd:2,sp:6.4,agg:60,arm:.1,loot:{corne:1,bronze:20},xp:600,size:1.9,boss:1}
+ minotaure:{n:'Le Minotaure',hp:2600,dmg:42,rng:4,cd:2,sp:6.4,agg:60,arm:.1,loot:{corne:1,bronze:20},xp:600,size:1.9,boss:1},
+ vipere:{n:'Vipère',hp:46,dmg:8,rng:1.8,cd:1.6,sp:4.7,agg:9,xp:20,loot:{ecaille:1,viande:1},size:.6,ven:2},
+ ophion:{n:'Ophion',hp:1300,dmg:24,rng:4.3,cd:2,sp:4.3,agg:40,xp:400,loot:{ecaille:16,peau:6},size:5,boss:1,ven:3}
 };
 export const NODES={
  pin:{n:'Pin',t:'bois',hp:9,r:.45},olivier:{n:'Olivier',t:'bois',hp:7,r:.5},cypres:{n:'Cyprès',t:'bois',hp:7,r:.4},palmier:{n:'Palmier',t:'bois',hp:6,r:.35},
@@ -185,6 +190,8 @@ export const GOALS=[
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},
  {t:'Construis une forge et fonds du bronze',f:g=>[g.st.made.bronze|0,2],x:'Cuivre et étain se trouvent sur les hauteurs'},
+ {t:"Trouve l'antre du serpent",f:g=>[g.st.antre|0,1],x:'Une porte à colonnes au pied de la montagne, au nord du lac. Emporte une torche et des bandages'},
+ {t:'Affronte Ophion au fond de son antre',f:g=>[g.st.oph|0,1],x:'Niveau 8 conseillé. Ses écailles ne cèdent que près des flammes : allume les braseros'},
  {t:'Réunis les trois idoles',f:g=>[g.st.got.idole|0,3],x:'Un camp à l\'ouest, un à l\'est, un au nord'},
  {t:'Dépose les idoles au sanctuaire et bats le Minotaure',f:g=>[g.st.boss|0,1],x:'Au nord-est. Viens avec toute ta troupe'},
  {t:'Fais de ton camp une cité',f:g=>[g.st.cite|0,4],x:'Hameau, village, bourg, cité : tout est dans l\'onglet Cité'},

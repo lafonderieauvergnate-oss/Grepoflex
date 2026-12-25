@@ -7,11 +7,13 @@ export function sndInit(){if(A){A.resume();return}try{A=new (window.AudioContext
  amb.sea=loop(420,.4,'lowpass');amb.wind=loop(700,.8,'bandpass');amb.fire=loop(2600,.7,'highpass');amb.ecume=loop(3200,.4,'highpass');amb.feuil=loop(3400,.6,'bandpass')}
 export function sndVol(v){SV.vol=v;if(out)out.gain.value=v}
 let cig=0;
-export function ambient(sea,wind,fire,night,t,bois=0){if(!A)return;const k=A.currentTime+.3,v=Math.pow(.5+.5*Math.sin(t*.55),2.5);
+export function ambient(sea,wind,fire,night,t,bois=0,sous=0){if(!A)return;if(sous)sea=0;const k=A.currentTime+.3,v=Math.pow(.5+.5*Math.sin(t*.55),2.5);
  // ressac : la vague monte, casse puis se retire
  amb.sea.gain.linearRampToValueAtTime(sea*(.07+.17*v),k);amb.ecume.gain.linearRampToValueAtTime(sea*sea*.055*Math.pow(.5+.5*Math.sin(t*.55-.9),4),k);
  amb.wind.gain.linearRampToValueAtTime(wind*(.03+.02*Math.sin(t*.31)),k);amb.feuil.gain.linearRampToValueAtTime(bois*(.016+.014*Math.sin(t*.45+1)),k);amb.fire.gain.linearRampToValueAtTime(fire*.02*(.6+Math.random()*.8),k);
  if(fire&&Math.random()<.05)nz(1500+Math.random()*2500,3,.025,.12*Math.random());
+ // sous terre : des gouttes, et un souffle au loin
+ if(sous){if(Math.random()<.014){const f=1300+Math.random()*900,d=Math.random()*.03+.012;for(let i=0;i<4;i++)tone(f,f*1.5,.05,d/(1+i*1.6),'sine',i*.21)}if(Math.random()<.0012)tone(62,48,2.6,.09);return}
  // cigales le jour sous les arbres, grillons et chouette la nuit, oiseaux et mouettes
  if(night<.35&&bois>.25&&t>cig){cig=t+2.2+Math.random()*1.5;const n=26,b=4700+Math.random()*500;for(let i=0;i<n;i++)nz(b,16,.035,.045*bois*Math.sin(i/n*3.14),'bandpass',i*.066)}
  const r=Math.random();if(night>.5){if(r<.022)for(let i=0;i<3;i++)tone(4200,4200,.03,.011,'sine',i*.07);else if(r<.0232&&bois>.1){tone(410,380,.28,.03);tone(400,360,.5,.035,'sine',.42)}}
