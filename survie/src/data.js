@@ -2,7 +2,7 @@
 export const DAY=720; // secondes pour une journée complète
 export const ITEMS={
  bois:{n:'Bois',w:.5},pierre:{n:'Pierre',w:.5},silex:{n:'Silex',w:.2},fibre:{n:'Fibres',w:.05},peau:{n:'Peau',w:.2},
- pavot:{n:'Pavot',w:.05,d:'Endort les créatures. Glissé dans une offrande, il prolonge leur sommeil.'},
+ pavot:{n:'Pavot',w:.05,d:'Endort les créatures. Posé à côté d\'une créature assommée, il la garde endormie.'},
  cuivre:{n:'Cuivre',w:.6},etain:{n:'Étain',w:.6},bronze:{n:'Bronze',w:.8},
  baies:{n:'Baies',w:.1,eat:{f:6,s:4}},viande:{n:'Viande crue',w:.3,eat:{f:9,h:-4}},viandec:{n:'Viande grillée',w:.25,eat:{f:32,h:4}},
  galette:{n:'Galette aux baies',w:.2,eat:{f:22,s:8,h:8}},bandage:{n:'Bandage',w:.1,eat:{h:35},d:'Rend 35 points de vie et arrête le venin. Sert aussi à relever un allié à terre.'},
@@ -39,7 +39,7 @@ export const RECIPES=[
 export const BUILDS={
  feu:{n:'Feu de camp',c:{bois:8,pierre:6},l:1,hp:120,r:.7,d:'Griller la viande, éclairer, éloigner les loups.'},
  paillasse:{n:'Paillasse',c:{fibre:30,bois:6},l:1,hp:80,r:0,d:'Tu y reviens après une défaite. Permet de dormir la nuit.'},
- coffre:{n:'Coffre',c:{bois:24,fibre:6},l:2,hp:200,r:.8,d:'Range tes affaires. Tes récolteurs y déposent leur butin.'},
+ coffre:{n:'Coffre',c:{bois:24,fibre:6},l:2,hp:200,r:.8,d:'Range tes affaires. Tes récolteurs y déposent leur butin. Plusieurs coffres se partagent les objets par type.'},
  mangeoire:{n:'Mangeoire',c:{bois:20,fibre:14},l:2,hp:220,r:.95,d:'+3 places pour tes bêtes (3 mangeoires au plus). Remplie, elle nourrit les petits et permet les naissances.'},
  etabli:{n:'Établi',c:{bois:30,pierre:14,peau:3},l:2,hp:260,r:1.1,d:'Cuir, arc, flèches et harnais.'},
  etendard:{n:'Étendard',c:{bois:12,peau:4,fibre:12},l:3,hp:500,r:.5,d:"Le cœur du camp : +2 places dans ta troupe. Attire aussi les pirates, tous les deux jours."},
@@ -188,7 +188,7 @@ export const GOALS=[
  {t:'Fais fabriquer un objet à l\'établi ou à la forge',f:g=>[g.st.cmd|0,1],x:'Ouvre l\'établi, touche « Commander ». Un artisan prend les matériaux dans les coffres'},
  {t:'Fais naître un petit',f:g=>[g.st.nais|0,1],x:'Deux bêtes de la même espèce près d\'une mangeoire remplie : parle à l\'une d\'elles'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
- {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},
+ {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis une réserve de nourriture'},
  {t:'Construis une forge et fonds du bronze',f:g=>[g.st.made.bronze|0,2],x:'Cuivre et étain se trouvent sur les hauteurs'},
  {t:"Trouve l'antre du serpent",f:g=>[g.st.antre|0,1],x:'Une porte à colonnes au pied de la montagne, au nord du lac. Emporte une torche et des bandages'},
  {t:'Affronte Ophion au fond de son antre',f:g=>[g.st.oph|0,1],x:'Niveau 8 conseillé. Ses écailles ne cèdent que près des flammes : allume les braseros'},
