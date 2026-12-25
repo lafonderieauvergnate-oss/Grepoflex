@@ -40,7 +40,7 @@ export function revient(L){for(const a of L||[])g.spawn(a.k,a.x,a.z,{...a,vu:1,f
 // un compagnon à terre : 75 s pour le relever, on le montre de partout
 export const aTerre=e=>e.fac=='ally'&&e.down>0&&!e.dead;
 export const blesses=()=>g.G.ents.filter(aTerre).sort((a,b)=>a.down-b.down);
-export const marque=e=>!!e.cib||aTerre(e)||e===g.G.ordre||!!e.ko||!!e.suiv&&e.fac=='wild'||reussi(e);
+export const marque=e=>!!e.cib||e===g.G.elu||aTerre(e)||e===g.G.ordre||!!e.ko||!!e.suiv&&e.fac=='wild'||reussi(e);
 export function reperes(){const r=[];for(const o of g.G.ents){if(!vif(o))continue;
   if(o.fac=='neutral'&&o.vu){if(actif(o)){const vus=[];for(const e of cibles(o).sort((a,b)=>dst(a,g.S.p)-dst(b,g.S.p))){if(vus.some(v=>dst(v,e)<25))continue;vus.push(e);const n=cibles(o).filter(v=>dst(v,e)<25).length;r.push({t:NOMS[o.d.q.k][n>1?1:0],x:e.x,z:e.z,c:'mal',d:1,pr:0})}}
    if(reussi(o))r.push({t:o.d.n,x:o.x,z:o.z,c:'or',d:1,pr:.5});else if(o.suiv)r.push({t:o.d.n,x:o.x,z:o.z,c:'or',d:1,pr:o.d.m=='don'&&!manquants(o).length?1:3.5})}
