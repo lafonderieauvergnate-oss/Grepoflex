@@ -1,5 +1,6 @@
 // La cité : chantiers, métiers des compagnons et rangs du camp.
 // (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
+import {angle} from './pose.js';
 import * as T from '../lib/three.module.js';
 import {ITEMS,RECIPES,BUILDS,NODES,PLANTS,POSTES,RENDE,METIERS,APT,RANGS,PIECES,TEINT} from './data.js';
 import {H,slope,inLake} from './world.js';
@@ -29,7 +30,7 @@ export function livrer(c0){const G=g.G,p=g.S.p;let n=0,f=0;for(const c of[c0,...
  if(!n&&!f){fx('no');G.ui.toast(`Il manque : ${manqueTxt(c0.mis)}`,'mal')}else if(!f){fx('pick');G.ui.toast(`Livré. Il manque encore : ${manqueTxt(c0.mis)}`)}}
 export const manqueTxt=m=>Object.keys(m).map(k=>`${m[k]} ${ITEMS[k].n.toLowerCase()}`).join(', ');
 // emplacement d'un plan entier (maison) : cases alignées, sol commun, porte vers le joueur
-export function placePlan(k){const p=g.S.p,G=g.G,P=PIECES[k],q=Math.round((G.cam.yaw+(G.brot||0)*2)/(Math.PI/2)),th=q*Math.PI/2,sn=Math.round(Math.sin(th)),cs=Math.round(Math.cos(th)),W=sn?P.h:P.w,D=sn?P.w:P.h,av=P.h*1.5+2.4,X=G.cible?G.cible.x:p.x+Math.sin(th)*av,Z=G.cible?G.cible.z:p.z+Math.cos(th)*av,al=(v,n)=>n%2?(Math.floor(v/3)+.5)*3:Math.round(v/3)*3;
+export function placePlan(k){const p=g.S.p,G=g.G,P=PIECES[k],yw=angle(),th=Math.round((G.ang??yw)/(Math.PI/2))*Math.PI/2,ty=Math.round(yw/(Math.PI/2))*Math.PI/2,sn=Math.round(Math.sin(th)),cs=Math.round(Math.cos(th)),W=sn?P.h:P.w,D=sn?P.w:P.h,av=(Math.abs(Math.sin(ty))>.5?W:D)*1.5+2.4,X=G.cible?G.cible.x:p.x+Math.sin(ty)*av,Z=G.cible?G.cible.z:p.z+Math.cos(ty)*av,al=(v,n)=>n%2?(Math.floor(v/3)+.5)*3:Math.round(v/3)*3;
  const o={k,x:al(X,W),z:al(Z,D),r:th,ok:true,ch:true};let mx=-99,mn=99;for(let x=-W*1.5;x<=W*1.5+.01;x+=1.5)for(let z=-D*1.5;z<=D*1.5+.01;z+=1.5){const h=H(o.x+x,o.z+z);mx=Math.max(mx,h);mn=Math.min(mn,h)}o.y=mx+.15;const non=w=>{if(o.ok){o.ok=false;o.why=w}};
  if(mn<.3||inLake(o.x,o.z))non('Trop près de l\'eau');if(o.y-mn>2.75)non(k=='agora'?'Terrain trop pentu pour une place':'Terrain trop pentu pour cette maison');if(g.tout().some(s=>BUILDS[s.k].g!='rue'&&Math.abs(s.x-o.x)<W*1.5+(BUILDS[s.k].g?.1:.8)&&Math.abs(s.z-o.z)<D*1.5+(BUILDS[s.k].g?.1:.8)))non('La place est déjà prise');
  for(const s of P.l){if(s.lib&&BUILDS[s.k].r&&s.k!='jarre'){const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,BUILDS[s.k].r*.8);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}if(s.k!='sol')continue;if(g.gene2(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.5))non('La place est déjà prise');const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.45);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}
