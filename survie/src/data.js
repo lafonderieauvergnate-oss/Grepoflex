@@ -51,6 +51,17 @@ export const BUILDS={
 };
 delete BUILDS.tour;
 Object.assign(BUILDS,{
+ scierie:{n:'Scierie',c:{bois:45,pierre:16,fibre:10},l:3,hp:380,r:1.6,d:'Deux bûcherons y débitent du bois sans quitter le camp.'},
+ carriere:{n:'Carrière',c:{bois:35,pierre:30,fibre:12},l:3,hp:480,r:1.6,d:'Deux carriers y taillent la pierre, avec un peu de silex.'},
+ plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Deux cueilleurs ou fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
+ mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Deux mineurs en tirent du cuivre et de l\'étain.'}});
+// postes de production. j : métiers admis, o : ce que rend chaque cycle selon la ressource voulue, n : effort d'un cycle, t : outil en main
+export const POSTES={
+ scierie:{j:['bois'],o:{bois:{bois:7}},n:3,t:'hachep',a:'Débite du bois à la scierie',f:'bois',c:'#c9a06a'},
+ carriere:{j:['pierre'],o:{pierre:{pierre:6,silex:1}},n:3.6,t:'piochep',a:'Taille la pierre à la carrière',f:'pierre',c:'#b9b2a4'},
+ plantation:{j:['cueil','ferme'],o:{baies:{baies:4},fibre:{fibre:5},pavot:{pavot:1}},n:3,t:null,a:'Travaille à la plantation',f:'pick',c:'#6d8a48'},
+ mine:{j:['minerai'],o:{cuivre:{cuivre:2},etain:{etain:1}},n:3.6,t:'piochep',a:'Descend à la mine',f:'pierre',c:'#c08a5a'}};
+Object.assign(BUILDS,{
  comptoir:{n:'Comptoir',c:{bois:16,fibre:8},l:3,hp:380,g:'bord',d:'Un mur ouvert sur la rue, avec son auvent de toile.'},
  parapet:{n:'Parapet',c:{bois:4,pierre:6},l:3,hp:300,g:'bord',d:"Sur un toit, il en fait une terrasse."},
  rue:{n:'Rue pavée',c:{pierre:2},l:2,hp:1,g:'rue',d:'Marque le départ, puis chaque virage. On y marche plus vite. Le prix est par tronçon de 3 m.'},
@@ -165,6 +176,7 @@ export const GOALS=[
  {t:'Donne un lit à trois habitants',f:g=>[Math.min(g.st.lits|0,3),3],x:'Les plans de maisons en ont déjà. Un habitant bien reposé travaille plus vite'},
  {t:'Partage le repas du soir',f:g=>[Math.min(g.st.repas|0,3),3],x:'Mets de la viande grillée ou des baies dans un coffre : ils dînent avant la nuit'},
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
+ {t:'Construis un poste de production',f:g=>[['scierie','carriere','plantation','mine'].some(k=>g.st.built[k])?1:0,1],x:'Scierie, carrière, plantation ou mine. Un compagnon y travaille sans quitter le camp'},
  {t:'Fais naître un petit',f:g=>[g.st.nais|0,1],x:'Deux bêtes de la même espèce près d\'une mangeoire remplie : parle à l\'une d\'elles'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},

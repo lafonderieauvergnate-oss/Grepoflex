@@ -2,6 +2,7 @@
 import * as T from '../lib/three.module.js';
 import {BUILDS,NODES} from './data.js';
 import {H,inLake} from './world.js';
+import {aDeQuoi} from './cite.js';
 import * as g from './game.js';
 export const LARG=1.35,DISQUE=7;
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -17,7 +18,7 @@ export function placeRue(k){const o={k,...vise(k=='rue'?24:15),r:0,ok:true};let 
  if(k=='place'){o.x=Math.round(o.x*2)/2;o.z=Math.round(o.z*2)/2;let a=99,b=-99;for(let i=0;i<13;i++){const R=i?DISQUE*.95:0,x=o.x+Math.cos(i*.524)*R,z=o.z+Math.sin(i*.524)*R,h=H(x,z);a=Math.min(a,h);b=Math.max(b,h);sol(x,z)}if(b-a>2.6)non('Terrain trop pentu pour une place');if(g.S.rues.some(r=>r.length==3&&Math.hypot(r[0]-o.x,r[1]-o.z)<5))non('Il y a déjà une place ici')}
  else{let b=1.6,q=null;for(const e of bouts()){const d=dst(e,o);if(d<b&&!(g.G.rue0&&dst(e,g.G.rue0)<.2)){b=d;q=e}}if(q){o.x=q.x;o.z=q.z}
   const s=g.G.rue0;if(!s){o.deb=1;sol(o.x,o.z)}else{let l=dst(s,o);if(l>30){o.x=s.x+(o.x-s.x)*30/l;o.z=s.z+(o.z-s.z)*30/l;l=30}if(l<1.2)non('Vise plus loin');const n=Math.max(1,Math.ceil(l/3)),a=Math.atan2(o.x-s.x,o.z-s.z),lg=l/n;o.r=a;o.lt=l;o.l=[];for(let i=0;i<n;i++){const u=(i+.5)*lg,x=s.x+Math.sin(a)*u,z=s.z+Math.cos(a)*u;o.l.push({k,x,z,y:H(x,z),r:a,lg})}for(let u=0;u<=l;u+=.75)sol(s.x+Math.sin(a)*u,s.z+Math.cos(a)*u);for(let u=1.5;u<=l;u+=1.5){const h=(d)=>H(s.x+Math.sin(a)*(u-d),s.z+Math.cos(a)*(u-d));if(Math.abs(h(0)-h(1.5))>1.35)non('Trop pentu pour une rue')}}}
- o.y=H(o.x,o.z);o.c={pierre:BUILDS[k].c.pierre*(o.l?.length||1)};o.ch=!o.deb&&!g.has(o.c);return o}
+ o.y=H(o.x,o.z);o.c={pierre:BUILDS[k].c.pierre*(o.l?.length||1)};o.ch=!o.deb&&!aDeQuoi(o.c);return o}
 // surface posée sur le terrain : ruban (rue) ou disque (place), coordonnées relatives au point (x,z)
 export function ruban(o){const P=[],I=[],y0=H(o.x,o.z),pt=(x,z)=>P.push(x-o.x,H(x,z)+.09-y0,z-o.z);
  if(o.k=='place'||o.deb){const R=o.deb?LARG:DISQUE,nr=o.deb?2:8;for(let i=0;i<=nr;i++)for(let j=0;j<=32;j++)pt(o.x+Math.cos(j*Math.PI/16)*R*i/nr,o.z+Math.sin(j*Math.PI/16)*R*i/nr);for(let i=0;i<nr;i++)for(let j=0;j<32;j++){const a=i*33+j;I.push(a,a+1,a+33,a+1,a+34,a+33)}}
