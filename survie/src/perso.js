@@ -28,7 +28,7 @@ const kf=(t,...c)=>{for(let i=1;i<c.length;i++)if(t<=c[i][0]){const a=c[i-1],b=c
 const eu=new T.Euler(),qe=new Qt(),q=new Qt(),q2=new Qt(),v=new V(),w3=new V(),ID=new Qt(),EU=(x,y=0,z=0,o='YXZ')=>qe.setFromEuler(eu.set(x,y,z,o));
 const OS=['hip','chest','head','aL','aR','fL','fR','lL','lR'];
 function anime(R,dt,v0,at,dn,air,shot){
- const P=R.P,nu=!P.ok,hit=at>=0&&!dn,W=R.w,arc=W=='arc'||shot&&W!='fronde',pique=W=='lance'||W=='lanceb'||!W;
+ const P=R.P,nu=!P.ok,hit=at>=0&&!dn,W=R.w,fr=W=='fronde'||W=='bolas',arc=W=='arc'||shot&&!fr,pique=W=='lance'||W=='lanceb'||!W;
  P.t+=dt;P.v=nu?v0:mix(P.v,v0,1-Math.exp(-dt*9));const a=lim(P.v/4.5),r=lim((P.v-3)/4.6),im=1-lim(P.v/.8);
  P.f+=dt*(P.v>.05?3.6+P.v*1.1:0);const f=P.f,s=Math.sin(f),t=P.t,br=Math.sin(t*1.7);
  const set=(n,x,y,z,k)=>{const tq=EU(x,y,z);nu?P[n].copy(tq):P[n].slerp(tq,1-Math.exp(-dt*k))},num=(n,x,k)=>{P[n]=nu?x:mix(P[n],x,1-Math.exp(-dt*k))};
@@ -59,7 +59,7 @@ function anime(R,dt,v0,at,dn,air,shot){
  P.mode=mode;const kj=R.roul?30:mode=='sol'?34:12,kq=dn&&!R.roul?8:kb;
  set('hip',hx,hy,hz,18);set('chest',cx,cy,cz,hit?30:16);set('head',tx,ty,0,10);
  set('aL',...L,kq);set('aR',...D,kq);set('fL',-eL,0,0,kq);set('fR',-eR,0,0,kq);set('lL',l[0],-.03,l[3],kj);set('lR',d[0],.03,d[3],kj);num('kL',l[1],kj);num('kR',d[1],kj);num('pL',l[2],kj);num('pR',d[2],kj);
- num('lev',pique&&W&&hit?kf(at,[0,0],[.2,1],[.62,1],[1,0]):0,30);num('sol',dn&&!R.roul?1:0,6);num('ec',W&&!pique&&!arc&&W!='fronde'&&!hit&&!dn&&mode=='sol'?1:0,hit?30:8);P.arc=arc&&hit;if(!P.arc)P.cor=0;P.ok=1;
+ num('lev',pique&&W&&hit?kf(at,[0,0],[.2,1],[.62,1],[1,0]):0,30);num('sol',dn&&!R.roul?1:0,6);num('ec',W&&!pique&&!arc&&!fr&&!hit&&!dn&&mode=='sol'?1:0,hit?30:8);P.arc=arc&&hit;if(!P.arc)P.cor=0;P.ok=1;
 }
 // arc : la corde suit la main qui tire, une flèche encochée attend le tir
 const CO=new T.MeshLambertMaterial({color:'#eee6d2'}),FL=new T.MeshLambertMaterial({color:'#a87a4a'}),PT=new T.MeshLambertMaterial({color:'#6e6962'}),PL=new T.MeshLambertMaterial({color:'#f4efe2',side:T.DoubleSide}),cg=new T.CylinderGeometry(.007,.007,1,5),UPV=new V(0,1,0),c1=new V(),c2=new V(),c3=new V(),qc=new Qt();
@@ -93,7 +93,7 @@ export function habille(R,k){
   for(const [g,i,G,s,c]of[[R.gR,hR,K.gr[1],1,'R'],[R.gL,hL,K.gr[0],-1,'L']])if(i>=0){g.quaternion.copy(D['g'+c]);g.position.copy(v.set(s*G[0],-G[1],G[2]).applyQuaternion(g.quaternion)).add(B[i].position).multiplyScalar(sc)}
   // outil court au repos : un peu écarté du corps, bien visible de dos
   if(P.ec>.01)R.gR.quaternion.premultiply(q.setFromAxisAngle(Y_,-.62*P.ec)).premultiply(q.setFromAxisAngle(X,-.12*P.ec));
-  if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp((R.w=='arc'||R.w=='fronde'?q.setFromAxisAngle(Y_,1.5):q.setFromAxisAngle(X,-1.6)).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);
+  if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp((R.w=='arc'||R.w=='fronde'||R.w=='bolas'?q.setFromAxisAngle(Y_,1.5):q.setFromAxisAngle(X,-1.6)).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);
   if(R.w=='arc'){const m=R.hand.children[0];if(m){if(!R.cd||R.cd.m!==m)corde(R,m);const o=R.cd,k=P.cor||0;c1.set(-.2,0,0);
     if(k>.01){c2.copy(R.gL.position).sub(R.gR.position).applyQuaternion(qc.copy(R.gR.quaternion).invert()).applyAxisAngle(UPV,1.57);c2.y=mix(0,c2.y,.35);const l=c2.length();if(l>.78)c2.multiplyScalar(.78/l);if(c2.x>-.2)c2.x=-.2;c1.lerp(c2,k)}
     tend(o.h,c2.set(-.2,.49,0),c1);tend(o.b,c1,c2.set(-.2,-.49,0));o.f.visible=k>.03;if(k>.03){o.f.position.copy(c1);o.f.quaternion.setFromUnitVectors(UPV,c3.copy(c1).multiplyScalar(-1).normalize())}}}

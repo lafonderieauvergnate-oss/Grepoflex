@@ -8,6 +8,7 @@ import {fx} from './snd.js';
 import {ruban,seg,ajouteRues} from './rues.js';
 import {vivre,entrain,lits,VIVRE} from './foyer.js';
 import {chemin,droit} from './chemin.js';
+import {gens} from './elevage.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n};
 export const RAYON=75;const FORCE=[0,1,1.6,2.4];
@@ -97,6 +98,6 @@ export const force=e=>e.k=='cyclope'?9:2*vit(e,e.dec?.j);
 
 // ---- rangs du camp
 const MAISON=['sol','mur','porte','fenetre','comptoir','parapet','toit','escalier'];
-export const compte=k=>k=='@hab'?g.allies().length:k=='@rue'?g.S.rues.length:k=='@lit'?lits():k=='@mur'?g.G.structs.filter(s=>MAISON.includes(s.k)).length:g.G.structs.filter(s=>s.k==k).length;
+export const compte=k=>k=='@hab'?gens().length:k=='@rue'?g.S.rues.length:k=='@lit'?lits():k=='@mur'?g.G.structs.filter(s=>MAISON.includes(s.k)).length:g.G.structs.filter(s=>s.k==k).length;
 export const places=()=>RANGS.slice(1,rang()+1).reduce((a,r)=>a+r.p,0)+Math.min(8,g.G.structs.filter(s=>s.k=='toit').length>>2);
 export function stepCite(){g.S.st.lits=lits();const r=RANGS[rang()+1];if(!r||!r.q.every(([k,n])=>compte(k)>=n))return;g.S.st.cite=rang()+1;fx('level');g.xp(60*rang());g.G.ui.toast(`Ton camp devient : ${r.n} ! +${r.p} places dans ta troupe`,'or');g.G.ui.dirty=1;g.save()}

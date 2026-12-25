@@ -2,6 +2,7 @@
 import {PIECES,NUANCES} from './data.js';
 import * as T from '../lib/three.module.js';
 import {habille} from './perso.js';
+import {pelage,aBete,lieu,arme} from './bete.js';
 import {VMAT,DE,ECH} from './matieres.js';
 import {nodeParts,lisse} from './flore.js';
 import {BAT,toitGeo,SEUL} from './batis.js';
@@ -60,6 +61,8 @@ const IT={
  idole:()=>[[cyl(.16,.2,.12,6),'#5b7f8c',0,.06,0],[cyl(.09,.14,.4,6),BRZ,0,.32,0],[ico(.12,1),'#efbe5c',0,.62,0],[cone(.04,.2,4),BRZ,.12,.75,0,0,0,-.4],[cone(.04,.2,4),BRZ,-.12,.75,0,0,0,.4]],
  corne:()=>[[cone(.12,.4,7),'#efe3c8',0,.2,0],[cone(.08,.4,7),'#d9c69c',.05,.5,0,0,0,-.4],[cyl(.13,.13,.08),BRZ,0,.03,0]],
  harnais:()=>[[tor(.26,.045),'#8a5a34',0,.3,0],[tor(.18,.035),'#6e4425',0,.3,.08],[box(.12,.12,.06),BRZ,0,.05,.02],[box(.06,.5,.03),'#8a5a34',.24,.1,0,0,0,.3]],
+ bolas:()=>[[box(.016,.46,.016),'#c79a62',.07,-.22,0,0,0,.3],[box(.016,.46,.016),'#c79a62',-.07,-.22,.02,0,0,-.3],[box(.016,.5,.016),'#b58a55',0,-.25,-.03,.16],[ico(.062,1),'#99938a',.14,-.45,0],[ico(.062,1),'#857f77',-.14,-.45,.03],[ico(.066,1),'#a59f95',0,-.5,-.07]],
+ lait:()=>[[cyl(.13,.17,.3,14),'#b5652f',0,.16,0],[cyl(.09,.13,.12,14),'#a5592a',0,.37,0],[cyl(.11,.09,.04,14),'#c67a45',0,.45,0],[cyl(.085,.085,.012,14),'#fbf6ea',0,.468,0],[tor(.135,.012),'#f0dcb0',0,.27,0,1.57]],
  balle:()=>[[ico(.12,1),'#99938a',0,.1,0],[ico(.12,1),'#b5afa4',.2,.1,.08],[ico(.12,1),'#857f77',.1,.1,-.15],[ico(.12,1),'#a59f95',.1,.27,0]],
  fleche:()=>[[cyl(.014,.014,.8,4),BOISC,0,.4,0],[cone(.04,.12,4),'#6e6962',0,.85,0],[box(.09,.14,.01),'#f4efe2',0,.08,0]],flechep:()=>[[cyl(.014,.014,.8,4),BOISC,0,.4,0],[cone(.045,.13,4),'#e8452f',0,.85,0],[box(.09,.14,.01),'#e8452f',0,.08,0]],
  cuir:()=>[[box(.5,.55,.28),'#9a6236',0,.35,0],[box(.18,.2,.3),'#7d4d29',.32,.52,0],[box(.18,.2,.3),'#7d4d29',-.32,.52,0],[box(.52,.07,.3),'#5a3a22',0,.18,0]],panoplie:()=>[[box(.5,.55,.28),BRZ,0,.35,0],[ico(.13,0),'#efbe5c',.13,.48,.1],[ico(.13,0),'#efbe5c',-.13,.48,.1],[box(.16,.16,.32),'#b8812f',.32,.55,0],[box(.16,.16,.32),'#b8812f',-.32,.55,0],[box(.52,.12,.3),'#c9403a',0,.06,0]]
@@ -80,7 +83,9 @@ const HUM={
 };
 IT.baton=()=>[manche(1.7,.3),[tor(.12,.025),BRZ,0,1.28,0],[ico(.07,1),'#6fe0d2',0,1.28,0]];
 IT.tronc=()=>[[cyl(.17,.07,1.5,7),'#6d4a30',0,.55,0],[cyl(.03,.05,.3,5),'#6d4a30',.18,.9,0,0,0,-.9],[cone(.04,.2,4),'#cfc6b4',-.18,1.1,0,0,0,1.57],[cone(.04,.2,4),'#cfc6b4',0,1.15,.18,1.57]];
-IT.labrys=()=>[manche(1.6,.4),[box(.04,.5,.34),BRZ,0,1.02,.2,0,0,0],[box(.04,.5,.34),BRZ,0,1.02,-.2],[box(.02,.66,.09),'#f3d183',0,1.02,.39],[box(.02,.66,.09),'#f3d183',0,1.02,-.39]];
+// double hache : deux lames en croissant, tranchant clair
+const crois=(r,e)=>{const s=new T.Shape();s.moveTo(.03,.1);s.quadraticCurveTo(.16,.14,.3*r,.4*r);s.quadraticCurveTo(.47*r,0,.3*r,-.4*r);s.quadraticCurveTo(.16,-.14,.03,-.1);const g=new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:8});g.translate(0,0,-e/2);return g};
+IT.labrys=()=>[manche(1.7,.4),...[-1,1].flatMap(s=>[[crois(1.06,.012),'#f3d183',0,1.02,0,0,s*1.5708,0],[crois(.94,.05),BRZ,0,1.02,0,0,s*1.5708,0]]),[cyl(.055,.055,.3),'#8a5c24',0,1.02,0],[cone(.045,.2),'#f3d183',0,1.32,0],[tor(.045,.012),BRZ,0,.0,0,1.57],[tor(.045,.012),BRZ,0,-.35,0,1.57]];
 const piv=(g,x,y,z,p)=>{const o=new T.Group();o.position.set(x,y,z);if(g){const m=new T.Mesh(g,VMAT);m.castShadow=true;o.add(m)}p.add(o);return o};
 function human(k,parent,seat){
  const d=HUM[k],b=d.big?1.35:1,R={k:'h',g:parent},sk=d.skin;
@@ -129,14 +134,17 @@ function quad(k,parent){
 }
 export function makeUnit(k){
  const g=new T.Group();let R;
+ if(k=='centaure'&&aBete(k)){R=pelage(quad(k,g),k);arme(R,itemMesh('arc0'));R.ph=0;return R}
  if(k=='centaure'){R=quad('centaure',g);HUM.centaure=HUM.centaure||{t:'#b57a4c',t2:'#8f5a33',skin:'#b57a4c',hair:'#3a2218',beard:1,w:'arc',quiver:1,noleg:1,band:'#d9b23c'};const s=new T.Group();s.position.set(0,.3,.62);R.root.add(s);R.rider=human('centaure',s,0)}
- else if(k=='cavalier'){R=quad('cheval',g);const s=new T.Group();s.position.set(0,.34,-.05);R.root.add(s);R.rider=human('cavalier',s,0);R.rider.lL.rotation.set(-1.1,0,.45);R.rider.lR.rotation.set(-1.1,0,-.45)}
+ else if(k=='cavalier'){R=quad('cheval',g);const s=new T.Group();s.position.set(0,.34,-.05);R.root.add(s);R.rider=human('cavalier',s,0);R.rider.lL.rotation.set(-1.1,0,.45);R.rider.lR.rotation.set(-1.1,0,-.45);if(aBete('cheval')){R.sel=s;s.y0=.2;s.position.set(0,.2,.12);habille(R.rider,k)}}
  else R=Q[k]?quad(k,g):habille(human(k,g),k);
+ if(R.k=='q')pelage(R,k=='cavalier'?'cheval':k);
  if(R.P&&R.w=='arc')hold(R,'arc');
  R.ph=Math.random()*6;return R;
 }
 // pose : v = vitesse au sol, atk = avancement 0..1 de l'attaque (ou -1), dn = à terre
 export function pose(R,dt,v,atk,dn,air,shot){
+ if(R.bete){const t=dn&&!R.dodo?1.45:0;R.tl=(R.tl||0)+(t-(R.tl||0))*Math.min(1,dt*6);R.root.rotation.z=R.tl;R.root.position.y=R.base*(1-Math.abs(R.tl)*R.plat);R.bete(dt,v,atk,dn,air);if(R.rider?.anime){R.rider.monte=1;pose(R.rider,dt,0,atk,0,0)}return}
  if(R.anime){const t=dn?-1.45:0;R.tl=(R.tl||0)+(t-(R.tl||0))*Math.min(1,dt*6);R.root.rotation.x=R.tl;R.root.position.y=R.base*(1-Math.abs(R.tl)*.55);R.anime(dt,v,atk,dn,air,shot);return}
  R.ph+=dt*(R.k=='q'?3+v*1.35:2.2+v*1.75);const s=Math.sin(R.ph),a=Math.min(1,v/4.5),m=R.k=='q'?R.rider:R,br=Math.sin(R.ph*.5)*.02;
  const t=dn?(R.k=='q'?1.45:-1.45):0;R.tl=(R.tl||0)+(t-(R.tl||0))*Math.min(1,dt*6);
@@ -148,7 +156,7 @@ export function pose(R,dt,v,atk,dn,air,shot){
   else if(atk>=0){if(m.w=='lance'||m.w=='lanceb'){r=-1.35+Math.sin(atk*6.28-1)*.35}else{r=atk<.35?-.3-atk/.35*2.5:-2.8+(atk-.35)/.65*2.5;z=(atk<.5?-.1:.25)}}
   else if(m.sh)m.aL.rotation.x=-.8;m.aR.rotation.x=r;m.aR.rotation.z=z;m.body.rotation.y=atk>=0?Math.sin(atk*6.28)*.3:0;m.body.rotation.x=a*.1;m.head.rotation.y=Math.sin(R.ph*.13)*.15*(1-a)}
 }
-export function hold(R,k){const h=R.hand;while(h.children.length)h.remove(h.children[0]);R.w=k;if(!k)return;const m=itemMesh(R.P&&k=='arc'?'arc0':k);h.rotation.set(1.57,0,0);if(k=='arc'){h.rotation.set(0,0,0);m.rotation.y=-1.57}if(k=='fronde')h.rotation.x=0;h.add(m)}
+export function hold(R,k){const h=R.hand;while(h.children.length)h.remove(h.children[0]);R.w=k;if(!k)return;const m=itemMesh(R.P&&k=='arc'?'arc0':k);h.rotation.set(1.57,0,0);if(k=='arc'){h.rotation.set(0,0,0);m.rotation.y=-1.57}if(k=='fronde'||k=='bolas')h.rotation.x=0;h.add(m)}
 
 // ---- constructions
 const planks=(w,h,d,c,x=0,y=0,z=0)=>{const n=Math.round(w/.5),a=[];for(let i=0;i<n;i++)a.push([box(w/n-.03,h,d),i%2?c:BOISC,x-w/2+(i+.5)*w/n,y,z]);return a};
@@ -157,6 +165,7 @@ const flam=(y,s=1)=>[[cone(.2*s,.6*s,6),'#ff7a1f',0,y+.25*s,0],[cone(.13*s,.75*s
 function fut(a,b,h){const g=new T.CylinderGeometry(a,b,h,60,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),r=Math.hypot(x,z);if(r<.01)continue;const w=Math.atan2(z,x),k=1-.055*Math.abs(Math.sin(w*10));p.setX(i,x*k);p.setZ(i,z*k)}return g}
 const chap=y=>[[cyl(.62,.5,.18,24),MARB,0,y,0],[cyl(.7,.62,.12,24),'#e9e0cf',0,y+.15,0],[box(1.5,.24,1.5),MARB,0,y+.33,0],[box(1.66,.1,1.66),'#e2d8c3',0,y+.5,0]];
 export const BG={
+ lien:()=>[[tor(.3,.028),'#c79a62',0,.2,0,1.45],[tor(.27,.026),'#b58a55',.02,.29,0,1.7],[ico(.085,1),'#99938a',.33,.12,.05],[ico(.085,1),'#857f77',-.3,.1,.16],[ico(.09,1),'#a59f95',.02,.1,-.34]],
  sac:()=>[[lump(.35,.15),'#b07a4a',0,.32,0,0,0,0,1,1.05,.9],[cyl(.08,.15,.16),'#8a5a34',0,.7,0],[tor(.1,.03),'#e2cf9f',0,.66,0,1.57]],
  // décor des lieux
  tentep:()=>[[cone(2.05,2.45,16),'#6b4a3a',0,1.2,0],[tor(1.99,.05),'#c79a62',0,.12,0,1.57],[tor(1.05,.04),'#c79a62',0,1.25,0,1.57],[cone(.42,.5,12),'#3a2a22',0,2.42,0],...[0,1,2,3,4].map(i=>[cyl(.03,.035,1.1,6),BOIS,Math.cos(i*1.26)*.14,2.65,Math.sin(i*1.26)*.14,Math.sin(i*1.26)*.35,0,-Math.cos(i*1.26)*.35]),[box(.85,1.35,.07),'#1c1512',0,.62,1.5,-.66],[box(.42,1.4,.06),'#cdb98a',-.6,.66,1.5,-.66,0,.12],[box(.16,.16,.05),'#a3322c',.75,1.25,1.0,-.66,.6],...[0,1,2,3,4,5].map(i=>[lump(.16,.3),PIER,Math.cos(i*1.05+.5)*2.12,.06,Math.sin(i*1.05+.5)*2.12])],
@@ -180,4 +189,4 @@ export const perron=n=>memo('P'+n,()=>merge(BG.perron(n)));
 // vignette d'un plan : sans les fondations
 export const planGeo=k=>assemble({l:PIECES[k].l.filter(s=>s.k!='sol')});
 export const buildGeo=(k,t=0)=>memo('B'+k+(t||''),()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL,t):merge(teinte(BG[k](),t)));
-export function buildMesh(k,t){const m=new T.Mesh(buildGeo(k,t),VMAT);m.castShadow=m.receiveShadow=true;return m}
+export function buildMesh(k,t){const L=lieu(k);if(L)return L;const m=new T.Mesh(buildGeo(k,t),VMAT);m.castShadow=m.receiveShadow=true;return m}

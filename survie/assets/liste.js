@@ -7,4 +7,10 @@ export const ICON={};
 
 // personnages détaillés : clé du jeu -> {m: modèle m_<nom>.js, t: texture, ht: taille en mètres}
 export const PERSO={joueur:{},joueur_cuir:{m:'joueur',t:'m_joueur_cuir.jpg'},hoplite:{ht:2.1},joueur_bronze:{m:'hoplite',t:'m_joueur_bronze.jpg',ht:2.1},
- frondeur:{ht:1.78},epeiste:{ht:1.86},archer:{ht:1.86},pillard:{ht:1.9},pillarda:{m:'archer',t:'m_pillarda.jpg',ht:1.84},chef:{m:'hoplite',t:'m_chef.jpg',ht:2.2}};
+ frondeur:{ht:1.78},epeiste:{ht:1.86},archer:{ht:1.86},pillard:{ht:1.9},pillarda:{m:'archer',t:'m_pillarda.jpg',ht:1.84},chef:{m:'hoplite',t:'m_chef.jpg',ht:2.2},
+ cavalier:{m:'hoplite',t:'m_cavalier.jpg',ht:2.05},pretresse:{ht:1.76},cyclope:{ht:2.02},minotaure:{ht:2.2}};
+
+// bêtes détaillées (outils/bete.py) : ht = hauteur du modèle en mètres, mord = façon d'attaquer, plat = part de la hauteur perdue une fois couchée sur le flanc
+export const BETE={loup:{ht:1.2,mord:'croc'},sanglier:{ht:1.12,mord:'defense',broute:.3},chevre:{ht:1.32,mord:'defense',broute:.42},cheval:{ht:2.25,mord:'croc',broute:.42},centaure:{ht:2.65,mord:'arc',buste:1,plat:.5},griffon:{ht:1.95,mord:'griffe',plat:.42}};
+// lieux de l'île (outils/decor.py) : ht = hauteur en mètres
+export const LIEU={tentep:{ht:3.5},epave:{ht:4.6,pen:.2,enf:.7},barque:{ht:3.7,enf:.5},ruine:{m:'colonne',ht:4.3},statue:{ht:4.1},socle:{m:'autelsanc',ht:2.5}};
