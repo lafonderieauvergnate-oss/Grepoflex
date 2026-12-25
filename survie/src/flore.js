@@ -54,10 +54,10 @@ const F={
  buisson(v){const r=alea(17+v),f=neuf(),cen=V(0,.1,0);for(let i=0;i<9;i++){const a=i*2.4,R=i?.18+.3*(i/9):0;touffe(f,'laurier',V(Math.cos(a)*R,.42+(r()-.5)*.2+(i?0:.25),Math.sin(a)*R),.85,r,cen,.85+r()*.35,2)}return[P3(f,FMAT)]},
  herbe(){const f=neuf();pied(f,'sec',4,1.15,1.25,alea(9));return[P3(f,FMAT)]},
  fleur(){const f=neuf();pied(f,'pavot',4,.75,.8,alea(4));return[P3(f,FMAT)]},
- rocher(v){const o=neuf();bloc(o,3+v*5,0,.5,0,1.5,1.15,1.25,'#cfc8bd',3);bloc(o,8+v,1.25,.2,.55,.75,.55,.65,'#bfb7aa',2);bloc(o,9+v,-1.05,.12,.8,.45,.35,.4,'#d6cfc4',2);return[P3(o,RMAT)]},
+ rocher(v,l){const o=neuf();bloc(o,3+v*5,0,.5,0,1.5,1.15,1.25,'#cfc8bd',l?1:3);bloc(o,8+v,1.25,.2,.55,.75,.55,.65,'#bfb7aa',l?0:2);bloc(o,9+v,-1.05,.12,.8,.45,.35,.4,'#d6cfc4',l?0:2);return[P3(o,RMAT)]},
  galet(){const o=neuf();bloc(o,2,0,.08,0,.26,.16,.21,'#e6dfd2',2,.5);bloc(o,4,.3,.05,.12,.18,.12,.16,'#a9a298',2,.5);bloc(o,6,-.12,.05,.28,.16,.11,.14,'#f2ebde',2,.5);return[P3(o,RMAT)]},
  branche(){const t=neuf();tube(t,[[-.1,.07,-.65,.05],[.03,.12,0,.045],[-.05,.08,.7,.02]],6,'#efe3d2',0,1);tube(t,[[.02,.1,.05,.035],[.25,.16,.25,.025],[.42,.07,.5,.01]],5,'#e2d5c2',0,1);tube(t,[[-.03,.1,-.2,.03],[-.28,.2,-.05,.02],[-.42,.1,.1,.008]],5,'#efe3d2',0,1);return[P3(t,EOLI)]},
- veine(v,a){a=v;const o=neuf();bloc(o,a=='#d9763a'?21:27,0,.55,0,1.4,1.3,1.25,a=='#d9763a'?'#a89a8c':'#97969c',3);bloc(o,12,1.1,.15,.5,.6,.45,.5,'#9b9289',2);return[P3(o,RMAT)]}
+ veine(v,l){const a=v;const o=neuf();bloc(o,a=='#d9763a'?21:27,0,.55,0,1.4,1.3,1.25,a=='#d9763a'?'#a89a8c':'#97969c',l?1:3);bloc(o,12,1.1,.15,.5,.6,.45,.5,'#9b9289',l?0:2);return[P3(o,RMAT)]}
 };
 const mem={};
 export function nodeParts(k,v=0,loin=false){const id=k+v+loin;if(mem[id])return mem[id];return mem[id]=F[k](v,loin)}
@@ -65,5 +65,5 @@ export const VAR={pin:2,olivier:2,rocher:2,palmier:2},ARBRE={pin:1,cypres:1,oliv
 // herbe : deux ou trois cartes croisées ; la case de l'atlas est donnée par instance
 export function touffeHerbe(n){const o=neuf();for(let i=0;i<n;i++){const a=i*3.1416/n+.3,c=Math.cos(a)*.5,s=Math.sin(a)*.5,b=o.p.length/3;o.p.push(-c,-.04,-s,c,-.04,s,-c,1,-s,c,1,s);for(let j=0;j<4;j++){o.n.push(0,1,0);const t=j>1?1.12:.5;o.c.push(t,t,t)}o.u.push(0,0,1,0,0,1,1,1);o.i.push(b,b+1,b+2,b+1,b+3,b+2)}return fin(o)}
 export function fougere(){const f=neuf(),r=alea(8);for(let i=0;i<8;i++)palme(f,'fougere',V(0,.02,0),i*.785+r()*.4,.95+r()*.2,.8+r()*.25,.36,1.5,1);return[P3(f,FMAT)]}
-export function falaise(v){const o=neuf();bloc(o,40+v*3,0,.6,0,3.2,2.7,2.4,'#d2cabd',4);bloc(o,41+v*3,2.3,-.1,1.1,1.7,1.5,1.5,'#c4bbad',2);bloc(o,42+v*3,-2.2,-.2,-.9,1.5,1.9,1.6,'#dad3c7',2);return[P3(o,RMAT)]}
-export function pilier(v){const o=neuf();bloc(o,60+v,0,1.5,0,3.4,5.6,3,'#cdc3b2',4);bloc(o,64+v,2.7,-.6,1.4,2,2.6,1.9,'#c2b8a8',2);bloc(o,67+v,-2.5,-1,-1.5,1.7,1.9,2,'#c9c0b1',2);return[P3(o,RMAT)]}
+export function falaise(v,l){const o=neuf();bloc(o,40+v*3,0,.6,0,3.2,2.7,2.4,'#d2cabd',l?1:4);bloc(o,41+v*3,2.3,-.1,1.1,1.7,1.5,1.5,'#c4bbad',l?0:2);bloc(o,42+v*3,-2.2,-.2,-.9,1.5,1.9,1.6,'#dad3c7',l?0:2);return[P3(o,RMAT)]}
+export function pilier(v,l){const o=neuf();bloc(o,60+v,0,1.5,0,3.4,5.6,3,'#cdc3b2',l?1:4);bloc(o,64+v,2.7,-.6,1.4,2,2.6,1.9,'#c2b8a8',l?0:2);bloc(o,67+v,-2.5,-1,-1.5,1.7,1.9,2,'#c9c0b1',l?0:2);return[P3(o,RMAT)]}

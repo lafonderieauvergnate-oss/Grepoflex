@@ -103,7 +103,9 @@ export function makeWorld(scene,q){
    c*=.82+.36*ma;float wet=smoothstep(.75+sin(t*.55+ma*9.)*.16,.1,vPw.y);c*=mix(vec3(1.),vec3(.62,.57,.5),wet);
    float pr=vPw.y<0.?-vPw.y:(distance(p,lac.xz)<30.?lac.y-vPw.y:-1.);if(pr>0.){float k1=texture2D(tV,p*.09+t*.012).b,k2=texture2D(tV,p*.11-t*.014+.5).b;float ca=pow(1.-abs(k1-k2),14.);c*=1.+ca*1.3*smoothstep(0.,.5,pr)*smoothstep(7.,1.,pr);}
    diffuseColor.rgb*=c;`)};
- const ground=new T.Mesh(g,mat);ground.receiveShadow=true;scene.add(ground);W.ground=ground;
+ // le sol est découpé en carrés : ceux qui sont dans le dos du joueur ne sont pas dessinés
+ W.sols=[];const TU=8,TC=N/TU;for(let a=0;a<TU;a++)for(let b=0;b<TU;b++){const ix=new idx.constructor(TC*TC*6);let k=0,lo=1e9,hi=-1e9;for(let j=0;j<TC;j++)for(let i=0;i<TC;i++){const o=((a*TC+j)*N+b*TC+i)*6;for(let c=0;c<6;c++)ix[k++]=idx[o+c];const y=HF[(a*TC+j)*(N+1)+b*TC+i];lo=Math.min(lo,y);hi=Math.max(hi,y)}
+  const s=new T.BufferGeometry();for(const n in g.attributes)s.setAttribute(n,g.attributes[n]);s.setIndex(new T.BufferAttribute(ix,1));const w=TC*CELL;s.boundingSphere=new T.Sphere(new T.Vector3((b+.5)*w-SIZE/2,(lo+hi)/2,(a+.5)*w-SIZE/2),Math.hypot(w*.71,(hi-lo)/2+4));const m=new T.Mesh(s,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);W.sols.push(m)}
  // --- mer (la profondeur vient du relief : lagon clair et écume au bord)
  const hd=new Float32Array(V);hd.set(HF);const ht=new T.DataTexture(hd,N+1,N+1,T.RedFormat,T.FloatType);ht.magFilter=ht.minFilter=T.NearestFilter;ht.needsUpdate=true;
  const top={value:new T.Color()},wu=W.wu={t:wt_,ht:{value:ht},tV:{value:tV},top,sun:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color('#fff')},day:{value:1},fogC:{value:new T.Color()},fogN:{value:90},fogF:{value:560},lvl:{value:0}};U0.vent=wt_;
@@ -178,14 +180,14 @@ export function makeWorld(scene,q){
  const serie=(l,parts,ombre,recoit,teinte)=>parts.map(p=>{const m=new T.InstancedMesh(p.g,p.m,l.length);m.castShadow=ombre;m.receiveShadow=recoit;l.forEach((n,a)=>{if(!n.ms)n.ms=[];if(!n.ms.includes(m))n.ms.push(m);n.i=a;setNode(n,true);if(teinte)m.setColorAt(a,n.c)});m.computeBoundingSphere();scene.add(m);return m});
  const range=(l,CH,f)=>{const by=new Map();for(const n of l){const c=Math.floor(n.x/CH)+','+Math.floor(n.z/CH)+','+f(n);by.has(c)||by.set(c,[]);by.get(c).push(n)}return [...by].map(([c,l])=>{const p=c.split(',');return{l,k:p[2],v:+p[3],x:(+p[0]+.5)*CH,z:(+p[1]+.5)*CH}})};
  for(const n of W.nodes){const a=.86+r2()*.28;n.c=new T.Color(a*(.94+r2()*.14),a,a*(.9+r2()*.12));if(ARBRE[n.k])n.sy=.88+r2()*.32}
- for(const b of range(W.nodes,60,n=>n.k+','+n.id%(VAR[n.k]||1))){const A=ARBRE[b.k],c={ms:serie(b.l,nodeMs(b.k,b.v),true,!small[b.k],1),x:b.x,z:b.z,far:small[b.k]?95:A?q.lod:420};if(A){c.loin=serie(b.l,nodeMs(b.k,b.v,true),false,false,1);for(const m of c.loin)m.visible=false}W.chunks.push(c)}
+ for(const b of range(W.nodes,60,n=>n.k+','+n.id%(VAR[n.k]||1))){const A=ARBRE[b.k]||!small[b.k],c={ms:serie(b.l,nodeMs(b.k,b.v),true,!small[b.k],1),x:b.x,z:b.z,far:small[b.k]?95:A?q.lod:420};if(A){c.loin=serie(b.l,nodeMs(b.k,b.v,true),false,false,1);for(const m of c.loin)m.visible=false}W.chunks.push(c)}
  // décor sans récolte : fougères des sous-bois, gros blocs sur les pentes, rochers en mer
  W.blocs=[];const deco=W.deco=[],poser=(k,x,z,s,y,R)=>{const n={k,x,z,y,s,rot:r2()*6.28,sy:.85+r2()*.4,on:true,v:r2()*2|0};const a=.9+r2()*.2;n.c=new T.Color(a,a,a*.97);deco.push(n);if(R){const c={x,z,y,r:R*s,on:true,k:'_'},i=W.blocs.push([n,c])&&Math.ceil(R*s/8);for(let a=-i+1;a<i;a++)for(let b=-i+1;b<i;b++){const gk=(Math.floor(x/8)+a)+','+(Math.floor(z/8)+b);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(c)}}};
  for(let i=0;i<q.fern*14;i++){const x=(r2()-.5)*430,z=(r2()-.5)*430,h=H(x,z);if(h<2.6||h>19||r2()>foret(x,z,h)*1.1-.1||slope(x,z)>.7||!free(x,z))continue;poser('fougere',x,z,.7+r2()*.7,h-.03)}
  for(let i=0,n=0;i<60000&&n<190;i++){const x=(r2()-.5)*430,z=(r2()-.5)*430,h=H(x,z),s=slope(x,z);if(h<3||s<.62||s>1.5||!free(x,z,5)||Math.hypot(x-SPAWN.x,z-SPAWN.z)<25||!far(x,z,3.8))continue;const e=(.4+r2()*r2()*1.1)*(h>18?1.25:1);poser('falaise',x,z,e,h-.5*e,2.3);n++}
  for(let i=0,n=0;i<9000&&n<26;i++){const x=(r2()-.5)*474,z=(r2()-.5)*474,h=H(x,z);if(h>-1.2||h<-9||Math.hypot(x-SPAWN.x,z-SPAWN.z)<30||inLake(x,z)||!far(x,z,5.5)||deco.some(d=>d.k=='pilier'&&Math.hypot(d.x-x,d.z-z)<16&&r2()<.7))continue;const e=.35+r2()*1.15;poser('pilier',x,z,e,Math.max(h,-3.2*e)-.3,2.9);n++}
- const DP={fougere:()=>fougere(),falaise,pilier};
- for(const b of range(deco,60,n=>n.k+','+(n.k=='fougere'?0:n.v)))W.chunks.push({ms:serie(b.l,DP[b.k](b.v),b.k!='fougere'||q.sh>1024,true,1),x:b.x,z:b.z,far:b.k=='fougere'?q.grassFar:900});
+ const DP={fougere:()=>fougere(),falaise,pilier};// de loin, une forme simplifiée suffit
+ for(const b of range(deco,60,n=>n.k+','+(n.k=='fougere'?0:n.v))){const F=b.k=='fougere',c={ms:serie(b.l,DP[b.k](b.v),!F||q.sh>1024,true,1),x:b.x,z:b.z,far:F?q.grassFar:q.lod*1.3};if(!F){c.loin=serie(b.l,DP[b.k](b.v,true),false,true,1);for(const m of c.loin)m.visible=false}W.chunks.push(c)}
  // herbes, graminées et fleurs, par carrés affichés seulement près du joueur
  const GC=24,M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3(),Y=new T.Vector3(0,1,0),gg=touffeHerbe(q.croix),C4={h:cel('herbe'),s:cel('sec'),p:cel('pavot'),l:cel('lavande')},TL={h:[.95,.42],s:[.85,.72],p:[.62,.62],l:[.75,.62]};portee.value=q.grassFar;W.fleurs=[];
  for(let i=-10;i<10;i++)for(let j=-10;j<10;j++){const l=[];for(let a=0;a<q.grass;a++){const x=(i+r2())*GC,z=(j+r2())*GC,h=H(x,z);if(h<1.7||h>27||inLake(x,z)||slope(x,z)>.72||!free(x,z,-1))continue;const u=r2();if(u>.42&&fbm(x*.04+90,z*.04+20)>.6)continue;

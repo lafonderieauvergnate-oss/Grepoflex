@@ -30,7 +30,7 @@ const BOIS='#7a5230',BOISC='#a87a4a',PIER='#9a948a',BRZ='#d09a3c',CUI='#b5652f',
 
 const cristaux=(c1,c2)=>[[.85,1.05,.75],[-.6,1.35,.75],[0,1.75,.1],[.55,.6,1.15],[-1.15,.7,.45],[.3,1.2,-1.1],[1.15,.75,-.35],[-.75,.95,-.8]].flatMap((p,i)=>[[cone(.17,.36,5),i%2?c1:c2,...p,p[2]*.8,0,-p[0]*.8],[cone(.12,.26,5),i%2?c2:c1,p[0]+.12,p[1]-.05,p[2]+.08,p[2]*1.1,0,-p[0]*1.1]]);
 // morceaux d'un élément naturel : [{g,m}], pour l'affichage en série
-export function nodeMs(k,v=0,loin=false){return memo('n'+k+v+loin,()=>k=='veinec'?[...nodeParts('veine','#d9763a'),{g:merge(cristaux('#d97b3e','#46ac90')),m:VMAT}]:k=='veinee'?[...nodeParts('veine','#fff'),{g:merge(cristaux('#dfe6ea','#a9b6c2')),m:VMAT}]:nodeParts(k,v,loin))}
+export function nodeMs(k,v=0,loin=false){return memo('n'+k+v+loin,()=>k=='veinec'?[...nodeParts('veine','#d9763a',loin),{g:merge(cristaux('#d97b3e','#46ac90')),m:VMAT}]:k=='veinee'?[...nodeParts('veine','#fff',loin),{g:merge(cristaux('#dfe6ea','#a9b6c2')),m:VMAT}]:nodeParts(k,v,loin))}
 
 // objets : construits le long de +Y, prise en main à l'origine
 const manche=(h,y=0)=>[cyl(.026,.032,h,10),BOIS,0,y,0];
