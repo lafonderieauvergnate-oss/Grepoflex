@@ -56,13 +56,15 @@ Object.assign(BUILDS,{
  etal:{n:'Étal',c:{bois:24,fibre:16},l:3,hp:260,r:1.3,d:'Un marchand y troque des ressources. Six offres par jour.'},
  treille:{n:'Treille',c:{bois:20,fibre:12},l:2,hp:220,r:1.35,d:"De l'ombre et du raisin devant la maison."},
  banc:{n:'Banc',c:{pierre:10},l:2,hp:200,r:.75},
+ lit:{n:'Lit',c:{bois:12,fibre:14},l:2,hp:140,r:.55,d:'Une nuit dans un lit, et ton habitant travaille 25 % plus vite toute la journée.'},
+ table:{n:'Grande tablée',c:{bois:34},l:2,hp:260,r:1.5,d:'Six places. Tes habitants y dînent ensemble chaque soir.'},
  vasque:{n:'Vasque',c:{pierre:12,bois:6},l:3,hp:240,r:.45,d:'Une flamme qui éclaire la rue la nuit.'},
  jarre:{n:'Jarre fleurie',c:{pierre:4,fibre:4,baies:2},l:2,hp:80,r:.42},
  badigeon:{n:'Badigeon',c:{baies:5,fibre:4},l:2,hp:1,g:'peint',d:"Repeint toute la maison visée : murs, volets et tuiles."}});
 // teintes de maison : enduit, volets et toiles, tuiles claires et foncées
 export const NUANCES=[{n:'Chaux',e:'#e9dcc0',v:'#2f8f9d',t:'#c2683f',f:'#a9552f'},{n:'Ocre',e:'#d6ad66',v:'#5d7a52',t:'#b5613c',f:'#9a4c2e'},{n:'Rose',e:'#d99a80',v:'#3f6f8f',t:'#c97a50',f:'#b0623c'},
  {n:'Blanc',e:'#f3eee2',v:'#2b5f9e',t:'#b8573a',f:'#9c452c'},{n:'Sienne',e:'#cf8a68',v:'#6f8244',t:'#a8553a',f:'#8c4229'},{n:'Azur',e:'#a3bcc4',v:'#8a3b32',t:'#bd6a48',f:'#a3532f'}];
-export const TEINT=new Set(['mur','porte','fenetre','comptoir','parapet','toit','etal']);
+export const TEINT=new Set(['mur','porte','fenetre','comptoir','parapet','toit','etal','lit']);
 // m : façon de rallier (don, duel, epreuve, assommer)
 export const U={
  frondeur:{n:'Frondeur',hp:80,dmg:10,rng:18,cd:1.7,sp:5.4,m:'don',need:{baies:12,viandec:3},xp:25,h:1,d:'Harcèle de loin, étourdit les créatures.',tor:5},
@@ -98,13 +100,13 @@ function plan(k,n,l,R,S,d,plus=[],trou=''){const L=[],h=R[0].length,w=R[0][0].le
  for(const [q,x,z,r=0,yy]of plus)L.push({k:q,x,z,y:yy??0,r,lib:yy==null?1:0});
  fini(k,n,l,w,h,L,d)}
 function fini(k,n,l,w,h,L,d){const c={};for(const s of L)for(const q in BUILDS[s.k].c)c[q]=(c[q]||0)+BUILDS[s.k].c[q];PIECES[k]={w,h,l:L};BUILDS[k]={n,c,l,hp:1,g:'plan',d}}
-plan('maisonnette','Maisonnette',2,[['#','#']],{'000a':'porte'},'Un plan complet, que tes bâtisseurs réalisent pièce par pièce.');
-plan('maison','Maison',2,[['##','##']],{'010a':'porte','001b':'fenetre','001g':'fenetre','010d':'fenetre'},'Quatre cases et trois fenêtres. Quatre toits logent un habitant de plus.');
-plan('echoppe','Échoppe',3,[['##']],{'000a':'comptoir','010a':'porte','000b':'fenetre'},'Un comptoir ouvert sur la rue, sous son auvent.');
-plan('maisonangle',"Maison d'angle",3,[['#.','##']],{'000a':'fenetre','011a':'porte','001g':'fenetre','011d':'fenetre'},'En équerre, avec une treille devant la porte.',[['treille',1.5,-1.6]]);
-plan('maisonetage','Maison à étage',4,[['##','##'],['..','##']],{'010a':'porte','000a':'fenetre','010d':'fenetre','111a':'porte','101a':'fenetre','101g':'fenetre','111b':'fenetre','111d':'fenetre'},"Un escalier, une chambre et une terrasse au-dessus de la rue.",[['escalier',-1.5,1.5,Math.PI/2,0]],'001');
-plan('grandemaison','Grande maison',5,[['###','###']],{'010a':'porte','000a':'fenetre','020a':'fenetre','001b':'fenetre','021b':'fenetre'},'Pour donner des airs de ville à ton camp.');
-plan('maisoncour','Maison à cour',5,[['#.#','###']],{'011a':'porte','000a':'fenetre','020a':'fenetre','000d':'fenetre','020g':'fenetre','001b':'fenetre','021b':'fenetre'},'Deux ailes autour d\'une petite cour fleurie.',[['jarre',-.95,-.5],['jarre',.95,-.5]]);
+plan('maisonnette','Maisonnette',2,[['#','#']],{'000a':'porte'},'Deux lits, une porte : le bon début.',[['lit',-0.8,1.9,Math.PI,0],['lit',0.8,1.9,Math.PI,0]]);
+plan('maison','Maison',2,[['##','##']],{'010a':'porte','001b':'fenetre','001g':'fenetre','010d':'fenetre'},'Trois lits et trois fenêtres. Quatre toits donnent une place de plus dans ta troupe.',[['lit',-2.25,1.9,Math.PI,0],['lit',-0.8,1.9,Math.PI,0],['lit',2.25,1.9,Math.PI,0]]);
+plan('echoppe','Échoppe',3,[['##']],{'000a':'comptoir','010a':'porte','000b':'fenetre'},'Un comptoir ouvert sur la rue, et le lit du marchand.',[['lit',1.85,0.82,Math.PI/2,0]]);
+plan('maisonangle',"Maison d'angle",3,[['#.','##']],{'000a':'fenetre','011a':'porte','001g':'fenetre','011d':'fenetre'},'En équerre, avec une treille devant la porte.',[['treille',1.5,-1.6],['lit',-2.25,1.9,Math.PI,0],['lit',-.8,1.9,Math.PI,0]]);
+plan('maisonetage','Maison à étage',4,[['##','##'],['..','##']],{'010a':'porte','000a':'fenetre','010d':'fenetre','111a':'porte','101a':'fenetre','101g':'fenetre','111b':'fenetre','111d':'fenetre'},"Un escalier, une chambre et une terrasse au-dessus de la rue.",[['escalier',-1.5,1.5,Math.PI/2,0],['lit',.75,1.9,Math.PI,0],['lit',2.25,1.9,Math.PI,0],['lit',2.25,1.9,Math.PI,3.04]],'001');
+plan('grandemaison','Grande maison',5,[['###','###']],{'010a':'porte','000a':'fenetre','020a':'fenetre','001b':'fenetre','021b':'fenetre'},'Quatre lits et de beaux volumes.',[['lit',-3.75,1.9,Math.PI,0],['lit',-2.3,1.9,Math.PI,0],['lit',2.3,1.9,Math.PI,0],['lit',3.75,1.9,Math.PI,0]]);
+plan('maisoncour','Maison à cour',5,[['#.#','###']],{'011a':'porte','000a':'fenetre','020a':'fenetre','000d':'fenetre','020g':'fenetre','001b':'fenetre','021b':'fenetre'},'Deux ailes autour d\'une petite cour fleurie.',[['jarre',-.95,-.5],['jarre',.95,-.5],['lit',-3.75,-1.9,0,0],['lit',-2.3,-1.9,0,0],['lit',2.3,-1.9,0,0],['lit',3.75,-1.9,0,0]]);
 fini('agora','Grand-place',4,4,4,[{k:'place',x:0,y:0,z:0,r:0,lib:1},{k:'fontaine',x:0,y:0,z:0,r:0,lib:1},...[[-4.6,1.6,1.9],[4.6,1.6,-1.9]].map(([x,z,r])=>({k:'etal',x,z,y:0,r,lib:1})),...[[-2.6,4.2,2.6],[2.6,4.2,-2.6]].map(([x,z,r])=>({k:'banc',x,z,y:0,r,lib:1})),...[[-4.6,-4.2],[4.6,-4.2],[0,6]].map(([x,z])=>({k:'vasque',x,z,y:0,r:0,lib:1}))],'Le cœur de la ville : pavés, fontaine, deux étals, bancs et vasques.');
 // valeurs du troc
 export const VAL={bois:1,pierre:1.2,fibre:.8,baies:1,silex:2,viande:3,pavot:3,peau:4.5,cuivre:4,etain:6,bandage:8,fleche:1.4,bronze:13};
@@ -114,9 +116,9 @@ export const APT={frondeur:{cueil:2,ferme:2,bois:1,pierre:1,bat:1},epeiste:{bois
 // rangs du camp : à réunir, places gagnées, vitesse de travail
 export const RANGS=[{n:'Campement',v:0},
  {n:'Hameau',v:.1,p:2,q:[['etendard',1],['feu',1],['coffre',1],['@hab',3]]},
- {n:'Village',v:.2,p:2,q:[['@mur',24],['etabli',1],['potager',1],['@hab',5]]},
- {n:'Bourg',v:.35,p:3,q:[['@mur',60],['forge',1],['potager',2],['fontaine',1],['@rue',12],['@hab',8]]},
- {n:'Cité',v:.5,p:4,q:[['@mur',120],['autel',1],['potager',4],['etal',2],['@rue',40],['@hab',12]]}];
+ {n:'Village',v:.2,p:2,q:[['@mur',24],['etabli',1],['potager',1],['@lit',4],['@hab',5]]},
+ {n:'Bourg',v:.35,p:3,q:[['@mur',60],['forge',1],['potager',2],['fontaine',1],['@rue',12],['@lit',7],['@hab',8]]},
+ {n:'Cité',v:.5,p:4,q:[['@mur',120],['autel',1],['potager',4],['etal',2],['@rue',40],['@lit',10],['@hab',12]]}];
 // potager : semence, récolte ; offrandes : niveau pour ouvrir, couleur, contenu, un lot au choix du sort
 export const PLANTS={baies:{n:'Baies',g:4,q:26},pavot:{n:'Pavots',g:2,q:10},fibre:{n:'Fibres',g:6,q:45}};
 export const OFFR=[
@@ -149,6 +151,8 @@ export const GOALS=[
  {t:'Pose le plan d\'une maison',f:g=>[g.st.plan|0,1],x:'B, puis Maisonnette. Tes bâtisseurs apportent les matériaux et la construisent'},
  {t:'Trace une rue pavée',f:g=>[Math.min(g.st.rue|0,5),5],x:'B, puis Rue pavée : clique le départ, puis chaque virage'},
  {t:'Construis une fontaine',f:g=>[g.st.built.fontaine|0,1],x:'Seule, ou avec le plan Grand-place'},
+ {t:'Donne un lit à trois habitants',f:g=>[Math.min(g.st.lits|0,3),3],x:'Les plans de maisons en ont déjà. Un habitant bien reposé travaille plus vite'},
+ {t:'Partage le repas du soir',f:g=>[Math.min(g.st.repas|0,3),3],x:'Mets de la viande grillée ou des baies dans un coffre : ils dînent avant la nuit'},
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},

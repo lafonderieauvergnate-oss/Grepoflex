@@ -176,6 +176,7 @@ const N0=NUANCES[0],teinte=(L,t)=>{if(!t)return L;const n=NUANCES[t],m={[N0.e]:n
 // plan de maison : ses pièces réunies en une seule géométrie
 function assemble(P){const L=P.l.map(s=>{const v=[];if(s.k=='toit')for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const a=s.i+i,b=s.j+j;if((i||j)&&!P.l.some(q=>q.k=='toit'&&q.y==s.y&&q.i==a&&q.j==b))v.push([i,j])}const q=(s.k=='toit'?s.pl?buildGeo('toitplat'):toit(v):buildGeo(s.k)).clone(),ry=s.r==1?Math.PI/2:s.r||0;if(s.k=='place')q.scale(4.67,1,4.67);if(ry||s.f)q.rotateY(ry+(s.f?Math.PI:0));return q.translate(s.x,s.y,s.z)}),o=new T.BufferGeometry();
  for(const n in L[0].attributes){const A=L[0].attributes[n],t=new A.array.constructor(L.reduce((a,q)=>a+q.attributes[n].array.length,0));let i=0;for(const q of L){t.set(q.attributes[n].array,i);i+=q.attributes[n].array.length}o.setAttribute(n,new T.BufferAttribute(t,A.itemSize,A.normalized))}return o}
+export const perron=n=>memo('P'+n,()=>merge(BG.perron(n)));
 // vignette d'un plan : sans les fondations
 export const planGeo=k=>assemble({l:PIECES[k].l.filter(s=>s.k!='sol')});
 export const buildGeo=(k,t=0)=>memo('B'+k+(t||''),()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL,t):merge(teinte(BG[k](),t)));

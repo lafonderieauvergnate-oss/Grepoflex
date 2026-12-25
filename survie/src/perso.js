@@ -53,8 +53,9 @@ function anime(R,dt,v0,at,dn,air,shot){
  if(R.saut){l=[-.75,1.05,.35,-.03];d=[-.05,.75,.6,.03];mode='air';if(!hit){L=[-.5,0,.55];D=[-.35,0,-.55];eL=eR=.8}}
  if(R.nage){const n=t*3.4*(.45+.55*lim(P.v/2)),u=Math.sin(n);l=[.12+.35*Math.sin(n*2),.3+.2*Math.cos(n*2),1,-.05];d=[.12-.35*Math.sin(n*2),.3-.2*Math.cos(n*2),1,.05];mode='air';L=[-1.75-.9*u,0,.5+.5*Math.cos(n)];D=[-1.75-.9*u,0,-.5-.5*Math.cos(n)];eL=eR=.45+.4*Math.max(0,-u);cx=-.1;tx=-.75;hx=hy=hz=cy=cz=0}
  if(R.monte){l=[-1.25,1.35,.05,.55];d=[-1.25,1.35,.05,-.55];mode='air';if(!hit){L=[-.75,0,-.12];D=[W?-.35:-.75,0,.12];eL=.75;eR=W?.9:.75}cx=.1;hx=hy=hz=0}
+ if(R.assis){l=[-1.5,1.5,.05,.1];d=[-1.5,1.5,.05,-.1];mode='air';const q=Math.pow(Math.max(0,Math.sin(t*1.3)),3);L=[-.75,0,-.1];eL=.9;D=[-.62-.5*q,0,.12+.12*q];eR=.95+1.05*q;cx=.1-.03*q;tx=.12*(1-q);ty=.35*Math.sin(t*.5)*(1-q);hx=hy=hz=cy=0}
  if(R.roul){l=d=[-1.9,2.1,.3,0];mode='bas';L=[-1.3,0,.1];D=[-1.3,0,-.1];eL=eR=1.7;cx=.75;tx=1.1;hx=hy=hz=cy=cz=0}
- else if(dn){l=[-.12,.2,.35,.16];d=[-.45,.8,.3,-.1];mode='bas';L=[.05,0,.85];D=[-.2,0,-.65];eL=.35;eR=.7;cx=cy=cz=hx=hy=hz=0;tx=-.05;ty=.5}
+ else if(dn){l=[-.12,.2,.35,.16];d=[-.45,.8,.3,-.1];mode='bas';L=[.05,0,.85];D=[-.2,0,-.65];eL=.35;eR=.7;cx=cy=cz=hx=hy=hz=0;tx=-.05;ty=.5;if(R.dodo){l=[-.04,.1,.3,.05];d=[-.16,.32,.3,-.05];L=[.02,0,.2];D=[.02,0,-.16];eL=.12;eR=.18;cx=.02*Math.sin(t*1.1);tx=.12;ty=.3}}
  P.mode=mode;const kj=R.roul?30:mode=='sol'?34:12,kq=dn&&!R.roul?8:kb;
  set('hip',hx,hy,hz,18);set('chest',cx,cy,cz,hit?30:16);set('head',tx,ty,0,10);
  set('aL',...L,kq);set('aR',...D,kq);set('fL',-eL,0,0,kq);set('fR',-eR,0,0,kq);set('lL',l[0],-.03,l[3],kj);set('lR',d[0],.03,d[3],kj);num('kL',l[1],kj);num('kR',d[1],kj);num('pL',l[2],kj);num('pR',d[2],kj);
