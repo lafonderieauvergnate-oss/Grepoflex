@@ -2,23 +2,20 @@
 // Chaque os reçoit une rotation en repère du modèle ; les coudes et les genoux sont déduits du mouvement.
 import * as T from '../lib/three.module.js';
 import {PERSO} from '../assets/liste.js';
+import {forme,peau,ombreLegere} from './tasse.js';
 const kit={},V=T.Vector3,Qt=T.Quaternion,X=new V(1,0,0),Y_=new V(0,1,0),Z=new V(0,0,1);
-const un=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
 // rôle de chaque os selon son nom (deux fournisseurs, deux façons de nommer)
 const RO=[[/^(hips?|pelvis|root)$/i,'hip'],[/^(spine02|waist)$/i,'s1'],[/^(spine01|spine)$/i,'s2'],[/head/i,'head'],[/neck/i,'neck'],[/^(left|l_?)(shoulder|clavicle)$/i,'cL'],[/^(right|r_?)(shoulder|clavicle)$/i,'cR'],[/^(left|l_?)(arm|upperarm)$/i,'aL'],[/^(right|r_?)(arm|upperarm)$/i,'aR'],[/^(left|l_?)forearm$/i,'fL'],[/^(right|r_?)forearm$/i,'fR'],[/^(left|l_?)hand/i,'fL'],[/^(right|r_?)hand/i,'fR'],
  [/^(left|l_?)(upleg|thigh)$/i,'lL'],[/^(right|r_?)(upleg|thigh)$/i,'lR'],[/^(left|l_?)(leg|calf)$/i,'kL'],[/^(right|r_?)(leg|calf)$/i,'kR'],[/^(left|l_?)(foot|toe)/i,'pL'],[/^(right|r_?)(foot|toe)/i,'pR']];
 // forme légère : mêmes sommets, moins de triangles, pour ceux qui sont loin
 export const allege=(g,i)=>{if(!i)return g;const l=new T.BufferGeometry();for(const k in g.attributes)l.setAttribute(k,g.attributes[k]);l.setIndex(new T.BufferAttribute(i,1));return l};
 export async function chargePersos(){
- const tl=new T.TextureLoader();
  await Promise.all(Object.entries(PERSO).map(async([k,o])=>{try{
-  const src=o.m||k;kit['_'+src]=kit['_'+src]||import(`../assets/m_${src}.js`).then(m=>{const d=m.default,g=new T.BufferGeometry(),p=un(d.p,Int16Array),u=un(d.u,Int16Array);
-   const P=new Float32Array(p.length),U=new Float32Array(u.length);for(let i=0;i<p.length;i++)P[i]=p[i]/32767*d.m;for(let i=0;i<u.length;i++)U[i]=u[i]/32767*d.um;
-   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(un(d.n,Int8Array),3,true));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('skinIndex',new T.BufferAttribute(un(d.j,Uint8Array),4));g.setAttribute('skinWeight',new T.BufferAttribute(un(d.w,Uint8Array),4,true));g.setIndex(new T.BufferAttribute(un(d.i,Uint16Array),1));const gl=allege(g,d.l&&un(d.l,Uint16Array));
+  const src=o.m||k;kit['_'+src]=kit['_'+src]||import(`../assets/m_${src}.js`).then(async m=>{const d=m.default,{g,l}=await forme(d),gl=allege(g,l);
    // les os sont rangés parent d'abord pour le calcul
    const bs=d.bones.map(b=>({n:b[0],p:b[1],v:new V(b[2],b[3],b[4]),r:(RO.find(x=>x[0].test(b[0]))||[0,null])[1]})),or=[],vu=new Set();while(or.length<bs.length)bs.forEach((b,i)=>{if(!vu.has(i)&&(b.p<0||vu.has(b.p))){vu.add(i);or.push(i);if(!b.r)b.r=b.p<0?'hip':bs[b.p].r=='s2'||bs[b.p].r=='body'?'body':bs[b.p].r}});
    return {g,gl,bs,or,h:d.h,gr:d.grip}});
-  const [K,t]=await Promise.all([kit['_'+src],tl.loadAsync('./assets/'+(o.t||`m_${src}.webp`))]);t.flipY=false;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  const [K,t]=await Promise.all([kit['_'+src],peau('./assets/'+(o.t||`m_${src}.webp`),src.startsWith('joueur')||k.startsWith('joueur'))]);
   kit[k]={...K,mat:new T.MeshLambertMaterial({map:t}),ht:o.ht||1.86};
  }catch(e){console.warn('modèle absent, version simple gardée :',k,e)}}));
 }
@@ -70,7 +67,7 @@ function tend(o,a,b){c3.subVectors(b,a);const l=c3.length();o.scale.y=l;o.positi
 export function habille(R,k){
  const K=kit[k];if(!K)return R;
  for(const n of['body','head','aL','aR','lL','lR'])for(const c of[...R[n].children])if(c.isMesh)R[n].remove(c);
- const m=new T.SkinnedMesh(K.g,K.mat),B=K.bs.map(()=>new T.Bone());B.forEach(b=>m.add(b));
+ const m=new T.SkinnedMesh(K.g,K.mat),B=K.bs.map(()=>new T.Bone());ombreLegere(m,K.gl);B.forEach(b=>m.add(b));
  m.bind(new T.Skeleton(B,K.bs.map(b=>new T.Matrix4().makeTranslation(-b.v.x,-b.v.y,-b.v.z))),new T.Matrix4());
  const sc=K.ht/K.h;m.scale.setScalar(sc);m.castShadow=true;m.boundingSphere=new T.Sphere(new V(0,K.h*.5,0),K.h*1.1);R.g.add(m);
  const gr=()=>{const o=new T.Group();R.g.add(o);return o};R.gR=gr();R.gL=gr();R.gR.add(R.hand);R.hand.position.set(0,0,0);

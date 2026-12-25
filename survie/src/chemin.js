@@ -5,7 +5,7 @@ import * as g from './game.js';
 const PAS=.5;
 // hauteur du sol au point visé en venant de la hauteur y, ou null si on ne passe pas
 function pied(x,z,y,r){const h=g.gy(x,z,y);if(h-y>.62||y-h>1.3||h<-.5||inLake(x,z)&&h<LAKE-.7)return null;
- for(const s of g.nearS(x,z)){const b=s.bb;if(s.k=='escalier'||h+1.6<b.y0+.02||h+.6>=b.y1)continue;const dx=x-Math.max(b.x0,Math.min(b.x1,x)),dz=z-Math.max(b.z0,Math.min(b.z1,z));if(dx*dx+dz*dz>=r*r)continue;if(s.k=='porte'&&Math.abs(s.r?z-s.z:x-s.x)<.75-r*.8)continue;return null}
+ for(const s of g.nearS(x,z)){const b=s.bb;if(s.k=='escalier'||h+1.6<b.y0+.02||h+.6>=b.y1)continue;const dx=x-Math.max(b.x0,Math.min(b.x1,x)),dz=z-Math.max(b.z0,Math.min(b.z1,z));if(dx*dx+dz*dz>=r*r)continue;const P=g.PASSE[s.k];if(P&&Math.abs(s.r?z-s.z:x-s.x)<P-r*.8)continue;return null}
  let ok=true;g.nodesNear(x,z,n=>{const R=n.r??(NODES[n.k].r||0)*n.s;if(R&&Math.hypot(x-n.x,z-n.z)<R+r*.8&&h<n.y+4)ok=false});return ok?h:null}
 // ligne droite praticable ? rend la hauteur d'arrivée, ou null
 export function droit(a,b,r){const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(d/.28));let y=a.y;for(let i=1;i<=n;i++){y=pied(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n,y,r);if(y==null)return null}return y}

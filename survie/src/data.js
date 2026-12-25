@@ -47,12 +47,13 @@ export const BUILDS={
  forge:{n:'Forge',c:{pierre:50,bois:20,peau:6},l:5,hp:500,r:1.3,d:'Fond le cuivre et l\'étain en bronze.'},
  autel:{n:'Autel',c:{pierre:40,bois:10,baies:20},l:5,hp:500,r:1.1,d:'Offre des vivres pour obtenir une bénédiction d\'une journée.'},
  sol:{n:'Plancher',c:{bois:10,pierre:4},l:2,hp:400,g:'sol'},mur:{n:'Mur',c:{bois:12,fibre:4},l:2,hp:450,g:'bord'},porte:{n:'Porte',c:{bois:14,fibre:6},l:2,hp:350,g:'bord'},fenetre:{n:'Fenêtre',c:{bois:12,fibre:6},l:3,hp:380,g:'bord',d:'Un mur ajouré : tes flèches passent, pas les pillards.'},
- toit:{n:'Toit',c:{bois:12,fibre:10},l:3,hp:300,g:'toit',d:'Les cases voisines se raccordent. Bâtis dessus et il devient un étage.'},palissade:{n:'Palissade',c:{bois:16},l:3,hp:700,g:'bord'},
+ toit:{n:'Toit',c:{bois:12,fibre:10},l:3,hp:300,g:'toit',d:'Les cases voisines se raccordent. Bâtis dessus et il devient un étage.'},palissade:{n:'Palissade',c:{bois:16},l:3,hp:700,g:'bord'},portail:{n:'Portail',c:{bois:30,fibre:8},l:3,hp:900,g:'bord',d:'Deux battants dans ta palissade, assez hauts pour un cavalier. Vise un pan déjà posé : il prend sa place. S\'ouvre devant toi et les tiens.'},rempart:{n:'Rempart',c:{pierre:30,bois:6},l:6,hp:2000,g:'bord',d:'Presque trois fois plus solide qu\'une palissade. Vise un pan de palissade pour le remplacer.'},
  escalier:{n:'Escalier',c:{bois:18,fibre:4},l:3,hp:380,g:'marche',d:"Se pose sur un plancher et mène à l'étage. Le toit voisin devient une terrasse."},
  potager:{n:'Potager',c:{bois:16,pierre:6,fibre:10},l:3,hp:160,r:1.25,d:'Baies, pavots ou fibres poussent ici. À arroser avec ton outre.'},
  tour:{n:'Plateforme de guet',c:{bois:45,fibre:20},l:6,hp:900,g:'sol',d:'Un poste élevé avec une rampe. Tes tireurs y voient plus loin.'}
 };
 delete BUILDS.tour;
+BUILDS.guet={n:'Tour de guet',c:{bois:60,pierre:15,fibre:25},l:4,hp:1100,r:1.4,d:'Un garde y prend son poste et tire sur ce qui menace le camp. Il ne compte pas dans ta troupe.'};
 Object.assign(BUILDS,{
  scierie:{n:'Scierie',c:{bois:45,pierre:16,fibre:10},l:3,hp:380,r:1.6,d:'Tes bûcherons y débitent du bois sans quitter le camp.'},
  carriere:{n:'Carrière',c:{bois:35,pierre:30,fibre:12},l:3,hp:480,r:1.6,d:'Tes carriers y taillent la pierre, avec un peu de silex.'},

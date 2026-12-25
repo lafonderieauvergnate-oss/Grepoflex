@@ -30,8 +30,18 @@ export function reprend(c,t){for(const k of Object.keys(c.inv))if(type(k)==t){g.
 export function regle(c,v){c.tri=v||undefined;trie(c);g.G.ui.dirty=1}
 // ce que rapportent les compagnons finit au bon endroit ; le coffre ouvert attend qu'on le referme
 let pas=0;export function step(dt){if((pas-=dt)>0)return;pas=6;if(g.G.ui.arg?.k=='coffre'&&g.G.ui.pan)return;const vus=new Set();for(const c of coffres())if(!vus.has(c)){voisins(c).forEach(v=>vus.add(v));trie(c)}}
+// la moitié d'une pile : clic molette, ou appui long au doigt, dans un sens comme dans l'autre
+export function moitie(x,k,versCoffre){const s=g.S,a=versCoffre?s.inv:x.inv,b=versCoffre?x.inv:s.inv,n=Math.ceil((a[k]||0)/2);if(!n)return 0;b[k]=(b[k]||0)+n;if((a[k]-=n)<=0)delete a[k];if(s.arm&&!s.inv[s.arm])g.wear(s.arm);g.G.ui.dirty=1;fx('pick');return n}
+export function gestes(zone,fait){const la=e=>g.G.ui.arg?.k=='coffre'&&e.target.closest?.('[data-in],[data-out]'),va=b=>{const k=b.dataset.in||b.dataset.out,n=moitie(g.G.ui.arg,k,!!b.dataset.in);if(n)fait(k,n,!!b.dataset.in)};let t=0,o=null,mange=0;
+ zone.addEventListener('mousedown',e=>{if(e.button!=1)return;const b=la(e);if(b){e.preventDefault();va(b)}});
+ const fin=()=>{clearTimeout(t);t=0;o=null};
+ zone.addEventListener('pointerdown',e=>{mange=0;if(e.pointerType!='touch')return;fin();const b=la(e);if(!b)return;o=[e.clientX,e.clientY];t=setTimeout(()=>{fin();mange=1;va(b)},430)});
+ zone.addEventListener('pointermove',e=>{if(o&&Math.hypot(e.clientX-o[0],e.clientY-o[1])>10)fin()});for(const n of['pointerup','pointercancel'])zone.addEventListener(n,fin);
+ zone.addEventListener('contextmenu',e=>{if(la(e)&&(mange||t||g.G.tac))e.preventDefault()});
+ // le clic qui suit un appui long ne dépose pas le reste
+ zone.addEventListener('click',e=>{if(mange){mange=0;e.stopPropagation();e.preventDefault()}},true)}
 // ---- fenêtre
 export function fiche(x,slot,ic){const s=g.S,L=voisins(x),bts=(inv,at,sac)=>typesDe(inv,sac).map(([t,n])=>`<button class="faire" ${at}="${t}">${TYPES[t]} <small>${n}</small></button>`).join(''),grille=(inv,at)=>`<div class="grid">${range(inv).map(q=>slot(q,inv[q],at)).join('')||'<p class="mute">Vide</p>'}</div>`,mien=bts(s.inv,'data-dtype',1);
- return`<div class="two cof2"><section><h3>Ton sac</h3><div class="row"><button data-stash class="on" ${mien?'':'disabled'}>Tout déposer</button>${mien}</div>${grille(s.inv,'data-in')}<p class="mute">Tes outils en barre, leurs munitions, ta tenue et ton outre restent sur toi.</p></section>
+ return`<div class="two cof2"><section><h3>Ton sac</h3><div class="row"><button data-stash class="on" ${mien?'':'disabled'}>Tout déposer</button>${mien}</div>${grille(s.inv,'data-in')}<p class="cof">${g.G.tac?'Toucher : tout. Appui long : la moitié.':'Clic : tout. Clic molette : la moitié.'}</p><p class="mute">Tes outils en barre, leurs munitions, ta tenue et ton outre restent sur toi.</p></section>
  <section><h3>Coffre <small>${L.length>1||x.tri?nomC(x):''}</small></h3><div class="row">${bts(x.inv,'data-ptype')?`<span class="mute">Prendre :</span>${bts(x.inv,'data-ptype')}`:''}</div>${grille(x.inv,'data-out')}
  ${L.length>1?`<label class="tri">Ce coffre garde <select id="tri"><option value="">Automatique</option>${ORDRE.map(t=>`<option value="${t}" ${x.tri==t?'selected':''}>${TYPES[t]}</option>`).join('')}<option value="non" ${x.tri=='non'?'selected':''}>Ne pas trier</option></select></label><h4>Coffres du camp</h4><div class="vois">${L.filter(c=>c!==x).map(c=>`<button data-autre="${g.G.structs.indexOf(c)}"><b>${nomC(c)}</b><p>${range(c.inv).slice(0,5).map(k=>ic(k)).join('')||'Vide'}</p><small>${compte(c.inv)} objets, à ${Math.round(dst(c,s.p))} m</small></button>`).join('')}</div>`:'<p class="mute">Pose un deuxième coffre près d\'ici : ils se partageront les objets par type, tout seuls.</p>'}</section></div>`}

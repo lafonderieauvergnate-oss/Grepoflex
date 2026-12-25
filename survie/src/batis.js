@@ -27,7 +27,7 @@ const langue=(r,h,p)=>{const g=new T.LatheGeometry([[0,0],[.75,.07],[1,.2],[.86,
 const flam=(y,s=1)=>[[langue(.2*s,.62*s,0),BRAISE,0,y-.03,0],[langue(.12*s,.44*s,2),BRAISE,.13*s,y-.03,.05*s],[langue(.11*s,.4*s,4),BRAISE,-.11*s,y-.03,.09*s],[langue(.1*s,.36*s,1),BRAISE,-.03*s,y-.03,-.13*s],[langue(.12*s,.72*s,3),'#ffb13b',.03*s,y,.02*s],[langue(.07*s,.4*s,5),'#ffe28a',0,y,.09*s]];
 function fut(a,b,h,n=20){const g=new T.CylinderGeometry(a,b,h,n*3,6),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i)/h+.5,r=Math.hypot(x,z);if(r<.01)continue;const w=Math.atan2(z,x),k=(1-.07*Math.abs(sin(w*n/2)))*(1+.045*sin(y*PI));p.setX(i,x*k);p.setZ(i,z*k)}return g}
 const chap=y=>[[tour([[.5,-.1],[.52,-.06],[.5,-.03],[.56,.02],[.68,.1],[.74,.17],[.72,.21],[0,.21]],28),MARB,0,y,0],[bx(1.5,.24,1.5,.03),MARB,0,y+.33,0]];
-const lien=(x,y,z,r=.07,rx=PI/2)=>[0,1,2].map(i=>[tor(r,.016,PI*2,10),CORDE,x,y+(i-1)*.034,z,rx]);
+const lien=(x,y,z,r=.07,rx=PI/2)=>[0,1,2].map(i=>[new T.TorusGeometry(r,.016,3,8),CORDE,x,y+(i-1)*.034,z,rx]);
 
 // ---- murs : soubassement de pierre, pans de bois, enduit. Les poteaux d'angle sont communs aux murs voisins.
 const poteaux=l=>[-1.5,1.5].map(x=>[bx(l,2.9,l),BOIS,x,1.45,0]);
@@ -94,8 +94,28 @@ export const BAT={
  sol_i:()=>[...lames(8,3,3,.1,-.05),[bx(2.96,.7,2.96,.05),MOEL,0,-.5,0]],
  sol:()=>[...lames(8,3,3,.1,-.05),...[-1,1].flatMap(s=>[[bx(3,.16,.14),BOIS,0,-.17,s*1.42],[bx(.14,.16,3),BOIS,s*1.42,-.171,0]]),[bx(2.96,2.8,2.96,.05),MOEL,0,-1.64,0]],
  toitplat:()=>[...lames(8,3.02,3.02,.1,.07,1),[bx(.16,.18,3.02),BOIS,-.75,-.06,0],[bx(.16,.18,3.02),BOIS,.75,-.06,0],...[-1,1].map(s=>[bx(3.02,.14,.12),BOIS,0,-.03,s*1.45])],
- palissade:()=>{const a=[];for(let i=0;i<8;i++){const x=-1.31+i*.375,h=3.2+((i*37)%5)*.08,t=((i*13)%7-3)*.008,c=[BOIS,'#8a5e36','#75502e'][i%3];a.push([cyl(.165,.185,h,9),c,x,h/2-.8,0,t,i,t],[cone(.165,.42,9),'#c49a64',x+t,h-.6,0,0,i])}
+ palissade:()=>{const a=[];for(let i=0;i<8;i++){const x=-1.31+i*.375,h=3.2+((i*37)%5)*.08,t=((i*13)%7-3)*.008,c=[BOIS,'#8a5e36','#75502e'][i%3];a.push([cyl(.165,.185,h,9,1),c,x,h/2-.8,0,t,i,t],[cone(.165,.42,9),'#c49a64',x+t,h-.6,0,0,i])}
   for(const y of[.75,1.95])a.push([cyl(.065,.07,3.02,8),BOIS3,0,y,.2,0,0,PI/2],...[-1.31,-.185,.94].flatMap(x=>[[tor(.13,.02,PI*2,8),CORDE,x,y,.12,0,PI/2,.35],[tor(.13,.02,PI*2,8),CORDE,x+.03,y,.12,0,PI/2,-.35]]));return a},
+
+ // portail : deux battants à part (vantail), un linteau assez haut pour un cavalier
+ portail:()=>[...[-1,1].flatMap(s=>[[cyl(.2,.23,4.5,10),BOIS,s*1.38,1.45,0],[cone(.22,.4,10),'#c49a64',s*1.38,3.88,0],...lien(s*1.38,.8,0,.23),...lien(s*1.38,3.25,0,.23),[bx(.13,.95,.13),BOIS2,s*1.02,2.97,0,0,0,s*.75]]),[bx(3.1,.24,.26,.03),BOIS,0,3.32,0],[bx(2.5,.13,.18),BOIS2,0,3.07,0],...Array.from({length:5},(_,i)=>[cone(.075,.3,7),'#c49a64',-.96+i*.48,3.56,0,0,i]),[tor(.17,.035,PI*1.35,12),MARB,0,3.32,.17,0,0,-.55],[bx(2.3,.05,.5),MOEL2,0,.03,0]],
+ portail_i:()=>[...BAT.portail(),...BAT.vantail().map(p=>{const q=[...p];q[2]=(q[2]||0)-1.22;return q}),...BAT.vantail().map(p=>{const q=[...p];q[2]=1.22-(q[2]||0);q[7]=-(q[7]||0);return q})],
+ vantail:()=>[...Array.from({length:4},(_,i)=>{const h=2.62+(i%2)*.1;return[[cyl(.135,.145,h,8),[BOIS3,'#8a5e36','#75502e'][i%3],.17+i*.285,.12+h/2,0,0,i],[cone(.135,.26,8),'#c49a64',.17+i*.285,.12+h+.13,0]]}).flat(),...[.6,2.15].flatMap(y=>[[bx(1.16,.15,.1),BOIS,.6,y,.15],[bx(1.16,.15,.1),BOIS,.6,y,-.15],[bx(.95,.07,.03,.008),FER,.5,y,.21]]),[bx(.12,1.75,.08),BOIS2,.6,1.38,.15,0,0,-.55],[bx(.12,1.75,.08),BOIS2,.6,1.38,-.15,0,0,-.55],[tor(.09,.018),FER,1.06,1.35,.2],[tor(.09,.018),FER,1.06,1.35,-.2]],
+ // rempart : assises de pierre, chemin de ronde et créneaux ; les piles d'angle sont communes aux voisins
+ rempart:()=>[...[-1.5,1.5].flatMap(x=>[[bx(.72,3.9,.72,.05),MOEL,x,1.05,0],[bx(.82,.14,.82,.03),MOEL2,x,3.05,0]]),...Array.from({length:5},(_,j)=>{const n=j%2?3:4,w=2.3/n;return Array.from({length:n},(_,i)=>[bx(w-.02,.73,.56-(i+j)%2*.03,.045),[MOEL,MOEL2][(i*3+j*5>>1)%2],-1.15+(i+.5)*w,-.42+j*.74,0])}).flat(),[bx(2.32,.12,.74,.025),MOEL2,0,2.93,0],...[-.8,0,.8].map((x,i)=>[bx(.5,.44,.36,.04),i%2?MOEL2:MOEL,x,3.2,0])],
+ // tour de guet : l'échelle est du côté +z, le plancher à HAUT mètres (voir guet.js)
+ guet:()=>{const a=[],P=1.12,L=(x,z)=>[x*.93,z*.93];for(const x of[-1,1])for(const z of[-1,1]){a.push([cyl(.095,.13,8.4,9),BOIS,x*1.09,2.75,z*1.09,-z*.012,0,x*.012],[cyl(.24,.28,.5,10),MOEL,x*1.12,.02,z*1.12],...lien(x*1.08,4.35,z*1.08,.12))}
+  for(const s of[-1,1]){for(const [y,h]of[[1.35,2.1],[3.2,1.9]]){const l=Math.hypot(2.2,h),q=Math.atan2(h,2.2);a.push([bx(l,.09,.07),BOIS2,0,y,s*1.13,0,0,q],[bx(l,.09,.07),BOIS2,0,y,s*1.07,0,0,-q],[bx(.07,.09,l),BOIS2,s*1.13,y,0,q],[bx(.07,.09,l),BOIS2,s*1.07,y,0,-q])}a.push([bx(2.5,.16,.14),BOIS,0,4.42,s*1.1],[bx(.14,.16,2.5),BOIS,s*1.1,4.4,0],[bx(2.4,.12,.12),BOIS2,0,6.72,s*1.07],[bx(.12,.12,2.4),BOIS2,s*1.07,6.71,0])}
+  a.push(...lames(9,2.6,2.6,.09,4.555,1));
+  // garde-corps, ouvert devant l'échelle ; peaux tendues sur trois côtés
+  for(const [x,z,w,r]of[[0,-1.18,2.3,0],[-1.18,0,2.3,PI/2],[1.18,0,2.3,PI/2],[-.82,1.18,.62,0],[.82,1.18,.62,0]])a.push([bx(w,.09,.09),BOISC,x,5.5,z,0,r],[bx(w,.07,.06),BOIS2,x,5.02,z,0,r]);
+  for(const [x,z,r]of[[0,-1.21,0],[-1.21,0,PI/2],[1.21,0,-PI/2]])a.push([bx(1.95,.72,.045,.02),r?TOILE2:TOILE,x,5.1,z,0,r]);
+  // boucliers ronds
+  for(const [x,z,r]of[[0,-1.27,PI],[-1.27,0,-PI/2],[1.27,0,PI/2]])a.push([cyl(.33,.33,.05,18),BLEU,x,5.12,z,PI/2,0,-r],[ico(.09,1),BRZ,x*1.03,5.12,z*1.03]);
+  // toit à quatre pentes
+  a.push([cone(1.95,1.15,4),TUILE,0,7.32,0,0,PI/4],[cone(1.98,.12,4),BOIS3,0,6.78,0,PI,PI/4],...Array.from({length:4},(_,i)=>{const t=i*PI/2+PI/4;return[cyl(.05,.065,2.02,6),TUILE2,sin(t)*.9,7.36,cos(t)*.9,0,0,0]}).map((p,i)=>{const t=i*PI/2+PI/4,e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new V3(0,1,0),new V3(-sin(t)*1.9,1.13,-cos(t)*1.9).normalize()));p[1]=TUILE2;p[5]=e.x;p[6]=e.y;p[7]=e.z;p[0]=cyl(.05,.065,2.2,6);return p}),[ico(.11,1),BRZ,0,7.98,0],[cyl(.02,.025,.9,6),BOIS,0,8.35,0],[nappe((u,v)=>[u*.7,-(v-.5)*.4*(1-u*.8)-.05*sin(u*5),.07*sin(u*6)],8,3,.008),BLEU,.03,8.55,0]);
+  // cor d'alarme, échelle
+  a.push([tor(.14,.04,PI*1.2,12),MARB2,.95,6.1,.95,0,.8,.4]);for(const s of[-1,1])a.push([bx(.08,5.9,.08),BOISC,s*.29,2.35,1.5,-.045]);for(let i=0;i<14;i++)a.push([cyl(.028,.028,.6,6),BOIS3,0,-.1+i*.36,1.6-i*.0162,0,0,PI/2]);return a},
 
  // ---- postes de production ; on travaille du côté +z
  scierie:()=>[[bx(3.1,.6,2.9,.05),'#6d4a30',0,-.27,0],...[-1,1].flatMap(s=>[[bx(.16,2.75,.16),BOIS,s*1.4,1.3,-1.2],[bx(.16,2.2,.16),BOIS,s*1.4,1.05,.5],[bx(.12,.12,2.1),BOIS2,s*1.4,2.38,-.4,.29],[bx(.1,.8,.1),BOIS2,s*1.16,2.15,-1.2,0,0,s*.75]]),[bx(3,.13,.13),BOIS,0,2.64,-1.2],[bx(3,.13,.13),BOIS,0,2.15,.5],
