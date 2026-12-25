@@ -182,7 +182,7 @@ const GR=3;
 function maisonDe(s){const L=G.structs.filter(q=>TEINT.has(q.k)&&(q.t||0)==(s.t||0)),g=[s],vu=new Set(g);for(let i=0;i<g.length;i++)for(const q of L)if(!vu.has(q)&&Math.hypot(q.x-g[i].x,q.z-g[i].z)<3.1&&Math.abs(q.y-g[i].y)<3.2){vu.add(q);g.push(q)}return g}
 export function couleur(){if(!G.build)return;G.teinte=((G.teinte||0)+1)%NUANCES.length;G.tf=1;fx('pick')}
 function peindre(k,x,z){const o={k,x,z,r:G.cam.yaw,ok:true,t:G.teinte||0};let b=3.2;for(const s of G.structs)if(TEINT.has(s.k)&&s.k!='toit'){const d=Math.hypot(s.x-x,s.z-z)+Math.abs(s.y-S.p.y)*.3;if(d<b){b=d;o.s=s}}o.y=gy(x,z,S.p.y+1);if(!o.s){o.ok=false;o.why='Vise le mur d\'une maison'}else if((o.s.t||0)==o.t){o.ok=false;o.why=`Déjà peinte en ${NUANCES[o.t].n.toLowerCase()} : change de couleur avec {KeyT}`}else if(!has(BUILDS[k].c)){o.ok=false;o.why=`Il faut ${manqueTxt(BUILDS[k].c)}`}return o}
-function place(k){if(BUILDS[k].g=='plan')return placePlan(k);if(BUILDS[k].g=='rue')return placeRue(k);const GS=tout();const p=S.p,d=BUILDS[k],yaw=G.cam.yaw,ds=clamp(5.2-G.cam.p*5,2.2,5.5),x=p.x+Math.sin(yaw)*ds,z=p.z+Math.cos(yaw)*ds,at=(k2,X,Z,Y)=>GS.find(s=>s.k==k2&&Math.abs(s.x-X)<.1&&Math.abs(s.z-Z)<.1&&(Y==null||Math.abs(s.y-Y)<1));
+function place(k){if(BUILDS[k].g=='plan')return placePlan(k);if(BUILDS[k].g=='rue')return placeRue(k);const GS=tout();const p=S.p,d=BUILDS[k],yaw=G.cam.yaw,ds=clamp(5.2-G.cam.p*5,2.2,5.5),C=G.cible,x=C?C.x:p.x+Math.sin(yaw)*ds,z=C?C.z:p.z+Math.cos(yaw)*ds,at=(k2,X,Z,Y)=>GS.find(s=>s.k==k2&&Math.abs(s.x-X)<.1&&Math.abs(s.z-Z)<.1&&(Y==null||Math.abs(s.y-Y)<1));
  if(d.g=='peint')return peindre(k,x,z);
  let o={k,x,z,y:0,r:0,ok:true};
  if(d.g=='sol'){o.x=(Math.floor(x/GR)+.5)*GR;o.z=(Math.floor(z/GR)+.5)*GR;const n=[[3,0],[-3,0],[0,3],[0,-3]].map(a=>at('sol',o.x+a[0],o.z+a[1])).find(Boolean);let mx=-99,mn=99;for(const a of[-1.4,0,1.4])for(const b of[-1.4,0,1.4]){const h=H(o.x+a,o.z+b);mx=Math.max(mx,h);mn=Math.min(mn,h)}o.y=n&&n.y>mx-.1&&n.y-mn<2?n.y:mx+.15;if(o.y-mn>2||mn<.3)o.ok=false,o.why='Terrain trop pentu ou trop bas';if(at('sol',o.x,o.z)){o.ok=false;o.why='Déjà construit'}}
@@ -200,7 +200,10 @@ function place(k){if(BUILDS[k].g=='plan')return placePlan(k);if(BUILDS[k].g=='ru
  if(TEINT.has(k)){const v=G.tf||k=='etal'?null:GS.find(s=>TEINT.has(s.k)&&s.k!='etal'&&Math.hypot(s.x-o.x,s.z-o.z)<3.1&&Math.abs(s.y-o.y)<3.2);o.t=v?v.t||0:G.teinte||0}
  o.ch=!has(d.c);return o}
 const okM=new T.MeshBasicMaterial({color:'#7df0c8',transparent:true,opacity:.5,depthWrite:false}),chM=new T.MeshBasicMaterial({color:'#ffc24a',transparent:true,opacity:.5,depthWrite:false}),noM=new T.MeshBasicMaterial({color:'#ff5a4a',transparent:true,opacity:.45,depthWrite:false});
-export function setBuild(k){if(ghost){scene.remove(ghost);ghost=null}G.build=k;G.rue0=null;if(k){G.tf=0;if(BUILDS[k].g=='plan'||k=='etal')G.teinte=((G.teinte??-1)+1+(Math.random()*(NUANCES.length-1)|0))%NUANCES.length;ghost=BUILDS[k].g=='rue'?new T.Mesh(new T.BufferGeometry()):buildMesh(k);if(BUILDS[k].g=='rue')ghost.frustumCulled=false;ghost.castShadow=ghost.receiveShadow=false;scene.add(ghost);G.brot=0}}
+// au doigt : l'ébauche va où l'on touche le sol, tant qu'on reste à côté et qu'elle est à l'écran
+export function pointe(px,py){const p=S.p,g=BUILDS[G.build].g,max=g=='plan'?22:g=='rue'?24:9,q=cam.position.clone(),d=new T.Vector3(px/innerWidth*2-1,1-py/innerHeight*2,.5).unproject(cam).sub(q).normalize();for(let i=0;i<300;i++){q.addScaledVector(d,.2);if(q.y<=gy(q.x,q.z,Math.min(q.y,p.y+1.5))){const x=q.x-p.x,z=q.z-p.z,l=Math.hypot(x,z),k=l>max?max/l:1;G.cible={x:p.x+x*k,z:p.z+z*k,px:p.x,pz:p.z,y:q.y};return true}}return false}
+function suisCible(){const c=G.cible;if(!c)return;tmp.set(c.x,c.y,c.z).project(cam);if(Math.hypot(S.p.x-c.px,S.p.z-c.pz)>2.5||tmp.z>1||Math.abs(tmp.x)>1||Math.abs(tmp.y)>1)G.cible=null}
+export function setBuild(k){if(!k)G.cible=null;if(ghost){scene.remove(ghost);ghost=null}G.build=k;G.rue0=null;if(k){G.tf=0;if(BUILDS[k].g=='plan'||k=='etal')G.teinte=((G.teinte??-1)+1+(Math.random()*(NUANCES.length-1)|0))%NUANCES.length;ghost=BUILDS[k].g=='rue'?new T.Mesh(new T.BufferGeometry()):buildMesh(k);if(BUILDS[k].g=='rue')ghost.frustumCulled=false;ghost.castShadow=ghost.receiveShadow=false;scene.add(ghost);G.brot=0}}
 function doBuild(){const o=G.bp;if(!o)return;if(!o.ok){fx('no');G.ui.toast(o.why,'mal');return}
  if(o.k=='badigeon'){take(BUILDS[o.k].c);const l=maisonDe(o.s);for(const s of l){s.t=o.t;if(s.k!='toit')s.m.geometry=buildGeo(geoS(s),s.t);chips(s.x,s.y+1.4,s.z,NUANCES[o.t].e,3,2)}rehash();fx('splash');xp(3);return}
  if(BUILDS[o.k].g=='rue'){if(o.deb){G.rue0={x:o.x,z:o.z};fx('order');return}const l=o.l||[{k:o.k,x:o.x,z:o.z,y:o.y,r:0}];if(o.ch){const gr=now()+Math.random();for(const s of l)addSite({...s,gr,gn:o.k});fx('order')}else{take(o.c);ajouteRues(l.map(seg));fx('build');for(const s of l)chips(s.x,s.y+.2,s.z,'#a29b8f',5,2);xp(2*l.length);S.st.built[o.k]=(S.st.built[o.k]||0)+1}if(o.l)G.rue0={x:o.x,z:o.z};else setBuild(null);return}
@@ -212,12 +215,17 @@ export function pose_(o){if(o.k=='paillasse'){S.sp={x:o.x,z:o.z};G.ui.toast('Tu 
 // ---- fabrication, consommation
 export function canCraft(r){return S.p.l>=r.l&&has(r.c)&&(!r.st||near(r.st))}
 export function craft(r,n=1){let c=0;while(c<n&&canCraft(r)){take(r.c);give(r.o,r.q||1,true);S.st.made[r.o]=(S.st.made[r.o]||0)+(r.q||1);xp(r.st?5:3);c++}if(c){fx('craft');G.ui.gain(r.o,c*(r.q||1))}else fx('no');return c}
-export function eat(k){const e=ITEMS[k]?.eat,p=S.p;if(!e||!S.inv[k])return;take({[k]:1});p.f=Math.min(100,p.f+(e.f||0));p.s=Math.min(100,p.s+(e.s||0));p.hp=clamp(p.hp+(e.h||0),1,maxHp());fx('eat')}
+// rassasié ou désaltéré : on ne gaspille ni vivres ni eau. Rend la raison du refus, ou rien
+const ASSEZ=95;
+export function trop(k){const e=ITEMS[k]?.eat,p=S.p;if(!e)return'';const f=e.f||0,s=e.s||0;if(!f&&!s)return p.hp>maxHp()-1?'Tu n\'es pas blessé':'';return f&&p.f<ASSEZ||s>f&&p.s<ASSEZ?'':s>f?'Tu n\'as plus ni faim ni soif':'Tu n\'as plus faim'}
+export const soif=()=>S.p.s<ASSEZ;
+const non=t=>{fx('no');G.ui.toast(t)};
+export function eat(k){const e=ITEMS[k]?.eat,p=S.p;if(!e||!S.inv[k])return;const w=trop(k);if(w)return non(w);take({[k]:1});p.f=Math.min(100,p.f+(e.f||0));p.s=Math.min(100,p.s+(e.s||0));p.hp=clamp(p.hp+(e.h||0),1,maxHp());fx('eat')}
 export function wear(k){S.arm=S.arm==k?null:k;skinP();G.ui.dirty=1}
 function skinP(){if(hero)scene.remove(hero.g);hero=makeUnit(S.arm=='panoplie'?'joueur_bronze':S.arm=='cuir'?'joueur_cuir':'joueur');scene.add(hero.g);hold(hero,S.bar[S.sel]&&S.inv[S.bar[S.sel]]?S.bar[S.sel]:null)}
-export function select(i){S.sel=i;const k=S.bar[i];if(k&&ITEMS[k].eat){eat(k);return}setBuild(null);hold(hero,k&&S.inv[k]?k:null);G.ui.bar()}
-export function drink(){const p=S.p;p.s=100;if(S.inv.outre)p.gorg=4;S.st.drink=1;fx('drink')}
-export function gorgee(){if(S.inv.outre&&S.p.gorg>0&&S.p.s<95){S.p.gorg--;S.p.s=Math.min(100,S.p.s+30);fx('drink')}}
+export function select(i){const k=S.bar[i];if(k&&ITEMS[k].eat){eat(k);return}S.sel=i;setBuild(null);hold(hero,k&&S.inv[k]?k:null);G.ui.bar()}
+export function drink(){const p=S.p;S.st.drink=1;if(!soif()&&!(S.inv.outre&&p.gorg<4))return non('Tu n\'as plus soif');if(!soif())G.ui.toast('Outre remplie');p.s=100;if(S.inv.outre)p.gorg=4;fx('drink')}
+export function gorgee(){if(!S.inv.outre||!(S.p.gorg>0))return;if(!soif())return non('Tu n\'as plus soif');{S.p.gorg--;S.p.s=Math.min(100,S.p.s+30);fx('drink')}}
 
 // ---- récolte
 function harvest(n,by,mul){const d=NODES[n.k],bl=blessed('moisson')?1.5:1;
@@ -455,7 +463,7 @@ export function step(dt){const p=S.p;
  pop+=dt;if(pop>9){pop=0;const t=now();for(const n of W.nodes)if(!n.on&&n.back<t&&dst(n,p)>22&&!tout().some(s=>dst(s,n)<4)&&W.sur(n.x,n.z)<60)setNode(n,true);if(Math.random()<.35)populate(false);see()}
  gt+=dt;if(gt>.6){gt=0;const g=GOALS[S.goal];if(g&&!g.end){const [a,b]=g.f(G0);if(a>=b){S.goal++;xp(12+S.goal*4);fx('level');G.ui.toast(`Objectif atteint : ${g.t}`,'or')}}for(const c of W.chunks){const d=Math.hypot(c.x-p.x,c.z-p.z);const v=d<c.far*FL.h+30;for(const m of c.ms)m.visible=v}}
  sv+=dt;if(sv>20){sv=0;save()}
- if(G.build){const o=G.bp=place(G.build);ghost.position.set(o.x,o.y,o.z);if(BUILDS[o.k].g=='rue'){const c=[o.x,o.z,o.lt,G.rue0?.x].join();if(c!=G.rk){G.rk=c;ghost.geometry.dispose();ghost.geometry=ruban(o)}ghost.rotation.y=0}else ghost.rotation.y=rot(o);ghost.material=o.ok?(o.ch?chM:okM):noM}
+ if(G.build){suisCible();const o=G.bp=place(G.build);ghost.position.set(o.x,o.y,o.z);if(BUILDS[o.k].g=='rue'){const c=[o.x,o.z,o.lt,G.rue0?.x].join();if(c!=G.rk){G.rk=c;ghost.geometry.dispose();ghost.geometry=ruban(o)}ghost.rotation.y=0}else ghost.rotation.y=rot(o);ghost.material=o.ok?(o.ch?chM:okM):noM}
 }
 const UP=new T.Vector3(0,1,0),G0={get st(){return S.st}};
 function see(){const p=S.p,a=S.seen?S.seen.split(''):Array(900).fill('0');for(let j=0;j<30;j++)for(let i=0;i<30;i++)if(Math.hypot((i+.5)*16-240-p.x,(j+.5)*16-240-p.z)<(G.fly?70:42))a[j*30+i]='1';S.seen=a.join('')}

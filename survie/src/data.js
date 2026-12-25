@@ -53,7 +53,7 @@ delete BUILDS.tour;
 Object.assign(BUILDS,{
  comptoir:{n:'Comptoir',c:{bois:16,fibre:8},l:3,hp:380,g:'bord',d:'Un mur ouvert sur la rue, avec son auvent de toile.'},
  parapet:{n:'Parapet',c:{bois:4,pierre:6},l:3,hp:300,g:'bord',d:"Sur un toit, il en fait une terrasse."},
- rue:{n:'Rue pavée',c:{pierre:2},l:2,hp:1,g:'rue',d:'Clique le départ puis chaque virage. On y marche plus vite. Le prix est par tronçon de 3 m.'},
+ rue:{n:'Rue pavée',c:{pierre:2},l:2,hp:1,g:'rue',d:'Marque le départ, puis chaque virage. On y marche plus vite. Le prix est par tronçon de 3 m.'},
  place:{n:'Place pavée',c:{pierre:30},l:3,hp:1,g:'rue',d:'Un cercle de 14 m, à meubler comme tu veux.'},
  fontaine:{n:'Fontaine',c:{pierre:45,bois:6},l:3,hp:600,r:1.7,d:"De l'eau douce au camp. Tes habitants s'y retrouvent quand ils n'ont rien à faire."},
  etal:{n:'Étal',c:{bois:24,fibre:16},l:3,hp:260,r:1.3,d:'Un marchand y troque des ressources. Six offres par jour.'},
