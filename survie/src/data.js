@@ -51,10 +51,13 @@ export const BUILDS={
 };
 delete BUILDS.tour;
 Object.assign(BUILDS,{
- scierie:{n:'Scierie',c:{bois:45,pierre:16,fibre:10},l:3,hp:380,r:1.6,d:'Deux bûcherons y débitent du bois sans quitter le camp.'},
- carriere:{n:'Carrière',c:{bois:35,pierre:30,fibre:12},l:3,hp:480,r:1.6,d:'Deux carriers y taillent la pierre, avec un peu de silex.'},
- plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Deux cueilleurs ou fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
- mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Deux mineurs en tirent du cuivre et de l\'étain.'}});
+ scierie:{n:'Scierie',c:{bois:45,pierre:16,fibre:10},l:3,hp:380,r:1.6,d:'Tes bûcherons y débitent du bois sans quitter le camp.'},
+ carriere:{n:'Carrière',c:{bois:35,pierre:30,fibre:12},l:3,hp:480,r:1.6,d:'Tes carriers y taillent la pierre, avec un peu de silex.'},
+ plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Cueilleurs et fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
+ mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Tes mineurs en tirent du cuivre et de l\'étain.'}});
+// améliorations : coût des niveaux 2 et 3, rendement par niveau. Une troisième place dès le niveau 2
+export const AMEL={scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
+export const RENDE=[1,1,1.2,1.45],amelN=(k,nv)=>BUILDS[k].l+2*nv;
 // postes de production. j : métiers admis, o : ce que rend chaque cycle selon la ressource voulue, n : effort d'un cycle, t : outil en main
 export const POSTES={
  scierie:{j:['bois'],o:{bois:{bois:7}},n:3,t:'hachep',a:'Débite du bois à la scierie',f:'bois',c:'#c9a06a'},
@@ -125,8 +128,8 @@ fini('agora','Grand-place',4,4,4,[{k:'place',x:0,y:0,z:0,r:0,lib:1},{k:'fontaine
 // valeurs du troc
 export const VAL={bois:1,pierre:1.2,fibre:.8,baies:1,silex:2,viande:3,pavot:3,peau:4.5,cuivre:4,etain:6,bandage:8,fleche:1.4,bronze:13};
 // métiers et aptitudes de 1 à 3
-export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron'};
-export const APT={frondeur:{cueil:2,ferme:2,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,pierre:1,cueil:1,forge:2},archer:{cueil:2,cuis:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,bois:1,cueil:1},cavalier:{bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,cueil:1,bat:1},centaure:{cueil:3,bois:2,bat:1},griffon:{minerai:3,pierre:2},sanglier:{cueil:2},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
+export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron',art:'Artisan',chasse:'Chasseur'};
+export const APT={frondeur:{cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{minerai:3,pierre:2},sanglier:{cueil:2},loup:{chasse:2},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
 // rangs du camp : à réunir, places gagnées, vitesse de travail
 export const RANGS=[{n:'Campement',v:0},
  {n:'Hameau',v:.1,p:2,q:[['etendard',1],['feu',1],['coffre',1],['@hab',3]]},
@@ -177,6 +180,7 @@ export const GOALS=[
  {t:'Partage le repas du soir',f:g=>[Math.min(g.st.repas|0,3),3],x:'Mets de la viande grillée ou des baies dans un coffre : ils dînent avant la nuit'},
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
  {t:'Construis un poste de production',f:g=>[['scierie','carriere','plantation','mine'].some(k=>g.st.built[k])?1:0,1],x:'Scierie, carrière, plantation ou mine. Un compagnon y travaille sans quitter le camp'},
+ {t:'Fais fabriquer un objet à l\'établi ou à la forge',f:g=>[g.st.cmd|0,1],x:'Ouvre l\'établi, touche « Commander ». Un artisan prend les matériaux dans les coffres'},
  {t:'Fais naître un petit',f:g=>[g.st.nais|0,1],x:'Deux bêtes de la même espèce près d\'une mangeoire remplie : parle à l\'une d\'elles'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis offrandes'},
