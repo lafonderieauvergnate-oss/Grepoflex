@@ -5,7 +5,7 @@ import * as g from './game.js';
 const PORTEE=60,dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const TYPES={mat:'Matériaux',viv:'Nourriture',arme:'Outils et armes',soin:'Soins et pavots',equip:'Équipement',div:'Trésors'};
 const ORDRE=Object.keys(TYPES),MUN=['balle','fleche','flechep','bolas'];
-export const type=k=>{const i=ITEMS[k];return i.t||MUN.includes(k)?'arme':i.arm||k=='outre'||k=='harnais'?'equip':k=='bandage'||k=='pavot'?'soin':i.eat?'viv':k=='idole'||k=='corne'?'div':'mat'};
+export const type=k=>{const i=ITEMS[k];return i.t||MUN.includes(k)?'arme':i.arm||k=='outre'||k=='harnais'?'equip':k=='bandage'||k=='pavot'?'soin':i.eat?'viv':k=='idole'||k=='corne'||k.startsWith('t_')?'div':'mat'};
 export const range=inv=>Object.keys(ITEMS).filter(k=>inv[k]).sort((a,b)=>ORDRE.indexOf(type(a))-ORDRE.indexOf(type(b)));
 const compte=(inv,t)=>{let n=0;for(const k in inv)if(!t||type(k)==t)n+=inv[k];return n};
 // ce qui reste sur toi : outils de la barre, leurs munitions, ce que tu portes, ton outre

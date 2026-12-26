@@ -105,6 +105,8 @@ export const BAT={
  rempart:()=>[...[-1.5,1.5].flatMap(x=>[[bx(.72,3.9,.72,.05),MOEL,x,1.05,0],[bx(.82,.14,.82,.03),MOEL2,x,3.05,0]]),...Array.from({length:5},(_,j)=>{const n=j%2?3:4,w=2.3/n;return Array.from({length:n},(_,i)=>[bx(w-.02,.73,.56-(i+j)%2*.03,.045),[MOEL,MOEL2][(i*3+j*5>>1)%2],-1.15+(i+.5)*w,-.42+j*.74,0])}).flat(),[bx(2.32,.12,.74,.025),MOEL2,0,2.93,0],...[-.8,0,.8].map((x,i)=>[bx(.5,.44,.36,.04),i%2?MOEL2:MOEL,x,3.2,0])],
  // tour de guet : l'échelle est du côté +z, le plancher à HAUT mètres (voir guet.js)
  feu_e:()=>BAT.feu().filter(p=>p[1]!=BRAISE),
+ // socle à trophée : deux marches, un fût, une plaque de bronze ; le trophée se pose à 1,06 m
+ trophee:()=>[[bx(1.25,.14,1.25,.03),MOEL2,0,.07,0],[bx(1.02,.12,1.02,.03),MOEL,0,.2,0],[bx(.72,.6,.72,.04),MARB2,0,.55,0],[bx(.9,.08,.9,.025),MARB,0,.88,0],[bx(1,.1,1,.03),MARB2,0,.98,0],[bx(.46,.24,.03,.008),BRZ,0,.56,.37],[bx(.34,.03,.04,.006),OR,0,.6,.38],[bx(.26,.03,.04,.006),OR,0,.53,.38],...[-1,1].flatMap(s=>[[cyl(.035,.035,.62,8),BOIS,s*.44,.56,.44],[tor(.05,.014),OR,s*.44,.84,.44,PI/2]])],
  // fosse à pieux : un cadre de rondins, une terre sombre, des pointes de travers
  pieux:()=>{const a=[[plat(1.84,.05,1.84),'#2a211b',0,.02,0]];for(const s of[-1,1])a.push([cyl(.085,.095,2.1,7),BOIS,s*.96,.08,0,PI/2],[cyl(.085,.095,2.1,7),BOIS2,0,.1,s*.96,0,0,PI/2]);for(let i=0;i<16;i++){const x=(i%4-1.5)*.45+sin(i*7.3)*.08,z=((i/4|0)-1.5)*.45+cos(i*5.1)*.08,rx=sin(i*3.7)*.32,rz=cos(i*2.9)*.32,h=.5+((i*5)%4)*.07;a.push([cyl(.04,.055,h,6),i%3?BOIS3:BOIS2,x,h/2,z,rx,0,rz],[cone(.04,.2,6),'#d9b98a',x-rz*h*.55*0+sin(-rz)*(h/2+.08),h/2+(h/2+.08)*.97,z+sin(rx)*(h/2+.08),rx,0,rz])}return a},
  // filet au sol : mailles tendues entre quatre piquets

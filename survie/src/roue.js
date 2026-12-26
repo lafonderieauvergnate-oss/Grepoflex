@@ -18,7 +18,7 @@ const bat=a=>a.d.dmg&&!a.d.prey&&!a.jeune;
 const PLUR={frondeur:'Frondeurs',epeiste:'Épéistes',archer:'Archers',hoplite:'Hoplites',cavalier:'Cavaliers',pretresse:'Prêtresses',centaure:'Centaures',griffon:'Griffons',cyclope:'Cyclopes',chevre:'Chèvres'};
 // par métier dès qu'ils sont deux, les bêtes ensemble, et les blessés
 export function groupes(T){const r=[],ajoute=(n,L,min=2)=>{if(L.length>=min&&L.length<T.length)r.push({n,L,f:L[0].k})};
- ajoute('Blessés',T.filter(a=>a.hp<a.max*.6),1);ajoute('Soldats',T.filter(a=>a.d.h));ajoute('Bêtes',T.filter(a=>!a.d.h));
+ ajoute('Blessés',T.filter(a=>a.hp<a.max*.6),1);ajoute('Au travail',T.filter(a=>a.o.k=='recolter'),1);ajoute('Libres',T.filter(a=>a.o.k!='recolter'),1);ajoute('Soldats',T.filter(a=>a.d.h));ajoute('Bêtes',T.filter(a=>!a.d.h));
  for(const k of Object.keys(PLUR)){const L=T.filter(a=>a.k==k);if(r.some(q=>q.L.length==L.length&&L.every(a=>q.L.includes(a))))continue;ajoute(PLUR[k],L)}return r}
 function dessine(){const B=$('#roue');let h=`<svg viewBox="-180 -180 360 360"><circle r="58"/>`;for(let i=0;i<N;i++){const a=(i-.5)*Math.PI/3+.025,b=(i+.5)*Math.PI/3-.025,p=[pt(RE,a),pt(RE,b),pt(RI,b),pt(RI,a)];h+=`<path data-i="${i}" class="${choix[i].non?'non':''}" d="M${p[0]}A${RE} ${RE} 0 0 1 ${p[1]}L${p[2]}A${RI} ${RI} 0 0 0 ${p[3]}Z"/>`}
  h+='</svg>'+choix.map((c,i)=>{const [x,y]=pt(119,i*Math.PI/3);return`<div data-i="${i}" class="${c.non?'non':''}" style="left:${(50+x/3.6).toFixed(2)}%;top:${(50+y/3.6).toFixed(2)}%"><svg viewBox="0 0 24 24"><path d="${D[c.k]}"/></svg><b>${esc(c.t)}</b></div>`}).join('')+'<p></p><nav></nav>';B.innerHTML=h;montre()}

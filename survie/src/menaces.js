@@ -40,7 +40,7 @@ const MURS=new Set(['portail','porte','palissade','rempart','mur','fenetre','com
 export function agit(e){const G=g.G;if(e.part){e.foe=null;e.sm=null;e.goal={x:e.part.x,z:e.part.z,r:2.5,run:1};return true}
  if(!e.raid||!G.raid)return false;const R=G.raid;
  if(e.role=='ecl'){if(aupres(e,2.6))return false;const c=plusPres(e,G.structs.filter(s=>s.k=='coffre'&&somme(s.inv)>0));if(!c)return false;e.foe=null;e.sm=null;
-  if(dst(e,c)<2.3){const K=Object.keys(c.inv).filter(k=>k!='idole'&&!ITEMS[k].t&&!ITEMS[k].arm).sort((a,b)=>c.inv[b]-c.inv[a]).slice(0,3);for(const k of K){const n=Math.min(18,Math.ceil(c.inv[k]*.4));g.take({[k]:n},c.inv);e.bag[k]=(e.bag[k]||0)+n;R.vole+=n}
+  if(dst(e,c)<2.3){const K=Object.keys(c.inv).filter(k=>k!='idole'&&!k.startsWith('t_')&&!ITEMS[k].t&&!ITEMS[k].arm).sort((a,b)=>c.inv[b]-c.inv[a]).slice(0,3);for(const k of K){const n=Math.min(18,Math.ceil(c.inv[k]*.4));g.take({[k]:n},c.inv);e.bag[k]=(e.bag[k]||0)+n;R.vole+=n}
    if(K.length){e.vol=1;fx('pick',dst(e,g.S.p));G.ui.dirty=1;G.ui.toast(`Un éclaireur vide ton coffre et s'enfuit vers la barque !`,'mal');pars(e,R.x,R.z);return true}return false}
   e.goal={x:c.x,z:c.z,r:1.7,run:1};return true}
  if(e.role=='bel'){if(aupres(e,2.4))return false;const b=etendard()||e,s=plusPres(e,G.structs.filter(s=>MURS.has(s.k)&&dst(s,b)<45))||etendard();if(!s)return false;e.foe=null;e.goal={x:s.x,z:s.z,r:1.4,run:1};e.sm=dst(e,s)<2.4?s:null;return true}

@@ -3,6 +3,7 @@ import {H,slope,inLake,PLACES} from './world.js';
 import {ITEMS} from './data.js';
 import {fx} from './snd.js';
 import {plein,nomDe} from './elevage.js';
+import * as LE from './legendes.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),rnd=(a,b)=>a+Math.random()*(b-a),vif=e=>!e.dead&&!e.gone;
 const NOMS={loup:['Loup','Loups','loups'],pillard:['Pillard','Pillards','pillards']};
@@ -40,11 +41,11 @@ export function revient(L){for(const a of L||[])g.spawn(a.k,a.x,a.z,{...a,vu:1,f
 // un compagnon à terre : 75 s pour le relever, on le montre de partout
 export const aTerre=e=>e.fac=='ally'&&e.down>0&&!e.dead;
 export const blesses=()=>g.G.ents.filter(aTerre).sort((a,b)=>a.down-b.down);
-export const marque=e=>!!e.cib||e===g.G.elu||aTerre(e)||e===g.G.ordre||!!e.ko||!!e.suiv&&e.fac=='wild'||reussi(e);
+export const marque=e=>!!e.cib||e===g.G.elu||aTerre(e)||e===g.G.ordre||!!e.ko||e.obs>g.now()||e.leg&&!!LE.etat().vu||!!e.suiv&&e.fac=='wild'||reussi(e);
 export function reperes(){const r=[];for(const o of g.G.ents){if(!vif(o))continue;
   if(o.fac=='neutral'&&o.vu){if(actif(o)){const vus=[];for(const e of cibles(o).sort((a,b)=>dst(a,g.S.p)-dst(b,g.S.p))){if(vus.some(v=>dst(v,e)<25))continue;vus.push(e);const n=cibles(o).filter(v=>dst(v,e)<25).length;r.push({t:NOMS[o.d.q.k][n>1?1:0],x:e.x,z:e.z,c:'mal',d:1,pr:0})}}
    if(reussi(o))r.push({t:o.d.n,x:o.x,z:o.z,c:'or',d:1,pr:.5});else if(o.suiv)r.push({t:o.d.n,x:o.x,z:o.z,c:'or',d:1,pr:o.d.m=='don'&&!manquants(o).length?1:3.5})}
-  else if(o.ko)r.push({t:'Assommé',x:o.x,z:o.z,c:'or',d:1,pr:0});else if(o.suiv&&o.fac=='wild')r.push({t:nomDe(o),x:o.x,z:o.z,c:'or',d:1,pr:1})}return r}
+  else if(o.ko)r.push({t:'Assommé',x:o.x,z:o.z,c:'or',d:1,pr:0});else if(o.suiv&&o.fac=='wild')r.push({t:nomDe(o),x:o.x,z:o.z,c:'or',d:1,pr:1});else if(o.obs>g.now()&&!o.leg&&o.fac!='neutral')r.push({t:nomDe(o),x:o.x,z:o.z,c:o.fac=='bandit'?'mal':'or',d:1,pr:2})}const l=LE.repere();if(l)r.push(l);return r}
 // la ligne sous l'objectif : l'épreuve en cours la plus proche, et vers où aller
 export function ligne(){const L=g.G.ents.filter(e=>vif(e)&&(actif(e)||reussi(e)));if(!L.length)return null;const o=L.sort((a,b)=>reussi(b)-reussi(a)||dst(a,g.S.p)-dst(b,g.S.p))[0],c=reussi(o)?o:proche(cibles(o));
  return{t:reussi(o)?`${o.nm} veut te rejoindre`:`Épreuve${g.G.tac?'':' de '+o.nm} : ${o.ep.n} / ${o.d.q.n} ${NOMS[o.d.q.k][2]}`,c:g.G.sous?null:c,m:c&&!g.G.sous?Math.round(dst(c,g.S.p)):0}}

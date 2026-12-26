@@ -1,6 +1,6 @@
 // L'élevage : bêtes apprivoisées, dons innés, pelages, naissances et soins aux petits.
 // (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
-import {DAY,ITEMS,ROBES,DONS} from './data.js';
+import {DAY,ITEMS,ROBES,DONS,LEG} from './data.js';
 import {fx} from './snd.js';
 import {buildMesh} from './models.js';
 import * as g from './game.js';
@@ -18,7 +18,7 @@ export const pleinTxt=e=>e.d.bt?`Pas plus de ${maxB()} bêtes. Construis une man
 // ---- dons et pelages
 export function dons(l){const o={vie:0,force:0,vit:0},K=Object.keys(o);let n=Math.round((l-1)*.6+rnd(0,3));while(n-->0)o[K[D()*3|0]]++;return o}
 export function tirage(){let a=D();for(let i=1;i<ROBES.length;i++){if(!ROBES[i].p)continue;if(a<ROBES[i].p)return i;a-=ROBES[i].p}return 0}
-export const nomDe=e=>e.d.n+(e.rb?' '+(e.k=='chevre'?{sombre:'sombre',roux:'rousse',clair:'claire','doré':'dorée'}[ROBES[e.rb].n]||ROBES[e.rb].n:ROBES[e.rb].n):'');
+export const nomDe=e=>e.leg?LEG[e.leg].n:e.d.n+(e.rb?' '+(e.k=='chevre'?{sombre:'sombre',roux:'rousse',clair:'claire','doré':'dorée'}[ROBES[e.rb].n]||ROBES[e.rb].n:ROBES[e.rb].n):'');
 export const don=(e,k)=>1+(e.don?.[k]||0)*DONS[k][1];
 // jeune : plus faible ; bien soigné, il garde un lien qui le rend meilleur toute sa vie
 export const age=e=>(e.jeune?.35+.65*e.jeune.c:1)*(1+.04*(e.lien||0));
@@ -84,8 +84,8 @@ export function stepElevage(dt){tic+=dt;if(tic<.5)return;const d=tic,p=S().p;tic
   if(e.k=='chevre'&&g.now()>(e.traite||0)+DAY*.15){const c=g.G.structs.find(s=>s.k=='coffre'&&dst(s,e)<26);if(c&&e.o.k=='garder'){e.traite=g.now()+DAY*.5;c.inv.lait=(c.inv.lait||0)+2;c.inv.fibre=(c.inv.fibre||0)+8;S().st.lait=(S().st.lait||0)+1}}
   if(e.o.k!='suivre'||S().dead)continue;
   if(e.k=='sanglier'){const m=e.gx==null?0:Math.hypot(e.x-e.gx,e.z-e.gz);e.gx=e.x;e.gz=e.z;e.fo=(e.fo||0)+Math.min(m,6);if(e.fo>190&&!e.foe&&!g.G.structs.some(s=>dst(s,e)<30)){e.fo=0;let a=D()*TROUV.reduce((n,q)=>n+q[2],0),q=TROUV[0];for(const o of TROUV){if(a<o[2]){q=o;break}a-=o[2]}g.give(q[0],q[1]);fx('pick',dst(e,p));g.chips(e.x,e.y+.2,e.z,'#6b4a2c',9,2);toast(`${e.nm} a déterré : ${ITEMS[q[0]].n.toLowerCase()}`)}}
-  if(e.k=='loup'&&fl<=0){let b=52,o=null;for(const q of ents())if(!q.dead&&!q.ko&&!q.flaire&&(q.fac=='bandit'||q.fac=='wild'&&(q.d.agg||q.men))&&dst(q,e)>16){const n=dst(q,e);if(n<b){b=n;o=q}}if(o){fl=14;for(const q of ents())if(dst(q,o)<22)q.flaire=1;const i=Math.round(Math.atan2(o.x-p.x,-(o.z-p.z))/(Math.PI/4)+8)%8;fx('grogne',dst(e,p));toast(`${e.nm} grogne : ${o.d.n.toLowerCase()} ${COINS[i]}, à ${Math.round(dst(o,p))} m`,'mal')}}}}
+  if(e.k=='loup'&&fl<=0){let b=52,o=null;for(const q of ents())if(!q.dead&&!q.ko&&!q.flaire&&(q.fac=='bandit'||q.fac=='wild'&&(q.d.agg||q.men))&&dst(q,e)>16){const n=dst(q,e);if(n<b){b=n;o=q}}if(o){fl=14;for(const q of ents())if(dst(q,o)<22)q.flaire=1;const i=Math.round(Math.atan2(o.x-p.x,-(o.z-p.z))/(Math.PI/4)+8)%8;fx('grogne',dst(e,p));toast(`${e.nm} grogne : ${o.leg?nomDe(o):o.d.n.toLowerCase()} ${COINS[i]}, à ${Math.round(dst(o,p))} m`,'mal')}}}}
 
 // ---- bolas : entrave
-export function entrave(e){if(e.sz>1.4||e.men||e.d.boss||e.dead||e.ko){if(!e.dead&&!e.ko)toast(`${e.d.n}${e.men?' meneur':''} : trop puissant pour des bolas`,'mal');return}const n=e.lin=(e.lin||0)+1;e.li=(e.d.h?5:7.5)*Math.pow(.65,n-1);e.atk=-1;e.charge=0;if(!e.lm){e.lm=buildMesh('lien');e.R.g.add(e.lm)}e.lm.visible=true;e.lm.scale.setScalar((e.R.k=='q'?1.5:.85)/1);fx('stun',dst(e,S().p));toast(`${nomDe(e)} : entravé${e.k=='chevre'?'e':''} !`,'or')}
+export function entrave(e){if(e.sz>1.4||e.men&&e.leg!='chevre'||e.d.boss||e.dead||e.ko){if(!e.dead&&!e.ko)toast(`${nomDe(e)}${e.men&&!e.leg?' meneur':''} : trop puissant pour des bolas`,'mal');return}const n=e.lin=(e.lin||0)+1;e.li=(e.d.h?5:7.5)*Math.pow(.65,n-1);e.atk=-1;e.charge=0;if(!e.lm){e.lm=buildMesh('lien');e.R.g.add(e.lm)}e.lm.visible=true;e.lm.scale.setScalar((e.R.k=='q'?1.5:.85)/1);fx('stun',dst(e,S().p));toast(`${nomDe(e)} : entravé${e.k=='chevre'?'e':''} !`,'or')}
 export function stepLien(e,dt){if(!(e.li>0))return false;e.li-=dt;e.v=0;if(e.li<=0&&e.lm)e.lm.visible=false;return true}

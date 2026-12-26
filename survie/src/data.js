@@ -20,6 +20,7 @@ export const ITEMS={
  carreau:{n:'Trait de baliste',w:.5,d:'Pour la baliste. Un garde se sert dans les coffres du camp.'},
  bolas:{n:'Bolas',w:.3,t:{shot:['bolas'],dmg:2,cd:.9,v:30},d:'Entrave les pattes ou les jambes quelques secondes. Sans effet sur les cyclopes et les meneurs.'},
  croc:{n:"Croc d'Ophion",w:1.5,t:{dmg:42,cd:.46,ven:3.5},d:'Chaque coup empoisonne. Il n\'en existe qu\'un, au fond de l\'antre.'},
+ longuevue:{n:'Longue-vue',w:.8,t:{vue:1,cd:.5},d:'Tiens le clic pour regarder au loin : nom, vie, force et dons. Ce que tu observes reste deux minutes sur la boussole.'},
  torche:{n:'Torche',w:.6,t:{dmg:9,cd:.7,light:1},d:'Éclaire la nuit et tient les loups à distance.'},
  cuir:{n:'Tenue de cuir',w:4,arm:.15,d:'Réduit les dégâts de 15 %. Tient chaud la nuit et sur les hauteurs.'},panoplie:{n:'Panoplie de bronze',w:9,arm:.38,d:'Réduit les dégâts de 38 %. Étouffante en plein soleil, peu utile contre le froid.'},
  ecaille:{n:'Écaille de serpent',w:.3,d:"Laissée par les vipères et par leur maître. Quatorze font une cuirasse."},
@@ -33,7 +34,7 @@ export const RECIPES=[
  {o:'viandec',c:{viande:1},l:1,st:'feu'},{o:'galette',c:{baies:8,fibre:4},l:2,st:'feu'},
  {o:'cuir',c:{peau:14,fibre:30},l:3,st:'etabli'},{o:'arc',c:{bois:18,fibre:30,peau:4},l:4,st:'etabli'},{o:'fleche',q:8,c:{bois:3,silex:2,fibre:4},l:4,st:'etabli'},
  {o:'flechep',q:4,c:{fleche:4,pavot:3},l:5,st:'etabli'},{o:'carreau',q:4,c:{bois:5,silex:3,fibre:3},l:7,st:'etabli'},{o:'harnais',c:{peau:25,fibre:50,bronze:4},l:6,st:'etabli'},
- {o:'bronze',q:2,c:{cuivre:3,etain:1,bois:4},l:5,st:'forge'},{o:'hacheb',c:{bronze:5,bois:6},l:5,st:'forge'},{o:'piocheb',c:{bronze:5,bois:6},l:5,st:'forge'},
+ {o:'bronze',q:2,c:{cuivre:3,etain:1,bois:4},l:5,st:'forge'},{o:'longuevue',c:{bronze:4,bois:4,peau:2},l:5,st:'forge'},{o:'hacheb',c:{bronze:5,bois:6},l:5,st:'forge'},{o:'piocheb',c:{bronze:5,bois:6},l:5,st:'forge'},
  {o:'epee',c:{bronze:8,bois:3,peau:2},l:6,st:'forge'},{o:'lanceb',c:{bronze:7,bois:12},l:7,st:'forge'},{o:'panoplie',c:{bronze:20,peau:10,fibre:20},l:8,st:'forge'},{o:'cuirasse',c:{ecaille:14,peau:12,bronze:10},l:9,st:'forge'}
 ];
 // g : place sur la grille (sol, bord, toit) ; hp ; r : rayon de collision pour les objets libres
@@ -54,6 +55,16 @@ export const BUILDS={
  tour:{n:'Plateforme de guet',c:{bois:45,fibre:20},l:6,hp:900,g:'sol',d:'Un poste élevé avec une rampe. Tes tireurs y voient plus loin.'}
 };
 delete BUILDS.tour;
+BUILDS.trophee={n:'Socle à trophée',c:{pierre:24,bois:10},l:4,hp:420,r:.65,d:'Expose le trophée d\'une bête légendaire : toute ta troupe en profite.'};
+// bêtes légendaires, de la plus abordable à la plus rude. l : niveau conseillé, r : rumeur, a : conseil, c : pelage, t_ taille, v_ vie, f_ force, s_ vitesse, tr : trophée, bt : ce qu'il apporte
+export const LEG={
+ chevre:{n:'Amalthée',t:'la chèvre aux cornes d\'or',f:1,l:4,c:[2.1,1.6,.75],t_:1.4,v_:3.4,f_:1,s_:1.5,tr:'Cornes d\'or d\'Amalthée',bt:'Vie de ta troupe +8 %',r:'On a vu briller des cornes d\'or',a:'Elle court plus vite que toi, mais s\'essouffle. Des bolas l\'arrêtent, un arc aussi'},
+ sanglier:{n:'Brise-Chêne',t:'le sanglier aux défenses fendues',l:5,c:[.62,.5,.46],t_:1.75,v_:5,f_:1.3,s_:1,tr:'Défenses de Brise-Chêne',bt:'Ta troupe encaisse 8 % de dégâts en moins',r:'Des arbres entiers sont couchés',a:'Il charge tout droit : attire-le contre un arbre, il restera sonné'},
+ loup:{n:'Nyx',t:'la louve d\'ombre',f:1,l:6,c:[.3,.3,.44],t_:1.65,v_:5.4,f_:1.25,s_:1.05,tr:'Masque de Nyx',bt:'Ta troupe frappe 8 % plus vite',r:'Un hurlement glace les bergers',a:'Blessée, elle appelle sa meute. Viens avec ta troupe'},
+ centaure:{n:'Asbolos',t:'le vieil archer des plaines',l:8,c:[.62,.6,.68],t_:1.2,v_:2.6,f_:.9,s_:1,tr:'Fer et flèches d\'Asbolos',bt:'Portée de tes tireurs +15 %',r:'Des flèches noires sont plantées dans l\'herbe',a:'Trois flèches à la fois quand le sol rougit : écarte-toi, puis colle-le'},
+ griffon:{n:'Aella',t:'la griffonne des tempêtes',f:1,l:9,c:[.6,.72,1.15],t_:1.3,v_:2.6,f_:.78,s_:1.05,tr:'Plumes d\'Aella',bt:'Vitesse de ta troupe +8 %',r:'Le vent tourne sans cesse sur les hauteurs',a:'Quand elle ouvre les ailes, sors du cercle ou roule'},
+ cyclope:{n:'Brontès',t:'le lanceur de rochers',l:11,c:[.72,.82,1],t_:1.18,v_:2,f_:.8,s_:1,tr:'Œil de Brontès',bt:'Dégâts de ta troupe +12 %',r:'La terre tremble la nuit',a:'De loin il lance des rochers là où tu vas. De près, il est lent'}};
+for(const k in LEG)ITEMS['t_'+k]={n:LEG[k].tr,w:2,d:`Trophée de ${LEG[k].n}. Exposé sur un socle : ${LEG[k].bt.toLowerCase()}.`};
 BUILDS.guet={n:'Tour de guet',c:{bois:60,pierre:15,fibre:25},l:4,hp:1100,r:1.4,d:'Un garde y prend son poste et tire sur ce qui menace le camp. Il ne compte pas dans ta troupe.'};
 Object.assign(BUILDS,{
  pieux:{n:'Fosse à pieux',c:{bois:22,fibre:4},l:4,hp:420,r:.95,d:'Blesse et ralentit l\'ennemi qui marche dedans. S\'use à chaque prise. Les tiens la contournent.'},
@@ -197,6 +208,8 @@ export const GOALS=[
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis une réserve de nourriture'},
  {t:'Construis une forge et fonds du bronze',f:g=>[g.st.made.bronze|0,2],x:'Cuivre et étain se trouvent sur les hauteurs'},
+ {t:'Observe une bête à la longue-vue',f:g=>[Math.min(g.st.obs|0,1),1],x:'Elle se fabrique à la forge. Prends-la en main et tiens {Frappe}'},
+ {t:'Abats une bête légendaire et expose son trophée',f:g=>[Math.min(g.st.leg|0,1)+Math.min(g.st.expo|0,1),2],x:'Suis « Traces » sur la boussole. Le socle à trophée est dans Construire, Camp'},
  {t:"Trouve l'antre du serpent",f:g=>[g.st.antre|0,1],x:'Une porte à colonnes au pied de la montagne, au nord du lac. Emporte une torche et des bandages'},
  {t:'Affronte Ophion au fond de son antre',f:g=>[g.st.oph|0,1],x:'Niveau 8 conseillé. Ses écailles ne cèdent que près des flammes : allume les braseros'},
  {t:'Réunis les trois idoles',f:g=>[g.st.got.idole|0,3],x:'Un camp à l\'ouest, un à l\'est, un au nord'},
