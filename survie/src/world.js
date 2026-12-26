@@ -26,7 +26,7 @@ export function noise(x,y){const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,u=a
 export const fbm=(x,y,o=4)=>{let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*noise(x*f+i*17,y*f+i*9);a*=.5;f*=2}return s};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const PLACES={
- lac:{x:-22,z:42,r:24,h:7,n:'Lac'},ouest:{x:-112,z:52,r:17,h:9,n:'Camp ouest',camp:1},est:{x:122,z:34,r:17,h:8,n:'Camp est',camp:1},nord:{x:24,z:-138,r:17,h:9,n:'Camp nord',camp:1},
+ lac:{x:-22,z:42,r:24,h:7,n:'Lac'},ouest:{x:-112,z:52,r:17,h:9,n:'Camp de l\'ouest',camp:1},est:{x:122,z:34,r:17,h:8,n:'Camp de l\'est',camp:1},nord:{x:24,z:-138,r:17,h:9,n:'Camp du nord',camp:1},
  sanct:{x:98,z:-88,r:27,h:17,n:'Sanctuaire'}
 };
 export const LAKE=6.3;

@@ -56,8 +56,11 @@ function incendies(dt){for(const s of g.G.structs.slice())if(s.brule>0){s.brule-
 // un pillard tombe : l'éclaireur lâche son butin, le capitaine entraîne la débandade
 export function tombe(e){if(e.role=='ecl'&&somme(e.bag)){g.sack(e.x,e.z,{...e.bag});if(g.G.raid)g.G.raid.vole-=somme(e.bag);e.bag={};g.G.ui.toast('L\'éclaireur lâche ton bien : il est dans un sac','or')}
  const R=g.G.raid;if(e.role=='cap'&&R&&R.L.includes(e)){const L=R.L.filter(o=>o!==e&&vif(o)&&!o.part);if(L.length){for(const o of L)pars(o,R.x,R.z);g.G.ui.toast('Leur capitaine est tombé : les autres s\'enfuient !','or')}R.chef=1}}
+// un camp sans défenseur n'est pas rasé jusqu'au sol : passé cinq bâtiments, l'étendard abattu ou cinq minutes, ils repartent
+export function casse(s){if(MURS.has(s.k))return;const{raid:R,assaut:A}=g.G;for(const X of[R,A])if(X)X.cas=(X.cas||0)+1;if(R?.cas>=5)repart(R);if(A?.cas>=5){for(const e of A.L)if(dehors(e)){e.as=0;pars(e,A.x,A.z)}g.G.assaut=null;g.G.ui.toast(`${A.cas} bâtiments détruits : ${A.k=='cyclope'?'le cyclope s\'éloigne':'la meute se retire'}`,'mal')}}
+function repart(R){if(R.fini)return;const L=R.L.filter(e=>vif(e)&&!e.part);if(!L.length)return;R.fini=1;for(const e of L)pars(e,R.x,R.z);g.G.ui.toast(R.cas?`${R.cas} bâtiment${R.cas>1?'s':''} détruit${R.cas>1?'s':''} : les pirates regagnent leur barque`:'Les pirates renoncent et regagnent leur barque','mal')}
 function finRaid(){const G=g.G,S=g.S,R=G.raid;if(!R||R.L.some(vif))return;g.retire(R.m);G.raid=null;const tues=R.L.filter(e=>e.dead).length;
- if(!R.chef&&tues<R.n/2){G.ui.toast(R.vole>0?'Les éclaireurs ont pris le large avec ton bien':'Les pirates ont repris la mer','mal');return}
+ if(!R.chef&&tues<R.n/2){if(!R.fini||R.vole>0)G.ui.toast(R.vole>0?'Les éclaireurs ont pris le large avec ton bien':'Les pirates ont repris la mer','mal');return}
  const x={eclaireurs:0,belier:3,incendie:2,capitaine:6}[R.k]||0;g.xp(60+S.day*10+x*8);g.give('bronze',3+S.day/2+x);g.give('cuivre',5);if(R.k=='belier')g.give('bois',30);if(R.k=='incendie')g.give('fleche',12);S.st.raid=(S.st.raid||0)+1;G.ui.toast('Raid repoussé ! Tu récupères leur bronze','or')}
 
 // ---- la nuit : une meute ou un cyclope
@@ -71,7 +74,7 @@ export function assaut(k){const G=g.G,S=g.S,c=campement();if(!c||G.assaut)return
  k=k||(S.day>=7&&Math.random()<.35?'cyclope':'meute');const l=Math.round(clamp(1+S.day/3,1,S.p.l+2)),n=k=='cyclope'?1:Math.min(7,2+(S.day/3|0)),L=[];
  for(let i=0;i<n;i++)L.push(g.spawn(k=='cyclope'?'cyclope':'loup',o.x+rnd(-3,3),o.z+rnd(-3,3),{l,ang:60,as:1,siege:k=='cyclope'?1:.45,...(k=='meute'&&i==0&&S.day>=6?{men:1}:{})}));
  G.assaut={k,L,n,x:o.x,z:o.z,dit:0};if(gardes().some(e=>e.haut||!e.dort))cor();return G.assaut}
-function cor(){const A=g.G.assaut,c=campement();A.dit=1;fx('cor');g.G.ui.toast(`Le cor sonne ! ${A.k=='cyclope'?'Un cyclope vient':'Une meute vient'} du ${c?cap(c,A.L.find(vif)||A):'large'}`,'mal')}
+function cor(){const A=g.G.assaut,c=campement();A.dit=1;fx('cor');g.G.ui.toast(`Le cor sonne ! ${A.k=='cyclope'?'Un cyclope vient':'Une meute vient'} ${(d=>/^[eo]/.test(d)?`de l'${d}`:`du ${d}`)(c?cap(c,A.L.find(vif)||A):'large')}`,'mal')}
 // réveillé en pleine nuit : on dit toujours pourquoi
 export function reveille(ferme){const A=g.G.assaut;if(!A)return;if(!A.dit)cor();if(ferme)g.G.ui.toast('Ta maison est fermée : tu peux te recoucher, mais le camp se défendra sans toi')}
 // tu dors chez toi, à l'abri, pendant qu'ils rôdent : le camp se défend seul, et des bâtiments en gardent la marque. Rien n'est détruit
@@ -90,12 +93,12 @@ function nuit(dt){const G=g.G,S=g.S,A=G.assaut;if(S.assJ==null)planifie(Math.max
  const c=campement(),L=A.L.filter(dehors);if(!A.dit&&c&&L.some(e=>dst(e,c)<30))cor();
  if(!L.length){G.assaut=null;const t=A.L.filter(e=>e.dead||e.ko||e.fac=='ally').length;if(t){S.st.nuit=(S.st.nuit||0)+1;g.xp(35+S.day*8);G.ui.toast(A.k=='cyclope'?'Le cyclope ne menace plus ton camp !':'La meute est décimée, ton camp respire','or')}return}
  // au petit jour, ce qui reste s'en retourne
- if(g.nightF()<.12||!c){for(const e of L){e.as=0;pars(e,A.x,A.z)}G.assaut=null;if(A.L.length>L.length||c)S.st.nuit=(S.st.nuit||0)+1;G.ui.toast(`Le jour se lève : ${A.k=='cyclope'?'le cyclope s\'éloigne':'la meute se retire'}`,'or')}}
+ if(g.nightF()<.12||!c){for(const e of L){e.as=0;pars(e,A.x,A.z)}G.assaut=null;if(A.L.length>L.length||c)S.st.nuit=(S.st.nuit||0)+1;G.ui.toast(`${c?'Le jour se lève':'Ton camp est à terre'} : ${A.k=='cyclope'?'le cyclope s\'éloigne':'la meute se retire'}`,'or')}}
 // se coucher un soir d'attaque : le cor réveille
 export function reveil(){return prete()&&g.S.t/DAY<g.S.assH?g.S.assH*DAY-g.S.t:0}
 
 let vT=0;
-export function pas(dt){const G=g.G,S=g.S,p=S.p;incendies(dt);if((vT+=dt)<.25)return;const d=vT;vT=0;finRaid();nuit(d);
+export function pas(dt){const G=g.G,S=g.S,p=S.p;incendies(dt);if((vT+=dt)<.25)return;const d=vT;vT=0;finRaid();nuit(d);if(G.raid){const R=G.raid;R.t=(R.t||0)+d;if(R.t>300||R.cas>=3&&!etendard())repart(R)}
  for(const e of G.ents)if(e.part&&!e.dead){e.part.t+=d;const D=dst(e,p);if(Math.hypot(e.x-e.part.x,e.z-e.part.z)<4||e.part.t>35&&D>30||e.part.t>90||e.part.t>6&&D>70)g.removeEnt(e)}
  // au matin d'un raid, les voiles se voient de loin ; un garde sait dire qui arrive
  if(S.raidDay&&S.day>=S.raidDay&&S.raidA!=S.raidDay&&!G.raid&&S.t>DAY*.05&&S.t<DAY*.44&&etendard()){S.raidA=S.raidDay;fx('horn');G.ui.toast(`Des voiles à l'horizon : raid cet après-midi. ${gardes().length?`Ton garde a vu ${RAIDS[prochain()].a}`:'Un garde dans une tour te dirait qui arrive'}`,'mal')}
