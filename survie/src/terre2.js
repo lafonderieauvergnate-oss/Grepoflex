@@ -35,7 +35,7 @@ function brut(x,z,sans){
  for(const k in LIEUX2){const p=LIEUX2[k];if(sans&&p.vi)continue;const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+34)h+=(p.h-h)*ss(p.r+34,p.r,d)}
  return Math.max(h,-16)}
 // de combien le sol a bougé là où un village s'est installé (camps bâtis avant lui)
-export const decale=(x,z)=>brut(x,z)-brut(x,z,1);
+export const decale=(x,z)=>{const D=(i,j)=>{const X=CX-DEMI+i*CELL2,Z=CZ-DEMI+j*CELL2;return brut(X,Z)-brut(X,Z,1)},u=(x-CX+DEMI)/CELL2,v=(z-CZ+DEMI)/CELL2,i=Math.floor(u),j=Math.floor(v),p=u-i,q=v-j,a=D(i,j),b=D(i,j+1),d=D(i+1,j),c=D(i+1,j+1);return p+q<=1?a+(d-a)*p+(b-a)*q:c+(b-c)*(1-p)+(d-c)*(1-q)};
 const W1=N2+1;export const HF2=new Float32Array(W1*W1);let fait=0,peint=0;
 export function H2(x,z){
  let u=(x-CX+DEMI)/CELL2,v=(z-CZ+DEMI)/CELL2;if(u<0||v<0||u>=N2||v>=N2)return -16;
