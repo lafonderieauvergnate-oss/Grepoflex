@@ -17,6 +17,7 @@ export const ITEMS={
  lance:{n:'Lance de bois',w:1.4,t:{dmg:20,cd:.75,r:3.5}},gourdin:{n:'Gourdin',w:1.6,t:{dmg:6,tor:24,cd:.75},d:'Frappe pour assommer plutôt que pour tuer.'},
  epee:{n:'Épée de bronze',w:1.8,t:{dmg:36,cd:.5}},lanceb:{n:'Lance de bronze',w:2,t:{dmg:42,cd:.75,r:3.8}},
  fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','fleche'],dmg:30,cd:.95,v:55},d:"Tiens pour bander, relâche pour tirer. Les flèches au pavot partent d'abord si tu en as."},
+ carreau:{n:'Trait de baliste',w:.5,d:'Pour la baliste. Un garde se sert dans les coffres du camp.'},
  bolas:{n:'Bolas',w:.3,t:{shot:['bolas'],dmg:2,cd:.9,v:30},d:'Entrave les pattes ou les jambes quelques secondes. Sans effet sur les cyclopes et les meneurs.'},
  croc:{n:"Croc d'Ophion",w:1.5,t:{dmg:42,cd:.46,ven:3.5},d:'Chaque coup empoisonne. Il n\'en existe qu\'un, au fond de l\'antre.'},
  torche:{n:'Torche',w:.6,t:{dmg:9,cd:.7,light:1},d:'Éclaire la nuit et tient les loups à distance.'},
@@ -31,7 +32,7 @@ export const RECIPES=[
  {o:'fronde',c:{fibre:20,peau:2},l:2},{o:'balle',q:12,c:{pierre:3},l:2},{o:'outre',c:{peau:5,fibre:10},l:2},{o:'bolas',q:3,c:{pierre:6,fibre:12},l:2},
  {o:'viandec',c:{viande:1},l:1,st:'feu'},{o:'galette',c:{baies:8,fibre:4},l:2,st:'feu'},
  {o:'cuir',c:{peau:14,fibre:30},l:3,st:'etabli'},{o:'arc',c:{bois:18,fibre:30,peau:4},l:4,st:'etabli'},{o:'fleche',q:8,c:{bois:3,silex:2,fibre:4},l:4,st:'etabli'},
- {o:'flechep',q:4,c:{fleche:4,pavot:3},l:5,st:'etabli'},{o:'harnais',c:{peau:25,fibre:50,bronze:4},l:6,st:'etabli'},
+ {o:'flechep',q:4,c:{fleche:4,pavot:3},l:5,st:'etabli'},{o:'carreau',q:4,c:{bois:5,silex:3,fibre:3},l:7,st:'etabli'},{o:'harnais',c:{peau:25,fibre:50,bronze:4},l:6,st:'etabli'},
  {o:'bronze',q:2,c:{cuivre:3,etain:1,bois:4},l:5,st:'forge'},{o:'hacheb',c:{bronze:5,bois:6},l:5,st:'forge'},{o:'piocheb',c:{bronze:5,bois:6},l:5,st:'forge'},
  {o:'epee',c:{bronze:8,bois:3,peau:2},l:6,st:'forge'},{o:'lanceb',c:{bronze:7,bois:12},l:7,st:'forge'},{o:'panoplie',c:{bronze:20,peau:10,fibre:20},l:8,st:'forge'},{o:'cuirasse',c:{ecaille:14,peau:12,bronze:10},l:9,st:'forge'}
 ];
@@ -54,6 +55,10 @@ export const BUILDS={
 };
 delete BUILDS.tour;
 BUILDS.guet={n:'Tour de guet',c:{bois:60,pierre:15,fibre:25},l:4,hp:1100,r:1.4,d:'Un garde y prend son poste et tire sur ce qui menace le camp. Il ne compte pas dans ta troupe.'};
+Object.assign(BUILDS,{
+ pieux:{n:'Fosse à pieux',c:{bois:22,fibre:4},l:4,hp:420,r:.95,d:'Blesse et ralentit l\'ennemi qui marche dedans. S\'use à chaque prise. Les tiens la contournent.'},
+ filet:{n:'Filet au sol',c:{fibre:30,bois:6},l:4,hp:120,r:.95,d:'Se referme sur la première bête ou le premier pillard, puis se retend. Sans effet sur les cyclopes et les meneurs.'},
+ baliste:{n:'Baliste',c:{bois:60,bronze:6,fibre:25},l:7,hp:600,r:1.15,d:'Porte à 60 m et traverse deux ennemis. Sers-la toi-même, ou confie-la à un garde. Livrée avec 8 traits.'}});
 Object.assign(BUILDS,{
  scierie:{n:'Scierie',c:{bois:45,pierre:16,fibre:10},l:3,hp:380,r:1.6,d:'Tes bûcherons y débitent du bois sans quitter le camp.'},
  carriere:{n:'Carrière',c:{bois:35,pierre:30,fibre:12},l:3,hp:480,r:1.6,d:'Tes carriers y taillent la pierre, avec un peu de silex.'},
@@ -187,6 +192,7 @@ export const GOALS=[
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
  {t:'Construis un poste de production',f:g=>[['scierie','carriere','plantation','mine'].some(k=>g.st.built[k])?1:0,1],x:'Scierie, carrière, plantation ou mine. Un compagnon y travaille sans quitter le camp'},
  {t:'Fais fabriquer un objet à l\'établi ou à la forge',f:g=>[g.st.cmd|0,1],x:'Ouvre l\'établi, touche « Commander ». Un artisan prend les matériaux dans les coffres'},
+ {t:'Pose un piège autour de ton camp',f:g=>[(g.st.built.pieux|0)+(g.st.built.filet|0)?1:0,1],x:'Fosse à pieux ou filet, là où l\'ennemi passe. Dès le quatrième jour, des bêtes viennent rôder la nuit'},
  {t:'Fais naître un petit',f:g=>[g.st.nais|0,1],x:'Deux bêtes de la même espèce près d\'une mangeoire remplie : parle à l\'une d\'elles'},
  {t:'Mène ta troupe contre un camp de pillards et prends leur idole',f:g=>[g.st.got.idole|0,1],x:'G : suivez-moi. V : attaquez ma cible'},
  {t:'Assomme une créature et gagne sa confiance',f:g=>[g.st.beast|0,1],x:'Gourdin, fronde ou flèches au pavot, puis une réserve de nourriture'},
@@ -196,5 +202,7 @@ export const GOALS=[
  {t:'Réunis les trois idoles',f:g=>[g.st.got.idole|0,3],x:'Un camp à l\'ouest, un à l\'est, un au nord'},
  {t:'Dépose les idoles au sanctuaire et bats le Minotaure',f:g=>[g.st.boss|0,1],x:'Au nord-est. Viens avec toute ta troupe'},
  {t:'Fais de ton camp une cité',f:g=>[g.st.cite|0,4],x:'Hameau, village, bourg, cité : tout est dans l\'onglet Cité'},
+ {t:'Repousse trois attaques de nuit',f:g=>[Math.min(g.st.nuit|0,3),3],x:'Quand le cor sonne, une meute ou un cyclope approche du camp'},
+ {t:'Tire dix traits à la baliste',f:g=>[Math.min(g.st.bal|0,10),10],x:'Elle perce deux ennemis d\'un coup, de très loin'},
  {t:"L'île est à toi. Continue à agrandir ton camp !",f:g=>[0,1],x:'',end:1}
 ];

@@ -93,7 +93,7 @@ function decide(e){const o=e.o,m=o.j,G=g.G,can=j=>apt(e,j)&&(!m||m==j),st=stock(
  if(can('bat'))for(const c of chantiers(o)){if(autres(e,d=>d.c===c)>1)continue;if(pret(c)||Object.keys(c.mis).some(k=>e.bag[k]||st[k]))return{j:'bat',c}}
  if(can('bat')){const s=abime(e);if(s&&(e.bag.bois||st.bois>=BOISR))return{j:'rep',s}}
  if(can('ferme')){const s=G.structs.find(s=>s.k=='potager'&&s.pl&&(s.cr>=1||s.eau<35)&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j:'ferme',s}}
- const hab=autres(e,()=>1)+1;for(const j of['cuis','gal','forge']){const A=ATEL[j];if(!can(j=='gal'?'cuis':j)||!Object.keys(A.i).every(k=>(st[k]||0)>=A.i[k]*(j=='gal'?3:1))||j=='gal'&&(st.galette||0)>hab*3)continue;const s=G.structs.find(s=>s.k==A.st&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
+ const hab=autres(e,()=>1)+1;for(const j of['cuis','gal','forge']){const A=ATEL[j];if(!can(j=='gal'?'cuis':j)||!Object.keys(A.i).every(k=>(st[k]||0)>=A.i[k]*(j=='gal'?3:1))||j=='gal'&&(st.galette||0)>hab*3)continue;const s=G.structs.find(s=>s.k==A.st&&!s.et&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
  const mq=besoin(o,st);let best=null,bs=-1e9;for(const [r,j,c0]of RESF){const p=poste(e,r);if(j=='ferme'&&!p)continue;const cible=r=='baies'?Math.max(c0,hab*16):c0;if(!apt(e,j)||m&&m!=j&&!(m=='bat'&&mq[r])||!p&&(e.sans?.[r]||0)>g.now())continue;const plein=(st[r]||0)/cible;if(!mq[r]&&(!m||m=='cueil'||m=='minerai'||m=='ferme')&&plein>(p?.ch?12:4))continue;
   const v=(mq[r]?160+Math.min(80,mq[r]):0)+(1-Math.min(2,plein))*60+apt(e,j)*14-autres(e,d=>d.r==r)*45+(e.bag[r]?70:0)+(p?35:0)+(p?.ch?40:0);if(v>bs){bs=v;best={j,r,p}}}
  if(best?.p)best.i=rangPoste(e,best.p);

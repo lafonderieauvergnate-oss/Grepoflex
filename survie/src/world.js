@@ -142,23 +142,23 @@ export function makeWorld(scene,q){
  const sea=new T.Mesh(new T.PlaneGeometry(1600,1600).rotateX(-Math.PI/2),wm(0));scene.add(sea);W.sea=sea;
  const lake=new T.Mesh(new T.CircleGeometry(30,40).rotateX(-Math.PI/2),wm(LAKE));lake.position.set(PLACES.lac.x,LAKE,PLACES.lac.z);scene.add(lake);
  // --- ciel
- const su=W.su={top,bot:{value:new T.Color()},sun:wu.sun,sunC:wu.sunC,night:{value:0},t:wu.t};
+ const su=W.su={top,bot:{value:new T.Color()},sun:wu.sun,sunC:wu.sunC,night:{value:0},t:wu.t,cou:{value:0},voile:{value:0},sombre:{value:0}};
  const sky=new T.Mesh(new T.SphereGeometry(900,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:su,vertexShader:`varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,
-  fragmentShader:`uniform vec3 top,bot,sun,sunC;uniform float night,t;varying vec3 d;
+  fragmentShader:`uniform vec3 top,bot,sun,sunC;uniform float night,t,cou,voile,sombre;varying vec3 d;
   float R(vec2 q){q=fract(q*vec2(.1031,.1030));q+=dot(q,q.yx+33.33);return fract((q.x+q.y)*q.x);}
   float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(R(i),R(i+vec2(1,0)),f.x),mix(R(i+vec2(0,1)),R(i+vec2(1,1)),f.x),f.y);}
   float fb(vec2 p){mat2 m=mat2(1.6,1.2,-1.2,1.6);float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n2(p);p=m*p+3.1;a*=.5;}return s;}
   void main(){vec3 n=normalize(d);float jr=1.-night;vec3 c=mix(bot,top,pow(clamp(n.y,0.,1.),.55));float s=max(dot(n,sun),0.);
    float bas=smoothstep(.42,.04,abs(sun.y))*jr;c=mix(c,vec3(1.,.36,.10)*1.15,bas*exp(-max(n.y,0.)*4.2)*(.28+.62*pow(s,3.)));c=mix(c,vec3(.95,.42,.38),bas*exp(-abs(n.y-.28)*5.)*.28);c+=sunC*(pow(s,10.)*.16+pow(s,90.)*.35)*jr;c+=mix(vec3(1.,.93,.8),vec3(1.,.5,.16),bas)*smoothstep(.99955,.9998,s)*14.*jr;
-   if(n.y>.015){vec2 p=n.xz/(n.y+.16)*1.15+vec2(t*.0045,t*.002);float w=fb(p*.45+7.),k=fb(p*1.25);float cv=smoothstep(.50,.80,k+(w-.5)*.55);
-    float k2=fb(p*1.25+normalize(sun.xz+.001)*.16);float om=clamp(.5+(k-k2)*3.2,0.,1.);vec3 cl=mix(mix(bot,top,.45)*.78,vec3(.55)+sunC*.62,om*(1.-cv*.25));cl+=sunC*pow(s,8.)*.35*(1.-cv);cl=mix(cl,bot*.55+.012,night*.96);
+   if(n.y>.015){vec2 p=n.xz/(n.y+.16)*1.15+vec2(t*.0045,t*.002);float w=fb(p*.45+7.),k=fb(p*1.25);float cv=smoothstep(.50-cou*.42,.80-cou*.30,k+(w-.5)*.55);
+    float k2=fb(p*1.25+normalize(sun.xz+.001)*.16);float om=clamp(.5+(k-k2)*3.2,0.,1.);vec3 cl=mix(mix(bot,top,.45)*.78,vec3(.55)+sunC*.62,om*(1.-cv*.25));cl+=sunC*pow(s,8.)*.35*(1.-cv);cl=mix(cl,bot*.55+.012,night*.96)*(1.-sombre*.5);
     float ci=smoothstep(.45,.9,fb(vec2(p.x*.5+p.y*.2,p.y*2.2)*.8+20.))*.28;float fo=smoothstep(.015,.22,n.y);
     vec2 q=n.xz/(n.y+.3)*90.;float e=R(floor(q)),st=step(.992,e)*smoothstep(.4,.05,length(fract(q)-.5))*(.55+.45*sin(t*2.+e*900.));c+=st*night*(1.-cv)*fo;
     float mo=dot(n,-sun*vec3(1.,-1.,1.));c+=vec3(.55,.66,.9)*(pow(max(mo,0.),260.)*.35)*night;c=mix(c,vec3(.95,.97,1.)*(.82+.18*n2(n.xz*160.)),smoothstep(.9990,.9993,mo)*night);
     c=mix(c,mix(vec3(.75)+sunC*.35,bot,night*.9),ci*fo*jr);c=mix(c,cl,cv*.92*fo);}
    // îles lointaines
    vec2 u=normalize(n.xz+1e-4);float il=(fb(u*2.3+4.)-.47)*.17+(fb(u*13.)-.5)*.018,il2=(fb(u*3.1+19.)-.5)*.13+(fb(u*17.)-.5)*.012;
-   vec3 lo=mix(bot,top*.55+vec3(.02,.03,.05)*jr,.42);c=mix(c,mix(bot,lo,.55),smoothstep(-.0015,.0015,il2-n.y)*step(-.01,n.y));c=mix(c,lo,smoothstep(-.0015,.0015,il-n.y)*step(-.01,n.y)*.9);
+   vec3 lo=mix(bot,top*.55+vec3(.02,.03,.05)*jr,.42);c=mix(c,mix(bot,lo,.55),smoothstep(-.0015,.0015,il2-n.y)*step(-.01,n.y));c=mix(c,lo,smoothstep(-.0015,.0015,il-n.y)*step(-.01,n.y)*.9);c=mix(c,bot,voile);
    gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
    #include <colorspace_fragment>

@@ -6,23 +6,26 @@ import {pose} from './models.js';
 import {va,centre,aDeQuoi,payer} from './cite.js';
 import {relais,faim,besoins} from './foyer.js';
 import {ennemis} from './instinct.js';
+import {vue} from './ciel.js';
+import {menace} from './menaces.js';
+import {derriere} from './pieges.js';
 import {fx} from './snd.js';
 import * as g from './game.js';
 export const HAUT=4.6,PLUS=10; // hauteur du plancher, portée gagnée
 export const GARDES={archer:{viandec:8,bois:30,peau:4},frondeur:{viandec:6,fibre:20}};
-const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),rnd=(a,b)=>a+Math.random()*(b-a),tours=()=>g.G.structs.filter(s=>s.k=='guet');
+const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),rnd=(a,b)=>a+Math.random()*(b-a),tours=()=>g.G.structs.filter(s=>s.k=='guet'||s.k=='baliste');
 export const garde=e=>e.o?.k=='guet';
 export const gardes=()=>g.G.ents.filter(e=>e.fac=='ally'&&!e.dead&&!e.gone&&garde(e));
 export function tour(e){if(e.tr&&g.G.structs.includes(e.tr))return e.tr;const t=e.o.t;return e.tr=t&&tours().find(s=>Math.hypot(s.x-t[0],s.z-t[1])<.5)||null}
 export const gardeDe=s=>gardes().find(e=>tour(e)===s);
-export const portee=e=>e.d.rng+PLUS;
+export const portee=e=>(e.d.rng+PLUS)*vue();
 const pied=(s,d=1.85)=>({x:s.x+Math.sin(s.r)*d,z:s.z+Math.cos(s.r)*d});
 const poste=(e,s)=>{const c=centre(s);e.o={k:'guet',x:c.x,z:c.z,t:[s.x,s.z]};e.tr=s;e.but=null};
 const niveau=()=>Math.max(1,Math.min(14,Math.round(g.S.p.l*.6)));
 // recruter : payé en vivres et en matériel, avec le sac et les coffres
 export function recrute(s,k){const G=g.G,c=GARDES[k];if(!c||gardeDe(s))return false;if(!aDeQuoi(c,1)){fx('no');return false}payer(c);
  let x=pied(s,3).x,z=pied(s,3).z;for(let i=0;i<40;i++){const a=rnd(0,6.28),d=rnd(6,13),X=s.x+Math.cos(a)*d,Z=s.z+Math.sin(a)*d;if(H(X,Z)>.6&&!inLake(X,Z)&&slope(X,Z)<.6&&!g.nearS(X,Z).some(b=>dst(b,{x:X,z:Z})<2.4)){x=X;z=Z;break}}
- const e=g.spawn(k,x,z,{fac:'ally',l:niveau(),fa:90,o:{k:'guet'}});poste(e,s);for(let i=1;i<e.l;i++)grade(e);e.hp=e.max;g.S.st.gardes=(g.S.st.gardes||0)+1;fx('join');g.xp(20);G.ui.toast(`${e.nm} prend son poste sur la tour`,'or');G.ui.dirty=1;g.save();return true}
+ const e=g.spawn(k,x,z,{fac:'ally',l:niveau(),fa:90,o:{k:'guet'}});poste(e,s);for(let i=1;i<e.l;i++)grade(e);e.hp=e.max;g.S.st.gardes=(g.S.st.gardes||0)+1;fx('join');g.xp(20);G.ui.toast(`${e.nm} prend son poste ${s.k=='baliste'?'à la baliste':'sur la tour'}`,'or');G.ui.dirty=1;g.save();return true}
 // un garde place ses points tout seul : la force d'abord
 export function grade(e){e.pts=0;const a=e.ap,k=a.force<=a.vie?'force':'vie';a[k]++;g.maj(e)}
 export function congedie(e){choit(e);e.fac='neutral';e.o=null;e.hx=e.x;e.hz=e.z;e.foe=null;e.tr=null;g.G.ui.dirty=1}
@@ -33,17 +36,18 @@ export const somnole=e=>{const h=g.S.t/DAY,q=equipe(e)?.32:.06;return h>q&&h<q+.
 const HORS=48;
 // ce qui menace le camp : pillards, bêtes en colère, et prédateurs qui s'approchent trop
 export const cible=(e,o,r)=>{if(o.tame>0||o.tor>0||o.suiv||o.dor)return false;const d=dst(o,e);return d<r&&(o.fac=='bandit'||o.ang>0||d<21)};
-export function alerte(e){const s=tour(e)||e;return!!g.G.raid||ennemis().some(o=>(o.fac=='bandit'||o.ang>0)&&dst(o,s)<HORS)}
+export function alerte(e){const s=tour(e)||e;return menace()||ennemis().some(o=>(o.fac=='bandit'||o.ang>0)&&dst(o,s)<HORS)}
 const affame=e=>faim(e)<38&&!(e.vr>g.now());
-export const etat=e=>e.down>0?'À terre':e.dort?'Dort':e.haut?e.foe?'Défend le camp':'Fait le guet':e.act||'Rejoint sa tour';
+export const etat=e=>e.down>0?'À terre':e.dort?'Dort':tour(e)?.serv===e?tour(e).sec?'Attend des traits':'Sert la baliste':e.haut?e.foe?'Défend le camp':'Fait le guet':e.act||'Rejoint sa tour';
 
 // en bas : manger, dormir, ou regagner la tour
-export function pense(e){const G=g.G;let s=tour(e);if(!s){s=tours().find(t=>!gardeDe(t));if(s){poste(e,s);G.ui.toast(`${e.nm} a une nouvelle tour`)}}
+export function pense(e){const G=g.G;let s=tour(e);if(!s){s=tours().find(t=>!gardeDe(t));if(s){poste(e,s);G.ui.toast(`${e.nm} a un nouveau poste`)}}
  if(e.foe&&(e.foe.dead||e.foe.ko||e.foe.gone||dst(e,e.foe)>22))e.foe=null;const al=alerte(e);
  let b=s&&al?9:15,t=null;for(const o of ennemis()){const d=dst(o,e);if(d<b&&(o.fac=='bandit'||o.ang>0)){b=d;t=o}}if(t||!al&&!s)e.foe=t;if(e.foe){g.leve(e);return}
  if(!al){if(affame(e)){if(relais(e,0))return;e.vr=g.now()+80;if(G.jeunG!=g.S.day){G.jeunG=g.S.day;G.ui.toast(`${e.nm} descend manger, mais il n'y a plus de vivres au camp`,'mal')}}else if(somnole(e)){relais(e,1);return}}
  else g.leve(e);
- if(!s){e.act='Attend une nouvelle tour';va(e,e.o.x+2.4,e.o.z+2.4,1.6);return}
+ if(!s){e.act='Attend un nouveau poste';va(e,e.o.x+2.4,e.o.z+2.4,1.6);return}
+ if(s.k=='baliste'){e.act=al?'Court à la baliste':'Rejoint la baliste';if(s.serv===e){e.goal=null;return}const q=derriere(s);if(va(e,q.x,q.z,1.1)){e.goal=null;e.foe=null}return}
  const p=pied(s);e.act=al?'Court à sa tour':'Rejoint sa tour';if(va(e,p.x,p.z,.7)){e.x=p.x;e.z=p.z;e.goal=null;e.foe=null;e.ec={p:0,d:1}}}
 function reflechit(e,s){if(e.foe&&(e.foe.dead||e.foe.ko||e.foe.gone||e.foe.fac=='ally'||dst(e,e.foe)>portee(e)+4))e.foe=null;let b=1e9,t=null;for(const o of ennemis()){const d=dst(o,e);if(d<b&&cible(e,o,portee(e))){b=d;t=o}}if(t)e.foe=t;
  if(!e.foe&&!alerte(e)&&(affame(e)||somnole(e)))e.ec={p:1,d:-1}}
@@ -62,6 +66,6 @@ export function choit(e){const s=tour(e);if(s&&(e.haut||e.ec)){const p=pied(s,2.
 export {besoins};
 // le héros peut y monter aussi
 export function grimpe(s){const p=g.S.p,q=pied(s,.55);p.x=q.x;p.z=q.z;p.y=s.y+HAUT;fx('bois')}
-export const perche=()=>{const p=g.S.p;return tours().find(s=>Math.abs(p.y-s.y-HAUT)<.5&&Math.abs(p.x-s.x)<1.5&&Math.abs(p.z-s.z)<1.5)};
+export const perche=()=>{const p=g.S.p;return tours().find(s=>s.k=='guet'&&Math.abs(p.y-s.y-HAUT)<.5&&Math.abs(p.x-s.x)<1.5&&Math.abs(p.z-s.z)<1.5)};
 export function descends(s){const p=g.S.p,q=pied(s,2.1);p.x=q.x;p.z=q.z;p.y=g.gy(q.x,q.z,s.y+1);fx('bois')}
 export const nomT=s=>BUILDS[s.k].n;
