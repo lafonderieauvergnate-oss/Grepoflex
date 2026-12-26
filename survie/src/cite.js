@@ -12,6 +12,7 @@ import {chemin,droit} from './chemin.js';
 import {gens} from './elevage.js';
 import {guettee,rapport} from './instinct.js';
 import {ouvrage,charroi,laboure} from './betail.js';
+import {chezEux} from './villages.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n};
 export const RAYON=75;const FORCE=[0,1,1.6,2.4];
@@ -34,7 +35,7 @@ export const manqueTxt=m=>Object.keys(m).map(k=>`${m[k]} ${ITEMS[k].n.toLowerCas
 // emplacement d'un plan entier (maison) : cases alignées, sol commun, porte vers le joueur
 export function placePlan(k){const p=g.S.p,G=g.G,P=PIECES[k],yw=angle(),th=Math.round((G.ang??yw)/(Math.PI/2))*Math.PI/2,ty=Math.round(yw/(Math.PI/2))*Math.PI/2,sn=Math.round(Math.sin(th)),cs=Math.round(Math.cos(th)),W=sn?P.h:P.w,D=sn?P.w:P.h,av=(Math.abs(Math.sin(ty))>.5?W:D)*1.5+2.4,X=G.cible?G.cible.x:p.x+Math.sin(ty)*av,Z=G.cible?G.cible.z:p.z+Math.cos(ty)*av,al=(v,n)=>n%2?(Math.floor(v/3)+.5)*3:Math.round(v/3)*3;
  const o={k,x:al(X,W),z:al(Z,D),r:th,ok:true,ch:true};let mx=-99,mn=99;for(let x=-W*1.5;x<=W*1.5+.01;x+=1.5)for(let z=-D*1.5;z<=D*1.5+.01;z+=1.5){const h=H(o.x+x,o.z+z);mx=Math.max(mx,h);mn=Math.min(mn,h)}o.y=mx+.15;const non=w=>{if(o.ok){o.ok=false;o.why=w}};
- if(mn<.3||inLake(o.x,o.z))non('Trop près de l\'eau');if(o.y-mn>2.75)non(k=='agora'?'Terrain trop pentu pour une place':'Terrain trop pentu pour cette maison');if(g.tout().some(s=>BUILDS[s.k].g!='rue'&&Math.abs(s.x-o.x)<W*1.5+(BUILDS[s.k].g?.1:.8)&&Math.abs(s.z-o.z)<D*1.5+(BUILDS[s.k].g?.1:.8)))non('La place est déjà prise');
+ if(o.x<-450&&chezEux(o.x,o.z))non(chezEux(o.x,o.z));if(mn<.3||inLake(o.x,o.z))non('Trop près de l\'eau');if(o.y-mn>2.75)non(k=='agora'?'Terrain trop pentu pour une place':'Terrain trop pentu pour cette maison');if(g.tout().some(s=>BUILDS[s.k].g!='rue'&&Math.abs(s.x-o.x)<W*1.5+(BUILDS[s.k].g?.1:.8)&&Math.abs(s.z-o.z)<D*1.5+(BUILDS[s.k].g?.1:.8)))non('La place est déjà prise');
  for(const s of P.l){if(s.lib&&BUILDS[s.k].r&&s.k!='jarre'){const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,BUILDS[s.k].r*.8);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}if(s.k!='sol')continue;if(g.gene2(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.5))non('La place est déjà prise');const n=g.gene(o.x+s.x*cs+s.z*sn,o.z-s.x*sn+s.z*cs,1.45);if(n)non(`${NODES[n.k].n} dans le passage : récolte d'abord`)}
  o.l=P.l.map(s=>{const x=o.x+s.x*cs+s.z*sn,z=o.z-s.x*sn+s.z*cs,q={k:s.k,x,z,y:s.lib?H(x,z):o.y+s.y,r:0,t:TEINT.has(s.k)?G.teinte:undefined};
   if(BUILDS[s.k].g=='bord'){const a=s.r?(s.f?-1:1):0,b=s.r?0:(s.f?-1:1),nx=a*cs+b*sn,nz=-a*sn+b*cs;q.r=sn?1-s.r:s.r;q.f=(q.r?nx:nz)<0?1:0}else if(!BUILDS[s.k].g||s.lib||BUILDS[s.k].g=='marche')q.r=s.r+th;return q});return o}

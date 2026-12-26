@@ -5,6 +5,7 @@ import {buildMesh,hold} from './models.js';
 import {gardes} from './guet.js';
 import {pleut} from './ciel.js';
 import {fx} from './snd.js';
+import {renforts} from './villages.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),vif=e=>!e.dead&&!e.gone;
 const etendard=()=>g.G.structs.find(s=>s.k=='etendard');
@@ -14,6 +15,7 @@ const aupres=(e,r)=>{const p=g.S.p;return!g.S.dead&&dst(p,e)<r||g.G.ents.some(a=
 // ---- raids
 // l : jour à partir duquel il peut venir ; a : ce qu'un garde en voit au matin ; t : l'annonce au débarquement
 export const RAIDS={
+ voisins:{l:1e9,a:'des soldats grecs'},
  descente:{l:0,a:'une descente en force',t:n=>`${n} pirates marchent sur ton étendard`},
  eclaireurs:{l:2,a:'des éclaireurs, légers et rapides : ils en veulent à tes coffres',t:n=>`${n} éclaireurs foncent sur tes coffres. Rattrape-les avant qu'ils ne repartent !`},
  incendie:{l:4,a:'des torches : ils viennent brûler tes bâtiments',t:()=>'Des incendiaires débarquent. Éteins vite ce qui prend feu !'},
@@ -27,7 +29,7 @@ export function prochain(){const s=g.S;if(s.raidK&&RAIDS[s.raidK]&&RAIDS[s.raidK
 export function raid(k=prochain()){const G=g.G,S=g.S,b=etendard();if(!b)return null;let best=null;for(let i=0;i<36;i++){const a=i*.1745;for(let r=18;r<260;r+=3){const x=b.x+Math.sin(a)*r,z=b.z+Math.cos(a)*r;if(H(x,z)<.1){if(!best||r<best.r)best={x,z,r,a};break}}}if(!best)return null;
  const n0=Math.min(10,3+(S.day/2|0)),n=k=='eclaireurs'?Math.min(5,2+(S.day/4|0)):n0,l=1+(S.day/3|0),m=buildMesh('barque');m.position.set(best.x,-.1,best.z);m.rotation.y=best.a+Math.PI;g.ajoute(m);const L=[];
  for(let i=0;i<n;i++){const r=k=='eclaireurs'?'ecl':k=='incendie'&&i%3==0?'inc':k=='belier'&&(i==0||i==4)?'bel':k=='capitaine'&&i==0?'cap':'',u=r=='cap'||k=='descente'&&S.day>=5&&i==0?'chef':r=='inc'?'pillarda':r?'pillard':i%3==2?'pillarda':'pillard',e=g.spawn(u,best.x-Math.sin(best.a)*(4+i%3)+rnd(-3,3),best.z-Math.cos(best.a)*(4+i%3)+rnd(-3,3),{fac:'bandit',raid:1,l});if(r)role(e,r);L.push(e)}
- G.raid={k,m,L,n:L.length,x:best.x,z:best.z,vole:0};S.raidDay=S.day+2;S.raidV=k;S.raidK=null;prochain();fx('horn');G.ui.toast(`Des pirates débarquent ! ${RAIDS[k].t(n)}`,'mal');return G.raid}
+ G.raid={k,m,L,n:L.length,x:best.x,z:best.z,vole:0};S.raidDay=S.day+2;S.raidV=k;S.raidK=null;prochain();fx('horn');G.ui.toast(`Des pirates débarquent ! ${RAIDS[k].t(n)}`,'mal');renforts(b);return G.raid}
 // rentrer à la barque, ou là d'où l'on vient
 const pars=(e,x,z)=>{e.part={x,z,t:0};e.foe=null;e.sm=null;e.alert=0;e.ang=0};
 const plusPres=(e,L)=>{let b=1e9,r=null;for(const s of L){const d=dst(s,e);if(d<b){b=d;r=s}}return r};
@@ -58,9 +60,9 @@ export function tombe(e){if(e.role=='ecl'&&somme(e.bag)){g.sack(e.x,e.z,{...e.ba
  const R=g.G.raid;if(e.role=='cap'&&R&&R.L.includes(e)){const L=R.L.filter(o=>o!==e&&vif(o)&&!o.part);if(L.length){for(const o of L)pars(o,R.x,R.z);g.G.ui.toast('Leur capitaine est tombé : les autres s\'enfuient !','or')}R.chef=1}}
 // un camp sans défenseur n'est pas rasé jusqu'au sol : passé cinq bâtiments, l'étendard abattu ou cinq minutes, ils repartent
 export function casse(s){if(MURS.has(s.k))return;const{raid:R,assaut:A}=g.G;for(const X of[R,A])if(X)X.cas=(X.cas||0)+1;if(R?.cas>=5)repart(R);if(A?.cas>=5){for(const e of A.L)if(dehors(e)){e.as=0;pars(e,A.x,A.z)}g.G.assaut=null;g.G.ui.toast(`${A.cas} bâtiments détruits : ${A.k=='cyclope'?'le cyclope s\'éloigne':'la meute se retire'}`,'mal')}}
-function repart(R){if(R.fini)return;const L=R.L.filter(e=>vif(e)&&!e.part);if(!L.length)return;R.fini=1;for(const e of L)pars(e,R.x,R.z);g.G.ui.toast(R.cas?`${R.cas} bâtiment${R.cas>1?'s':''} détruit${R.cas>1?'s':''} : les pirates regagnent leur barque`:'Les pirates renoncent et regagnent leur barque','mal')}
+function repart(R){if(R.fini)return;const L=R.L.filter(e=>vif(e)&&!e.part);if(!L.length)return;R.fini=1;for(const e of L)pars(e,R.x,R.z);g.G.ui.toast(R.cas?`${R.cas} bâtiment${R.cas>1?'s':''} détruit${R.cas>1?'s':''} : ils se retirent`:R.k=='voisins'?'Les soldats renoncent et rentrent chez eux':'Les pirates renoncent et regagnent leur barque','mal')}
 function finRaid(){const G=g.G,S=g.S,R=G.raid;if(!R||R.L.some(vif))return;g.retire(R.m);G.raid=null;const tues=R.L.filter(e=>e.dead).length;
- if(!R.chef&&tues<R.n/2){if(!R.fini||R.vole>0)G.ui.toast(R.vole>0?'Les éclaireurs ont pris le large avec ton bien':'Les pirates ont repris la mer','mal');return}
+ if(!R.chef&&tues<R.n/2){if(!R.fini||R.vole>0)G.ui.toast(R.vole>0?'Les éclaireurs ont pris le large avec ton bien':R.k=='voisins'?'Les soldats rentrent chez eux':'Les pirates ont repris la mer','mal');return}
  const x={eclaireurs:0,belier:3,incendie:2,capitaine:6}[R.k]||0;g.xp(60+S.day*10+x*8);g.give('bronze',3+S.day/2+x);g.give('cuivre',5);if(R.k=='belier')g.give('bois',30);if(R.k=='incendie')g.give('fleche',12);S.st.raid=(S.st.raid||0)+1;G.ui.toast('Raid repoussé ! Tu récupères leur bronze','or')}
 
 // ---- la nuit : une meute ou un cyclope
@@ -72,7 +74,7 @@ const prete=()=>{const S=g.S,c=campement();return!!c&&S.day>=3&&S.assJ!=null&&S.
 function lisiere(c){for(let i=0;i<300;i++){const a=rnd(0,6.28),d=rnd(44,60),x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;if(H(x,z)>1&&slope(x,z)<.7&&!inLake(x,z)&&Math.hypot(x,z)<215&&dst({x,z},g.S.p)>26&&!g.G.structs.some(s=>dst(s,{x,z})<15))return{x,z}}return null}
 export function assaut(k){const G=g.G,S=g.S,c=campement();if(!c||G.assaut)return null;const o=lisiere(c);planifie(S.day+2+(Math.random()*2|0));if(!o)return null;
  k=k||(S.day>=7&&Math.random()<.35?'cyclope':'meute');const l=Math.round(clamp(1+S.day/3,1,S.p.l+2)),n=k=='cyclope'?1:Math.min(7,2+(S.day/3|0)),L=[];
- for(let i=0;i<n;i++)L.push(g.spawn(k=='cyclope'?'cyclope':'loup',o.x+rnd(-3,3),o.z+rnd(-3,3),{l,ang:60,as:1,siege:k=='cyclope'?1:.45,...(k=='meute'&&i==0&&S.day>=6?{men:1}:{})}));
+ for(let i=0;i<n;i++)L.push(g.spawn(k=='cyclope'?'cyclope':'loup',o.x+rnd(-3,3),o.z+rnd(-3,3),{l,ang:60,as:1,siege:k=='cyclope'?1:.45,...(k=='meute'&&i==0&&S.day>=6?{men:1}:{})}));renforts(c);
  G.assaut={k,L,n,x:o.x,z:o.z,dit:0};if(gardes().some(e=>e.haut||!e.dort))cor();return G.assaut}
 function cor(){const A=g.G.assaut,c=campement();A.dit=1;fx('cor');g.G.ui.toast(`Le cor sonne ! ${A.k=='cyclope'?'Un cyclope vient':'Une meute vient'} ${(d=>/^[eo]/.test(d)?`de l'${d}`:`du ${d}`)(c?cap(c,A.L.find(vif)||A):'large')}`,'mal')}
 // réveillé en pleine nuit : on dit toujours pourquoi
@@ -107,5 +109,5 @@ export function pas(dt){const G=g.G,S=g.S,p=S.p;incendies(dt);if((vT+=dt)<.25)re
  if(!G.raid&&!loin&&S.raidDay&&S.day>=S.raidDay&&S.t>DAY*.45&&S.t<DAY*.75&&etendard())raid()}
 export const menace=()=>!!g.G.raid||!!g.G.assaut;
 // le repère de la boussole
-export function repere(){const G=g.G,R=G.raid;if(R){const e=R.L.find(e=>vif(e)&&e.vol)||R.L.find(vif)||R;return{t:e.vol?'Voleur':'Pirates',x:e.x,z:e.z,c:'mal',d:1,pr:0}}const A=G.assaut;if(A&&A.dit){const e=A.L.find(dehors);if(e)return{t:A.k=='cyclope'?'Cyclope':'Meute',x:e.x,z:e.z,c:'mal',d:1,pr:0}}return null}
+export function repere(){const G=g.G,R=G.raid;if(R){const e=R.L.find(e=>vif(e)&&e.vol)||R.L.find(vif)||R;return{t:e.vol?'Voleur':R.k=='voisins'?'Soldats':'Pirates',x:e.x,z:e.z,c:'mal',d:1,pr:0}}const A=G.assaut;if(A&&A.dit){const e=A.L.find(dehors);if(e)return{t:A.k=='cyclope'?'Cyclope':'Meute',x:e.x,z:e.z,c:'mal',d:1,pr:0}}return null}
 export function raz(){const G=g.G;if(G.raid)g.retire(G.raid.m);G.raid=null;G.assaut=null}

@@ -7,7 +7,8 @@ const P=(x,z,r,h,n,o={})=>({x:CX+x,z,r,h,n,i:2,...o});
 // lieux aplanis
 export const LIEUX2={
  rivage:P(430,-150,20,11,'Fort du rivage',{camp:1,l:10}),glaces:P(-130,-395,20,46,'Camp des glaces',{camp:1,l:15}),steppe:P(230,520,20,13,'Camp de la steppe',{camp:1,l:12}),
- forge2:P(-40,235,32,27,'Forge de Talos',{l:20}),temple2:P(215,-455,17,52,'Temple des neiges',{ru:1}),cercle:P(455,265,17,12,'Cercle de pierres',{ru:1}),bains:P(-440,190,15,16,'Bains de soufre',{ru:1}),phare2:P(-520,-180,14,24,'Vigie de l\'ouest',{ru:1})
+ forge2:P(-40,235,32,27,'Forge de Talos',{l:20}),temple2:P(215,-455,17,52,'Temple des neiges',{ru:1}),cercle:P(455,265,17,12,'Cercle de pierres',{ru:1}),bains:P(-440,190,15,16,'Bains de soufre',{ru:1}),phare2:P(-520,-180,14,24,'Vigie de l\'ouest',{ru:1}),
+ halia:P(560,-238,30,6,'Halia',{vi:1}),aspis:P(-105,508,30,14.5,'Aspis',{vi:1}),metalla:P(150,-155,30,19,'Métalla',{vi:1})
 };
 Object.assign(PLACES,LIEUX2);
 export const LACS2=[{x:CX+235,z:45,R:92,n:'Grand lac'},{x:CX+60,z:455,R:44,n:'Oasis'}];
@@ -15,7 +16,7 @@ const RIAS=[[[640,-470],[470,-360],[330,-290],[235,-215]],[[-700,470],[-520,400]
 const COULEES=[[[-205,30],[-300,-30],[-395,-62],[-480,-55]],[[-185,60],[-225,170],[-262,262],[-250,322]]].map(l=>l.map(([x,z])=>[CX+x,z]));
 const seg=(l,x,z)=>{let m=1e9;for(let i=1;i<l.length;i++){const [ax,az]=l[i-1],a=l[i][0]-ax,b=l[i][1]-az,t=Math.max(0,Math.min(1,((x-ax)*a+(z-az)*b)/(a*a+b*b))),d=Math.hypot(x-ax-a*t,z-az-b*t);if(d<m)m=d}return m};
 const loinDe=(l,x,z,m)=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of l){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[1]);d=Math.max(d,p[1])}return x<a-m||x>b+m||z<c-m||z>d+m};
-function brut(x,z){
+function brut(x,z,sans){
  const X=x-CX,Z=z-CZ,a=Math.atan2(Z,X),R=690+55*Math.sin(a*3+.6)+42*Math.sin(a*5+2)+18*Math.sin(a*11),e=1-Math.hypot(X,Z)/R+(fbm(x*.0042+50,z*.0042+20)-.47)*.34;
  if(e<-.2)return -16;
  let h=e<0?e*105:0;
@@ -31,8 +32,10 @@ function brut(x,z){
  }
  for(const l of RIAS)if(!loinDe(l,x,z,70)){const d=seg(l,x,z)+(fbm(x*.03+8,z*.03)-.5)*22;h+=(-4.5-h)*ss(44,13,d)}
  for(const l of LACS2){const d=Math.hypot(x-l.x,z-l.z)+(fbm(x*.022+3,z*.022)-.5)*26;if(d<l.R+80){h+=(8.2-h)*ss(l.R+75,l.R+14,d);h-=ss(l.R-2,l.R*.45,d)*7}}
- for(const k in LIEUX2){const p=LIEUX2[k],d=Math.hypot(x-p.x,z-p.z);if(d<p.r+34)h+=(p.h-h)*ss(p.r+34,p.r,d)}
+ for(const k in LIEUX2){const p=LIEUX2[k];if(sans&&p.vi)continue;const d=Math.hypot(x-p.x,z-p.z);if(d<p.r+34)h+=(p.h-h)*ss(p.r+34,p.r,d)}
  return Math.max(h,-16)}
+// de combien le sol a bougé là où un village s'est installé (camps bâtis avant lui)
+export const decale=(x,z)=>brut(x,z)-brut(x,z,1);
 const W1=N2+1;export const HF2=new Float32Array(W1*W1);let fait=0,peint=0;
 export function H2(x,z){
  let u=(x-CX+DEMI)/CELL2,v=(z-CZ+DEMI)/CELL2;if(u<0||v<0||u>=N2||v>=N2)return -16;

@@ -4,11 +4,12 @@ import {H,slope,inLake} from './world.js';
 import {va,depots,RAYON} from './cite.js';
 import {gardes} from './guet.js';
 import {fx} from './snd.js';
+import {contre} from './villages.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n},ally=a=>a.fac=='ally'&&!a.dead&&!a.gone;
 // ---- jauger
 let vus=[],tV=-1e9;
-const mechant=o=>!o.dead&&!o.gone&&!o.ko&&!o.duel&&!(o.li>0)&&(o.fac=='bandit'||o.fac=='wild'&&!o.d.prey&&(o.d.agg||o.ang>0));
+const mechant=o=>!o.dead&&!o.gone&&!o.ko&&!o.duel&&!(o.li>0)&&(o.fac=='bandit'||contre(o)||o.fac=='wild'&&!o.d.prey&&(o.d.agg||o.ang>0));
 export function ennemis(){const t=g.now();if(Math.abs(t-tV)>.25){tV=t;vus=g.G.ents.filter(mechant)}else if(vus.some(o=>o.dead||o.ko||o.fac=='ally'))vus=vus.filter(mechant);return vus}
 const vie=e=>Math.max(1,e.hp)/(1-(e.arm??e.d.arm??0)),coup=e=>g.dmE(e)/(e.d.cd||1);
 const tient=(a,e)=>ally(a)&&a.d.dmg&&!a.pas&&!a.jeune&&!(a.down>0)&&!a.dort&&!(a.fuit>g.now())&&dst(a,e)<(a.haut?a.d.rng+8:14);

@@ -3,6 +3,7 @@ import {H,slope,inLake,PLACES} from './world.js';
 import {CX,VOLCAN,LACS2,sol2,pret2} from './terre2.js';
 import * as ZO from './zones2.js';
 import * as TA from './talos.js';
+import * as VI from './villages.js';
 import * as g from './game.js';
 let img;const M=340;
 function peins(){const {x0,z0,l}=ZO.GRILLE,c=document.createElement('canvas'),p=l/M;c.width=c.height=M;const q=c.getContext('2d'),d=q.createImageData(M,M);
@@ -17,6 +18,7 @@ export function dessine(x,point,marque,extra){if(!pret2())return false;img||(img
  for(const q of ZO.NOMSZ){const Z=ZO.ZONES[q.z],[a,b]=P(q.x,q.y);const s=ZO.vu(q.x,q.y);x.globalAlpha=s?1:.75;txt(Z.n,a,b,'#fff6dc',26*Z_);txt(`niveau ${Z.c} conseillé`,a,b+25*Z_,'#f2c76a',19*Z_);x.globalAlpha=1}
  const D=(q,c,r,s)=>{const [a,b]=P(q.x,q.z);point(x,a,b,c,r*(Z_>1?1.4:1));if(s)txt(s,a,b-r*1.4-6,'#fff',21*Z_)};for(const q of LACS2)if(ZO.vu(q.x,q.z))D(q,'#6fd0ee',8,q.n);if(ZO.vu(VOLCAN.x,VOLCAN.z))D(VOLCAN,'#ff7a1f',9,'Volcan');
  for(const c in ZO.CAMPS2)if(ZO.connu(c))D(PLACES[c],ZO.tenu(c)?'#ff6b57':'#9aa7a5',10,PLACES[c].n);if(ZO.connu('forge2'))D(PLACES.forge2,TA.vaincu()?'#9aa7a5':'#ff6b57',12,'Forge de Talos');for(const c of['temple2','cercle','bains','phare2'])if(ZO.connu(c))D(PLACES[c],'#f2b632',9,PLACES[c].n);
+ for(const id of VI.IDS)if(VI.vil(id).vu||ZO.connu(id))D(PLACES[id],['#ff6b57','#ff9d6b','#f4efe2','#a7e07a','#7df0c8'][VI.palier(id)],12,PLACES[id].n);
  for(const h of ZO.HERMES){const ok=ZO.eveille(h.k);if(ok||ZO.vu(h.x,h.z))D(h,ok?'#ffe28a':'#8a99a0',8,ok?h.n:'')}
  extra(P,X=>X<-450);return true}
 export const dedans=X=>X<-450;

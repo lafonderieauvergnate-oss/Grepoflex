@@ -144,6 +144,8 @@ export const U={
  bouquetin:{n:'Bouquetin',hp:95,dmg:0,sp:7.4,rng:0,cd:9,prey:1,loot:{viande:5,peau:2,fourrure:2},xp:20,size:.8,m:'douceur',bt:1,nid:1,food:{baies:22},ht:1.2,rad:.45,d:'Donne de la fourrure deux fois par jour.'},
  salamandre:{n:'Salamandre',hp:420,dmg:34,rng:2.9,cd:1.5,sp:5.8,arm:.2,agg:13,loot:{viande:4,charbon:5,soufre:3},xp:120,size:1.3,m:'assommer',bt:1,nid:1,tmax:210,food:{soufre:9,viande:4},ht:.95,rad:.9,feu:1,d:'Ses morsures brûlent. Près d\'elle, on n\'a jamais froid.'},
  talos:{n:'Talos',hp:7800,dmg:58,rng:5,cd:2.3,sp:4.6,agg:42,arm:.82,loot:{coeur:1,fer:20,obsi:10,bronze:12},xp:1100,size:2.6,boss:1},
+ villageois:{n:'Habitant',hp:70,dmg:0,sp:5,rng:0,cd:9,xp:0,h:1,d:''},villageoise:{n:'Habitante',hp:70,dmg:0,sp:5,rng:0,cd:9,xp:0,h:1,d:''},
+ chefh:{n:'Cheffe de Halia',hp:620,dmg:24,rng:2.8,cd:1.3,sp:5.2,arm:.2,xp:150,h:1,size:1.1,d:''},chefa:{n:'Chef d\'Aspis',hp:760,dmg:29,rng:2.8,cd:1.35,sp:5,arm:.35,xp:220,h:1,size:1.15,d:''},chefm:{n:'Chef de Métalla',hp:820,dmg:27,rng:2.6,cd:1.5,sp:4.7,arm:.25,xp:200,h:1,size:1.15,d:''},
  vipere:{n:'Vipère',hp:46,dmg:8,rng:1.8,cd:1.6,sp:4.7,agg:9,xp:20,loot:{ecaille:1,viande:1},size:.6,ven:2},
  ophion:{n:'Ophion',hp:1300,dmg:24,rng:4.3,cd:2,sp:4.3,agg:40,xp:400,loot:{ecaille:16,peau:6},size:5,boss:1,ven:3}
 };
@@ -253,5 +255,8 @@ export const GOALS=[
  {t:'Couds un manteau de fourrure',f:g=>[g.st.made.manteau|0,1],x:'Bouquetins, loups et ours des neiges donnent leur fourrure. Sans lui, la montagne te gèle'},
  {t:'Libère les trois camps d\'Aithalia',f:g=>[Math.min(g.st.camp2|0,3),3],x:'Le rivage d\'abord, puis la steppe, et les glaces en dernier'},
  {t:'Affronte Talos à sa forge',f:g=>[g.st.talos|0,1],x:'Niveau 18 conseillé, au pied du volcan. Son bronze ne cède qu\'après ses grandes attaques : vise alors la cheville'},
+ {t:'Parle au chef d\'un village grec',f:g=>[g.st.vilv|0,1],x:'Halia, au nord de la crique, est la plus proche. Le chef se tient près du feu'},
+ {t:'Rends service à deux villages',f:g=>[Math.min(g.st.serv|0,2),2],x:'Une livraison, une chasse ou une escorte : demande au chef'},
+ {t:'Signe une alliance, ou impose un tribut',f:g=>[(g.st.alli|0)+(g.st.vilp|0)?1:0,1],x:'60 de confiance pour s\'allier. Aspis et Métalla sont rivaux : aider l\'un fâche l\'autre'},
  {t:'Les deux îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}
 ];

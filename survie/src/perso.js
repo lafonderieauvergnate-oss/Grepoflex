@@ -16,7 +16,7 @@ export async function chargePersos(){
    const bs=d.bones.map(b=>({n:b[0],p:b[1],v:new V(b[2],b[3],b[4]),r:(RO.find(x=>x[0].test(b[0]))||[0,null])[1]})),or=[],vu=new Set();while(or.length<bs.length)bs.forEach((b,i)=>{if(!vu.has(i)&&(b.p<0||vu.has(b.p))){vu.add(i);or.push(i);if(!b.r)b.r=b.p<0?'hip':bs[b.p].r=='s2'||bs[b.p].r=='body'?'body':bs[b.p].r}});
    return {g,gl,bs,or,h:d.h,gr:d.grip}});
   const [K,t]=await Promise.all([kit['_'+src],peau('./assets/'+(o.t||`m_${src}.webp`),src.startsWith('joueur')||k.startsWith('joueur'))]);
-  kit[k]={...K,mat:new T.MeshLambertMaterial({map:t}),ht:o.ht||1.86};
+  kit[k]={...K,mat:new T.MeshLambertMaterial({map:t,color:o.c||'#fff'}),ht:o.ht||1.86};
  }catch(e){console.warn('modèle absent, version simple gardée :',k,e)}}));
 }
 export const aPerso=k=>!!kit[k];

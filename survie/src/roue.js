@@ -4,6 +4,7 @@ import {APT} from './data.js';
 import {H,inLake} from './world.js';
 import {nomDe} from './elevage.js';
 import {fx} from './snd.js';
+import {contre} from './villages.js';
 import * as g from './game.js';
 const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const D={att:'M5 5l9 9M14 5h5v5M19 5L8 16M5 13l6 6M5 19l3-3',la:'M12 21s6-6.2 6-11a6 6 0 10-12 0c0 4.8 6 11 6 11zM12 12a2 2 0 100-4 2 2 0 000 4z',garder:'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',suivre:'M9 7a3 3 0 106 0 3 3 0 00-6 0M5 21c0-5 3-8 7-8s7 3 7 8',recolter:'M4 20l9-9M9 5c4-2 8 0 11 4l-3 1-3-3-3 1z',pas:'M8 12V6a2 2 0 014 0v5M12 6a2 2 0 014 0v7c0 5-2 8-5 8s-5-2-7-6c-1-2 1-3 2-2l2 2'};
@@ -34,7 +35,7 @@ export const chiffre=n=>vise(n==1?0:debut()+n-1);
 export function ouvre(){if(R.on)return;if(!libres().length){fx('no');g.G.ui.toast('Tu n\'as personne à qui donner des ordres');return}
  const t=g.regarde(75),e=t.e,T=libres(),un=a=>({n:a.nm,L:[a],e:a,f:a.k});seul=lot=null;qui=0;change=0;t0=instant();R.fixe=0;
  // celui qu'on regarde passe en tête : un cran de molette suffit
- const vu=T.includes(e);E=[{n:'Tous',L:T},...(vu?[un(e)]:[]),...groupes(T),...T.filter(a=>!vu||a!==e).map(un)];cible=e&&(e.fac=='wild'||e.fac=='bandit')&&!e.ko?e:null;
+ const vu=T.includes(e);E=[{n:'Tous',L:T},...(vu?[un(e)]:[]),...groupes(T),...T.filter(a=>!vu||a!==e).map(un)];cible=e&&(e.fac=='wild'||e.fac=='bandit'||contre(e))&&!e.ko?e:null;
  lieu=(cible||t.sol)&&!g.G.sous&&H(t.x,t.z)>.3&&!inLake(t.x,t.z)?{x:t.x,z:t.z}:null;compose();
  vx=vy=0;sel=-1;R.on=1;g.detend();g.G.mouse=0;g.G.ordre=cible;$('#roue').hidden=false;document.body.classList.add('roue');dessine();fx('ui')}
 function compose(){const L=seul?[seul]:lot||libres(),forts=L.filter(bat),paix=forts.length&&forts.every(a=>a.pas);

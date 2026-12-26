@@ -8,6 +8,7 @@ import {buildMesh} from './models.js';
 import * as I2 from './ile2.js';
 import {fx} from './snd.js';
 import * as TA from './talos.js';
+import * as VI from './villages.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),rnd=(a,b)=>a+Math.random()*(b-a),S=()=>g.S,L_=(x,z)=>({x:CX+x,z:CZ+z});
 export const ici=()=>I2.surIle2(S().p.x),sur=I2.surIle2;
@@ -30,7 +31,7 @@ export function groupe(k0,x0,z0){const z=ZONES[k0],K=Object.keys(z.b);let n=Math
  return fait}
 const REC=['epeiste','archer','hoplite','frondeur'];
 function peuple(plein){const p=S().p,G=g.G,D=deja();for(const e of D)if(!garder(e)&&dst(e,p)>OUBLI)g.removeEnt(e);let n=D.filter(e=>!e.gone).length,t=0;
- while(n<MAXI&&t++<(plein?70:6)){const a=rnd(0,6.28),d=rnd(plein?PRES:110,LOIN),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(!sain(x,z)||!libre(x,z,16)||G.structs.some(s=>Math.hypot(s.x-x,s.z-z)<34)||D.some(e=>!e.gone&&Math.hypot(e.x-x,e.z-z)<26))continue;const q=zone(x,z);
+ while(n<MAXI-VI.monde()*.7&&t++<(plein?70:6)){const a=rnd(0,6.28),d=rnd(plein?PRES:110,LOIN),x=p.x+Math.cos(a)*d,z=p.z+Math.sin(a)*d;if(!sain(x,z)||!libre(x,z,16)||G.structs.some(s=>Math.hypot(s.x-x,s.z-z)<34)||D.some(e=>!e.gone&&Math.hypot(e.x-x,e.z-z)<26))continue;const q=zone(x,z);
   if(q!='volcan'&&!G.ents.some(e=>e.fac=='neutral'&&e.z2&&!e.gone)&&Math.random()<.12){const e=g.spawn(REC[Math.random()*REC.length|0],x,z,{fac:'neutral',l:Math.max(4,ZONES[q].l[0]-2)});e.z2=q;D.push(e);n++;if(!plein)break;continue}
   const av=G.ents.length;n+=groupe(q,x,z);D.push(...G.ents.slice(av));if(!plein)break}
  camps()}
@@ -82,7 +83,7 @@ export function agir(f){if(f.k=='herme')return g.G.ui.open('voyage');if(f.k=='co
 export const connu=k=>vu(PLACES[k].x,PLACES[k].z);
 export function reperes(){const M=[],p=S().p,L=LACS2.slice().sort((a,b)=>dst(a,p)-dst(b,p))[0];M.push({t:L.n,x:L.x,z:L.z,c:'eau',d:1});for(const c in CAMPS2)if(tenu(c)&&(dst(PLACES[c],p)<430||connu(c)))M.push({t:connu(c)?PLACES[c].n:'?',x:PLACES[c].x,z:PLACES[c].z,c:'mal',d:1});
  for(const k in COF)if(plein(k)&&(connu(k)||dst(PLACES[k],p)<230))M.push({t:connu(k)?PLACES[k].n:'?',x:PLACES[k].x,z:PLACES[k].z,c:'or',d:1});
- if(!TA.vaincu()&&(dst(PLACES.forge2,p)<430||connu('forge2')))M.push({t:connu('forge2')?'Talos':'?',x:PLACES.forge2.x,z:PLACES.forge2.z,c:'mal',d:1});const h=HERMES.filter(h=>!eveille(h.k)).sort((a,b)=>dst(a,p)-dst(b,p))[0];if(h)M.push({t:'Hermès',x:h.x,z:h.z,c:'moi',d:1});M.push({t:'Volcan',x:VOLCAN.x,z:VOLCAN.z,c:'card',d:1});return M}
+ if(!TA.vaincu()&&(dst(PLACES.forge2,p)<430||connu('forge2')))M.push({t:connu('forge2')?'Talos':'?',x:PLACES.forge2.x,z:PLACES.forge2.z,c:'mal',d:1});const h=HERMES.filter(h=>!eveille(h.k)).sort((a,b)=>dst(a,p)-dst(b,p))[0];if(h)M.push({t:'Hermès',x:h.x,z:h.z,c:'moi',d:1});M.push({t:'Volcan',x:VOLCAN.x,z:VOLCAN.z,c:'card',d:1},...VI.reperes());return M}
 // ---- la carte de l'île : 50 × 50 cases de 34 m
 const NC=50,TC=DEMI*2/NC;
 export function voir(p,r=95){const e=etat();let a=e.s?e.s.split(''):null;if(!a||a.length!=NC*NC)a=Array(NC*NC).fill('0');let c=0;for(let j=0;j<NC;j++)for(let i=0;i<NC;i++)if(a[j*NC+i]!='1'&&Math.hypot(CX-DEMI+(i+.5)*TC-p.x,CZ-DEMI+(j+.5)*TC-p.z)<r){a[j*NC+i]='1';c=1}if(c||!e.s)e.s=a.join('')}
