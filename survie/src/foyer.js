@@ -41,7 +41,7 @@ function dormir(e){const l=couche(e);e.sg=null;vide(e);
  const f=g.G.structs.find(s=>s.k=='feu'&&dst(s,e.o)<RAYON),c=f||e.o,i=g.G.ents.indexOf(e),a=i*1.9,R=f?2.2+(i%2)*.7:2.5+i%4;e.act='Cherche un coin où dormir';if(!va(e,c.x+Math.sin(a)*R,c.z+Math.cos(a)*R,.9))return;e.dort={x:e.x,z:e.z,y:e.y+.06,yaw:a};e.act='Dort à la belle étoile';e.goal=null}
 // appelé avant tout travail ; vrai si l'habitant s'occupe de lui-même
 export function vivre(e){const h=heure(),soir=h>.6&&h<.7,G=g.G;if(!soir&&e.dn)e.dn=e.mt=0;if(danger(e)){e.sg=null;return false}
- if(h>=.7){if(e.k=='minotaure')return false;e.tk=e.node=e.dec=null;dormir(e);return true}
+ if(h>=.7){if(e.k=='minotaure'||e.d.vol&&e.d.bt)return false;e.tk=e.node=e.dec=null;dormir(e);return true}
  e.lit=null;
  if(soir&&(faim(e)<PLEIN||e.dn)||faim(e)<30&&!(e.vr>g.now())){const st=stock(e.o);if(!repas(st)&&!e.dn){e.vr=g.now()+60;if(soir&&G.jeun!=g.S.day){G.jeun=g.S.day;G.ui.toast('Tes habitants n\'ont rien à manger ce soir. Mets des vivres dans un coffre','mal')}}
   else{const s=siege(e);if(s){e.tk=e.node=e.dec=null;if(!va(e,s.x,s.z,s.t?.55:.8)){e.act='Va manger';return true}vide(e);if(s.t){e.x=s.x;e.z=s.z;e.R.assis=1}e.yaw=s.yaw;e.goal=null;e.act=e.dn?'À table, entre amis':'Mange';if(!s.t&&e.dn)e.act='Se repose près du feu';if(!e.mt)e.mt=g.now()+4;if(!e.dn&&g.now()>e.mt){e.mt=0;if(mange(e)&&soir)e.dn=g.S.day;else if(!soir)e.sg=null}return true}}}

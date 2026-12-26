@@ -11,6 +11,7 @@ import {vivre,entrain,lits,VIVRE} from './foyer.js';
 import {chemin,droit} from './chemin.js';
 import {gens} from './elevage.js';
 import {guettee,rapport} from './instinct.js';
+import {ouvrage,charroi,laboure} from './betail.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n};
 export const RAYON=75;const FORCE=[0,1,1.6,2.4];
@@ -102,7 +103,7 @@ function decide(e){const o=e.o,m=o.j,G=g.G,can=j=>apt(e,j)&&(!m||m==j),st=stock(
  return best}
 
 // ---- agir. Appelé à chaque « réflexion » d'un compagnon au travail ; règle son but et son geste
-const cap=e=>e.k=='cyclope'?140:45;
+const cap=e=>(e.k=='cyclope'?140:45)*(charroi(e)?2:1);
 export function va(e,x,z,r,o){const c=x.toFixed(1)+z.toFixed(1)+(o?.y??''),D=Math.hypot(x-e.x,z-e.z),bon=D<r&&(o?.y==null||Math.abs(e.y-o.y)<1.3);if(e.but!=c){e.but=c;e.butT=g.now();e.butD=1e9;e.ch=null}
  // chemin : tout droit si rien ne gêne, sinon calculé une fois (un seul calcul par image)
  const rad=Math.min(.38,e.rad),a={x:e.x,y:e.y,z:e.z};if(!bon&&D<48&&(!e.ch||e.ch.ko&&g.now()-e.ch.t>9||!e.ch.l.length&&g.now()-e.ch.t>2.5)&&g.G.chT!=g.now()){const b=D>r?{x:x+(e.x-x)*r*.9/D,z:z+(e.z-z)*r*.9/D}:{x,z},h=droit(a,b,rad);if(h!=null&&(o?.y==null||Math.abs(h-o.y)<1.3))e.ch={c,l:[],t:g.now()};else{g.G.chT=g.now();const l=chemin(a,{x,z,y:o?.y},r*.92,rad);e.ch={c,l:l||[],ko:!l,t:g.now()}}}
@@ -114,11 +115,11 @@ export function va(e,x,z,r,o){const c=x.toFixed(1)+z.toFixed(1)+(o?.y??''),D=Mat
  e.goal={x,z,r,run:1,...o,w:l};return o?.y==null?D<r:bon}
 const outil=(e,k)=>{if(e.R.k!='h'||!e.R.hand)return;if(e.w0===undefined)e.w0=e.R.w??null;const w=k||e.w0;if(e.R.w!==w)hold(e.R,w)};
 export function repos(e){if(e.w0!==undefined&&e.R.w!==e.w0)outil(e);e.dec=e.tk=e.ch=e.lit=e.sg=null;g.leve(e);e.act=''}
-function depose(e){const L=depots(e.o),c=L.filter(s=>s.bb).sort((a,b)=>dst(a,e)-dst(b,e))[0]||L[0],o=c||e.o;e.act='Rapporte au camp';e.tk=e.node=null;if(!va(e,o.x,o.z,2))return;let d=c;if(!d){d=g.sack(o.x+.6,o.z+.6,{});d.dep=1}for(const k in e.bag)d.inv[k]=(d.inv[k]||0)+e.bag[k];e.bag={};e.dec=null;g.G.ui.dirty=1}
+export function depose(e){const L=depots(e.o),c=L.filter(s=>s.bb).sort((a,b)=>dst(a,e)-dst(b,e))[0]||L[0],o=c||e.o;e.act='Rapporte au camp';e.tk=e.node=null;if(!va(e,o.x,o.z,2))return;let d=c;if(!d){d=g.sack(o.x+.6,o.z+.6,{});d.dep=1}for(const k in e.bag)d.inv[k]=(d.inv[k]||0)+e.bag[k];e.bag={};e.dec=null;g.G.ui.dirty=1}
 function prendre(e,veut,q=cap(e)){const L=depots(e.o).filter(s=>Object.keys(veut).some(k=>s.inv[k])).sort((a,b)=>dst(a,e)-dst(b,e))[0];if(!L){e.dec=null;return}e.act='Va chercher de quoi travailler';if(!va(e,L.x,L.z,2))return;for(const k in veut){const n=Math.min(veut[k],L.inv[k]||0,q);if(n>0){e.bag[k]=(e.bag[k]||0)+n;q-=n;L.inv[k]-=n;if(!L.inv[k])delete L.inv[k]}}if(L.dep&&!somme(L.inv)){g.retire(L.m);g.G.sacks=g.G.sacks.filter(s=>s!==L)}g.G.ui.dirty=1}
 // sans ouvrage : un tour sur la place, devant la fontaine
-function flane(e){const f=g.G.structs.find(s=>s.k=='fontaine'&&dst(s,e.o)<RAYON);if(!(e.flT>g.now())){e.flT=g.now()+12+Math.random()*22;for(let i=0;i<8;i++){e.fla=Math.random()*6.28;const q=f||e.o,r=f?3.2+(e.fla*7%1)*2.6:4,X=q.x+Math.sin(e.fla)*r,Z=q.z+Math.cos(e.fla)*r;if(!g.G.structs.some(s=>g.PASSE[s.k]&&Math.hypot(s.x-X,s.z-Z)<2.6))break}}const c=f||e.o,R=f?3.2+(e.fla*7%1)*2.6:4;if(f&&e.act=='Rien à faire ici')e.act='Flâne sur la place';va(e,c.x+Math.sin(e.fla)*R,c.z+Math.cos(e.fla)*R,1.2,{run:0})}
-export function travail(e){const G=g.G,n=somme(e.bag);e.goal=null;if(vivre(e))return;
+export function flane(e){const f=g.G.structs.find(s=>s.k=='fontaine'&&dst(s,e.o)<RAYON);if(!(e.flT>g.now())){e.flT=g.now()+12+Math.random()*22;for(let i=0;i<8;i++){e.fla=Math.random()*6.28;const q=f||e.o,r=f?3.2+(e.fla*7%1)*2.6:4,X=q.x+Math.sin(e.fla)*r,Z=q.z+Math.cos(e.fla)*r;if(!g.G.structs.some(s=>g.PASSE[s.k]&&Math.hypot(s.x-X,s.z-Z)<2.6))break}}const c=f||e.o,R=f?3.2+(e.fla*7%1)*2.6:4;if(f&&e.act=='Rien à faire ici')e.act='Flâne sur la place';va(e,c.x+Math.sin(e.fla)*R,c.z+Math.cos(e.fla)*R,1.2,{run:0})}
+export function travail(e){const G=g.G,n=somme(e.bag);e.goal=null;if(e.d.bt||e.k=='griffon'){if(ouvrage(e))return}if(vivre(e))return;
  if(e.rap){if(n){depose(e);return}e.rap=0}
  let d=e.dec;if(d&&(d.c&&!G.sites.includes(d.c)||d.s&&!G.structs.includes(d.s)||d.p&&(!G.structs.includes(d.p)||d.p.ch&&d.p.ch!=d.r)||d.q&&!d.s.cmd?.includes(d.q)||d.b&&!chassable(d.b,e)))d=null;if(!d||g.now()>e.decT){d=decide(e);if(d?.r!=e.dec?.r||d?.j!=e.dec?.j||d?.p!==e.dec?.p)e.node=null;e.dec=d;e.decT=g.now()+6}
  if(!d){e.tk=e.node=null;outil(e);if(n){depose(e);return}const mq=Object.keys(manque(e.o));e.act=mq.length?`Il manque : ${mq.map(k=>ITEMS[k].n.toLowerCase()).join(', ')}`:e.o.j=='bat'?'Attend un chantier':'Rien à faire ici';flane(e);return}
@@ -148,10 +149,10 @@ export function travail(e){const G=g.G,n=somme(e.bag);e.goal=null;if(vivre(e))re
 export function coup(e){const t=e.tk,D=dst(e,g.S.p),V=j=>vit(e,j);if(!t)return;
  if(t.c){const c=t.c;if(!g.G.sites.includes(c)||!pret(c))return;c.pr+=.2*V('bat')/Math.max(.6,Math.min(3,somme(BUILDS[c.k].c)/18));fx('bois',D);g.chips(c.x,c.y+.5,c.z,'#d9c69c',4,2);g.uxp(e,1);avance(c);if(c.pr>=1){finir(c);e.dec=null}}
  else if(t.rep){const s=t.rep,m=BUILDS[s.k].hp;if(!g.G.structs.includes(s)||s.hp>=m){e.dec=null;return}if(!(s.rep>0)){const n=Math.min(BOISR,e.bag.bois||0);if(!n){e.dec=null;return}if(!(e.bag.bois-=n))delete e.bag.bois;s.rep=n*30}const q=Math.min(s.rep,30*V('bat'));s.rep-=q;s.hp=Math.min(m,s.hp+q);if(s.rep<1)s.rep=0;fx('bois',D);g.chips(s.x,s.y+1,s.z,'#d9c69c',4,2);g.uxp(e,1);if(s.hp>=m){s.rep=0;g.S.st.repa=(g.S.st.repa||0)+1;e.dec=null}}
- else if(t.p){const P=POSTES[t.p.k],o=P.o[t.r];if(!o||!g.G.structs.includes(t.p)){e.dec=null;return}e.gst=(e.gst||0)+V(e.dec?.j||P.j[0])*RENDE[t.p.nv||1];fx(P.f,D);g.chips(e.x+Math.sin(e.yaw)*.8,e.y+.8,e.z+Math.cos(e.yaw)*.8,P.c,4,2);if(e.gst<P.n)return;e.gst=0;for(const k in o)e.bag[k]=(e.bag[k]||0)+o[k];g.S.st.prod=(g.S.st.prod||0)+1;g.uxp(e,2)}
+ else if(t.p){const P=POSTES[t.p.k],o=P.o[t.r];if(!o||!g.G.structs.includes(t.p)){e.dec=null;return}e.gst=(e.gst||0)+V(e.dec?.j||P.j[0])*RENDE[t.p.nv||1]*(laboure(t.p)?1.3:1);fx(P.f,D);g.chips(e.x+Math.sin(e.yaw)*.8,e.y+.8,e.z+Math.cos(e.yaw)*.8,P.c,4,2);if(e.gst<P.n)return;e.gst=0;for(const k in o)e.bag[k]=(e.bag[k]||0)+o[k];g.S.st.prod=(g.S.st.prod||0)+1;g.uxp(e,2)}
  else if(t.q){const q=t.q,s=t.at,r=RC(q.o),I=r.c;if(!s.cmd?.includes(q)||!Object.keys(I).every(k=>(e.bag[k]||0)>=I[k])){e.dec=null;return}e.gst=(e.gst||0)+V(ATL[s.k]);fx(s.k=='forge'?'pierre':'bois',D);g.chips(s.x,s.y+1.1,s.z,s.k=='forge'?'#ffb13b':'#d9c69c',3,2);if(e.gst<Math.max(2.4,somme(I)/6))return;e.gst=0;
   for(const k in I){e.bag[k]-=I[k];if(!e.bag[k])delete e.bag[k]}const c=r.q||1;e.bag[r.o]=(e.bag[r.o]||0)+c;const S=g.S.st;S.made[r.o]=(S.made[r.o]||0)+c;S.cmd=(S.cmd||0)+1;g.xp(2);g.uxp(e,3);g.G.ui.dirty=1;if(--q.n<=0){s.cmd=s.cmd.filter(c=>c!==q);e.rap=1;e.dec=null;g.G.ui.toast(`${e.nm} a terminé : ${ITEMS[r.o].n.toLowerCase()}`,'or')}}
- else if(t.s){const s=t.s;e.gst=(e.gst||0)+V('ferme');if(e.gst<2)return;e.gst=0;if(s.pl&&s.cr>=1){const k=s.pl;e.bag[k]=(e.bag[k]||0)+PLANTS[k].q;s.cr=0;g.taille(s);fx('pick',D)}else{s.eau=100;fx('splash',D)}g.uxp(e,2);e.dec=null}
+ else if(t.s){const s=t.s;e.gst=(e.gst||0)+V('ferme');if(e.gst<2)return;e.gst=0;if(s.pl&&s.cr>=1){const k=s.pl;e.bag[k]=(e.bag[k]||0)+Math.round(PLANTS[k].q*(laboure(s)?1.3:1));s.cr=0;g.taille(s);fx('pick',D)}else{s.eau=100;fx('splash',D)}g.uxp(e,2);e.dec=null}
  else if(t.A){const A=t.A;e.gst=(e.gst||0)+V(A.st=='feu'?'cuis':'forge');fx(A.st=='feu'?'pick':'pierre',D);if(e.gst<2.4)return;e.gst=0;if(!Object.keys(A.i).every(k=>(e.bag[k]||0)>=A.i[k]))return;for(const k in A.i){e.bag[k]-=A.i[k];if(!e.bag[k])delete e.bag[k]}for(const k in A.o){e.bag[k]=(e.bag[k]||0)+A.o[k];if(k=='bronze')g.S.st.made[k]=(g.S.st.made[k]||0)+A.o[k]}g.uxp(e,2)}}
 export const force=e=>e.k=='cyclope'?9:2*vit(e,e.dec?.j);
 

@@ -15,7 +15,7 @@ export const R={on:0,fixe:0};const VUS=9;
 const instant=()=>window.event?.timeStamp||performance.now();
 const libres=()=>g.allies().filter(a=>!(a.down>0)&&a!==g.G.mount);
 const bat=a=>a.d.dmg&&!a.d.prey&&!a.jeune;
-const PLUR={frondeur:'Frondeurs',epeiste:'Épéistes',archer:'Archers',hoplite:'Hoplites',cavalier:'Cavaliers',pretresse:'Prêtresses',centaure:'Centaures',griffon:'Griffons',cyclope:'Cyclopes',chevre:'Chèvres'};
+const PLUR={frondeur:'Frondeurs',epeiste:'Épéistes',archer:'Archers',hoplite:'Hoplites',cavalier:'Cavaliers',pretresse:'Prêtresses',centaure:'Centaures',griffon:'Griffons',cyclope:'Cyclopes',chevre:'Chèvres',sanglier:'Sangliers',loup:'Loups',cheval:'Chevaux',taureau:'Taureaux',ours:'Ours',aigle:'Aigles',tortue:'Tortues'};
 // par métier dès qu'ils sont deux, les bêtes ensemble, et les blessés
 export function groupes(T){const r=[],ajoute=(n,L,min=2)=>{if(L.length>=min&&L.length<T.length)r.push({n,L,f:L[0].k})};
  ajoute('Blessés',T.filter(a=>a.hp<a.max*.6),1);ajoute('Au travail',T.filter(a=>a.o.k=='recolter'),1);ajoute('Libres',T.filter(a=>a.o.k!='recolter'),1);ajoute('Soldats',T.filter(a=>a.d.h));ajoute('Bêtes',T.filter(a=>!a.d.h));

@@ -10,7 +10,7 @@ export const ITEMS={
  outre:{n:'Outre',w:.4,d:"Se remplit toute seule quand tu bois au lac. 4 gorgées."},
  idole:{n:'Idole volée',w:1,d:"Les pillards en gardent une dans chacun de leurs trois camps. Il en faut trois au sanctuaire."},
  corne:{n:'Corne du Minotaure',w:2,d:'La preuve de ta victoire.'},
- harnais:{n:'Harnais',w:2,d:'Permet de monter un griffon ou un cyclope rallié.'},
+ harnais:{n:'Harnais',w:2,d:'Permet de monter cheval, taureau, ours, tortue, griffon ou cyclope. S\'améliore depuis la fiche de ta monture.'},
  balle:{n:'Balles de fronde',w:.03},fleche:{n:'Flèches',w:.04},flechep:{n:'Flèches au pavot',w:.04},
  hachep:{n:'Hache de pierre',w:1.5,t:{dmg:13,cd:.62,bois:3,pierre:.5}},piochep:{n:'Pioche de pierre',w:1.5,t:{dmg:10,cd:.68,bois:.7,pierre:3}},
  hacheb:{n:'Hache de bronze',w:2,t:{dmg:24,cd:.55,bois:6,pierre:1}},piocheb:{n:'Pioche de bronze',w:2,t:{dmg:18,cd:.6,bois:1,pierre:6}},
@@ -42,7 +42,7 @@ export const BUILDS={
  feu:{n:'Feu de camp',c:{bois:8,pierre:6},l:1,hp:120,r:.7,d:'Griller la viande, éclairer, éloigner les loups.'},
  paillasse:{n:'Paillasse',c:{fibre:30,bois:6},l:1,hp:80,r:0,d:'Tu y reviens après une défaite. Permet de dormir la nuit.'},
  coffre:{n:'Coffre',c:{bois:24,fibre:6},l:2,hp:200,r:.8,d:'Range tes affaires. Tes récolteurs y déposent leur butin. Plusieurs coffres se partagent les objets par type.'},
- mangeoire:{n:'Mangeoire',c:{bois:20,fibre:14},l:2,hp:220,r:.95,d:'+3 places pour tes bêtes (3 mangeoires au plus). Remplie, elle nourrit les petits et permet les naissances.'},
+ mangeoire:{n:'Mangeoire',c:{bois:20,fibre:14},l:2,hp:220,r:.95,d:'+4 places pour tes bêtes (3 mangeoires au plus). Remplie, elle nourrit les petits et permet les naissances.'},
  etabli:{n:'Établi',c:{bois:30,pierre:14,peau:3},l:2,hp:260,r:1.1,d:'Cuir, arc, flèches et harnais.'},
  etendard:{n:'Étendard',c:{bois:12,peau:4,fibre:12},l:3,hp:500,r:.5,d:"Le cœur du camp : +2 places dans ta troupe. Attire aussi les pirates, tous les deux jours."},
  tente:{n:'Tente',c:{bois:20,peau:12,fibre:20},l:4,hp:260,r:1.6,d:'+2 places dans ta troupe (4 tentes au plus).'},
@@ -116,6 +116,11 @@ export const U={
  chevre:{n:'Chèvre',hp:38,dmg:0,sp:6,rng:0,cd:9,prey:1,loot:{viande:3,peau:2},xp:8,size:.7,m:'douceur',bt:1,nid:1,food:{baies:34},d:'Donne du lait et des fibres deux fois par jour.'},
  sanglier:{n:'Sanglier',hp:85,dmg:12,rng:1.9,cd:1.3,sp:6.2,loot:{viande:5,peau:4},xp:18,size:.8,m:'assommer',bt:1,nid:1,tmax:85,food:{baies:8,galette:22},d:'Porte 40 kg pour toi et déterre des trouvailles en chemin.'},
  loup:{n:'Loup',hp:62,dmg:10,rng:1.9,cd:1.15,sp:7,agg:17,loot:{viande:2,peau:3},xp:18,size:.7,m:'assommer',bt:1,nid:1,tmax:64,food:{viande:20,viandec:11},d:'Flaire les dangers de loin. Plus la meute est grande, plus il mord fort.'},
+ cheval:{n:'Cheval',hp:170,dmg:16,rng:2.3,cd:1.3,sp:10,prey:1,loot:{viande:6,peau:6},xp:26,size:1.1,m:'douceur',bt:1,nid:1,food:{baies:17},mount:'sol',d:'La monture la plus rapide au sol. Attelé à une charrette, il ramène la récolte des autres.'},
+ taureau:{n:'Taureau',hp:310,dmg:30,rng:2.7,cd:1.5,sp:6.6,loot:{viande:12,peau:9},xp:52,size:1.2,m:'assommer',bt:1,nid:1,tmax:165,food:{baies:4,galette:11},mount:'sol',ht:1.75,rad:.8,d:'Laboure mieux que personne, et tire la charrette. Monté, il renverse ce qu\'il charge.'},
+ ours:{n:'Ours',hp:400,dmg:36,rng:2.8,cd:1.6,sp:6,agg:11,loot:{viande:12,peau:12},xp:70,size:1.35,m:'assommer',bt:1,nid:1,tmax:200,food:{viande:5,viandec:3,baies:2},mount:'sol',ht:1.75,rad:.9,d:'Garde le camp la nuit, abat des arbres le jour. Monté, il porte aussi un tireur.'},
+ aigle:{n:'Aigle',hp:58,dmg:11,rng:2,cd:1,sp:9,loot:{viande:1,peau:1},xp:30,size:.5,m:'assommer',bt:1,nid:1,tmax:46,food:{viande:17,viandec:10},vol:1,ht:.95,rad:.4,d:'Vole au-dessus de toi et signale ce qui rôde à 95 m. Au camp, il voit venir l\'ennemi de très loin.'},
+ tortue:{n:'Tortue géante',hp:820,dmg:26,rng:3,cd:2.2,sp:3.1,arm:.35,prey:1,loot:{viande:10,peau:6},xp:80,size:1.9,m:'douceur',bt:1,nid:1,food:{baies:9},mount:'sol',nage:1,ht:1.75,rad:1.25,d:'Lente mais increvable : porte 100 kg, traverse l\'eau, et laisse la place à un tireur.'},
  pillard:{n:'Pillard',hp:80,dmg:9,rng:2.1,cd:1.35,sp:4.9,agg:20,loot:{silex:2,bandage:1},xp:22,h:1},
  pillarda:{n:'Pillard archer',hp:58,dmg:8,rng:20,cd:2.3,sp:4.7,agg:26,loot:{fleche:4,silex:1},xp:22,h:1,k:'pillard'},
  chef:{n:'Chef pillard',hp:260,dmg:19,rng:2.6,cd:1.5,sp:4.9,agg:22,arm:.15,loot:{bronze:4,bandage:2,cuivre:4},xp:80,h:1,k:'pillard',size:1.15},
@@ -150,8 +155,8 @@ fini('agora','Grand-place',4,4,4,[{k:'place',x:0,y:0,z:0,r:0,lib:1},{k:'fontaine
 // valeurs du troc
 export const VAL={bois:1,pierre:1.2,fibre:.8,baies:1,silex:2,viande:3,pavot:3,peau:4.5,cuivre:4,etain:6,bandage:8,fleche:1.4,bronze:13};
 // métiers et aptitudes de 1 à 3
-export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron',art:'Artisan',chasse:'Chasseur'};
-export const APT={frondeur:{cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{minerai:3,pierre:2},sanglier:{cueil:2},loup:{chasse:2},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
+export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron',art:'Artisan',chasse:'Chasseur',trait:'Attelage',labour:'Laboureur',livre:'Livreur',garde:'Gardien'};
+export const APT={frondeur:{cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{livre:3,minerai:3,pierre:2},sanglier:{labour:2,cueil:2},loup:{garde:2,chasse:2},cheval:{trait:3},taureau:{labour:3,trait:2},ours:{garde:3,bois:3},aigle:{garde:2,livre:1},tortue:{trait:2},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
 // rangs du camp : à réunir, places gagnées, vitesse de travail
 export const RANGS=[{n:'Campement',v:0},
  {n:'Hameau',v:.1,p:2,q:[['etendard',1],['feu',1],['coffre',1],['@hab',3]]},
@@ -172,6 +177,8 @@ export const ROBES=[{n:'',c:null},{n:'sombre',c:[.42,.42,.5],p:.13},{n:'roux',c:
 export const DONS={vie:['Vie',.05],force:['Dégâts',.05],vit:['Vitesse',.02]};
 // qualité de l'équipement trouvé dans les offrandes
 export const PALIER=[1,1.18,1.38,1.6],STUFF=[['hachep','piochep','lance','gourdin','fronde','torche'],['gourdin','fronde','arc','cuir','lance','hacheb','piocheb'],['epee','lanceb','hacheb','piocheb','arc','panoplie','gourdin','fronde']];
+// selles : p, part des coups épargnée à la monture ; v, allure
+export const SELLES=[{n:'Harnais',p:0,v:1},{n:'Selle cousue',c:{peau:24,fibre:40,bois:12},l:8,p:.2,v:1.06,d:'Tes montures encaissent 20 % de moins, et les plus grandes portent un tireur'},{n:'Selle renforcée',c:{peau:30,bois:20,bronze:10},l:11,p:.35,v:1.12,d:'Tes montures encaissent 35 % de moins et vont plus vite'},{n:'Selle de guerre',c:{peau:40,bronze:22,ecaille:6},l:14,p:.5,v:1.18,d:'Tes montures encaissent moitié moins et vont plus vite'}];
 // premier compagnon proposé en début de partie
 export const DEPART={frondeur:'Frappe de loin et étourdit : idéal pour assommer ta première créature.',epeiste:'Solide et rapide : le plus simple pour débuter.',archer:'Touche de très loin, mais tombe vite si on l\'approche.',hoplite:'Encaisse à ta place, lent mais très résistant.'};
 export const BLESS={
@@ -210,6 +217,8 @@ export const GOALS=[
  {t:'Construis une forge et fonds du bronze',f:g=>[g.st.made.bronze|0,2],x:'Cuivre et étain se trouvent sur les hauteurs'},
  {t:'Observe une bête à la longue-vue',f:g=>[Math.min(g.st.obs|0,1),1],x:'Elle se fabrique à la forge. Prends-la en main et tiens {Frappe}'},
  {t:'Abats une bête légendaire et expose son trophée',f:g=>[Math.min(g.st.leg|0,1)+Math.min(g.st.expo|0,1),2],x:'Suis « Traces » sur la boussole. Le socle à trophée est dans Construire, Camp'},
+ {t:'Confie un métier à une bête',f:g=>[(g.st.lab|0)+(g.st.char|0)+(g.st.livr|0)+(g.st.ronde|0)?1:0,1],x:'Ouvre la fiche d\'une bête, puis Métiers : le loup garde, le sanglier laboure, le cheval tire une charrette, le griffon livre'},
+ {t:'Améliore ta selle',f:g=>[Math.min(g.st.selle|0,1),1],x:'Harnais en main, près de ton établi : la fiche d\'une monture propose de la coudre'},
  {t:"Trouve l'antre du serpent",f:g=>[g.st.antre|0,1],x:'Une porte à colonnes au pied de la montagne, au nord du lac. Emporte une torche et des bandages'},
  {t:'Affronte Ophion au fond de son antre',f:g=>[g.st.oph|0,1],x:'Niveau 8 conseillé. Ses écailles ne cèdent que près des flammes : allume les braseros'},
  {t:'Réunis les trois idoles',f:g=>[g.st.got.idole|0,3],x:'Un camp à l\'ouest, un à l\'est, un au nord'},
