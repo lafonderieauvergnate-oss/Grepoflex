@@ -1,7 +1,7 @@
 // Ophioussa : logique du jeu.
 import * as T from '../lib/three.module.js';
 import {AMEL,amelN,DAY,ITEMS,RECIPES,BUILDS,U,NODES,BLESS,GOALS,PLANTS,OFFR,NUANCES,TEINT,VAL,APT,PALIER,STUFF} from './data.js';
-import {besoins,veille,leve,nuitee} from './foyer.js';
+import {besoins,veille,leve,nuitee,maisonClose} from './foyer.js';
 import * as GU from './guet.js';
 import * as IN from './instinct.js';
 export {leve};
@@ -404,10 +404,12 @@ export function interact(){const f=G.foc;if(!f||S.dead)return;const e=f.e;
  else if(f.k=='node'){harvest(f.n,byP,1);fx('pick');xp(1);S.p.face=.3}
  else if(f.k=='water')drink();else if(f.k=='apaise')apaise(e);else if(f.k=='socle')summon();
  else if(f.k=='ch')livrer(f.s);else if(f.k=='off')ouvre();else if(f.k=='st'&&f.s.k=='potager'&&f.s.pl&&f.s.cr>=1)cueillir(f.s);else if(f.k=='st'&&(f.s.k=='paillasse'||f.s.k=='lit'))sleep(f.s);else if(f.k=='st'&&f.s.k=='fontaine')drink();else if(f.k=='st'&&BUILDS[f.s.k].g)G.ui.toast('{KeyX} : démolir');else if(f.k=='st'||f.k=='unit')G.ui.open(f.k=='unit'?'unit':'st',f.k=='unit'?e:f.s)}
-function sleep(s){S.sp={x:s.x,z:s.z};if(nightF()<.3){G.ui.toast('Point de retour enregistré. Tu pourras dormir ici la nuit');save();return}if(G.assaut||G.ents.some(e=>(e.fac=='bandit'||e.k=='loup')&&!e.dead&&dst(e,s)<30)){G.ui.toast('Impossible de dormir : un ennemi rôde','mal');return}
+function sleep(s){S.sp={x:s.x,z:s.z};if(nightF()<.3){G.ui.toast('Point de retour enregistré. Tu pourras dormir ici la nuit');save();return}const chez=maisonClose(s);if(G.assaut||G.raid?.L.some(e=>!e.dead&&!e.gone&&dst(e,s)<60)||G.ents.some(e=>(e.fac=='bandit'||e.k=='loup')&&e.fac!='ally'&&!e.dead&&!e.ko&&dst(e,s)<30)){if(!chez.ok){G.ui.toast(`Un ennemi rôde : ${chez.why}`,'mal');return}}
+ // chez soi, on pousse les portes avant de se coucher
+ for(const q of chez.portes||[]){q.open=false;q.auto=0;q.clos=1}
  // un soir d'attaque, le cor te tire du lit
- const rv=MN.reveil();if(rv){G.ui.fade(()=>{pousse(rv);nuitee(rv/DAY);passe(rv);S.t+=rv;MN.assaut();save()});return}
- G.ui.fade(()=>{const d=(DAY-S.t)/DAY;CI.nuit();pousse(DAY-S.t);nuitee(d);passe(DAY-S.t);S.t=DAY*.02;S.day++;newDay();S.p.f=Math.max(8,S.p.f-d*45);S.p.s=Math.max(8,S.p.s-d*55);S.p.hp=maxHp();for(const a of allies().concat(GU.gardes()))a.hp=a.down?a.hp:a.max;save();G.ui.toast(`Jour ${S.day}. Tu te sens reposé`,'or')})}
+ const rv=MN.reveil();if(rv){G.ui.fade(()=>{pousse(rv);nuitee(rv/DAY);passe(rv);S.t+=rv;MN.assaut();MN.reveille(chez.ok);save()});return}
+ G.ui.fade(()=>{const d=(DAY-S.t)/DAY;const rode=MN.dort();CI.nuit();pousse(DAY-S.t);nuitee(d);passe(DAY-S.t);S.t=DAY*.02;S.day++;newDay();S.p.f=Math.max(8,S.p.f-d*45);S.p.s=Math.max(8,S.p.s-d*55);S.p.hp=maxHp();for(const a of allies().concat(GU.gardes()))a.hp=a.down?a.hp:a.max;save();G.ui.toast(`Jour ${S.day}. Tu te sens reposé.${rode}`,rode?'':'or')})}
 // améliorer un poste de production : payé avec le sac et les coffres
 export function ameliore(s){const n=s.nv||1,c=AMEL[s.k]?.[n-1];if(!c||S.p.l<amelN(s.k,n)||!aDeQuoi(c,1)){fx('no');return false}payer(c);s.nv=n+1;s.hp=BUILDS[s.k].hp;s.m.geometry=buildGeo(geoS(s));chips(s.x,s.y+1.4,s.z,'#efbe5c',18,3.5);fx('build');fx('level');xp(15*n);S.st.amel=(S.st.amel||0)+1;G.ui.toast(`${BUILDS[s.k].n} : niveau ${n+1}`,'or');return true}
 export function demolish(){if(G.build&&BUILDS[G.build].g=='rue'){const ok=retireRue(G.bp||S.p);fx(ok?'pierre':'no');G.ui.toast(ok?'Pavés retirés':'Vise un tronçon de rue à retirer',ok?'':'mal');return}if(G.casse)return PO.mode(false);const f=G.foc;PO.mode(true,f&&(f.k=='st'||f.k=='door'||f.k=='ch')?f.s:null)}

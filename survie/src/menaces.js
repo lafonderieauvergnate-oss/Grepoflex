@@ -72,9 +72,19 @@ export function assaut(k){const G=g.G,S=g.S,c=campement();if(!c||G.assaut)return
  for(let i=0;i<n;i++)L.push(g.spawn(k=='cyclope'?'cyclope':'loup',o.x+rnd(-3,3),o.z+rnd(-3,3),{l,ang:60,as:1,siege:k=='cyclope'?1:.45,...(k=='meute'&&i==0&&S.day>=6?{men:1}:{})}));
  G.assaut={k,L,n,x:o.x,z:o.z,dit:0};if(gardes().some(e=>e.haut||!e.dort))cor();return G.assaut}
 function cor(){const A=g.G.assaut,c=campement();A.dit=1;fx('cor');g.G.ui.toast(`Le cor sonne ! ${A.k=='cyclope'?'Un cyclope vient':'Une meute vient'} du ${c?cap(c,A.L.find(vif)||A):'large'}`,'mal')}
+// réveillé en pleine nuit : on dit toujours pourquoi
+export function reveille(ferme){const A=g.G.assaut;if(!A)return;if(!A.dit)cor();if(ferme)g.G.ui.toast('Ta maison est fermée : tu peux te recoucher, mais le camp se défendra sans toi')}
+// tu dors chez toi, à l'abri, pendant qu'ils rôdent : le camp se défend seul, et des bâtiments en gardent la marque. Rien n'est détruit
+export function dort(){const G=g.G,A=G.assaut,R=G.raid,L=[...(A?A.L.filter(dehors):[]),...(R?R.L.filter(vif):[])];if(!L.length)return'';
+ const amis=gardes().length+g.allies().filter(a=>a.d.dmg&&!a.d.prey&&!a.jeune&&!(a.down>0)).length;let F=L.reduce((a,e)=>a+(e.k=='cyclope'?700:e.k=='loup'?90:130),0)*Math.max(.25,1-.12*amis);
+ const m={x:L.reduce((a,e)=>a+e.x,0)/L.length,z:L.reduce((a,e)=>a+e.z,0)/L.length},c=campement()||m,B=G.structs.filter(s=>!HORS.includes(s.k)&&dst(s,c)<60).sort((a,b)=>dst(a,m)-dst(b,m));let n=0;
+ for(const s of B){if(F<=0)break;const d=Math.min(F,240,s.hp-BUILDS[s.k].hp*.15);if(d<=0)continue;s.hp-=d;F-=d;n++}
+ for(const e of L)g.removeEnt(e);G.assaut=null;finRaid();
+ return` ${A?A.k=='cyclope'?'Le cyclope a rôdé':'La meute a rôdé':'Les pirates ont rôdé'} toute la nuit${n?` : ${n} bâtiment${n>1?'s':''} à réparer`:', sans dégâts'}`}
+const HORS=['sol','toit','rue','place','escalier','pieux','filet','feu'];
 const dehors=e=>vif(e)&&!e.ko&&e.fac=='wild'&&e.as;
 // où va une bête qui attaque le camp : le bâtiment le plus proche, murs compris
-export function vers(e){e.ang=Math.max(e.ang||0,30);const c=campement();if(!c){e.goal=null;return}const s=plusPres(e,g.G.structs.filter(s=>!['sol','toit','rue','place','escalier','pieux','filet','feu'].includes(s.k)&&dst(s,c)<60));if(!s)return;e.goal={x:s.x,z:s.z,r:1.3,run:dst(e,s)>12};if(dst(e,s)<(BUILDS[s.k].r||1.2)+(e.rad||.5)+1)e.sm=s}
+export function vers(e){e.ang=Math.max(e.ang||0,30);const c=campement();if(!c){e.goal=null;return}const s=plusPres(e,g.G.structs.filter(s=>!HORS.includes(s.k)&&dst(s,c)<60));if(!s)return;e.goal={x:s.x,z:s.z,r:1.3,run:dst(e,s)>12};if(dst(e,s)<(BUILDS[s.k].r||1.2)+(e.rad||.5)+1)e.sm=s}
 function nuit(dt){const G=g.G,S=g.S,A=G.assaut;if(S.assJ==null)planifie(Math.max(4,S.day+1));
  if(!A){const h=S.t/DAY;if(h>=S.assH&&h<.93&&prete())assaut();return}
  const c=campement(),L=A.L.filter(dehors);if(!A.dit&&c&&L.some(e=>dst(e,c)<30))cor();

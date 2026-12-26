@@ -10,6 +10,19 @@ const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),heure=()=>g.S.t/DAY;
 export const VIVRE=[['galette',62],['viandec',50],['baies',7]]; // ce que chaque vivre rend
 const PLEIN=88,humain=e=>e.R.k=='h'&&!(e.sz>1.4)&&!e.R.rider;
 export const repas=st=>Math.floor(VIVRE.reduce((a,[k,v])=>a+(st[k]||0)*v,0)/50);
+// une maison fermée autour d'un lit : de case en case, tout doit être tenu par un mur, une porte ou une fenêtre, et couvert.
+// Les portes comptent comme fermées : on les pousse avant de se coucher. Rend {ok, portes} ou {why}
+const CLOT=new Set(['mur','porte','fenetre','comptoir','palissade','portail','rempart']),VOIS=[[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]];
+export function maisonClose(s){const L=g.G.structs,c=v=>(Math.floor(v/3)+.5)*3,la=(k,x,z,a,b)=>L.find(q=>q.k==k&&Math.abs(q.x-x)<.2&&Math.abs(q.z-z)<.2&&q.y>a&&q.y<b);
+ const vu=new Map(),F=[],P=new Set(),va=(x,z,y)=>{const k=[x,z,Math.round(y/3.04)].join();if(!vu.has(k)){const o={x,z,y};vu.set(k,o);F.push(o)}};const y0=s.y;va(c(s.x),c(s.z),0);
+ if(!la('toit',F[0].x,F[0].z,y0+1.8,y0+4.6)&&!la('escalier',F[0].x,F[0].z,y0-1,y0+1))return{why:'seule une maison fermée te protégerait'};
+ while(F.length){const o=F.shift(),y=y0+o.y;if(vu.size>80)return{why:'ta maison n\'est pas fermée'};
+  if(!la('toit',o.x,o.z,y+1.8,y+4.6)){if(la('escalier',o.x,o.z,y-1,y+1))va(o.x,o.z,o.y+3.04);else return{why:la('sol',o.x,o.z,y-1,y+1)||la('toit',o.x,o.z,y-1,y+1)||la('escalier',o.x,o.z,y-4,y-2)?'il manque un toit à ta maison':'il manque un mur à ta maison'}}
+  // en haut d'un escalier, on tient aussi l'étage du dessous
+  if(la('escalier',o.x,o.z,y-4,y-2))va(o.x,o.z,o.y-3.04);
+  for(const [a,b]of VOIS){const m=L.find(q=>CLOT.has(q.k)&&Math.abs(q.x-o.x-a)<.2&&Math.abs(q.z-o.z-b)<.2&&Math.abs(q.y-y)<1);if(m){if(m.k=='porte'||m.k=='portail')P.add(m)}else va(o.x+a*2,o.z+b*2,o.y)}}
+ for(const e of g.G.ents)if(!e.dead&&!e.gone&&!e.ko&&(e.fac=='bandit'||e.k=='loup'&&e.fac=='wild'||e.as))for(const o of vu.values())if(Math.abs(e.x-o.x)<1.5&&Math.abs(e.z-o.z)<1.5&&e.y>y0+o.y-1&&e.y<y0+o.y+2)return{why:'il est entré chez toi'};
+ return{ok:1,portes:[...P]}}
 const COUCHE={lit:1,paillasse:1,tente:2};
 export const lits=()=>g.G.structs.reduce((a,s)=>a+(COUCHE[s.k]||0),0);
 export const repose=e=>(e.rep||0)>g.now(),faim=e=>e.fa??80;
