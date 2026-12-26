@@ -4,15 +4,19 @@ import * as T from '../lib/three.module.js';
 const F=new T.Frustum(),PM=new T.Matrix4(),d0=new T.Vector3(0,0,0),dir=new T.Vector3(),der=new T.Vector3(1e9,0,0),M=new T.Matrix4(),pO=new T.Vector3(1e9,0,0);
 const G=[];let ombres=null,sale=true,saleO=true;
 // l : objets {x,y,z,s,sy,c} ; pres, loin : morceaux {g,m} ; dl : distance de la forme simplifiée ; max : distance d'affichage
-export function serie(scene,l,{pres,loin,dl=1e9,max=1e9,ombre,recoit}){
+export function serie(scene,l,{pres,loin,dl=1e9,max=1e9,ombre,recoit},n=l.length){
  if(!ombres){ombres=new T.Group();ombres.matrixAutoUpdate=false;
   // ces séries ne servent qu'à l'ombre : cachées pendant le tri de l'image, montrées juste avant le rendu des ombres
   const fin=new T.Object3D();fin.isLOD=true;fin.autoUpdate=true;fin.update=()=>{ombres.visible=true};scene.add(ombres,fin);scene.onBeforeRender=()=>{ombres.visible=false}}
  let R=0;for(const p of pres){p.g.computeBoundingSphere();const b=p.g.boundingSphere;R=Math.max(R,b.center.length()+b.radius)}
- const n=l.length,fait=(parts,o)=>parts.map(p=>{const m=new T.InstancedMesh(p.g,p.m,n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.matrixAutoUpdate=false;m.castShadow=o;m.receiveShadow=!o&&recoit;(o?ombres:scene).add(m);return m});
- const g={n,l,dl,max,A:new Float32Array(n*16),C:new Float32Array(n*3),B:new Float32Array(n*4),on:new Uint8Array(n),P:fait(pres),L:loin?fait(loin):null,O:ombre?fait(pres,true):null};
+ const fait=(parts,o)=>parts.map(p=>{const m=new T.InstancedMesh(p.g,p.m,n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.matrixAutoUpdate=false;m.castShadow=o;m.receiveShadow=!o&&recoit;(o?ombres:scene).add(m);return m});
+ const g={n,l,R,dl,max,A:new Float32Array(n*16),C:new Float32Array(n*3),B:new Float32Array(n*4),on:new Uint8Array(n),P:fait(pres),L:loin?fait(loin):null,O:ombre?fait(pres,true):null};
  l.forEach((o,i)=>{o.sg=g;o.i=i;const e=o.s*Math.max(1,o.sy||1);g.B.set([o.x,o.y,o.z,R*e],i*4);o.c.toArray(g.C,i*3)});G.push(g);return g}
-export function place(o,on,m){const g=o.sg;m.toArray(g.A,o.i*16);g.on[o.i]=on?1:0;sale=saleO=true}
+// réserve de places, pour un décor qui va et vient autour du joueur
+export function reserve(scene,cap,o){const g=serie(scene,[],o,cap);g.n=0;g.cap=cap;g.libre=[];for(let i=cap;i--;)g.libre.push(i);return g}
+export function prend(g,o){const i=g.libre.pop();if(i==null)return false;o.sg=g;o.i=i;g.n=Math.max(g.n,i+1);g.on[i]=0;g.B.set([o.x,o.y,o.z,g.R*o.s*Math.max(1,o.sy||1)],i*4);o.c.toArray(g.C,i*3);return true}
+export function rend(o){const g=o.sg;if(!g)return;g.on[o.i]=0;g.libre.push(o.i);o.sg=null;sale=saleO=true}
+export function place(o,on,m){const g=o.sg;if(!g)return;m.toArray(g.A,o.i*16);g.on[o.i]=on?1:0;sale=saleO=true}
 const met=(L,a,g,i)=>{for(const m of L){m.instanceMatrix.array.set(g.A.subarray(i*16,i*16+16),a*16);m.instanceColor.array.set(g.C.subarray(i*3,i*3+3),a*3)}};
 const clos=(L,n)=>{for(const m of L){m.count=n;m.visible=n>0;if(n)for(const [b,k]of[[m.instanceMatrix,16],[m.instanceColor,3]]){b.clearUpdateRanges();b.addUpdateRange(0,n*k);b.needsUpdate=true}}};
 const PO=60; // portée des ombres autour du joueur

@@ -42,15 +42,16 @@ function rawH(x,z){
 const HF=new Float32Array((N+1)*(N+1));
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)HF[j*(N+1)+i]=rawH(i*CELL-SIZE/2,j*CELL-SIZE/2);
 // sous terre, loin au large, un autre relief prend le relais (voir antre.js)
-let dessous=null;export const relief=f=>{dessous=f};
+let dessous=null,ouest=null;export const relief=f=>{dessous=f},relief2=f=>{ouest=f};
 export function H(x,z){
- if(x>700&&dessous)return dessous(x,z);
+ if(x>700&&dessous)return dessous(x,z);if(x<-450)return ouest?ouest(x,z):-16;
  let u=(x+SIZE/2)/CELL,v=(z+SIZE/2)/CELL;if(u<0||v<0||u>=N||v>=N)return -16;
  const i=u|0,j=v|0,k=j*(N+1)+i;u-=i;v-=j;const a=HF[k],d=HF[k+1],b=HF[k+N+1],c=HF[k+N+2];
  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
 }
 export const slope=(x,z)=>Math.hypot(H(x+1,z)-H(x-1,z),H(x,z+1)-H(x,z-1))/2;
-export const inLake=(x,z)=>Math.hypot(x-PLACES.lac.x,z-PLACES.lac.z)<30&&H(x,z)<LAKE;
+let lacs2=null;export const lac2=f=>{lacs2=f};
+export const inLake=(x,z)=>x<-450?!!lacs2&&lacs2(x,z):Math.hypot(x-PLACES.lac.x,z-PLACES.lac.z)<30&&H(x,z)<LAKE;
 export const waterAt=(x,z)=>inLake(x,z)?LAKE:SEA;
 export const SPAWN=(()=>{for(let z=235;z>0;z--)if(H(8,z)>.9)return{x:8,z:z-2};return{x:0,z:0}})();
 
@@ -85,19 +86,23 @@ export function makeWorld(scene,q){
  const tx={tS:getTex('sable',()=>canvasTex([226,200,150],36,{n:900,w:3,h:2,a:.5})),tG:getTex('herbe',()=>canvasTex([112,142,62],64,{n:1700,w:7,h:1.6,a:.5})),tR:getTex('roche',()=>canvasTex([150,140,128],56,{n:260,w:26,h:12,a:.35})),tD:getTex('terre',()=>canvasTex([164,124,84],44,{n:500,w:8,h:5,a:.4})),tF:getTex('foret',()=>canvasTex([120,90,60],44,{n:500,w:8,h:5,a:.4}))};
  const tV=getTex('vagues',()=>canvasTex([128,128,128],60,{n:300,w:12,h:12,a:.4}));tV.colorSpace=T.NoColorSpace;tx.tV=tV;tx.tP=getTex('paves',()=>canvasTex([150,140,128],56,{n:260,w:26,h:12,a:.35}));
  // carte des pavés : R rues, G places ; elle se fond dans l'herbe pierre par pierre
- const PM=1024,pd=new Uint8Array(PM*PM*2),mR=new T.DataTexture(pd,PM,PM,T.RGFormat);mR.magFilter=mR.minFilter=T.LinearFilter;mR.needsUpdate=true;tx.mR=mR;
- W.pave=(l,tout)=>{if(tout)pd.fill(0);const q=v=>(v/SIZE+.5)*PM-.5,u=v=>(v+.5)/PM*SIZE-SIZE/2;for(const r of l){const D=r.length==3,R=D?r[2]:1.35,X=D?[r[0],r[0]]:[r[0],r[2]],Z=D?[r[1],r[1]]:[r[1],r[3]],a=X[1]-X[0],b=Z[1]-Z[0],L=a*a+b*b||1;
-  for(let j=Math.max(0,Math.floor(q(Math.min(...Z)-R-1)));j<=Math.min(PM-1,q(Math.max(...Z)+R+1));j++)for(let i=Math.max(0,Math.floor(q(Math.min(...X)-R-1)));i<=Math.min(PM-1,q(Math.max(...X)+R+1));i++){const x=u(i),z=u(j),t=Math.min(1,Math.max(0,((x-X[0])*a+(z-Z[0])*b)/L)),d=Math.hypot(x-X[0]-a*t,z-Z[0]-b*t),k=(j*PM+i)*2+(D?1:0);pd[k]=Math.max(pd[k],255*ss(R+.35,R-.45,d))}}mR.needsUpdate=true};
- W.sur=(x,z)=>{if(Math.abs(x)>240||Math.abs(z)>240)return 0;const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
- const mat=new T.MeshLambertMaterial({vertexColors:true}),wt_={value:0};
- mat.onBeforeCompile=s=>{for(const k in tx)s.uniforms[k]={value:tx[k]};s.uniforms.t=wt_;s.uniforms.fin=U0.fin;s.uniforms.lac={value:new T.Vector3(PLACES.lac.x,LAKE,PLACES.lac.z)};
-  s.vertexShader='attribute vec4 wt;attribute float wf;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWf=wf;vPw=position;vNw=normal;');
-  s.fragmentShader=`uniform sampler2D tS,tG,tR,tD,tF,tV,tP,mR;uniform float t,fin;uniform vec3 lac;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;float gH;
+ // une carte par île ; sur la deuxième, elle se centre sur la première rue tracée
+ const PM=1024,carte=()=>{const d=new Uint8Array(PM*PM*2),m=new T.DataTexture(d,PM,PM,T.RGFormat);m.magFilter=m.minFilter=T.LinearFilter;m.needsUpdate=true;return{d,m,c:new T.Vector2(),u:0}},pv1=carte();let pv2=null;tx.mR=pv1.m;W.pave2=()=>pv2||(pv2=carte());
+ W.pave=(l,tout)=>{if(tout){for(const o of[pv1,pv2])if(o){o.d.fill(0);o.u=0;o.m.needsUpdate=true}}for(const r0 of l){let r=r0,o=pv1;if(r[0]<-450){o=W.pave2();if(!o.u){o.u=1;o.c.set(Math.round(r[0]),Math.round(r[1]))}r=r.length==3?[r[0]-o.c.x,r[1]-o.c.y,r[2]]:[r[0]-o.c.x,r[1]-o.c.y,r[2]-o.c.x,r[3]-o.c.y]}const pd=o.d,mR=o.m,q=v=>(v/SIZE+.5)*PM-.5,u=v=>(v+.5)/PM*SIZE-SIZE/2;const D=r.length==3,R=D?r[2]:1.35,X=D?[r[0],r[0]]:[r[0],r[2]],Z=D?[r[1],r[1]]:[r[1],r[3]],a=X[1]-X[0],b=Z[1]-Z[0],L=a*a+b*b||1;
+  for(let j=Math.max(0,Math.floor(q(Math.min(...Z)-R-1)));j<=Math.min(PM-1,q(Math.max(...Z)+R+1));j++)for(let i=Math.max(0,Math.floor(q(Math.min(...X)-R-1)));i<=Math.min(PM-1,q(Math.max(...X)+R+1));i++){const x=u(i),z=u(j),t=Math.min(1,Math.max(0,((x-X[0])*a+(z-Z[0])*b)/L)),d=Math.hypot(x-X[0]-a*t,z-Z[0]-b*t),k=(j*PM+i)*2+(D?1:0);pd[k]=Math.max(pd[k],255*ss(R+.35,R-.45,d))}mR.needsUpdate=true}};
+ W.sur=(x,z)=>{let pd=pv1.d;if(x<-450){if(!pv2||!pv2.u)return 0;pd=pv2.d;x-=pv2.c.x;z-=pv2.c.y}if(Math.abs(x)>240||Math.abs(z)>240)return 0;const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
+ const wt_={value:0},matSol=(deux,lacs,pav)=>{const mat=new T.MeshLambertMaterial({vertexColors:true});if(deux)mat.defines={ILE2:1};
+ mat.onBeforeCompile=s=>{for(const k in tx)s.uniforms[k]={value:tx[k]};s.uniforms.mR={value:pav.m};s.uniforms.pc={value:pav.c};s.uniforms.t=wt_;s.uniforms.fin=U0.fin;s.uniforms.lac={value:lacs};
+  s.vertexShader='#ifdef ILE2\nattribute vec4 bi;varying vec3 vBi;\n#endif\nattribute vec4 wt;attribute float wf;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWf=wf;vPw=position;vNw=normal;\n#ifdef ILE2\nvBi=bi.xyz;vWf=bi.w;\n#endif');
+  s.fragmentShader=`uniform sampler2D tS,tG,tR,tD,tF,tV,tP,mR;uniform float t,fin;uniform vec4 lac[2];uniform vec2 pc;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;float gH;vec3 gLa=vec3(0.);
+  #ifdef ILE2
+  varying vec3 vBi;
+  #endif
   // chaque matière n'est lue que là où elle se voit (le bord des tests tombe où son poids est presque nul)
   vec3 two(sampler2D q,vec2 p,float k){return mix(texture2D(q,p*.24*k).rgb,texture2D(q,vec2(p.y,-p.x)*.061*k).rgb,.38);}
   `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 p=vPw.xz;vec3 m1=texture2D(tV,p*.0043).rgb,m2=texture2D(tV,p*.017+.3).rgb;float ma=m1.b*.6+m2.b*.4;
-   vec4 w=vWt;float wF=w.y*vWf;w.y-=wF;vec2 pm=texture2D(mR,p/480.+.5).rg;float pv=max(pm.r,pm.g);bool pa_=pv>.02;
+   vec4 w=vWt;float wF=w.y*vWf;w.y-=wF;vec2 pm=texture2D(mR,(p-pc)/480.+.5).rg;float pv=max(pm.r,pm.g);bool pa_=pv>.02;
    vec3 sa=vec3(0.),gr=sa,rk=sa,di=sa,fo=sa;
    if(w.z>.015){vec3 nb=pow(abs(vNw),vec3(5.));nb/=nb.x+nb.y+nb.z;rk=two(tR,p,.6)*nb.y;if(nb.x>.01)rk+=texture2D(tR,vPw.zy*.13).rgb*nb.x;if(nb.z>.01)rk+=texture2D(tR,vPw.xy*.13).rgb*nb.z;
     vec3 rg=texture2D(tR,vec2(p.x+p.y*.6,vPw.y*2.2)*.028).rgb;float cr=dot(rg,vec3(.333));rk=pow(rk,vec3(1.35))*(.25+cr*cr*2.1)*vec3(1.12,1.07,1.0)*1.25;rk=mix(rk,rk*vec3(.62,.72,.42)*1.1,smoothstep(.55,.7,m2.b)*smoothstep(.72,.9,vNw.y)*.8);}
@@ -107,21 +112,28 @@ export function makeWorld(scene,q){
    vec4 hh=vec4(dot(sa,vec3(.4)),dot(gr,vec3(.9)),dot(rk,vec3(.55)),dot(di,vec3(.5)));vec4 q=w*(.25+hh);float qf=wF*(.25+dot(fo,vec3(.7)));float mx=max(max(max(q.x,q.y),max(q.z,q.w)),qf)-.1;q=max(q-mx,0.);qf=max(qf-mx,0.);float su=q.x+q.y+q.z+q.w+qf;q/=su;qf/=su;
    vec3 c=sa*q.x+gr*q.y+rk*q.z+di*q.w+fo*qf;
    if(pa_){vec3 pa=mix(texture2D(tP,p*.33).rgb*vec3(1.22,1.17,1.1),texture2D(tP,p.yx*.25+.37).rgb*vec3(1.5,1.42,1.27),step(pm.r*.8,pm.g));float hp=clamp(dot(pa,vec3(.333))*1.7,0.,1.);pa=mix(pa,gr*.42+di*.25,smoothstep(.5,.24,hp)*.75);c=mix(c,pa,smoothstep(.3,.42,pv-.55*(1.-hp)+(ma-.5)*.25+pv*pv*.35));}
+   #ifdef ILE2
+   {float hc=dot(c,vec3(.333));
+    if(vBi.y>.01){vec3 ce=two(tD,p,.8);float g=dot(ce,vec3(.333));ce=mix(vec3(g),ce,.18)*vec3(.235,.215,.225);c=mix(c,ce+dot(rk,vec3(.333))*vec3(.10,.095,.10),smoothstep(.12,.6,vBi.y+(ma-.5)*.6));}
+    if(vBi.x>.01){c=mix(c,vec3(hc)*vec3(.86,.95,1.08),w.z*vBi.x*.85);float nv=smoothstep(.28,.62,vBi.x+(ma-.5)*.55-hc*.35*(1.-vBi.x)-smoothstep(.55,1.,w.z)*(.55+hc));vec3 sn=vec3(.80,.87,.97)*(.80+.22*m2.b+.16*ma);c=mix(c,sn,nv);}
+    if(vBi.z>.01){float a1=texture2D(tV,p*.05+vec2(0.,t*.004)).b,a2=texture2D(tV,p.yx*.13-t*.003).b,fl=smoothstep(.30,.62,vBi.z+(a1-.5)*.5),ve=pow(1.-abs(a1-a2)*1.6,7.);c=mix(c,vec3(.045,.032,.03)*(1.+a2),fl);gLa=(vec3(1.,.20,.02)*ve*2.6+vec3(1.,.62,.15)*pow(ve,5.)*2.2)*fl*(.75+.25*sin(t*.7+a1*12.));}}
+   #endif
    gH=dot(c,vec3(.333));
    c*=.82+.36*ma;float wet=smoothstep(.75+sin(t*.55+ma*9.)*.16,.1,vPw.y);c*=mix(vec3(1.),vec3(.62,.57,.5),wet);
-   float pr=vPw.y<0.?-vPw.y:(distance(p,lac.xz)<30.?lac.y-vPw.y:-1.);if(pr>0.&&pr<7.){float k1=texture2D(tV,p*.09+t*.012).b,k2=texture2D(tV,p*.11-t*.014+.5).b;float ca=pow(1.-abs(k1-k2),14.);c*=1.+ca*1.3*smoothstep(0.,.5,pr)*smoothstep(7.,1.,pr);}
-   diffuseColor.rgb*=c;`)};
+   float pr=vPw.y<0.?-vPw.y:(distance(p,lac[0].xy)<lac[0].z?lac[0].w-vPw.y:distance(p,lac[1].xy)<lac[1].z?lac[1].w-vPw.y:-1.);if(pr>0.&&pr<7.){float k1=texture2D(tV,p*.09+t*.012).b,k2=texture2D(tV,p*.11-t*.014+.5).b;float ca=pow(1.-abs(k1-k2),14.);c*=1.+ca*1.3*smoothstep(0.,.5,pr)*smoothstep(7.,1.,pr);}
+   diffuseColor.rgb*=c;`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gLa;')};return mat},mat=matSol(0,[new T.Vector4(PLACES.lac.x,PLACES.lac.z,30,LAKE),new T.Vector4(0,0,0,0)],pv1);W.matSol=matSol;
  // le sol est découpé en carrés : ceux qui sont dans le dos du joueur ne sont pas dessinés
  W.sols=[];const TU=8,TC=N/TU;for(let a=0;a<TU;a++)for(let b=0;b<TU;b++){const ix=new idx.constructor(TC*TC*6);let k=0,lo=1e9,hi=-1e9;for(let j=0;j<TC;j++)for(let i=0;i<TC;i++){const o=((a*TC+j)*N+b*TC+i)*6;for(let c=0;c<6;c++)ix[k++]=idx[o+c];const y=HF[(a*TC+j)*(N+1)+b*TC+i];lo=Math.min(lo,y);hi=Math.max(hi,y)}
   const s=new T.BufferGeometry();for(const n in g.attributes)s.setAttribute(n,g.attributes[n]);s.setIndex(new T.BufferAttribute(ix,1));const w=TC*CELL;s.boundingSphere=new T.Sphere(new T.Vector3((b+.5)*w-SIZE/2,(lo+hi)/2,(a+.5)*w-SIZE/2),Math.hypot(w*.71,(hi-lo)/2+4));const m=new T.Mesh(s,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.renderOrder=2;scene.add(m);W.sols.push(m)}
  // --- mer (la profondeur vient du relief : lagon clair et écume au bord)
  const hd=new Float32Array(V);hd.set(HF);const ht=new T.DataTexture(hd,N+1,N+1,T.RedFormat,T.FloatType);ht.magFilter=ht.minFilter=T.NearestFilter;ht.needsUpdate=true;
- const top={value:new T.Color()},wu=W.wu={t:wt_,ht:{value:ht},tV:{value:tV},top,sun:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color('#fff')},day:{value:1},fogC:{value:new T.Color()},fogN:{value:90},fogF:{value:560},lvl:{value:0}};U0.vent=wt_;
+ const top={value:new T.Color()},wu=W.wu={t:wt_,ht:{value:ht},ht2:{value:ht},on2:{value:0},tV:{value:tV},top,sun:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color('#fff')},day:{value:1},fogC:{value:new T.Color()},fogN:{value:90},fogF:{value:560},lvl:{value:0}};U0.vent=wt_;
  const wm=lvl=>new T.ShaderMaterial({transparent:true,uniforms:{...wu,lvl:{value:lvl}},vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`uniform sampler2D ht,tV;uniform float t,day,fogN,fogF,lvl;uniform vec3 sun,sunC,fogC,top;varying vec3 w;
-  float hh(vec2 p){vec2 u=(p/${SIZE}.+.5)*${N}.;if(u.x<0.||u.y<0.||u.x>${N}.||u.y>${N}.)return -16.;vec2 i=floor(u),f=u-i;vec2 s=vec2(1./${N+1}.);
-   #define S(a,b) texture2D(ht,(i+vec2(a,b)+.5)*s).r
+  fragmentShader:`uniform sampler2D ht,ht2,tV;uniform float t,day,fogN,fogF,lvl,on2;uniform vec3 sun,sunC,fogC,top;varying vec3 w;
+  float lis(sampler2D q,vec2 u,float n){if(u.x<0.||u.y<0.||u.x>n||u.y>n)return -16.;vec2 i=floor(u),f=u-i;float s=1./(n+1.);
+   #define S(a,b) texture2D(q,(i+vec2(a,b)+.5)*s).r
    return mix(mix(S(0.,0.),S(1.,0.),f.x),mix(S(0.,1.),S(1.,1.),f.x),f.y);}
+  float hh(vec2 p){return p.x<-450.?(on2>.5?lis(ht2,(p+vec2(1350.,0.)+850.)/1700.*512.,512.):-16.):lis(ht,(p/${SIZE}.+.5)*${N}.,${N}.);}
   void main(){vec2 p=w.xz;vec3 v=cameraPosition-w;float D=length(v);v/=D;
    vec3 a=texture2D(tV,p*.021+vec2(t*.011,t*.006)).rgb,b=texture2D(tV,p.yx*.058+vec2(-t*.017,t*.012)).rgb,c0=texture2D(tV,p*.19+vec2(t*.035,-t*.028)).rgb;
    float d0=lvl-hh(p),d=d0+(a.b-.5)*.18+sin(t*.55+(a.b+b.b)*3.)*.07*smoothstep(1.5,.2,d0);if(d0<-.12||d<0.)discard;
@@ -141,6 +153,7 @@ export function makeWorld(scene,q){
   }`});
  const sea=new T.Mesh(new T.PlaneGeometry(1600,1600).rotateX(-Math.PI/2),wm(0));scene.add(sea);W.sea=sea;
  const lake=new T.Mesh(new T.CircleGeometry(30,40).rotateX(-Math.PI/2),wm(LAKE));lake.position.set(PLACES.lac.x,LAKE,PLACES.lac.z);scene.add(lake);
+ W.eau=wm;W.tV=tV;
  // --- ciel
  const su=W.su={top,bot:{value:new T.Color()},sun:wu.sun,sunC:wu.sunC,night:{value:0},t:wu.t,cou:{value:0},voile:{value:0},sombre:{value:0}};
  const sky=new T.Mesh(new T.SphereGeometry(900,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:su,vertexShader:`varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}`,
@@ -202,6 +215,7 @@ export function makeWorld(scene,q){
   if(l.length<4)continue;const ge=new T.BufferGeometry();for(const k in gg.attributes)ge.setAttribute(k,gg.attributes[k]);ge.setIndex(gg.index);const ce=new Float32Array(l.length*4),m=new T.InstancedMesh(ge,GMAT,l.length);
   l.forEach((p,a)=>{const s=.7+r2()*.6,[w,h]=TL[p[3]];m.setMatrixAt(a,M.compose(P.set(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,r2()*6.28),SC.set(s*w,s*h*(.8+r2()*.5)*p[4],s*w)));const d=fbm(p[0]*.015+3,p[2]*.015+60),t=.82+r2()*.3;ce.set(C4[p[3]],a*4);m.setColorAt(a,p[3]=='h'?cc.setRGB((.66+d*.6)*t,.82*t,.6*t):cc.setRGB(t,t,t));if((p[3]=='p'||p[3]=='l')&&r2()<.1)W.fleurs.push(p)});
   ge.setAttribute('cel',new T.InstancedBufferAttribute(ce,4));m.receiveShadow=true;m.matrixAutoUpdate=false;m.computeBoundingSphere();scene.add(m);W.chunks.push({h:1,ms:[m],x:(i+.5)*GC,z:(j+.5)*GC,far:q.grassFar-14})}
+ W.n2=new Map();W.fl2=[];W.noeud=id=>W.nodes[id]||W.n2.get(id);W.tous=function*(){yield*W.nodes;yield*W.n2.values()};
  return W;
 }
 const M=new T.Matrix4(),Q=new T.Quaternion(),P=new T.Vector3(),SC=new T.Vector3(),E=new T.Euler();

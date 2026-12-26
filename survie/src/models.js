@@ -32,7 +32,14 @@ const BOIS='#7a5230',BOISC='#a87a4a',PIER='#9a948a',BRZ='#d09a3c',CUI='#b5652f',
 
 const cristaux=(c1,c2)=>[[.85,1.05,.75],[-.6,1.35,.75],[0,1.75,.1],[.55,.6,1.15],[-1.15,.7,.45],[.3,1.2,-1.1],[1.15,.75,-.35],[-.75,.95,-.8]].flatMap((p,i)=>[[cone(.17,.36,5),i%2?c1:c2,...p,p[2]*.8,0,-p[0]*.8],[cone(.12,.26,5),i%2?c2:c1,p[0]+.12,p[1]-.05,p[2]+.08,p[2]*1.1,0,-p[0]*1.1]]);
 // morceaux d'un élément naturel : [{g,m}], pour l'affichage en série
-export function nodeMs(k,v=0,loin=false){return memo('n'+k+v+loin,()=>k=='veinec'?[...nodeParts('veine','#d9763a',loin),{g:merge(cristaux('#d97b3e','#46ac90')),m:VMAT}]:k=='veinee'?[...nodeParts('veine','#fff',loin),{g:merge(cristaux('#dfe6ea','#a9b6c2')),m:VMAT}]:nodeParts(k,v,loin))}
+export function nodeMs(k,v=0,loin=false){return memo('n'+k+v+loin,()=>k=='veinec'?[...nodeParts('veine','#d9763a',loin),{g:merge(cristaux('#d97b3e','#46ac90')),m:VMAT}]:k=='veinee'?[...nodeParts('veine','#fff',loin),{g:merge(cristaux('#dfe6ea','#a9b6c2')),m:VMAT}]:PLUS2[k]?PLUS2[k](v,loin):nodeParts(k,v,loin))}
+// nœuds de la deuxième île : la neige sur les sapins, les éclats d'obsidienne, les fumerolles de soufre
+const eclats=(c1,c2,n,h0)=>{const L=[];for(let i=0;i<n;i++){const a=i*2.4,d=.25+.7*Math.sqrt(i/n),h=h0*(1.2-d*.6)*(.8+(i*37%10)/25);L.push([cone(.2+h*.08,h,4),i%3?c1:c2,Math.cos(a)*d,.55+h*.3,Math.sin(a)*d,Math.sin(a)*.5*d,a,-Math.cos(a)*.5*d])}return L};
+const PLUS2={
+ sapin:(v,l)=>{const H=v?6.4:7.4,L=[],n=l?3:7;for(let j=0;j<n;j++){const q=j/(n-1),y=1.35+q*(H-1.9),R=(1.35-1.12*q);for(let i=0;i<(l?3:5);i++){const a=i*6.283/(l?3:5)+j*1.1;L.push([lump(.5,.1),i%2?'#eaf1f8':'#dfe9f3',Math.cos(a)*R*.62,y,Math.sin(a)*R*.62,Math.sin(a)*.42,0,-Math.cos(a)*.42,R*.95,.16,R*.8])}}L.push([cone(.16,.6,6),'#eaf1f8',0,H-.1,0]);return[...nodeParts('sapin',v,l),{g:merge(L),m:VMAT}]},
+ veinef:(v,l)=>[...nodeParts('roche',31,{l}),{g:merge(cristaux('#9a4a2c','#6d7078')),m:VMAT}],
+ obsi:(v,l)=>[...nodeParts('roche',47,{l,c:'#3b3638'}),{g:merge(eclats('#1b1720','#34283f',l?6:13,1.25)),m:VMAT}],
+ soufre:(v,l)=>[...nodeParts('roche',53,{l,c:'#8d8462'}),{g:merge(eclats('#e2c62f','#f2e07a',l?6:14,.62)),m:VMAT}]};
 
 // objets : construits le long de +Y, prise en main à l'origine
 const manche=(h,y=0)=>[cyl(.026,.032,h,10),BOIS,0,y,0];
@@ -92,8 +99,21 @@ const HUM={
  archer:{t:'#4f8052',t2:'#cdb98a',skin:'#b87a50',hair:'#1e1712',hood:'#3d6841',w:'arc',quiver:1},hoplite:{t:BRZ,t2:'#a3322c',skin:'#c98d62',helm:1,crest:'#c9403a',cape:'#a3322c',pad:'#b8812f',w:'lanceb',sh:['#a3322c','#efbe5c'],shs:1.15},
  cavalier:{t:'#365f94',t2:'#e3dcc8',skin:'#d39a6c',helm:1,crest:'#f2efe6',cape:'#365f94',w:'lance'},pretresse:{t:'#f4efe2',t2:'#e4d9bf',skin:'#dba57c',hair:'#7a3b1c',long:1,crown:1,robe:1,w:'baton'},
  pillard:{t:'#4a4038',t2:'#7a2f2a',skin:'#a8704a',hair:'#1c1512',beard:1,band:'#7a2f2a',w:'epee'},pillarda:{t:'#57493c',t2:'#3a3029',skin:'#b87a50',hood:'#3a3029',hair:'#1c1512',w:'arc',quiver:1},chef:{t:'#7a2f2a',t2:'#2e2723',skin:'#a8704a',helm:1,crest:'#1c1512',beard:1,cape:'#2e2723',pad:'#3a3029',w:'hacheb',sh:['#2e2723','#c9403a'],shs:.95},
- cyclope:{big:1,t:'#8b6a45',t2:'#6b4e31',skin:'#8fa07c',eye1:1,w:'tronc'},minotaure:{big:1,t:'#5a2c25',t2:'#c9a04a',skin:'#6e4630',bull:1,pad:'#b8812f',w:'labrys'}
+ cyclope:{big:1,t:'#8b6a45',t2:'#6b4e31',skin:'#8fa07c',eye1:1,w:'tronc'},talos:{big:1,t:'#a8793a',t2:'#6b4a22',skin:'#b98a45',helm:1,crest:'#e2571e',pad:'#8a6128',w:'marteau'},minotaure:{big:1,t:'#5a2c25',t2:'#c9a04a',skin:'#6e4630',bull:1,pad:'#b8812f',w:'labrys'}
 };
+IT.marteau=()=>[[cyl(.035,.045,1.7,10),'#4a3626',0,.45,0],[box(.3,.32,.62),'#6d7078',0,1.28,0],[box(.33,.1,.65),'#b98a45',0,1.28,0],[box(.27,.27,.04),'#ff7a1f',0,1.28,.32],[box(.27,.27,.04),'#ff7a1f',0,1.28,-.32]];
+// deuxième île : le fer reprend les formes du bronze, en gris bleuté
+const FERC={[BRZ]:'#7f8791','#f0c468':'#c3cbd6','#eec573':'#b9c2cd','#b8812f':'#5c636d','#efbe5c':'#a9b2bd','#c9403a':'#365f94'},enFer=f=>()=>f().map(p=>FERC[p[1]]?[p[0],FERC[p[1]],...p.slice(2)]:p);
+Object.assign(IT,{hachef:enFer(IT.hacheb),piochef:enFer(IT.piocheb),epeef:enFer(IT.epee),lancef:enFer(IT.lanceb),armuref:enFer(IT.panoplie),fer:enFer(IT.bronze),
+ minfer:()=>[[lump(.28,.3),'#6d6864',0,.2,0],[ico(.12,0),'#a3482a',.15,.35,.15],[ico(.1,0),'#7d8794',-.12,.3,.2],[ico(.1,0),'#a3482a',0,.12,.3]],
+ obsi:()=>[[cone(.17,.62,4),'#1b1720',0,.3,0,0,.3,.15],[cone(.12,.46,4),'#3a2d47',.2,.22,.08,0,0,-.4],[cone(.1,.36,4),'#2a2233',-.2,.17,.1,0,.5,.5]],
+ soufre:()=>[[lump(.24,.3),'#e2c62f',0,.17,0],[ico(.13,0),'#f2e07a',.2,.14,.12],[ico(.1,0),'#c9a81f',-.2,.12,.08],[ico(.08,0),'#f7ec9a',.02,.36,.06]],
+ charbon:()=>[[lump(.22,.35),'#1f1c1d',0,.17,0],[lump(.17,.35),'#2e2a2b',.24,.13,.08],[lump(.15,.35),'#151314',-.2,.12,.12],[ico(.05,0),'#5a5456',.06,.33,.1]],
+ fourrure:()=>[[lump(.42,.3,2),'#cfc4b2',0,.12,0,0,0,0,1.2,.3,.95],[lump(.3,.35,2),'#e9e1d2',.04,.2,.02,0,.4,0,1.1,.3,.9],[lump(.16,.3,1),'#a28c70',-.32,.14,.18,0,0,0,1,.4,1]],
+ flecheo:()=>[[cyl(.014,.014,.8,4),BOISC,0,.4,0],[cone(.05,.17,4),'#241d2c',0,.87,0],[box(.09,.14,.01),'#8a6bd0',0,.08,0]],
+ manteau:()=>[[cone(.42,.72,12),'#7a5a3c',0,.34,0],[box(.18,.3,.28),'#8a6846',.31,.42,0,0,0,.25],[box(.18,.3,.28),'#8a6846',-.31,.42,0,0,0,-.25],[tor(.2,.1),'#e9e1d2',0,.62,0,1.57],[tor(.4,.06),'#e9e1d2',0,.03,0,1.57]],
+ lin:()=>[[box(.46,.6,.22),'#f2ead6',0,.34,0],[box(.18,.18,.22),'#f2ead6',.31,.55,0,0,0,.3],[box(.18,.18,.22),'#f2ead6',-.31,.55,0,0,0,-.3],[box(.48,.06,.24),'#2f8f9d',0,.28,0],[box(.48,.05,.24),'#2f8f9d',0,.05,0]],
+ coeur:()=>[[lump(.27,.2,2),'#b98a45',0,.32,0,0,0,0,1,1.05,.85],[ico(.17,1),'#ff7a1f',.02,.34,.12],[ico(.1,1),'#ffd34d',.02,.36,.22],[cyl(.06,.08,.2,8),'#8a6128',.12,.6,0,0,0,-.3],[cyl(.045,.06,.16,8),'#8a6128',-.1,.6,0,0,0,.35],[tor(.25,.03),'#8a6128',0,.3,0,1.2]]});
 IT.baton=()=>[manche(1.7,.3),[tor(.12,.025),BRZ,0,1.28,0],[ico(.07,1),'#6fe0d2',0,1.28,0]];
 IT.tronc=()=>[[cyl(.17,.07,1.5,7),'#6d4a30',0,.55,0],[cyl(.03,.05,.3,5),'#6d4a30',.18,.9,0,0,0,-.9],[cone(.04,.2,4),'#cfc6b4',-.18,1.1,0,0,0,1.57],[cone(.04,.2,4),'#cfc6b4',0,1.15,.18,1.57]];
 // double hache : deux lames en croissant, tranchant clair
@@ -165,6 +185,25 @@ const FAUNE={
   pat:[[.86,-.24,.74],[.82,-.24,-.78]],patte:()=>[oeuf(0,-.16,0,'#7f8a5a',.46,.62,.5),oeuf(0,-.46,.06,'#737d50',.44,.32,.5),...[-.12,0,.12].map(x=>oeuf(x,-.55,.29,'#d8caa0',.09,.09,.12))],
   queue:[0,-.16,-1.36,()=>[[cone(.12,.42,7),'#7f8a5a',0,-.03,-.12,-1.75]]]}
 };
+Object.assign(FAUNE,{
+ elephant:{y:1.62,plat:.3,corps:()=>[oeuf(0,0,-.1,'#8d8680',1.42,1.4,2.1),oeuf(0,.18,.5,'#948d86',1.3,1.3,1.1),oeuf(0,.02,-.85,'#87807a',1.3,1.25,.95),oeuf(0,-.3,0,'#7c756f',1.2,.95,1.7)],
+  tete:[0,.42,1.22],crane:()=>[oeuf(0,.05,.1,'#948d86',.86,.9,.8),oeuf(0,.36,.08,'#9b948d',.62,.42,.56),...[0,1,2,3,4,5,6].map(i=>[cyl(.2-i*.021,.18-i*.021,.3,10),i%2?'#8d8680':'#948d86',0,-.14-i*.235,.5+Math.sin(i*.55)*.13-(i>4?(i-4)*-.1:0),.16-i*.07]),
+   ...deux(s=>[[cone(.075,.72,9),'#f3ead2',s*.24,-.34,.66,2.1,0,s*-.12],[cyl(.085,.085,.12,9),'#7c756f',s*.23,-.18,.42,2.1],oeuf(s*.62,.05,-.12,'#857e78',.72,.86,.1,0,s*.55,s*.1),oeuf(s*.62,.04,-.075,'#b79a90',.54,.66,.07,0,s*.55,s*.1),[ico(.045,1),'#14100d',s*.36,.16,.36]])],
+  pat:[[.42,-.35,.62],[.4,-.35,-.72]],patte:()=>[oeuf(0,-.05,0,'#8d8680',.56,.8,.6),[cyl(.2,.22,.95,11),'#87807a',0,-.62,0],[cyl(.24,.25,.2,12),'#7c756f',0,-1.16,.02],...[-.13,0,.13].map(x=>oeuf(x,-1.2,.2,'#d8ccb8',.11,.11,.1))],
+  queue:[0,.2,-1.28,()=>[[cyl(.025,.04,.85,6),'#7c756f',0,-.42,-.06,.12],oeuf(0,-.88,-.1,'#3a3230',.1,.2,.1)]]},
+ lion:{y:.92,corps:()=>[oeuf(0,0,-.12,'#c89a55',.62,.68,1.45),oeuf(0,.05,.45,'#c08f4b',.64,.76,.72),oeuf(0,.02,-.66,'#c89a55',.6,.68,.62),oeuf(0,-.2,.05,'#e0c08a',.44,.36,1.1)],
+  tete:[0,.3,.86],crane:()=>[oeuf(0,.02,-.1,'#6b3d1f',.86,.94,.5),oeuf(0,-.16,-.02,'#7a4824',.66,.72,.5),oeuf(0,.05,.02,'#84502a',.7,.74,.36),oeuf(0,.08,.2,'#cfa25d',.4,.42,.42),oeuf(0,0,.42,'#e3c593',.25,.2,.26),oeuf(0,.07,.54,'#3a201a',.11,.07,.07),oeuf(0,-.1,.38,'#e8d3ab',.18,.1,.2),...deux(s=>[oeuf(s*.22,.36,.08,'#c08f4b',.15,.16,.08),[ico(.03,1),'#1a120c',s*.1,.15,.385],[ico(.013,0),'#f6c545',s*.105,.16,.41]])],
+  pat:[[.22,-.14,.5],[.21,-.12,-.6]],patte:()=>[oeuf(0,-.06,0,'#c08f4b',.26,.58,.32),[cyl(.075,.07,.46,9),'#c89a55',0,-.46,.01],oeuf(0,-.72,.06,'#d3a763',.2,.14,.28)],
+  queue:[0,.16,-.94,()=>[[cyl(.022,.032,.5,7),'#c08f4b',0,-.18,-.14,.65],[cyl(.02,.022,.4,7),'#c08f4b',0,-.52,-.26,.05],oeuf(0,-.76,-.26,'#5d3419',.12,.22,.12)]]},
+ bouquetin:{y:.82,corps:()=>[oeuf(0,0,-.05,'#9a8468',.5,.56,1.08),oeuf(0,.08,.32,'#a28c70',.48,.56,.5),oeuf(0,-.18,0,'#e3dac8',.36,.26,.8),oeuf(0,.06,-.45,'#9a8468',.46,.5,.42)],
+  tete:[0,.36,.6],crane:()=>[oeuf(0,-.12,-.08,'#a28c70',.24,.5,.28,.55),oeuf(0,.12,.08,'#9a8468',.22,.24,.36,.25),oeuf(0,.05,.25,'#c9b99f',.15,.15,.18,.25),oeuf(0,-.1,.17,'#6d5b45',.09,.24,.08,.1),...deux(s=>[[tor(.4,.045,2.2,22),'#5b4c3a',s*.12,-.02,-.22,0,s*1.42,s>0?.35:.35],oeuf(s*.17,.17,-.02,'#9a8468',.17,.08,.09,0,0,s*.3),[ico(.024,1),'#17110c',s*.1,.17,.14]])],
+  pat:[[.15,-.16,.32],[.15,-.14,-.42]],patte:()=>[oeuf(0,-.02,0,'#8d785e',.17,.42,.22),[cyl(.04,.035,.5,8),'#7a674f',0,-.4,0],[cyl(.045,.055,.09,8),'#2a221c',0,-.65,.01]],
+  queue:[0,.16,-.6,()=>[oeuf(0,0,-.05,'#6d5b45',.1,.16,.12,.4)]]},
+ salamandre:{y:.42,plat:.1,corps:()=>[oeuf(0,0,0,'#211a1c',.86,.5,1.9),oeuf(0,.05,.5,'#2a2022',.82,.5,.8),oeuf(0,-.1,0,'#7a2c14',.72,.34,1.7),...[-.7,-.38,-.06,.26,.58].flatMap((z,i)=>[[cone(.09,.34,5),'#ff7a1f',0,.32,z,-.35],oeuf(.24,.19,z+.12,i%2?'#ff8a26':'#ffb43a',.16,.07,.22),oeuf(-.24,.19,z+.05,i%2?'#ffb43a':'#ff8a26',.18,.07,.19)])],
+  tete:[0,.02,1.0],crane:()=>[oeuf(0,.02,.14,'#2a2022',.62,.36,.72),oeuf(0,.02,.45,'#211a1c',.46,.26,.4),oeuf(0,-.07,.3,'#c4481a',.48,.12,.7),oeuf(0,.18,.1,'#ff8a26',.18,.06,.3),...deux(s=>[oeuf(s*.22,.16,.24,'#2a2022',.17,.16,.18),[ico(.055,1),'#ffd34d',s*.25,.19,.29],[ico(.024,0),'#120c09',s*.275,.2,.33]])],
+  pat:[[.4,-.02,.55],[.4,-.02,-.6]],patte:()=>[oeuf(0,-.02,0,'#2a2022',.3,.26,.3),[cyl(.075,.09,.3,8),'#211a1c',0,-.2,.03],...[-.09,0,.09].map(x=>oeuf(x,-.36,.12,'#ff7a1f',.08,.07,.18))],
+  queue:[0,.02,-.86,()=>[oeuf(0,0,-.2,'#211a1c',.46,.3,.7),oeuf(0,-.03,-.66,'#2a2022',.3,.22,.7),oeuf(0,-.05,-1.1,'#7a2c14',.17,.15,.6),oeuf(0,-.04,-1.42,'#ff7a1f',.11,.11,.3)]]}
+});
 const ROB={};
 function faune(k,parent){const d=FAUNE[k],R={k:'q',g:parent,k2:k,simple:1,plat:d.plat},root=R.root=new T.Group(),q=(n,f)=>memo('f'+n+k,()=>merge(f()));parent.add(root);R.base=root.position.y=d.y;
  R.body=piv(q('b',d.corps),0,0,0,root);R.head=piv(q('t',d.crane),...d.tete,root);const p=q('p',d.patte),[a,b]=d.pat;R.legs=[[1,a],[-1,a],[1,b],[-1,b]].map(([s,o])=>o?piv(p,s*o[0],o[1],o[2],root):new T.Group());
@@ -225,6 +264,23 @@ export const BG={
 
 };
 Object.assign(BG,BAT);
+// ---- deuxième île : ponton, borne de voyageur, pierres dressées, atelier du géant, bateau
+const coque=(L,la,ho)=>{const n=22,m=9,P=[],I=[],w=t=>la*Math.pow(Math.max(0,1-Math.pow(Math.abs(t*2-1.04),2.7)),.62),haut=t=>ho+Math.pow(Math.abs(t-.48)*2,3)*1.15*ho;for(let i=0;i<=n;i++){const t=i/n;for(let j=0;j<=m;j++){const a=(j/m-.5)*Math.PI,W=w(t)+.03,h=haut(t);P.push(Math.sin(a)*W,-Math.cos(a)*.62+(1-Math.cos(a))*h,(t-.5)*L)}}for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j;I.push(a,a+1,a+m+1,a+1,a+m+2,a+m+1,a,a+m+1,a+1,a+1,a+m+1,a+m+2)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);const o=g.toNonIndexed();o.computeVertexNormals();return o};
+Object.assign(BG,{
+ ponton:()=>{const a=[];for(let i=0;i<30;i++)a.push([box(1.9,.08,.4),['#8d6238','#9c6f42','#7a5230'][i*7%3],(i*5%3-1)*.03,.42,-.9+i*.46]);for(const s of[-1,1]){a.push([box(.12,.14,13.7),'#6b4526',s*.72,.32,5.75]);for(const z of[-.8,2.45,5.7,8.95,12.2])a.push([cyl(.12,.14,3.6,9),'#6b4526',s*.98,-.85,z],[cyl(.135,.135,.06,9),'#c79a62',s*.98,.62,z])}
+  a.push([tor(.15,.035),'#c79a62',.98,.5,12.2,1.57],[tor(.17,.035),'#b58a55',-.98,.45,8.95,1.57],[cyl(.05,.06,2.2,8),'#6b4526',-.98,1.6,12.2],[box(.5,.05,.05),'#6b4526',-.76,2.6,12.2],[box(.2,.28,.2),'#ffb13b',-.55,2.32,12.2],[box(.26,.05,.26),'#5c636d',-.55,2.49,12.2],[box(.26,.05,.26),'#5c636d',-.55,2.16,12.2],[box(.7,.5,.55),'#9c6f42',.45,.71,-.3,0,.2],[lump(.3,.15),'#b07a4a',.5,1.02,.5]);return a},
+ herme:()=>[[box(1.1,.16,1.1),'#d9d1bf',0,.08,0],[box(.8,.16,.8),'#e6dfd0',0,.24,0],[cyl(.3,.24,1.35,4),'#efe9dc',0,.98,0,0,.785],[box(.62,.08,.46),'#d9d1bf',0,1.62,0],[lump(.2,.08,2),'#efe9dc',0,1.9,0,0,0,0,.9,1.15,1],[box(.2,.18,.12),'#d9d1bf',0,1.78,.15],[box(.05,.09,.06),'#e6dfd0',0,1.91,.2],[tor(.2,.03),'#e8c25a',0,2.02,0,1.57],[cone(.06,.26,4),'#e8c25a',.22,2.08,-.02,0,0,-.9],[cone(.06,.26,4),'#e8c25a',-.22,2.08,-.02,0,0,.9],[box(.3,.3,.03),'#2f8f9d',0,1.1,.21]],
+ caillou:()=>[[lump(.42,.3,1),'#a59f94',0,.1,0,0,0,0,1.15,.7,1]],
+ menhir:()=>[[lump(.7,.22,2),'#9b958a',0,1.35,0,0,0,.04,.95,2.3,.62],[lump(.5,.25,1),'#8b867b',.25,.25,.2,0,0,0,1.2,.6,1]],
+ enclume:()=>[[box(1.5,.5,1),'#3b3e44',0,.25,0],[box(.8,.7,.6),'#4a4e55',0,.8,0],[box(2.3,.5,.95),'#5c636d',0,1.35,0],[cone(.36,1.1,9),'#6d757f',1.6,1.38,0,0,0,-1.57],[box(.9,.06,.4),'#ff7a1f',-.3,1.62,0],[box(.3,.04,.3),'#ffd34d',-.2,1.66,0]],
+ foyer2:()=>[[cyl(1.7,2,.9,14),'#4a4744',0,.45,0],[tor(1.65,.2),'#5b5652',0,.92,0,1.57],[cyl(1.5,1.5,.1,14),'#ff6a1a',0,.88,0],[lump(.9,.3,2),'#ff9a2e',0,.95,0,0,0,0,1.2,.35,1.2],[lump(.5,.3,1),'#ffd34d',.2,1.12,.1,0,0,0,1.1,.35,1.1]],
+ bateau:()=>{const a=[[coque(8.6,1.28,.95),'#7a4f2c']];for(let i=0;i<13;i++){const z=-3+i*.5,w=1.1*Math.pow(Math.max(0,1-Math.pow(Math.abs(z/4.2),2.7)),.62);a.push([box(w*2+.1,.07,.46),['#a37747','#96683d','#b08450'][i%3],0,.33,z])}
+  for(const s of[-1,1]){for(const z of[-2.1,-1.05,0,1.05,2.1]){const w=1.24*Math.pow(1-Math.pow(Math.abs(z/4.3),2.7),.62);a.push([cyl(.022,.022,2.5,6),'#d0a86c',s*(w+.95),.42,z-.25,0,s*.12,s*1.22],[box(.26,.03,.62),'#d9b984',s*(w+2.05),.02,z-.38,0,s*.12,s*-.35]);a.push([cyl(.27,.27,.05,14),s*z>0?'#2f8f9d':'#c9403a',s*(w+.1),.82,z+.5,0,0,1.57],[ico(.07,0),BRZ,s*(w+.14),.82,z+.5])}
+   a.push([sph(.17,12,8),'#f4efe2',s*.42,.75,3.45,0,s*.45,0,.35,1,1],[sph(.09,10,8),'#1c3f5e',s*.48,.75,3.5,0,s*.45,0,.3,1,1],[cyl(.03,.03,2.4,6),'#d0a86c',s*.95,.5,-3.9,.75]);a.push([box(.4,.03,.6),'#d9b984',s*.95,-.38,-4.7,.75])}
+  a.push([cyl(.09,.13,6.4,10),'#8a5e36',0,3.3,.35],[cyl(.06,.06,4.6,8),'#8a5e36',0,5.6,.42,0,0,1.57],[ico(.14,1),'#e8c25a',0,6.55,.35],[tor(.55,.09,2.4,12),'#8a5e36',0,1.75,-4.15,0,1.57,.4],[cone(.11,.5,6),'#e8c25a',0,2.35,-4.5,-.9],[cone(.17,.95,8),BRZ,0,-.05,4.6,1.57],[box(.8,.5,.6),'#9c6f42',-.35,.6,-2.6],[cyl(.24,.2,.62,10),'#b5652f',.5,.65,-2.5]);
+  for(const s of[-1,1])a.push([cyl(.012,.012,5.3,4),'#c79a62',s*.62,3.1,-.6,.18,0,s*.24]);return a},
+ voile:()=>{const n=8,P=[],C=[];const f=(i,j)=>{const u=i/n-.5,v=j/n;return[u*4.3*(1-.06*v),-v*3.5,(1-4*u*u)*Math.sin(v*2.6+.3)*.85]};for(let i=0;i<n;i++)for(let j=0;j<n;j++){const q=[f(i,j),f(i+1,j),f(i,j+1),f(i+1,j+1)];for(const k of[0,2,1,1,2,3,0,1,2,1,3,2])P.push(...q[k])}const mk=t=>{const L=[];for(let i=0;i<n;i++){if((i==1||i==6)!=t)continue;L.push(...P.slice(i*n*36,(i+1)*n*36))}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(L,3));g.computeVertexNormals();return g};return[[mk(false),'#efe4c9',0,0,0],[mk(true),'#2f8f9d',0,0,0],[tor(.42,.07),'#c9403a',0,-1.6,.98],[ico(.16,1),'#c9403a',0,-1.6,1]]}
+});
 export const toit=(vides,t=0)=>{const c=vides.map(v=>v.join()).join(' ');return memo('T'+t+c,()=>toitGeo(vides,merge,NUANCES[t]))};
 // repeint les pièces d'une maison selon sa teinte
 const N0=NUANCES[0],teinte=(L,t)=>{if(!t)return L;const n=NUANCES[t],m={[N0.e]:n.e,[N0.v]:n.v,[N0.t]:n.t,[N0.f]:n.f};return L.map(p=>m[p[1]]?[p[0],m[p[1]],...p.slice(2)]:p)};

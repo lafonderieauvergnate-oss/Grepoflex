@@ -16,7 +16,7 @@ export const ITEMS={
  hacheb:{n:'Hache de bronze',w:2,t:{dmg:24,cd:.55,bois:6,pierre:1}},piocheb:{n:'Pioche de bronze',w:2,t:{dmg:18,cd:.6,bois:1,pierre:6}},
  lance:{n:'Lance de bois',w:1.4,t:{dmg:20,cd:.75,r:3.5}},gourdin:{n:'Gourdin',w:1.6,t:{dmg:6,tor:24,cd:.75},d:'Frappe pour assommer plutôt que pour tuer.'},
  epee:{n:'Épée de bronze',w:1.8,t:{dmg:36,cd:.5}},lanceb:{n:'Lance de bronze',w:2,t:{dmg:42,cd:.75,r:3.8}},
- fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','fleche'],dmg:30,cd:.95,v:55},d:"Tiens pour bander, relâche pour tirer. Les flèches au pavot partent d'abord si tu en as."},
+ fronde:{n:'Fronde',w:.4,t:{shot:['balle'],dmg:13,tor:12,cd:.85,v:38}},arc:{n:'Arc',w:1,t:{shot:['flechep','flecheo','fleche'],dmg:30,cd:.95,v:55},d:"Tiens pour bander, relâche pour tirer. Les flèches au pavot partent d'abord si tu en as."},
  carreau:{n:'Trait de baliste',w:.5,d:'Pour la baliste. Un garde se sert dans les coffres du camp.'},
  bolas:{n:'Bolas',w:.3,t:{shot:['bolas'],dmg:2,cd:.9,v:30},d:'Entrave les pattes ou les jambes quelques secondes. Sans effet sur les cyclopes et les meneurs.'},
  croc:{n:"Croc d'Ophion",w:1.5,t:{dmg:42,cd:.46,ven:3.5},d:'Chaque coup empoisonne. Il n\'en existe qu\'un, au fond de l\'antre.'},
@@ -35,8 +35,19 @@ export const RECIPES=[
  {o:'cuir',c:{peau:14,fibre:30},l:3,st:'etabli'},{o:'arc',c:{bois:18,fibre:30,peau:4},l:4,st:'etabli'},{o:'fleche',q:8,c:{bois:3,silex:2,fibre:4},l:4,st:'etabli'},
  {o:'flechep',q:4,c:{fleche:4,pavot:3},l:5,st:'etabli'},{o:'carreau',q:4,c:{bois:5,silex:3,fibre:3},l:7,st:'etabli'},{o:'harnais',c:{peau:25,fibre:50,bronze:4},l:6,st:'etabli'},
  {o:'bronze',q:2,c:{cuivre:3,etain:1,bois:4},l:5,st:'forge'},{o:'longuevue',c:{bronze:4,bois:4,peau:2},l:5,st:'forge'},{o:'hacheb',c:{bronze:5,bois:6},l:5,st:'forge'},{o:'piocheb',c:{bronze:5,bois:6},l:5,st:'forge'},
+ {o:'charbon',q:2,c:{bois:6},l:8,st:'feu'},{o:'fer',c:{minfer:2,charbon:2},l:9,st:'forge'},{o:'hachef',c:{fer:5,bois:6},l:9,st:'forge'},{o:'piochef',c:{fer:5,bois:6},l:9,st:'forge'},{o:'flecheo',q:8,c:{bois:3,obsi:2,fibre:4},l:9,st:'etabli'},
+ {o:'manteau',c:{fourrure:12,fibre:30},l:9,st:'etabli'},{o:'lin',c:{fibre:90,soufre:4},l:9,st:'etabli'},{o:'epeef',c:{fer:8,bois:3,peau:2},l:11,st:'forge'},{o:'lancef',c:{fer:7,bois:12},l:12,st:'forge'},{o:'armuref',c:{fer:18,peau:12,fibre:20},l:13,st:'forge'},
  {o:'epee',c:{bronze:8,bois:3,peau:2},l:6,st:'forge'},{o:'lanceb',c:{bronze:7,bois:12},l:7,st:'forge'},{o:'panoplie',c:{bronze:20,peau:10,fibre:20},l:8,st:'forge'},{o:'cuirasse',c:{ecaille:14,peau:12,bronze:10},l:9,st:'forge'}
 ];
+// ---- deuxième île
+Object.assign(ITEMS,{
+ minfer:{n:'Minerai de fer',w:.6,d:'Des veines rouille dans la neige et la cendre. Seule une pioche de bronze l\'entame.'},charbon:{n:'Charbon',w:.15,d:'Tiré des arbres calcinés, ou du bois au feu de camp. Il fond le fer.'},fer:{n:'Fer',w:.8},
+ obsi:{n:'Obsidienne',w:.3,d:'Du verre de volcan, plus tranchant que le silex. Demande une pioche de bronze.'},soufre:{n:'Soufre',w:.2,d:'Les salamandres en raffolent.'},fourrure:{n:'Fourrure',w:.3,d:'Les bêtes des neiges en portent.'},
+ hachef:{n:'Hache de fer',w:2.2,t:{dmg:34,cd:.52,bois:9,pierre:1.5}},piochef:{n:'Pioche de fer',w:2.2,t:{dmg:26,cd:.56,bois:1.5,pierre:9}},epeef:{n:'Épée de fer',w:2,t:{dmg:54,cd:.48}},lancef:{n:'Lance de fer',w:2.2,t:{dmg:62,cd:.74,r:4}},
+ flecheo:{n:"Flèches d'obsidienne",w:.04,d:'Moitié plus fortes que les flèches ordinaires, et elles percent les armures.'},
+ armuref:{n:'Armure de fer',w:11,arm:.56,d:'Réduit les dégâts de 56 %. Ne protège ni du froid ni de la chaleur.'},manteau:{n:'Manteau de fourrure',w:4,arm:.24,d:'Réduit les dégâts de 24 %. Le seul vêtement qui tienne dans la montagne enneigée, même la nuit.'},
+ lin:{n:'Tunique de lin',w:1.5,arm:.1,d:'Réduit les dégâts de 10 %. On y respire : la chaleur du volcan devient supportable.'},
+ coeur:{n:'Cœur de Talos',w:2,d:'Tant que tu le portes, tes coups font 12 % de dégâts en plus et le volcan ne t\'étouffe plus.'}});
 // g : place sur la grille (sol, bord, toit) ; hp ; r : rayon de collision pour les objets libres
 export const BUILDS={
  feu:{n:'Feu de camp',c:{bois:8,pierre:6},l:1,hp:120,r:.7,d:'Griller la viande, éclairer, éloigner les loups.'},
@@ -75,6 +86,9 @@ Object.assign(BUILDS,{
  carriere:{n:'Carrière',c:{bois:35,pierre:30,fibre:12},l:3,hp:480,r:1.6,d:'Tes carriers y taillent la pierre, avec un peu de silex.'},
  plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Cueilleurs et fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
  mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Tes mineurs en tirent du cuivre et de l\'étain.'}});
+Object.assign(BUILDS,{
+ ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Se pose au bord de la mer. Un bateau t\'y attend : il te mène à l\'île qu\'on devine à l\'ouest, avec les compagnons qui te suivent.'},
+ herme:{n:'Hermès',c:{pierre:40,bronze:4},l:6,hp:900,r:.6,d:'Une borne de voyageur. De l\'une à l\'autre, tu te déplaces en un instant, ta troupe avec toi.'}});
 // améliorations : coût des niveaux 2 et 3, rendement par niveau. Une troisième place dès le niveau 2
 export const AMEL={scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
 export const RENDE=[1,1,1.2,1.45],amelN=(k,nv)=>BUILDS[k].l+2*nv;
@@ -125,12 +139,18 @@ export const U={
  pillarda:{n:'Pillard archer',hp:58,dmg:8,rng:20,cd:2.3,sp:4.7,agg:26,loot:{fleche:4,silex:1},xp:22,h:1,k:'pillard'},
  chef:{n:'Chef pillard',hp:260,dmg:19,rng:2.6,cd:1.5,sp:4.9,agg:22,arm:.15,loot:{bronze:4,bandage:2,cuivre:4},xp:80,h:1,k:'pillard',size:1.15},
  minotaure:{n:'Le Minotaure',hp:2600,dmg:42,rng:4,cd:2,sp:6.4,agg:60,arm:.1,loot:{corne:1,bronze:20},xp:600,size:1.9,boss:1},
+ elephant:{n:'Éléphant nain',hp:980,dmg:44,rng:3.2,cd:2,sp:5.6,arm:.15,prey:1,loot:{viande:16,peau:18},xp:120,size:1.9,m:'douceur',bt:1,nid:1,food:{baies:5,galette:12},mount:'sol',ht:2.5,rad:1.2,d:'Porte 180 kg sur son dos sans charrette. Monté, il couche les arbres et laisse place à un tireur.'},
+ lion:{n:'Lion',hp:290,dmg:33,rng:2.6,cd:1.25,sp:7.4,agg:15,loot:{viande:8,peau:8},xp:85,size:1.1,m:'assommer',bt:1,nid:1,tmax:170,food:{viande:7,viandec:4},ht:1.35,rad:.7,d:'Le meilleur combattant parmi tes bêtes. La nuit, il garde le camp.'},
+ bouquetin:{n:'Bouquetin',hp:95,dmg:0,sp:7.4,rng:0,cd:9,prey:1,loot:{viande:5,peau:2,fourrure:2},xp:20,size:.8,m:'douceur',bt:1,nid:1,food:{baies:22},ht:1.2,rad:.45,d:'Donne de la fourrure deux fois par jour.'},
+ salamandre:{n:'Salamandre',hp:420,dmg:34,rng:2.9,cd:1.5,sp:5.8,arm:.2,agg:13,loot:{viande:4,charbon:5,soufre:3},xp:120,size:1.3,m:'assommer',bt:1,nid:1,tmax:210,food:{soufre:9,viande:4},ht:.95,rad:.9,feu:1,d:'Ses morsures brûlent. Près d\'elle, on n\'a jamais froid.'},
+ talos:{n:'Talos',hp:7800,dmg:58,rng:5,cd:2.3,sp:4.6,agg:42,arm:.82,loot:{coeur:1,fer:20,obsi:10,bronze:12},xp:1100,size:2.6,boss:1},
  vipere:{n:'Vipère',hp:46,dmg:8,rng:1.8,cd:1.6,sp:4.7,agg:9,xp:20,loot:{ecaille:1,viande:1},size:.6,ven:2},
  ophion:{n:'Ophion',hp:1300,dmg:24,rng:4.3,cd:2,sp:4.3,agg:40,xp:400,loot:{ecaille:16,peau:6},size:5,boss:1,ven:3}
 };
 export const NODES={
  pin:{n:'Pin',t:'bois',hp:9,r:.45},olivier:{n:'Olivier',t:'bois',hp:7,r:.5},cypres:{n:'Cyprès',t:'bois',hp:7,r:.4},palmier:{n:'Palmier',t:'bois',hp:6,r:.35},
  rocher:{n:'Rocher',t:'pierre',hp:10,r:1.3,extra:['silex',.35]},veinec:{n:'Veine de cuivre',t:'cuivre',hp:9,r:1.2,ore:1,extra:['pierre',.5]},veinee:{n:"Veine d'étain",t:'etain',hp:8,r:1.2,ore:1,extra:['pierre',.5]},
+ sapin:{n:'Sapin',t:'bois',hp:12,r:.45},mort:{n:'Arbre calciné',t:'bois',hp:5,r:.4,extra:['charbon',.6]},veinef:{n:'Veine de fer',t:'minfer',hp:12,r:1.2,ore:2,extra:['pierre',.4]},obsi:{n:'Obsidienne',t:'obsi',hp:9,r:1.2,ore:2,extra:['pierre',.3]},soufre:{n:'Soufre',t:'soufre',hp:7,r:1.2,ore:1,extra:['pierre',.4]},
  buisson:{n:'Buisson à baies',p:{baies:5,fibre:2}},herbe:{n:'Hautes herbes',p:{fibre:7}},fleur:{n:'Pavot',p:{pavot:2}},galet:{n:'Pierres au sol',p:{pierre:2,silex:1}},branche:{n:'Bois flotté',p:{bois:3}}
 };
 // plans de maisons : assemblage de pièces, posé d'un coup sous forme de chantiers
@@ -156,7 +176,7 @@ fini('agora','Grand-place',4,4,4,[{k:'place',x:0,y:0,z:0,r:0,lib:1},{k:'fontaine
 export const VAL={bois:1,pierre:1.2,fibre:.8,baies:1,silex:2,viande:3,pavot:3,peau:4.5,cuivre:4,etain:6,bandage:8,fleche:1.4,bronze:13};
 // métiers et aptitudes de 1 à 3
 export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron',art:'Artisan',chasse:'Chasseur',trait:'Attelage',labour:'Laboureur',livre:'Livreur',garde:'Gardien'};
-export const APT={frondeur:{cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{livre:3,minerai:3,pierre:2},sanglier:{labour:2,cueil:2},loup:{garde:2,chasse:2},cheval:{trait:3},taureau:{labour:3,trait:2},ours:{garde:3,bois:3},aigle:{garde:2,livre:1},tortue:{trait:2},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
+export const APT={frondeur:{cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{livre:3,minerai:3,pierre:2},sanglier:{labour:2,cueil:2},loup:{garde:2,chasse:2},cheval:{trait:3},taureau:{labour:3,trait:2},ours:{garde:3,bois:3},aigle:{garde:2,livre:1},tortue:{trait:2},elephant:{trait:3,bois:2},lion:{garde:3,chasse:3},salamandre:{garde:3},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
 // rangs du camp : à réunir, places gagnées, vitesse de travail
 export const RANGS=[{n:'Campement',v:0},
  {n:'Hameau',v:.1,p:2,q:[['etendard',1],['feu',1],['coffre',1],['@hab',3]]},
@@ -226,5 +246,12 @@ export const GOALS=[
  {t:'Fais de ton camp une cité',f:g=>[g.st.cite|0,4],x:'Hameau, village, bourg, cité : tout est dans l\'onglet Cité'},
  {t:'Repousse trois attaques de nuit',f:g=>[Math.min(g.st.nuit|0,3),3],x:'Quand le cor sonne, une meute ou un cyclope approche du camp'},
  {t:'Tire dix traits à la baliste',f:g=>[Math.min(g.st.bal|0,10),10],x:'Elle perce deux ennemis d\'un coup, de très loin'},
- {t:"L'île est à toi. Continue à agrandir ton camp !",f:g=>[0,1],x:'',end:1}
+ {t:'Construis un ponton au bord de la mer',f:g=>[g.st.built.ponton|0,1],x:'Une fumée monte à l\'ouest : une autre île. Le ponton est dans Construire, Camp, dès le niveau 8'},
+ {t:'Mène ton bateau jusqu\'à la grande île',f:g=>[g.st.i2|0,1],x:'Embarque avec {KeyE}, puis cap à l\'ouest. Ceux qui te suivent montent à bord'},
+ {t:'Éveille trois hermès sur Aithalia',f:g=>[Math.min(g.st.herm|0,3),3],x:'Ces bornes sont sur ta carte. Une fois éveillées, elles te transportent de l\'une à l\'autre'},
+ {t:'Fonds du fer',f:g=>[Math.min(g.st.made.fer|0,1),1],x:'Le minerai se cache dans la neige et la cendre. Pioche de bronze en main, et du charbon pour la forge'},
+ {t:'Couds un manteau de fourrure',f:g=>[g.st.made.manteau|0,1],x:'Bouquetins, loups et ours des neiges donnent leur fourrure. Sans lui, la montagne te gèle'},
+ {t:'Libère les trois camps d\'Aithalia',f:g=>[Math.min(g.st.camp2|0,3),3],x:'Le rivage d\'abord, puis la steppe, et les glaces en dernier'},
+ {t:'Affronte Talos à sa forge',f:g=>[g.st.talos|0,1],x:'Niveau 18 conseillé, au pied du volcan. Son bronze ne cède qu\'après ses grandes attaques : vise alors la cheville'},
+ {t:'Les deux îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}
 ];

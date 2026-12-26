@@ -100,9 +100,11 @@ export function reveil(){return prete()&&g.S.t/DAY<g.S.assH?g.S.assH*DAY-g.S.t:0
 let vT=0;
 export function pas(dt){const G=g.G,S=g.S,p=S.p;incendies(dt);if((vT+=dt)<.25)return;const d=vT;vT=0;finRaid();nuit(d);if(G.raid){const R=G.raid;R.t=(R.t||0)+d;if(R.t>300||R.cas>=3&&!etendard())repart(R)}
  for(const e of G.ents)if(e.part&&!e.dead){e.part.t+=d;const D=dst(e,p);if(Math.hypot(e.x-e.part.x,e.z-e.part.z)<4||e.part.t>35&&D>30||e.part.t>90||e.part.t>6&&D>70)g.removeEnt(e)}
+ // parti sur l'autre île ou en mer, les pirates attendent ton retour
+ const et_=etendard(),loin=S.nav?.on||et_&&dst(et_,p)>420;
  // au matin d'un raid, les voiles se voient de loin ; un garde sait dire qui arrive
- if(S.raidDay&&S.day>=S.raidDay&&S.raidA!=S.raidDay&&!G.raid&&S.t>DAY*.05&&S.t<DAY*.44&&etendard()){S.raidA=S.raidDay;fx('horn');G.ui.toast(`Des voiles à l'horizon : raid cet après-midi. ${gardes().length?`Ton garde a vu ${RAIDS[prochain()].a}`:'Un garde dans une tour te dirait qui arrive'}`,'mal')}
- if(!G.raid&&S.raidDay&&S.day>=S.raidDay&&S.t>DAY*.45&&S.t<DAY*.75&&etendard())raid()}
+ if(S.raidDay&&S.day>=S.raidDay&&S.raidA!=S.raidDay&&!G.raid&&!loin&&S.t>DAY*.05&&S.t<DAY*.44&&etendard()){S.raidA=S.raidDay;fx('horn');G.ui.toast(`Des voiles à l'horizon : raid cet après-midi. ${gardes().length?`Ton garde a vu ${RAIDS[prochain()].a}`:'Un garde dans une tour te dirait qui arrive'}`,'mal')}
+ if(!G.raid&&!loin&&S.raidDay&&S.day>=S.raidDay&&S.t>DAY*.45&&S.t<DAY*.75&&etendard())raid()}
 export const menace=()=>!!g.G.raid||!!g.G.assaut;
 // le repère de la boussole
 export function repere(){const G=g.G,R=G.raid;if(R){const e=R.L.find(e=>vif(e)&&e.vol)||R.L.find(vif)||R;return{t:e.vol?'Voleur':'Pirates',x:e.x,z:e.z,c:'mal',d:1,pr:0}}const A=G.assaut;if(A&&A.dit){const e=A.L.find(dehors);if(e)return{t:A.k=='cyclope'?'Cyclope':'Meute',x:e.x,z:e.z,c:'mal',d:1,pr:0}}return null}

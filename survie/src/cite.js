@@ -144,7 +144,7 @@ export function travail(e){const G=g.G,n=somme(e.bag);e.goal=null;if(e.d.bt||e.k
  e.tk=null;if(n>=cap(e)||n&&!e.bag[d.r]){depose(e);return}
  if(d.p){const s=d.p,P=POSTES[s.k],R=BUILDS[s.k].r,x=d.i==2?R+.1:d.i?.8:-.8,z=d.i==2?.2:R,c=Math.cos(s.r),q=Math.sin(s.r);outil(e,P.t);e.node=null;e.act=P.a+(Object.keys(P.o).length>1?` : ${ITEMS[d.r].n.toLowerCase()}`:'');e.tk={p:s,r:d.r};va(e,s.x+x*c+z*q,s.z-x*q+z*c,1.05,{work:1});return}
  outil(e,d.j=='bois'?'hachep':d.j=='cueil'?null:'piochep');
- if(!e.node||!e.node.on||produit(e.node)!=d.r){let b=1e9,t=null;for(const q of G.W.nodes){if(!q.on||produit(q)!=d.r)continue;const R=dst(q,e.o);if(R>RAYON)continue;const v=dst(q,e)+R*.4;if(v<b&&!G.ents.some(a=>a!==e&&a.node===q)&&!guettee(e,q)){b=v;t=q}}e.node=t;if(!t){(e.sans||(e.sans={}))[d.r]=g.now()+50;e.dec=null;if(n)depose(e);return}}
+ if(!e.node||!e.node.on||produit(e.node)!=d.r){let b=1e9,t=null;for(const q of e.o.x<-450?G.W.n2.values():G.W.nodes){if(!q.on||produit(q)!=d.r)continue;const R=dst(q,e.o);if(R>RAYON)continue;const v=dst(q,e)+R*.4;if(v<b&&!G.ents.some(a=>a!==e&&a.node===q)&&!guettee(e,q)){b=v;t=q}}e.node=t;if(!t){(e.sans||(e.sans={}))[d.r]=g.now()+50;e.dec=null;if(n)depose(e);return}}
  e.act=d.r=='bois'?'Coupe du bois':d.r=='pierre'?'Casse des pierres':d.r=='fibre'?'Ramasse des fibres':d.r=='baies'?'Cueille des baies':d.r=='pavot'?'Cueille des pavots':`Extrait : ${ITEMS[d.r].n.toLowerCase()}`;
  va(e,e.node.x,e.node.z,(NODES[e.node.k].r||.2)*e.node.s+1.1+e.rad*.6,{work:1})}
 // un coup porté sur l'ouvrage en cours

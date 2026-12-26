@@ -26,7 +26,7 @@ export function makeVie(scene,w){W=w;
 export function vie(dt,p,n,t,feux,cam){ut.value=t;un.value=n>.5?1:0;uc.value.copy(cam.position);
  L.forEach((o,i)=>{o.a+=o.v*dt;const x=o.x+Math.cos(o.a)*o.R,z=o.z+Math.sin(o.a)*o.R*.7,y=Math.max(o.h,H(x,z)+7)+Math.sin(t*.4+i)*2,s=n>.6?0:1.15;ois.setMatrixAt(i,M.compose(P.set(x,y,z),Q.setFromEuler(E.set(0,-o.a+(o.v>0?0:Math.PI),o.v>0?.32:-.32,'YXZ')),S.set(s,s,s)))});ois.instanceMatrix.needsUpdate=true;
  // papillons autour des fleurs proches
- if((tl-=dt)<0){tl=2;L.f=W.fleurs.filter(f=>Math.hypot(f[0]-p.x,f[2]-p.z)<26)}
+ if((tl-=dt)<0){tl=2;L.f=(p.x<-450?W.fl2:W.fleurs).filter(f=>Math.hypot(f[0]-p.x,f[2]-p.z)<26)}
  Pp.forEach((o,i)=>{if(!o.f||Math.hypot(o.x-p.x,o.z-p.z)>32){o.f=L.f&&L.f.length?L.f[r()*L.f.length|0]:null;if(o.f){o.x=o.f[0];o.z=o.f[2];o.y=o.f[1]+.6}}
   if(!o.f||n>.4){pap.setMatrixAt(i,M.makeScale(0,0,0));return}if((o.t-=dt)<0){o.t=1.5+r()*3;o.g=L.f.length?L.f[r()*L.f.length|0]:o.f;if(Math.hypot(o.g[0]-o.x,o.g[2]-o.z)>9)o.g=o.f}
   const dx=o.g[0]-o.x,dz=o.g[2]-o.z,d=Math.hypot(dx,dz)||1,w=Math.sin(t*2.3+i)*1.2;o.a=Math.atan2(dx,dz)+w;const v=Math.min(1.3,d*2+.25)*dt;o.x+=Math.sin(o.a)*v;o.z+=Math.cos(o.a)*v;o.y+=((o.g[1]+.55+Math.sin(t*3+i*2)*.25+Math.min(d,2)*.25)-o.y)*dt*2.5;pap.setMatrixAt(i,M.compose(P.set(o.x,o.y,o.z),Q.setFromAxisAngle(Y,o.a),S.set(1,1,1)))});pap.instanceMatrix.needsUpdate=true;

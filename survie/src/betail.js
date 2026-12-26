@@ -23,15 +23,15 @@ export const nomSelle=()=>S().inv.harnais?SELLES[selle()].n:'';
 export function couture(payer,assez){const s=suite();if(!s||!S().inv.harnais||S().p.l<s.l||!assez(s.c,1)||!atelier()){fx('no');return false}payer(s.c);S().selle=selle()+1;S().st.selle=S().selle;fx('build');fx('level');g.xp(25*S().selle);G().ui.toast(`${s.n} : ${s.d}`,'or');G().ui.dirty=1;return true}
 export const atelier=()=>G().structs.some(s=>s.k=='etabli'&&dst(s,S().p)<50);
 // où l'on s'assoit : [hauteur, avance] du cavalier, puis du tireur en croupe ; c : recul de la vue, h : hauteur de la vue
-export const SIEGE={griffon:{a:[1.32,.05],b:[1.36,-.62],c:1.7,h:2},cyclope:{a:[3.15,-.15],b:[2.72,-.62],c:2.1,h:3.6},cheval:{a:[1.5,-.02],c:1.6,h:2.2},taureau:{a:[1.5,.02],c:1.7,h:2.2},ours:{a:[1.52,.02],b:[1.45,-.62],c:1.8,h:2.3},tortue:{a:[1.86,.42],b:[1.76,-.5],c:2.1,h:2.7}};
+export const SIEGE={griffon:{a:[1.32,.05],b:[1.36,-.62],c:1.7,h:2},cyclope:{a:[3.15,-.15],b:[2.72,-.62],c:2.1,h:3.6},cheval:{a:[1.5,-.02],c:1.6,h:2.2},taureau:{a:[1.5,.02],c:1.7,h:2.2},ours:{a:[1.52,.02],b:[1.45,-.62],c:1.8,h:2.3},tortue:{a:[1.86,.42],b:[1.76,-.5],c:2.1,h:2.7},elephant:{a:[2.5,.32],b:[2.42,-.5],c:2.3,h:3.3}};
 // ---- harnachement visible
 function piece(e,k,on){const n='h_'+k;if(on&&!e[n]){e[n]=buildMesh(k);e.R.g.add(e[n])}if(e[n])e[n].visible=!!on;return e[n]}
-const SEL={taureau:[1.44,-.02],ours:[1.42,-.02],griffon:[1.24,.02]};
+const SEL={taureau:[1.44,-.02],ours:[1.42,-.02],griffon:[1.24,.02],elephant:[2.42,.06]};
 function harnache(e,dt){const m=G().mount===e,q=SEL[e.k];if(q){const s=piece(e,'selle',m);if(s){s.position.set(0,q[0],q[1]);s.scale.setScalar(1/e.s0)}}
  if(e.k=='tortue')piece(e,'bat',e.char&&!e.jeune);else if(APT[e.k]?.trait){const c=piece(e,'charrette',e.char&&!e.jeune&&!m&&!(e.down>0)&&!e.dort);if(c&&!e.roues){e.roues=[-1,1].map(s=>{const r=buildMesh('roue_c');r.position.set(s*.8,.55,-2.35);c.add(r);return r});e.pile=buildMesh('charge');c.add(e.pile)}if(c?.visible){for(const r of e.roues)r.rotation.x+=e.v*dt/.55;e.pile.visible=somme(e.bag)>25}}}
-export const CHARGE={cheval:150,taureau:150,tortue:220};
+export const CHARGE={elephant:300,cheval:150,taureau:150,tortue:220};
 // un attelage qui suit porte aussi pour le héros ; la tortue porte même sans bât
-export const porteA=e=>e.jeune||e.down>0||e!==G().mount&&(e.o.k!='suivre'||dst(e,S().p)>60)?0:(e.k=='tortue'?100:0)+(e.char&&e!==G().mount||e.char&&e.k=='tortue'?100:0);
+export const porteA=e=>e.jeune||e.down>0||e!==G().mount&&(e.o.k!='suivre'||dst(e,S().p)>60)?0:(e.k=='tortue'?100:e.k=='elephant'?180:0)+(e.char&&e!==G().mount||e.char&&e.k=='tortue'?100:0);
 export const CHAR={bois:40,peau:6,fibre:20};
 
 // ---- le tireur en croupe : un archer ou un frondeur saute derrière toi, et tire en route

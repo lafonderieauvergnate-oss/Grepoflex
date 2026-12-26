@@ -57,11 +57,15 @@ const F={
  rocher(v,l){const o=neuf();bloc(o,3+v*5,0,.5,0,1.5,1.15,1.25,'#cfc8bd',l?1:3);bloc(o,8+v,1.25,.2,.55,.75,.55,.65,'#bfb7aa',l?0:2);bloc(o,9+v,-1.05,.12,.8,.45,.35,.4,'#d6cfc4',l?0:2);return[P3(o,RMAT)]},
  galet(){const o=neuf();bloc(o,2,0,.08,0,.26,.16,.21,'#e6dfd2',2,.5);bloc(o,4,.3,.05,.12,.18,.12,.16,'#a9a298',2,.5);bloc(o,6,-.12,.05,.28,.16,.11,.14,'#f2ebde',2,.5);return[P3(o,RMAT)]},
  branche(){const t=neuf();tube(t,[[-.1,.07,-.65,.05],[.03,.12,0,.045],[-.05,.08,.7,.02]],6,'#efe3d2',0,1);tube(t,[[.02,.1,.05,.035],[.25,.16,.25,.025],[.42,.07,.5,.01]],5,'#e2d5c2',0,1);tube(t,[[-.03,.1,-.2,.03],[-.28,.2,-.05,.02],[-.42,.1,.1,.008]],5,'#efe3d2',0,1);return[P3(t,EOLI)]},
+ // sapin des neiges, arbre calciné, obsidienne et soufre de la deuxième île
+ sapin(v,loin){const r=alea(41+v*13),t=neuf(),f=neuf(),H=v?6.4:7.4;tube(t,[[0,-.25,0,.26],[0,H*.35,0,.17],[0,H*.95,0,.03]],loin?5:7,'#c9b2a0',.4,.45);const L=loin?4:8;for(let j=0;j<L;j++){const q=j/(L-1),y=.95+q*(H-1.7),R=(1.75-1.5*q)*(v?1.08:1),m=loin?4:7;for(let i=0;i<m;i++){const a=i*6.283/m+j*.9+r()*.25,d=V(Math.cos(a),0,Math.sin(a)),l=R*(.9+r()*.25),h=V(d.x*.93,-.42,d.z*.93).normalize();carte(f,'pin',V(d.x*l*.5,y,d.z*l*.5),V(-d.z,0,d.x),h,l*(loin?1.7:1.15),l*1.25,V(d.x*.5,.8,d.z*.5).normalize(),.5+q*.2,.8+q*.25)}}carte(f,'pin',V(0,H-.35,0),V(1,0,0),V(0,1,0),.6,1.2,V(0,1,0),.9);return[P3(t,EPIN),P3(f,FMAT)]},
+ mort(v,loin){const r=alea(71+v*9),t=neuf(),H=v?3.4:4.3,dx=v?.4:-.3;tube(t,[[0,-.25,0,.3],[dx*.4,H*.35,.1,.2],[dx,H*.7,-.05,.12],[dx*1.5,H,.05,.03]],loin?5:8,'#4a403a',.6,.45);for(let i=0;i<(loin?3:6);i++){const a=i*2.3+v,y=H*(.42+i*.08),l=.7+r()*.8;tube(t,[[dx*.6,y,0,.07],[dx*.6+Math.cos(a)*l*.6,y+.35,Math.sin(a)*l*.6,.045],[dx*.6+Math.cos(a)*l,y+.9,Math.sin(a)*l,.012]],5,'#3d3530',0,.6)}return[P3(t,EOLI)]},
+ roche(v,l){const o=neuf();bloc(o,v|0,0,.55,0,1.4,1.2,1.25,l&&l.c||'#5d5654',l&&l.l?1:3);bloc(o,(v|0)+5,1.1,.15,.5,.6,.45,.5,'#544d4b',l&&l.l?0:2);return[P3(o,RMAT)]},
  veine(v,l){const a=v;const o=neuf();bloc(o,a=='#d9763a'?21:27,0,.55,0,1.4,1.3,1.25,a=='#d9763a'?'#a89a8c':'#97969c',l?1:3);bloc(o,12,1.1,.15,.5,.6,.45,.5,'#9b9289',l?0:2);return[P3(o,RMAT)]}
 };
 const mem={};
-export function nodeParts(k,v=0,loin=false){const id=k+v+loin;if(mem[id])return mem[id];return mem[id]=F[k](v,loin)}
-export const VAR={pin:2,olivier:2,rocher:2,palmier:2},ARBRE={pin:1,cypres:1,olivier:1,palmier:1};
+export function nodeParts(k,v=0,loin=false){const id=k+v+(loin&&loin.c||loin&&loin.l!=null?JSON.stringify(loin):loin);if(mem[id])return mem[id];return mem[id]=F[k](v,loin)}
+export const VAR={pin:2,olivier:2,rocher:2,palmier:2,sapin:2,mort:2},ARBRE={pin:1,cypres:1,olivier:1,palmier:1,sapin:1,mort:1};
 // herbe : deux ou trois cartes croisées ; la case de l'atlas est donnée par instance
 export function touffeHerbe(n){const o=neuf();for(let i=0;i<n;i++){const a=i*3.1416/n+.3,c=Math.cos(a)*.5,s=Math.sin(a)*.5,b=o.p.length/3;o.p.push(-c,-.04,-s,c,-.04,s,-c,1,-s,c,1,s);for(let j=0;j<4;j++){o.n.push(0,1,0);const t=j>1?1.12:.5;o.c.push(t,t,t)}o.u.push(0,0,1,0,0,1,1,1);o.i.push(b,b+1,b+2,b+1,b+3,b+2)}return fin(o)}
 export function fougere(){const f=neuf(),r=alea(8);for(let i=0;i<8;i++)palme(f,'fougere',V(0,.02,0),i*.785+r()*.4,.95+r()*.2,.8+r()*.25,.36,1.5,1);return[P3(f,FMAT)]}

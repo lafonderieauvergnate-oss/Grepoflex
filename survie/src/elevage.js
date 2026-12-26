@@ -19,7 +19,7 @@ export const pleinTxt=e=>e.d.bt?`Pas plus de ${maxB()} bêtes. Construis une man
 // ---- dons et pelages
 export function dons(l){const o={vie:0,force:0,vit:0},K=Object.keys(o);let n=Math.round((l-1)*.6+rnd(0,3));while(n-->0)o[K[D()*3|0]]++;return o}
 export function tirage(){let a=D();for(let i=1;i<ROBES.length;i++){if(!ROBES[i].p)continue;if(a<ROBES[i].p)return i;a-=ROBES[i].p}return 0}
-export const FEM={chevre:1,tortue:1};
+export const FEM={chevre:1,tortue:1,salamandre:1};
 export const nomDe=e=>e.leg?LEG[e.leg].n:e.d.n+(e.rb?' '+(FEM[e.k]?{sombre:'sombre',roux:'rousse',clair:'claire','doré':'dorée'}[ROBES[e.rb].n]||ROBES[e.rb].n:ROBES[e.rb].n):'');
 export const don=(e,k)=>1+(e.don?.[k]||0)*DONS[k][1];
 // jeune : plus faible ; bien soigné, il garde un lien qui le rend meilleur toute sa vie
@@ -59,7 +59,7 @@ export function accouple(e){const c=couple(e);if(!c?.p){fx('no');return false}le
  e.gest={pa:[e.id,c.p.id],t:g.now()+DAY*.3,don:h,rb,mu,l:Math.max(1,Math.round((e.l+c.p.l)*.3)),ge:Math.max(e.ge||0,c.p.ge||0)+1};c.p.repos=g.now()+DAY*.7;for(const o of[e,c.p]){o.o={k:'garder',x:o.x,z:o.z};o.fete=8;g.chips(o.x,o.y+o.ht,o.z,'#ff8fa3',8,1.4)}fx('join');toast(`${e.nm} et ${c.p.nm} forment un couple. Le petit naîtra dans ${duree(DAY*.3)}`,'or');return true}
 function naissance(e){const q=e.gest;e.gest=null;e.repos=g.now()+DAY*.8;const a=e.yaw+1.6,b=g.spawn(e.k,e.x+Math.sin(a)*1.1,e.z+Math.cos(a)*1.1,{fac:'ally',l:q.l,don:q.don,rb:q.rb,ge:q.ge,pa:q.pa,mu:q.mu,pas:1,jeune:{c:0,f:55,v:null,n:g.now()+40},o:e.o.k=='suivre'?{k:'suivre'}:{k:'garder',x:e.o.x??e.x,z:e.o.z??e.z}});b.y=e.y;inscris(b);S().st.nais=(S().st.nais||0)+1;g.xp(e.d.xp);fx('level');g.G.ui.dirty=1;
  toast(`${b.nm} est né${FEM[e.k]?'e':''} ! ${q.mu?`Mutation : +2 en ${DONS[q.mu][0].toLowerCase()} et un pelage ${ROBES[q.rb].n}`:'Prends-en soin, il grandira en une journée'}`,'or')}
-export const petit={loup:'Louveteau',sanglier:'Marcassin',chevre:'Cabri',griffon:'Griffonneau',cheval:'Poulain',taureau:'Veau',ours:'Ourson',aigle:'Aiglon',tortue:'Petite tortue'};
+export const petit={loup:'Louveteau',sanglier:'Marcassin',chevre:'Cabri',griffon:'Griffonneau',cheval:'Poulain',taureau:'Veau',ours:'Ourson',aigle:'Aiglon',tortue:'Petite tortue',elephant:'Éléphanteau',lion:'Lionceau',bouquetin:'Petit bouquetin',salamandre:'Jeune salamandre'};
 
 // ---- soins aux petits : manger, une caresse, une balade ; chaque envie comblée renforce le lien
 export const ENVIE={faim:'A faim',caresse:'Veut une caresse',balade:'Veut se promener'};
@@ -76,8 +76,8 @@ function grandit(e,dt){const j=e.jeune;if(j.f<45){const s=auge(e,30),k=s&&mange(
 export function passe(s){for(const e of cheptel().concat(gens().filter(e=>e.jeune)))if(e.jeune)for(let t=0;t<s&&e.jeune;t+=12)grandit(e,12)}
 
 // ---- ce que les bêtes apportent
-export const lait=e=>e.k=='chevre'&&!e.jeune&&g.now()>(e.traite||0);
-export function trait(e){if(!lait(e))return;e.traite=g.now()+DAY*.5;const n=1+(e.don?.vie||0)*.12;g.give('lait',2*n);g.give('fibre',8*n);S().st.lait=(S().st.lait||0)+1;fx('pick');e.fete=3}
+export const lait=e=>(e.k=='chevre'||e.k=='bouquetin')&&!e.jeune&&g.now()>(e.traite||0);
+export function trait(e){if(!lait(e))return;e.traite=g.now()+DAY*.5;const n=1+(e.don?.vie||0)*.12;if(e.k=='bouquetin')g.give('fourrure',5*n);else{g.give('lait',2*n);g.give('fibre',8*n)}S().st.lait=(S().st.lait||0)+1;fx('pick');e.fete=3}
 const TROUV=[['baies',6,3],['pavot',2,3],['silex',3,3],['peau',1,1],['cuivre',2,1.2],['etain',1,.8],['bandage',1,.6]];
 export const cote=(a,b)=>COINS[Math.round(Math.atan2(b.x-a.x,-(b.z-a.z))/(Math.PI/4)+8)%8];
 const COINS=['au nord','au nord-est','à l\'est','au sud-est','au sud','au sud-ouest','à l\'ouest','au nord-ouest'];
@@ -86,7 +86,7 @@ export function stepElevage(dt){tic+=dt;if(tic<.5)return;const d=tic,p=S().p;tic
  for(const e of ents()){if(e.fac!='ally'||e.dead)continue;if(e.fete>0)e.fete-=d;const R=e.R;R.joie=e.fete>0||e.k=='loup'&&e.o.k=='suivre'&&!e.foe&&e.v<.3&&dst(e,p)<4;if(e.down>0||e===g.G.mount)continue;
   R.couche=!e.foe&&e.v<.1&&e.o.k=='garder'&&(g.nightF()>.6||(e.gest?1:0));
   if(e.gest&&g.now()>=e.gest.t)naissance(e);if(e.jeune){grandit(e,d);continue}
-  if(e.k=='chevre'&&g.now()>(e.traite||0)+DAY*.15){const c=g.G.structs.find(s=>s.k=='coffre'&&dst(s,e)<26);if(c&&e.o.k=='garder'){e.traite=g.now()+DAY*.5;c.inv.lait=(c.inv.lait||0)+2;c.inv.fibre=(c.inv.fibre||0)+8;S().st.lait=(S().st.lait||0)+1}}
+  if((e.k=='chevre'||e.k=='bouquetin')&&g.now()>(e.traite||0)+DAY*.15){const c=g.G.structs.find(s=>s.k=='coffre'&&dst(s,e)<26);if(c&&e.o.k=='garder'){e.traite=g.now()+DAY*.5;if(e.k=='bouquetin')c.inv.fourrure=(c.inv.fourrure||0)+5;else{c.inv.lait=(c.inv.lait||0)+2;c.inv.fibre=(c.inv.fibre||0)+8}S().st.lait=(S().st.lait||0)+1}}
   if(e.o.k!='suivre'||S().dead)continue;
   if(e.k=='sanglier'){const m=e.gx==null?0:Math.hypot(e.x-e.gx,e.z-e.gz);e.gx=e.x;e.gz=e.z;e.fo=(e.fo||0)+Math.min(m,6);if(e.fo>190&&!e.foe&&!g.G.structs.some(s=>dst(s,e)<30)){e.fo=0;let a=D()*TROUV.reduce((n,q)=>n+q[2],0),q=TROUV[0];for(const o of TROUV){if(a<o[2]){q=o;break}a-=o[2]}g.give(q[0],q[1]);fx('pick',dst(e,p));g.chips(e.x,e.y+.2,e.z,'#6b4a2c',9,2);toast(`${e.nm} a déterré : ${ITEMS[q[0]].n.toLowerCase()}`)}}
   if(e.k=='loup'&&fl<=0){let b=52,o=null;for(const q of ents())if(!q.dead&&!q.ko&&!q.flaire&&(q.fac=='bandit'||q.fac=='wild'&&(q.d.agg||q.men))&&dst(q,e)>16){const n=dst(q,e);if(n<b){b=n;o=q}}if(o){fl=14;for(const q of ents())if(dst(q,o)<22)q.flaire=1;const i=Math.round(Math.atan2(o.x-p.x,-(o.z-p.z))/(Math.PI/4)+8)%8;fx('grogne',dst(e,p));toast(`${e.nm} grogne : ${o.leg?nomDe(o):o.d.n.toLowerCase()} ${COINS[i]}, à ${Math.round(dst(o,p))} m`,'mal')}}}}

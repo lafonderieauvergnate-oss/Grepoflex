@@ -37,7 +37,7 @@ RMAT.onBeforeCompile=s=>{Object.assign(s.uniforms,{tR:U0.roche,fin:U0.fin});
  s.fragmentShader='uniform sampler2D tR;uniform float fin;varying vec3 vO,vON;varying float vHt;float mH;\n'+BOSSE+s.fragmentShader
   .replace('#include <color_fragment>',`#include <color_fragment>
    vec3 b=pow(abs(normalize(vON)),vec3(4.));b/=b.x+b.y+b.z;vec3 q=texture2D(tR,vO.zy*.42).rgb*b.x+texture2D(tR,vO.xz*.42).rgb*b.y+texture2D(tR,vO.xy*.42).rgb*b.z;vec3 q2=texture2D(tR,(vO.xz+vO.y)*.11).rgb;mH=dot(q,vec3(.333));
-   diffuseColor.rgb*=q*(.6+q2*.75)*2.1;float ms=smoothstep(.45,.85,vHt+mH*.35-.12)*smoothstep(.42,.6,q2.g+.05);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.17,.045)*(.6+mH),ms*.75);`)
+   diffuseColor.rgb*=q*(.6+q2*.75)*2.1;float ms=smoothstep(.10,.17,dot(vColor.rgb,vec3(.333)))*smoothstep(.45,.85,vHt+mH*.35-.12)*smoothstep(.42,.6,q2.g+.05);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.17,.045)*(.6+mH),ms*.75);`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\nif(fin>.5&&length(vViewPosition)<40.){vec3 X=dFdx(vO),Y=dFdy(vO),bb=abs(vON);vec2 u0,ux,uy;if(bb.y>bb.x&&bb.y>bb.z){u0=vO.xz;ux=X.xz;uy=Y.xz;}else if(bb.x>bb.z){u0=vO.zy;ux=X.zy;uy=Y.zy;}else{u0=vO.xy;ux=X.xy;uy=Y.xy;}
     vec3 L=vec3(.333);u0*=.42;ux*=.42;uy*=.42;float h0=dot(textureGrad(tR,u0,ux,uy).rgb,L);normal=bosse(normal,-vViewPosition,vec2(dot(textureGrad(tR,u0+ux,ux,uy).rgb,L),dot(textureGrad(tR,u0+uy,ux,uy).rgb,L))-h0,.13);}`)
   .replace('#include <specularmap_fragment>','float specularStrength=.1*mH;')};

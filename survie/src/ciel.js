@@ -3,6 +3,7 @@ import * as T from '../lib/three.module.js';
 import {DAY} from './data.js';
 import {H} from './world.js';
 import {fx,pluie as son} from './snd.js';
+import {chute} from './zones2.js';
 import * as g from './game.js';
 // n : nom affiché ; dur : durée en secondes ; t : ce qu'on annonce ; p : intensités visées
 export const TEMPS={
@@ -59,17 +60,17 @@ export function foudre(x,z){const p=g.S.p;if(x==null){const a=rnd(0,6.28),d=rnd(
 let gouttes,U;
 export function creer(scene,ql){const N=ql=='basse'?800:ql=='mobile'?1200:2400,p=new Float32Array(N*12),h=new Float32Array(N*8),I=[];for(let i=0;i<N;i++){const a=Math.random(),b=Math.random(),c=Math.random();for(let j=0;j<4;j++){p.set([a,b,c],i*12+j*3);h[i*8+j*2]=j&1?1:-1;h[i*8+j*2+1]=j>>1}I.push(i*4,i*4+1,i*4+2,i*4+2,i*4+1,i*4+3)}
  const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(p,3));G.setAttribute('h',new T.BufferAttribute(h,2));G.setIndex(I);
- U={t:{value:0},c:{value:new T.Vector3()},k:{value:0},trou:{value:new T.Vector3(0,0,0)},teinte:{value:new T.Color('#cfe0ea')}};
- gouttes=new T.Mesh(G,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:U,vertexShader:`attribute vec2 h;uniform float t,k;uniform vec3 c,trou;varying float a,u;void main(){vec3 B=vec3(28.,16.,28.);float v=17.+position.x*5.;vec3 q=position*B+vec3(-t*3.2,-t*v,t*1.2);q=mod(q-c,B)-B*.5+c;float d=length(q.xz-c.xz);u=h.x;a=k*smoothstep(14.,8.,d)*smoothstep(.8,2.4,d)*step(position.z,k*1.05)*(.16+.5*h.y);if(length(q.xz-trou.xy)<trou.z)a=0.;vec3 l=vec3(.14,.85,-.05),s=normalize(cross(l,q-c));q+=h.y*l+s*h.x*(.0045+d*.0011);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
-  fragmentShader:'uniform vec3 teinte;varying float a,u;void main(){float f=a*(1.-u*u);if(f<.01)discard;gl_FragColor=vec4(teinte,f);\n#include <colorspace_fragment>\n}'}));gouttes.frustumCulled=false;gouttes.visible=false;gouttes.renderOrder=4;scene.add(gouttes);
+ U={t:{value:0},c:{value:new T.Vector3()},k:{value:0},trou:{value:new T.Vector3(0,0,0)},teinte:{value:new T.Color('#cfe0ea')},f:{value:0}};
+ gouttes=new T.Mesh(G,new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:U,vertexShader:`attribute vec2 h;uniform float t,k,f;uniform vec3 c,trou;varying float a,u,w;void main(){vec3 B=vec3(28.,16.,28.);float v=mix(17.+position.x*5.,1.3+position.x*1.1,f);vec3 q=position*B+mix(vec3(-t*3.2,-t*v,t*1.2),vec3(-t*.7+sin(t*.9+position.y*40.)*.5,-t*v,t*.3+cos(t*.7+position.x*40.)*.5),f);q=mod(q-c,B)-B*.5+c;float d=length(q.xz-c.xz);u=h.x;w=(h.y*2.-1.)*f;a=k*smoothstep(14.,8.,d)*smoothstep(.8,2.4,d)*step(position.z,k*1.05)*mix(.16+.5*h.y,.9,f);if(length(q.xz-trou.xy)<trou.z)a=0.;vec3 l=mix(vec3(.14,.85,-.05),vec3(0.,.075,.001),f),s=normalize(cross(l,q-c));q+=h.y*l+s*h.x*mix(.0045+d*.0011,.036,f);gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}`,
+  fragmentShader:'uniform vec3 teinte;varying float a,u,w;void main(){float f=a*max(0.,1.-u*u-w*w);if(f<.01)discard;gl_FragColor=vec4(teinte,f);\n#include <colorspace_fragment>\n}'}));gouttes.frustumCulled=false;gouttes.visible=false;gouttes.renderOrder=4;scene.add(gouttes);
  bolt=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial({color:'#eef3ff',fog:false}));bolt.frustumCulled=false;bolt.visible=false;scene.add(bolt)}
 const C=new T.Color(),C2=new T.Color();
 // après le calcul du ciel ordinaire : n = nuit, de 0 à 1
 export function ciel(dt,scene,hemi,sunL,W,n,cam){const s=W.su,w=W.wu,gris=Math.max(M.pluie*.95,M.brume*.95),jour=1-n;
- U.t.value+=dt;U.c.value.copy(cam.position);U.k.value=g.G.sous?0:Math.max(0,M.pluie*1.1-.1);gouttes.visible=U.k.value>.02;
- if(gouttes.visible){const p=g.S.p;U.trou.value.set(p.x,p.z,couvert(p)?4.2:0);U.teinte.value.set('#d5e3ec').lerp(C.set('#5d7390'),n)}
+ U.t.value+=dt;U.c.value.copy(cam.position);const [ne,ce]=g.G.sous?[0,0]:chute(),fl=ne>.35||ce>.45;U.f.value=fl?1:0;U.k.value=g.G.sous?0:fl?ne>=ce?Math.max(.55*ne,M.pluie):.55*ce:Math.max(0,M.pluie*1.1-.1);gouttes.visible=U.k.value>.02;
+ if(gouttes.visible){const p=g.S.p;U.trou.value.set(p.x,p.z,couvert(p)?4.2:0);U.teinte.value.set(fl?ne>=ce?'#ffffff':'#58504f':'#d5e3ec').lerp(C.set(fl&&ce>ne?'#2a2526':'#5d7390'),n*(fl?.6:1))}
  if(bolt.visible&&(bolt.t-=dt||.016)<=0)bolt.visible=false;ecl=Math.max(0,ecl-(dt||.016)*3.4);
- son(g.G.sous?0:M.pluie*(couvert(g.S.p)?.55:1),M.orage);if(g.G.sous)return;
+ son(g.G.sous?0:M.pluie*(fl?.12:1)*(couvert(g.S.p)?.55:1),M.orage);if(g.G.sous)return;
  // teintes : gris de pluie, blanc de brume, or de canicule
  C.set(M.brume>M.pluie?'#c3ccca':M.orage>.4?'#74828d':'#8a99a2').lerp(C2.set(M.brume>M.pluie?'#1d2734':'#141c2b'),n);s.bot.value.lerp(C,gris);s.top.value.lerp(C,gris*.92);
  if(M.chaud)s.bot.value.lerp(C.set('#f0d9a4'),M.chaud*.6*jour);
