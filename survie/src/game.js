@@ -159,12 +159,15 @@ export const aChoisir=()=>!S.st.choix&&!S.st.tamed&&!gens().length;
 export function choisir(k){if(!aChoisir())return null;S.st.choix=1;if(!k){S.st.solo=1;save();return null}const p=S.p;let x=p.x,z=p.z;for(const a of[1.2,-1.2,2.4,-2.4,0,3.14]){const X=p.x+Math.sin(p.yaw+a)*2.2,Z=p.z+Math.cos(p.yaw+a)*2.2;if(H(X,Z)>.3&&Math.abs(gy(X,Z,p.y+1)-p.y)<1.2){x=X;z=Z;break}}
  const e=spawn(k,x,z,{fac:'ally',l:1,o:{k:'suivre'}});e.y=gy(x,z,p.y+1);fx('join');G.ui.dirty=1;save();return e}
 export function sack(x,z,inv,y){const s={x,z,y:y??gy(x,z),inv};s.m=buildMesh('sac');s.m.position.set(x,s.y,z);scene.add(s.m);G.sacks.push(s);return s}
+// rien ne se perd, mais l'île ne se couvre pas de sacs : au-delà de vingt, le plus ancien rejoint son voisin
+const verse=(q,inv)=>{for(const k in inv)q.inv[k]=(q.inv[k]||0)+inv[k]};
+function range_(){let L=G.sacks.filter(s=>!s.dep);while(L.length>20){const a=L.shift();let b=null,m=1e9;for(const s of L){const d=dst(s,a);if(d<m){m=d;b=s}}verse(b,a.inv);scene.remove(a.m);G.sacks=G.sacks.filter(s=>s!==a)}}
 export const blesseP=d=>hurtP(d);
 function hurtP(d,src){const p=S.p;if(p.roll>0||S.dead||G.wake>0)return;const a=S.arm?armure(S.arm):0;d*=1-a;if(G.mount&&src){hurt(G.mount,d*.6*(1-BT.protege()),src);d*=.4}p.hp-=d;p.noReg=6;G.ui.hit(src);fx('hurt');G.shake=.25;if(src)G.lastFoe=src;
  const du=G.ents.find(e=>e.duel);if(du&&p.hp<=maxHp()*.12){p.hp=maxHp()*.2;du.duel=0;du.ang=0;du.hp=du.max;G.wake=2;G.ui.toast(`${du.nm} retient son dernier coup : « Reviens quand tu seras prêt. »`,'mal');return}
  if(p.hp<=0){p.hp=0;dieP()}}
-export function dieP(){const mer=NA.mort();S.dead=1;S.p.bru=0;G.mount=null;fx('die');const inv={};for(const k in S.inv)if(!mer&&!ITEMS[k].t&&!ITEMS[k].arm&&k!='outre'&&k!='idole'&&k!='coeur'&&!k.startsWith('t_')){inv[k]=S.inv[k];delete S.inv[k]}if(Object.keys(inv).length)sack(S.p.x,S.p.z,inv);G.ui.death()}
-export function respawn(){const p=S.p,i2=ZO.ici(),l0=S.sp&&G.structs.find(s=>(s.k=='paillasse'||s.k=='lit')&&Math.abs(s.x-S.sp.x)<.5&&Math.abs(s.z-S.sp.z)<.5),b=l0&&(!i2||ZO.sur(l0.x))?l0:null,rf=i2&&!b&&ZO.refuge(p);S.dead=0;p.x=b?b.x+1.4:rf?rf.x:SPAWN.x;p.z=b?b.z:rf?rf.z:SPAWN.z;if(ZO.sur(p.x))I2.pret(p);p.y=gy(p.x,p.z);G.cam.py=null;p.hp=maxHp()*.7;p.st=maxSt();p.tc=20;p.mou=0;p.ven=0;p.f=Math.max(p.f,45);p.s=Math.max(p.s,45);G.vy=0;G.wake=3;for(const e of G.ents){if(e.fac=='bandit'&&!e.raid)e.alert=0;e.foe=null;if(e.fac=='ally'&&e.o.k=='suivre'&&!e.down){e.x=p.x+rnd(-3,3);e.z=p.z+rnd(-3,3)}}save()}
+export function dieP(){const mer=NA.mort();S.dead=1;S.p.bru=0;G.mount=null;fx('die');const inv={};for(const k in S.inv)if(!mer&&!ITEMS[k].t&&!ITEMS[k].arm&&k!='outre'&&k!='idole'&&k!='coeur'&&!k.startsWith('t_')){inv[k]=S.inv[k];delete S.inv[k]}if(Object.keys(inv).length){const q=G.sacks.find(s=>!s.dep&&dst(s,S.p)<7&&Math.abs(s.y-S.p.y)<4);if(q)verse(q,inv);else sack(S.p.x,S.p.z,inv)}range_();G.ui.death()}
+export function respawn(){const p=S.p,i2=ZO.ici(),l0=S.sp&&G.structs.find(s=>(s.k=='paillasse'||s.k=='lit')&&Math.abs(s.x-S.sp.x)<.5&&Math.abs(s.z-S.sp.z)<.5),b=l0&&(!i2||ZO.sur(l0.x))?l0:null,rf=i2&&!b&&ZO.refuge(p);S.dead=0;p.x=b?b.x+1.4:rf?rf.x:SPAWN.x;p.z=b?b.z:rf?rf.z:SPAWN.z;if(ZO.sur(p.x))I2.pret(p);p.y=gy(p.x,p.z);G.cam.py=null;p.hp=maxHp()*.7;p.st=maxSt();p.tc=20;p.mou=0;p.ven=0;p.f=Math.max(p.f,45);p.s=Math.max(p.s,45);G.vy=0;G.wake=3;for(const e of G.ents){if(e.fac=='bandit'&&!e.raid)e.alert=0;e.foe=null;if(e.fac=='ally'&&e.o.k=='suivre'&&!e.down){e.x=p.x+rnd(-3,3);e.z=p.z+rnd(-3,3);e.y=gy(e.x,e.z,p.y+1)}}save()}
 
 // ---- peuplement
 const RSPOT=[];function findSpot(f,cx=0,cz=0,r=200,t=400){for(let i=0;i<t;i++){const a=rnd(0,6.28),d=Math.sqrt(Math.random())*r,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(H(x,z)>1.6&&slope(x,z)<.6&&!inLake(x,z)&&f(x,z,H(x,z)))return[x,z]}return null}
@@ -449,7 +452,7 @@ export function demolish(){if(G.build&&BUILDS[G.build].g=='rue'){const ok=retire
 // troc : six offres par jour, tirées du numéro du jour ; cinq échanges chacune
 export function trocs(){if(S.troc?.d!=S.day)S.troc={d:S.day,n:[5,5,5,5,5,5]};let s=S.day*7919+13;const al=()=>(s=(s*16807)%2147483647)/2147483647,K=Object.keys(VAL),m=1.55-.07*(S.st.cite||0),L=[];while(L.length<6){const a=K[al()*K.length|0],b=K[al()*K.length|0],v=16+al()*22;if(a==b||a=='bandage'||L.some(o=>o.b==b||o.a==a&&o.b==b))continue;const q=Math.max(1,Math.round(v/VAL[b]));L.push({a,b,q,p:Math.max(1,Math.ceil(q*VAL[b]*m/VAL[a])),n:S.troc.n[L.length]})}return L}
 export function troque(i){const o=trocs()[i];if(!o||!o.n||!has({[o.a]:o.p})){fx('no');return}take({[o.a]:o.p});give(o.b,o.q);S.troc.n[i]--;S.st.troc=(S.st.troc||0)+1;fx('pick');xp(3)}
-function newDay(){populate(false);LE.matin()}
+function newDay(){range_();populate(false);LE.matin()}
 // portes : elles pivotent, et les habitants les ouvrent puis les referment derrière eux
 let ptT=0;
 function stepPortes(dt){ptT+=dt;const c=ptT>.15,A=c?G.ents.filter(e=>e.fac=='ally'&&!e.dead&&!e.dort&&!(e.down>0)&&!e.haut):null;if(c)ptT=0;for(const s of G.structs){if(!s.bat)continue;const P=s.k=='portail';
