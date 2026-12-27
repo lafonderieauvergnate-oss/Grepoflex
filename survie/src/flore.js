@@ -55,7 +55,7 @@ const F={
  herbe(){const f=neuf();pied(f,'sec',4,1.15,1.25,alea(9));return[P3(f,FMAT)]},
  fleur(){const f=neuf();pied(f,'pavot',4,.75,.8,alea(4));return[P3(f,FMAT)]},
  rocher(v,l){const o=neuf();bloc(o,3+v*5,0,.5,0,1.5,1.15,1.25,'#cfc8bd',l?1:3);bloc(o,8+v,1.25,.2,.55,.75,.55,.65,'#bfb7aa',l?0:2);bloc(o,9+v,-1.05,.12,.8,.45,.35,.4,'#d6cfc4',l?0:2);return[P3(o,RMAT)]},
- galet(){const o=neuf();bloc(o,2,0,.08,0,.26,.16,.21,'#e6dfd2',2,.5);bloc(o,4,.3,.05,.12,.18,.12,.16,'#a9a298',2,.5);bloc(o,6,-.12,.05,.28,.16,.11,.14,'#f2ebde',2,.5);return[P3(o,RMAT)]},
+ galet(){const o=neuf();bloc(o,2,0,.08,0,.26,.16,.21,'#e6dfd2',2,.5);bloc(o,4,.3,.05,.12,.18,.12,.16,'#a9a298',1,.5);bloc(o,6,-.12,.05,.28,.16,.11,.14,'#f2ebde',1,.5);return[P3(o,RMAT)]},
  branche(){const t=neuf();tube(t,[[-.1,.07,-.65,.05],[.03,.12,0,.045],[-.05,.08,.7,.02]],6,'#efe3d2',0,1);tube(t,[[.02,.1,.05,.035],[.25,.16,.25,.025],[.42,.07,.5,.01]],5,'#e2d5c2',0,1);tube(t,[[-.03,.1,-.2,.03],[-.28,.2,-.05,.02],[-.42,.1,.1,.008]],5,'#efe3d2',0,1);return[P3(t,EOLI)]},
  // sapin des neiges, arbre calciné, obsidienne et soufre de la deuxième île
  sapin(v,loin){const r=alea(41+v*13),t=neuf(),f=neuf(),H=v?6.4:7.4;tube(t,[[0,-.25,0,.26],[0,H*.35,0,.17],[0,H*.95,0,.03]],loin?5:7,'#c9b2a0',.4,.45);const L=loin?4:8;for(let j=0;j<L;j++){const q=j/(L-1),y=.95+q*(H-1.7),R=(1.75-1.5*q)*(v?1.08:1),m=loin?4:7;for(let i=0;i<m;i++){const a=i*6.283/m+j*.9+r()*.25,d=V(Math.cos(a),0,Math.sin(a)),l=R*(.9+r()*.25),h=V(d.x*.93,-.42,d.z*.93).normalize();carte(f,'pin',V(d.x*l*.5,y,d.z*l*.5),V(-d.z,0,d.x),h,l*(loin?1.7:1.15),l*1.25,V(d.x*.5,.8,d.z*.5).normalize(),.5+q*.2,.8+q*.25)}}carte(f,'pin',V(0,H-.35,0),V(1,0,0),V(0,1,0),.6,1.2,V(0,1,0),.9);return[P3(t,EPIN),P3(f,FMAT)]},

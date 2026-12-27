@@ -16,7 +16,7 @@ const tour=(a,b,m)=>a+clamp(mod(b-a),-m,m),nom=n=>LA.nomNef(n,1);
 let tirs=[],cd=0,cdE=0,feuT=0,engT=0,batT=0,rfJ=0,desc=null,t1=0,averti={};
 // ---- qui est l'ennemi de qui
 const nous=()=>{const n=S().nav;return n?.on?n:null};
-export const pvMax=n=>n.pm??(n.pm=LA.GENRES[n.k].pv+(n.k=='x'||n.desc?clamp(S().p.l,8,24)*20:0)),pv=n=>n.pv??pvMax(n);
+export const pvMax=n=>n.pm??(n.pm=n.k=='x'||n.desc?260+clamp(S().p.l,8,24)*30:LA.GENRES[n.k].pv),pv=n=>n.pv??pvMax(n);
 export const hostile=n=>!n.visi&&!n.al&&!n.coule&&!(n.hors>S().day)&&(n.k=='x'||!!n.desc||n.hos>g.now()||n.k=='g'&&VI.palier(n.v)<1);
 const flotteE=()=>LA.navires().filter(hostile),proie=(p,r)=>{let b=r,o=null;for(const n of flotteE()){const d=dst(n,p);if(d<b){b=d;o=n}}return o};
 export const combat=()=>engT>g.now();
@@ -62,7 +62,7 @@ export function choc(n,vit){if(g.now()<chT)return Math.min(vit,1.5);const m=nous
 const libre=(n,x,z)=>H(x,z)<-1.2&&Math.abs(z)<826&&x<425&&!LA.navires().some(o=>o!==n&&!o.coule&&!(o.hors>S().day)&&Math.hypot(o.x-x,o.z-z)<8&&Math.hypot(o.x-x,o.z-z)<dst(o,n));
 function cap(n,y){for(const q of[0,.4,-.4,.8,-.8,1.3,-1.3,1.9,-1.9,2.6])if([7,14].every(d=>libre(n,n.x+Math.sin(y+q)*d,n.z+Math.cos(y+q)*d)))return y+q;return n.yaw+.6}
 function vire(n,q,dt,v){const d=dst(n,q),a=Math.atan2(q.x-n.x,q.z-n.z);if(!n.sens)n.sens=Math.random()<.5?1:-1;const y=cap(n,d>30?a:d<17?a+n.sens*2.1:a+n.sens*1.45);n.quai=0;n.vi=lerp(n.vi,v*(d>45?1.2:.75),Math.min(1,dt*.6));n.yaw=tour(n.yaw,y,dt*(.4+n.vi*.05));const x=n.x+Math.sin(n.yaw)*n.vi*dt,z=n.z+Math.cos(n.yaw)*n.vi*dt;if(H(x,z)<-1&&libre(n,x,z)){n.x=x;n.z=z}else n.vi*=.9}
-function salve(n,q,dt,al){if((n.tT=(n.tT??rnd(1,2.5))-dt)>0||dst(n,q)>46)return;n.tT=rnd(3.2,4.4);const l=n.k=='x'||n.desc?clamp(S().p.l,8,24):LA.GENRES[n.k].l,k=n.desc||n.siege?3:n.k=='x'?2:3;for(let i=0;i<k;i++){const c=devant(q,n.x,n.z,36),e=dst(n,q)*.045;lance({al},n.x+Math.sin(n.yaw)*(i*2-2),2,n.z+Math.cos(n.yaw)*(i*2-2),{x:c.x+rnd(-e,e),y:.9,z:c.z+rnd(-e,e)},36,'fleche',6+l*.55)}fx('shot',dst(n,S().p))}
+function salve(n,q,dt,al){if((n.tT=(n.tT??rnd(1,2.5))-dt)>0||dst(n,q)>46)return;n.tT=rnd(3.2,4.4);const l=n.k=='x'||n.desc?clamp(S().p.l,8,24):LA.GENRES[n.k].l,k=n.desc||n.siege?3:n.k=='x'?2:3;for(let i=0;i<k;i++){const c=devant(q,n.x,n.z,36),e=dst(n,q)*.045;lance({al},n.x+Math.sin(n.yaw)*(i*2-2),2,n.z+Math.cos(n.yaw)*(i*2-2),{x:c.x+rnd(-e,e),y:.9,z:c.z+rnd(-e,e)},36,'fleche',7+l*.7)}fx('shot',dst(n,S().p))}
 // renvoie vrai si la guerre décide du cap à la place de la route
 export function mene(n,dt){if(n.k=='m'||n.k=='p'||n.visi)return false;const m=nous();
  if(n.al){const q=proie(n,240);if(q){n.finT=0;vire(n,q,dt,9.5);salve(n,q,dt,1);return true}n.finT=(n.finT||0)+dt;if(n.finT>14&&(!m||dst(n,m)>90||n.finT>40))n.parti=1;const a=m&&n.finT<14?Math.atan2(m.x-n.x,m.z-n.z):Math.atan2(n.x,n.z);n.yaw=tour(n.yaw,cap(n,a),dt*.6);n.vi=lerp(n.vi,m&&n.finT<14&&dst(n,m)<30?0:8,Math.min(1,dt*.5));const x=n.x+Math.sin(n.yaw)*n.vi*dt,z=n.z+Math.cos(n.yaw)*n.vi*dt;if(H(x,z)<-1){n.x=x;n.z=z}return true}

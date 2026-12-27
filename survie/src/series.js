@@ -9,7 +9,7 @@ export function serie(scene,l,{pres,loin,dl=1e9,max=1e9,ombre,recoit},n=l.length
   // ces séries ne servent qu'à l'ombre : cachées pendant le tri de l'image, montrées juste avant le rendu des ombres
   const fin=new T.Object3D();fin.isLOD=true;fin.autoUpdate=true;fin.update=()=>{ombres.visible=true};scene.add(ombres,fin);scene.onBeforeRender=()=>{ombres.visible=false}}
  let R=0;for(const p of pres){p.g.computeBoundingSphere();const b=p.g.boundingSphere;R=Math.max(R,b.center.length()+b.radius)}
- const fait=(parts,o)=>parts.map(p=>{const m=new T.InstancedMesh(p.g,p.m,n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.matrixAutoUpdate=false;m.castShadow=o;m.receiveShadow=!o&&recoit;(o?ombres:scene).add(m);return m});
+ const fait=(parts,o)=>parts.map(p=>{const m=new T.InstancedMesh(o&&p.o||p.g,p.m,n);m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3).setUsage(T.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.matrixAutoUpdate=false;m.castShadow=o;m.receiveShadow=!o&&recoit;(o?ombres:scene).add(m);return m});
  const g={n,l,R,dl,max,A:new Float32Array(n*16),C:new Float32Array(n*3),B:new Float32Array(n*4),on:new Uint8Array(n),P:fait(pres),L:loin?fait(loin):null,O:ombre?fait(pres,true):null};
  l.forEach((o,i)=>{o.sg=g;o.i=i;const e=o.s*Math.max(1,o.sy||1);g.B.set([o.x,o.y,o.z,R*e],i*4);o.c.toArray(g.C,i*3)});G.push(g);return g}
 // réserve de places, pour un décor qui va et vient autour du joueur

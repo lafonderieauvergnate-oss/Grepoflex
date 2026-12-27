@@ -21,7 +21,7 @@ const rang=(u,L)=>L.flatMap(v=>[[-u,v],[u,v]]);
 export const BATS={
  voilier:{n:'Voilier',d:'Bon à tout. C\'est lui qui arrive avec un ponton neuf.',nv:1,c:{bois:110,fibre:60,peau:8,bronze:4},v:15,pv:300,cale:300,ep:1,hl:4.2,hw:1.3,h:.37,q:-3.05,m:'bateau',t:'voile',vo:[5.55,.5],b:rang(.45,[-1.6,.3,1.5])},
  barque:{n:'Barque rapide',d:'La plus vive, pour semer tout le monde. Coque fragile, deux rameurs.',nv:1,c:{bois:80,fibre:70,peau:10},v:21,pv:180,cale:140,ep:.6,hl:3.1,hw:1.05,h:.3,q:-2,m:'nef_b',t:'toile_b',vo:[3.98,.38],b:rang(.36,[-.5])},
- marchand:{n:'Navire marchand',d:'Lent et solide : sa cale vaut trois voiliers.',nv:2,c:{bois:220,fibre:110,peau:18,bronze:10},v:12,pv:520,cale:1000,ep:1,hl:5.6,hw:1.95,h:.55,q:-3.9,m:'nef_c',t:'toile_c',vo:[6.56,.58],b:rang(1,[-2,-.6,.8])},
+ marchand:{n:'Navire marchand',d:'Lent et solide : sa cale vaut trois voiliers, et il vend en gros, sans casser les prix.',nv:2,c:{bois:220,fibre:110,peau:18,bronze:10},v:12,pv:520,cale:1000,ep:1,hl:5.6,hw:1.95,h:.55,q:-3.9,m:'nef_c',t:'toile_c',vo:[6.56,.58],b:rang(1,[-2,-.6,.8])},
  triere:{n:'Trière',d:'Le navire de guerre : éperon de bronze, baliste sur le pont, dix rameurs.',nv:3,c:{bois:320,fibre:150,peau:30,bronze:30,fer:14},v:17,pv:850,cale:220,ep:2.6,hl:6,hw:1.6,h:.45,q:-4.2,m:'nef_t',t:'toile_t',vo:[5.9,.48],b:rang(.62,[-2.8,-1.6,-.4,.8,2]),bal:3.5}};
 export const type=n=>BATS[n?.k]||BATS.voilier,cap=n=>type(n).cale,sante=n=>n.pv??type(n).pv;
 const flot=(x,z)=>H(x,z)<FOND&&!inLake(x,z);

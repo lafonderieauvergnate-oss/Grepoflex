@@ -29,15 +29,17 @@ export const cours=(id,k)=>{const c=etat().c;return(c[id]||(c[id]={}))[k]??(c[id
 export const lot=k=>Math.max(1,Math.round(26/VI.VALV[k]));
 const ecart=(id,mer)=>[.4,.26,.18,.13,.09][VI.palier(id)]+(mer?.03:0);
 export const achat=(id,k,mer)=>Math.max(2,Math.ceil(lot(k)*VI.VALV[k]*cours(id,k)*(1+ecart(id,mer)))),vente=(id,k,mer)=>Math.max(1,Math.floor(lot(k)*VI.VALV[k]*cours(id,k)*(1-ecart(id,mer))));
-const pousse=(id,k,m)=>{etat().c[id][k]=clamp(cours(id,k)*m,.35,3)};
+// le navire marchand traite en gros : ses lots pèsent deux fois moins sur les cours
+const gros=()=>cale()?.n?.k=='marchand'?.45:1;
+const pousse=(id,k,m)=>{m=1+(m-1)*gros();etat().c[id][k]=clamp(cours(id,k)*m,.35,3)};
 // la cale compte avec le sac dès que le bateau est tout près
 export const cale=()=>{const n=NA.bateau(ici()?150:60);return NA.cale(n)};
 export const stock=k=>(S().inv[k]||0)+(cale()?.inv[k]||0);
 export function achete(id,k,mer){const n=lot(k),p=achat(id,k,mer),c=cale(),w=n*ITEMS[k].w;if((S().inv.drachme||0)<p)return fx('no');
  if(c&&NA.poids(c.n)+w<=NA.cap(c.n)){c.inv[k]=(c.inv[k]||0)+n;g.G.ui.gain?.(k,n)}else if(g.weight()+w<=g.maxW()*1.05)g.give(k,n);else{fx('no');return dit(c?'Ta cale et ton sac sont pleins':'Trop lourd : approche ton bateau, sa cale servira de réserve','mal')}
- g.take({drachme:p});pousse(id,k,1.05);fx('pick');g.G.ui.dirty=1}
+ g.take({drachme:p});pousse(id,k,1.035);fx('pick');g.G.ui.dirty=1}
 export function vends(id,k,mer){const n=lot(k),p=vente(id,k,mer),c=cale();if(stock(k)<n)return fx('no');let r=n;if(c){const q=Math.min(r,c.inv[k]||0);if(q)g.take({[k]:q},c.inv);r-=q}if(r)g.take({[k]:r});
- g.give('drachme',p);S().st.dra=(S().st.dra||0)+p;pousse(id,k,.94);const v=VI.vil(id);if(manque(id)==k&&v.vj!=S().day){v.vj=S().day;VI.bouge(id,4)}fx('pick');g.xp(3);g.G.ui.dirty=1}
+ g.give('drachme',p);S().st.dra=(S().st.dra||0)+p;pousse(id,k,.955);const v=VI.vil(id);if(manque(id)==k&&v.vj!=S().day){v.vj=S().day;VI.bouge(id,4)}fx('pick');g.xp(3);g.G.ui.dirty=1}
 // au matin, les cours reviennent peu à peu vers les besoins ; tous les trois jours, une nouvelle pénurie
 export function matin(){const e=etat();let n=Math.min(20,S().day-e.j);if(!e.m.emporia||S().day-e.mj>=3){e.mj=S().day;const vu=CITES.some(vue);for(const id of CITES){const L=RARE[id].filter(k=>k!=e.m[id]);e.m[id]=L[Math.random()*L.length|0]}if(vu)dit(rumeur(CITES[S().day%2]))}
  if(n<=0)return;e.j=S().day;while(n-->0)for(const id of CITES){for(const k of BIENS){const f=cours(id,k);e.c[id][k]=f+(vise(id,k)*(.9+Math.random()*.2)-f)*.45}VI.jourDe(id,n)}VI.propositions(CITES.filter(vue))}

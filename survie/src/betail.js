@@ -83,7 +83,7 @@ function livre(e){const t=trajet(e);if(!t){e.act='Il lui faut deux coffres éloi
  if(somme(t.de.inv)){if(dst(t.de,e)<3.2){let q=PORTE[e.k]*(1+.03*(e.l-1))|0;for(const k of Object.keys(t.de.inv)){const m=Math.min(q,t.de.inv[k]);if(m<=0)break;e.bag[k]=(e.bag[k]||0)+m;q-=m;if((t.de.inv[k]-=m)<=0)delete t.de.inv[k]}fx('pick',dst(e,S().p));G().ui.dirty=1;return}e.act='Va chercher une cargaison';va_(t.de);return}
  if(dst(t.a,e)>9){va_(t.a);return}e.act='Attend de quoi livrer'}
 // ---- la garde du camp : une ronde, un nez, un cri
-const FLAIR={loup:58,ours:42,aigle:115},NEZ={loup:'hurle',ours:'gronde',aigle:'crie'};
+const FLAIR={loup:58,ours:42,aigle:115,lion:52,salamandre:40},NEZ={loup:'hurle',ours:'gronde',aigle:'crie',lion:'rugit',salamandre:'siffle'};
 function ronde(e){S().st.ronde=1;const t=g.now(),R=e.d.vol?26:21;e.act=e.d.vol?'Tournoie au-dessus du camp':'Fait sa ronde';e.sil=null;
  if(!e.rd||dst(e.rd,e)<2.6||t>e.rdT){for(let i=0;i<8;i++){e.ga=(e.ga??Math.random()*6.28)+.7;const x=e.o.x+Math.sin(e.ga)*R,z=e.o.z+Math.cos(e.ga)*R;if(e.d.vol||H(x,z)>.4&&!inLake(x,z)&&Math.abs(H(x,z)-H(e.o.x,e.o.z))<9){e.rd={x,z};break}}e.rdT=t+16;e.but=null}
  if(e.rd){if(e.d.vol)e.goal={x:e.rd.x,z:e.rd.z,r:2.2,run:1};else va(e,e.rd.x,e.rd.z,2.2,{run:nuit()?1:0})}

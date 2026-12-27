@@ -36,7 +36,8 @@ export function nodeMs(k,v=0,loin=false){return memo('n'+k+v+loin,()=>k=='veinec
 // nœuds de la deuxième île : la neige sur les sapins, les éclats d'obsidienne, les fumerolles de soufre
 const eclats=(c1,c2,n,h0)=>{const L=[];for(let i=0;i<n;i++){const a=i*2.4,d=.25+.7*Math.sqrt(i/n),h=h0*(1.2-d*.6)*(.8+(i*37%10)/25);L.push([cone(.2+h*.08,h,4),i%3?c1:c2,Math.cos(a)*d,.55+h*.3,Math.sin(a)*d,Math.sin(a)*.5*d,a,-Math.cos(a)*.5*d])}return L};
 const PLUS2={
- sapin:(v,l)=>{const H=v?6.4:7.4,L=[],n=l?3:7;for(let j=0;j<n;j++){const q=j/(n-1),y=1.35+q*(H-1.9),R=(1.35-1.12*q);for(let i=0;i<(l?3:5);i++){const a=i*6.283/(l?3:5)+j*1.1;L.push([lump(.5,.1),i%2?'#eaf1f8':'#dfe9f3',Math.cos(a)*R*.62,y,Math.sin(a)*R*.62,Math.sin(a)*.42,0,-Math.cos(a)*.42,R*.95,.16,R*.8])}}L.push([cone(.16,.6,6),'#eaf1f8',0,H-.1,0]);return[...nodeParts('sapin',v,l),{g:merge(L),m:VMAT}]},
+ // la neige : des galettes aplaties, très simples de loin et pour l'ombre
+ sapin:(v,l)=>{const H=v?6.4:7.4,L=[],n=l?3:7;for(let j=0;j<n;j++){const q=j/(n-1),y=1.35+q*(H-1.9),R=(1.35-1.12*q);for(let i=0;i<(l?3:5);i++){const a=i*6.283/(l?3:5)+j*1.1;L.push([lump(.5,.1,l?0:1),i%2?'#eaf1f8':'#dfe9f3',Math.cos(a)*R*.62,y,Math.sin(a)*R*.62,Math.sin(a)*.42,0,-Math.cos(a)*.42,R*.95,.16,R*.8])}}L.push([cone(.16,.6,6),'#eaf1f8',0,H-.1,0]);return[...nodeParts('sapin',v,l),{g:merge(L),m:VMAT,o:l?null:nodeMs('sapin',v,true)[2].g}]},
  veinef:(v,l)=>[...nodeParts('roche',31,{l}),{g:merge(cristaux('#9a4a2c','#6d7078')),m:VMAT}],
  obsi:(v,l)=>[...nodeParts('roche',47,{l,c:'#3b3638'}),{g:merge(eclats('#1b1720','#34283f',l?6:13,1.25)),m:VMAT}],
  soufre:(v,l)=>[...nodeParts('roche',53,{l,c:'#8d8462'}),{g:merge(eclats('#e2c62f','#f2e07a',l?6:14,.62)),m:VMAT}]};
