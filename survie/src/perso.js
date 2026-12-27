@@ -9,6 +9,14 @@ const RO=[[/^(hips?|pelvis|root)$/i,'hip'],[/^(spine02|waist)$/i,'s1'],[/^(spine
  [/^(left|l_?)(upleg|thigh)$/i,'lL'],[/^(right|r_?)(upleg|thigh)$/i,'lR'],[/^(left|l_?)(leg|calf)$/i,'kL'],[/^(right|r_?)(leg|calf)$/i,'kR'],[/^(left|l_?)(foot|toe)/i,'pL'],[/^(right|r_?)(foot|toe)/i,'pR']];
 // forme légère : mêmes sommets, moins de triangles, pour ceux qui sont loin
 export const allege=(g,i)=>{if(!i)return g;const l=new T.BufferGeometry();for(const k in g.attributes)l.setAttribute(k,g.attributes[k]);l.setIndex(new T.BufferAttribute(i,1));return l};
+// une tenue : mêmes sommets et même image, dont on recolore le tissu bleu, les étoffes claires et le bronze (rien à télécharger de plus)
+function teint(m,r,k){const c=(n,d)=>({value:new T.Color(r[n]||d)}),U={cT:c('tissu','#2f8f9d'),cB:c('blanc','#ffffff'),cM:c('metal','#ffffff')},on=n=>r[n]?'1.':'0.';m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('void main() {','uniform vec3 cT,cB,cM;\nvoid main() {').replace('#include <map_fragment>',`#include <map_fragment>
+ {vec3 a=pow(max(diffuseColor.rgb,vec3(0.)),vec3(.4545));float l=dot(a,vec3(.3,.55,.15)),mx=max(a.r,max(a.g,a.b))+.001,mn=min(a.r,min(a.g,a.b));
+ float bl=smoothstep(.02,.12,a.b-a.r),bn=smoothstep(.3,.17,(mx-mn)/mx)*smoothstep(.5,.66,l)*(1.-bl),me=smoothstep(.70,.77,a.g/(a.r+.001))*smoothstep(.74,.6,a.b/(a.r+.001))*(1.-bl)*step(.16,l);
+ float g=1.;if(${on('poil')}>.5){vec2 q=vMapUv*150.;g=.72+.5*fract(sin(dot(floor(q*vec2(1.6,.55)),vec2(12.98,78.2)))*43758.5);}
+ vec3 L=vec3(pow(l,1.6));if(${on('tissu')}>.5)diffuseColor.rgb=mix(diffuseColor.rgb,cT*L*3.6*g,bl);if(${on('blanc')}>.5)diffuseColor.rgb=mix(diffuseColor.rgb,cB*L*1.5,bn);
+ float e=1.;if(${on('ecaille')}>.5){vec2 q=vMapUv*vec2(62.,74.);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q)-vec2(.5,1.);e=mix(.5,1.35,smoothstep(1.05,.35,length(f*vec2(1.5,1.))));}
+ if(${on('metal')}>.5)diffuseColor.rgb=mix(diffuseColor.rgb,cM*L*2.9*e,me);}`)};m.customProgramCacheKey=()=>'tenue'+k}
 export async function chargePersos(){
  await Promise.all(Object.entries(PERSO).map(async([k,o])=>{try{
   const src=o.m||k;kit['_'+src]=kit['_'+src]||import(`../assets/m_${src}.js`).then(async m=>{const d=m.default,{g,l}=await forme(d),gl=allege(g,l);
@@ -16,7 +24,8 @@ export async function chargePersos(){
    const bs=d.bones.map(b=>({n:b[0],p:b[1],v:new V(b[2],b[3],b[4]),r:(RO.find(x=>x[0].test(b[0]))||[0,null])[1]})),or=[],vu=new Set();while(or.length<bs.length)bs.forEach((b,i)=>{if(!vu.has(i)&&(b.p<0||vu.has(b.p))){vu.add(i);or.push(i);if(!b.r)b.r=b.p<0?'hip':bs[b.p].r=='s2'||bs[b.p].r=='body'?'body':bs[b.p].r}});
    return {g,gl,bs,or,h:d.h,gr:d.grip}});
   const [K,t]=await Promise.all([kit['_'+src],peau('./assets/'+(o.t||`m_${src}.webp`),src.startsWith('joueur')||k.startsWith('joueur'))]);
-  kit[k]={...K,mat:new T.MeshLambertMaterial({map:t,color:o.c||'#fff'}),ht:o.ht||1.86};
+  const mat=new T.MeshLambertMaterial({map:t,color:o.c||'#fff'});if(o.r)teint(mat,o.r,k);
+  kit[k]={...K,mat,ht:o.ht||1.86,col:o.col};
  }catch(e){console.warn('modèle absent, version simple gardée :',k,e)}}));
 }
 export const aPerso=k=>!!kit[k];
@@ -64,6 +73,8 @@ function anime(R,dt,v0,at,dn,air,shot){
 const CO=new T.MeshLambertMaterial({color:'#eee6d2'}),FL=new T.MeshLambertMaterial({color:'#a87a4a'}),PT=new T.MeshLambertMaterial({color:'#6e6962'}),PL=new T.MeshLambertMaterial({color:'#f4efe2',side:T.DoubleSide}),cg=new T.CylinderGeometry(.007,.007,1,5),UPV=new V(0,1,0),c1=new V(),c2=new V(),c3=new V(),qc=new Qt();
 function corde(R,m){const g=new T.Group(),h=new T.Mesh(cg,CO),b=new T.Mesh(cg,CO),f=new T.Group(),t=new T.Mesh(new T.CylinderGeometry(.009,.009,.8,6),FL),p=new T.Mesh(new T.ConeGeometry(.024,.09,6),PT);t.position.y=.4;p.position.y=.84;f.add(t,p);for(let i=0;i<3;i++){const e=new T.Mesh(new T.PlaneGeometry(.04,.13),PL);e.position.set(Math.cos(i*2.09)*.02,.12,Math.sin(i*2.09)*.02);e.rotation.y=-i*2.09;f.add(e)}g.add(h,b,f);m.add(g);R.cd={m,h,b,f}}
 function tend(o,a,b){c3.subVectors(b,a);const l=c3.length();o.scale.y=l;o.position.copy(a).addScaledVector(c3,.5);o.quaternion.setFromUnitVectors(UPV,c3.multiplyScalar(1/l))}
+// le col de fourrure du manteau : des mèches autour des épaules
+function col(){const g=new T.Group(),m=[new T.MeshLambertMaterial({color:'#8a6a4c',flatShading:true}),new T.MeshLambertMaterial({color:'#d3c4a8',flatShading:true})],c=new T.ConeGeometry(.055,.17,5);for(let j=0;j<2;j++)for(let i=0;i<18;i++){const a=i/18*6.283+j*.17,q=new T.Mesh(c,m[j]),r=j?.15:.2;q.position.set(Math.cos(a)*r*1.12,j?-.015:-.075,Math.sin(a)*r*.92-.015);q.rotation.set(0,-a,0);q.rotateZ(-2.35+(j?.25:0));q.castShadow=!j;g.add(q)}return g}
 export function habille(R,k){
  const K=kit[k];if(!K)return R;
  for(const n of['body','head','aL','aR','lL','lR'])for(const c of[...R[n].children])if(c.isMesh)R[n].remove(c);
@@ -77,6 +88,7 @@ export function habille(R,k){
  const AL=new Qt().setFromAxisAngle(Z,-1.42),AR=new Qt().setFromAxisAngle(Z,1.42),J={L:AL,R:AR};
  const P=R.P={t:Math.random()*30,f:Math.random()*6,v:0,kL:0,kR:0,pL:0,pR:0,lev:0,sol:0,mode:'sol'};for(const n of OS)P[n]=new Qt();
  const cote=['L','R'].map(c=>{const g=n=>K.bs[K.bs.findIndex(b=>b.r==n+c)].v;return{c,h:new V().subVectors(g('l'),K.bs[hip].v),g:new V().subVectors(g('k'),g('l')),a:new V().subVectors(K.bs[no(c=='L'?/^(left|l_?)foot$/i:/^(right|r_?)foot$/i)].v,g('k')),y:K.bs[no(c=='L'?/^(left|l_?)foot$/i:/^(right|r_?)foot$/i)].v.y}});
+ const cou=K.bs.findIndex(b=>b.r=='neck');if(K.col&&cou>=0){R.gC=gr();R.gC.add(col())}
  const sync=()=>{
   if(!P.ok)return;const qr=R.root.quaternion;
   D.hip.copy(qr).multiply(P.hip);D.body.copy(qr).multiply(P.chest);D.s1.slerpQuaternions(D.hip,D.body,.35);D.s2.slerpQuaternions(D.hip,D.body,.7);D.head.copy(qr).multiply(P.head);D.neck.slerpQuaternions(D.body,D.head,.5);
@@ -90,6 +102,7 @@ export function habille(R,k){
   const hy=K.bs[hip].v.y,y=P.mode=='sol'?-bas:P.mode=='bas'?R.root.position.y/sc+(R.roul?-.1:0):R.monte?R.base/sc:hy;P.y=P.y==null||R.monte||P.mode=='bas'?y:mix(P.y,y,.6);
   for(const i of K.or){const b=K.bs[i],o=B[i];o.quaternion.copy(D[b.r]);if(b.p<0)o.position.set(0,P.y,b.v.z);else o.position.copy(v.copy(b.v).sub(K.bs[b.p].v).applyQuaternion(D[K.bs[b.p].r])).add(B[b.p].position)}
   for(const [g,i,G,s,c]of[[R.gR,hR,K.gr[1],1,'R'],[R.gL,hL,K.gr[0],-1,'L']])if(i>=0){g.quaternion.copy(D['g'+c]);g.position.copy(v.set(s*G[0],-G[1],G[2]).applyQuaternion(g.quaternion)).add(B[i].position).multiplyScalar(sc)}
+  if(R.gC){R.gC.quaternion.copy(D.body);R.gC.position.copy(B[cou].position).multiplyScalar(sc)}
   // outil court au repos : un peu écarté du corps, bien visible de dos
   if(P.ec>.01)R.gR.quaternion.premultiply(q.setFromAxisAngle(Y_,-.62*P.ec)).premultiply(q.setFromAxisAngle(X,-.12*P.ec));
   if(R.sh)R.gL.quaternion.slerpQuaternions(qr,D.body,.45);if(P.sol>.01)R.gR.quaternion.slerp((R.w=='arc'||R.w=='fronde'||R.w=='bolas'?q.setFromAxisAngle(Y_,1.5):q.setFromAxisAngle(X,-1.6)).premultiply(qr),P.sol);if(P.arc)R.gR.quaternion.copy(qr);else if(P.lev>.01)R.gR.quaternion.slerp(qr,P.lev);

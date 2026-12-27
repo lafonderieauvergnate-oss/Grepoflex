@@ -1,4 +1,5 @@
 // Aithalia à l'écran : le sol, les arbres et l'herbe se posent par morceaux autour du joueur, puis s'effacent derrière lui.
+import {montre as montre3} from './terre3.js';
 import * as T from '../lib/three.module.js';
 import {NODES} from './data.js';
 import {nodeMs} from './models.js';
@@ -94,7 +95,7 @@ function liste(p){plan=[];bat2=outil.batis();const f=W.wu.fogF.value+70;
  const R=q.grassFar+4,n=Math.ceil(R/GC),ia=Math.floor(p.x/GC),ib=Math.floor(p.z/GC),la=new Set();for(let b=ib-n;b<=ib+n;b++)for(let a=ia-n;a<=ia+n;a++)if(D((a+.5)*GC,(b+.5)*GC,p)<R+10&&a*GC<OUEST)la.add(cl(a,b));
  const pris=new Set(herbe.map(c=>c.k)),lib=herbe.filter(c=>!la.has(c.k));for(const k of la)if(!pris.has(k)&&lib.length){const c=lib.pop(),[a,b]=k.split(',').map(Number);plan.push([D((a+.5)*GC,(b+.5)*GC,p)-20,()=>seme(c,a,b)])}
  plan.sort((a,b)=>b[0]-a[0])}
-let sale=false;export function pas(p,dt,att){if(!pret2()){const v=avance(att||(p.x<-150?5:2));if(v<1)return}if(!fini)pose();const jour=W.wu.day.value,ciel=W.sky.visible;lu.jour.value=jour;lu.voile.value=W.su.voile.value;const vu=ciel&&p.x>-2600;for(const m of loinM)m.visible=vu;fumee.visible=vu;lave.visible=ciel&&D(p.x,p.z,VOLCAN)<600;lacsM.forEach((m,i)=>m.visible=ciel&&D(p.x,p.z,LACS2[i])<700);
+let sale=false;export function pas(p,dt,att){montre3(p,W.sky.visible);if(!pret2()){const v=avance(att||(p.x<-150?5:2));if(v<1)return}if(!fini)pose();const jour=W.wu.day.value,ciel=W.sky.visible;lu.jour.value=jour;lu.voile.value=W.su.voile.value;const vu=ciel&&p.x>-2600;for(const m of loinM)m.visible=vu;fumee.visible=vu;lave.visible=ciel&&D(p.x,p.z,VOLCAN)<600;lacsM.forEach((m,i)=>m.visible=ciel&&D(p.x,p.z,LACS2[i])<700);
  const loin1=Math.hypot(p.x,p.z)>860;if(ciel)for(const s of W.sols)s.visible=!loin1;
  const act=ciel&&p.x<-130&&p.x>-2700;if(!act){if(sols.size||gros.size)vide();return}
  if(!herbe.length)touffes();if((pt-=dt)<=0){pt=.3;liste(p);W.fl2=herbe.flatMap(c=>c.k?c.fl:[])}

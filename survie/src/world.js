@@ -42,10 +42,12 @@ function rawH(x,z){
 const HF=new Float32Array((N+1)*(N+1));
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)HF[j*(N+1)+i]=rawH(i*CELL-SIZE/2,j*CELL-SIZE/2);
 // sous terre, loin au large, un autre relief prend le relais (voir antre.js)
-let dessous=null,ouest=null;export const relief=f=>{dessous=f},relief2=f=>{ouest=f};
+let dessous=null,ouest=null,large=null;export const relief=f=>{dessous=f},relief2=f=>{ouest=f},relief3=f=>{large=f};
+// deux petites îles au large, au nord et au sud (voir terre3.js) : centre, demi-côté de leur grille
+export const AU_LARGE={emporia:{x:130,z:-600},drepane:{x:50,z:620}},DEMI3=140;
 export function H(x,z){
  if(x>700&&dessous)return dessous(x,z);if(x<-450)return ouest?ouest(x,z):-16;
- let u=(x+SIZE/2)/CELL,v=(z+SIZE/2)/CELL;if(u<0||v<0||u>=N||v>=N)return -16;
+ let u=(x+SIZE/2)/CELL,v=(z+SIZE/2)/CELL;if(u<0||v<0||u>=N||v>=N)return large?large(x,z):-16;
  const i=u|0,j=v|0,k=j*(N+1)+i;u-=i;v-=j;const a=HF[k],d=HF[k+1],b=HF[k+N+1],c=HF[k+N+2];
  return u+v<=1?a+(d-a)*u+(b-a)*v:c+(b-c)*(1-u)+(d-c)*(1-v);
 }
@@ -87,10 +89,13 @@ export function makeWorld(scene,q){
  const tV=getTex('vagues',()=>canvasTex([128,128,128],60,{n:300,w:12,h:12,a:.4}));tV.colorSpace=T.NoColorSpace;tx.tV=tV;tx.tP=getTex('paves',()=>canvasTex([150,140,128],56,{n:260,w:26,h:12,a:.35}));
  // carte des pavés : R rues, G places ; elle se fond dans l'herbe pierre par pierre
  // une carte par île ; sur la deuxième, elle se centre sur la première rue tracée
- const PM=1024,carte=()=>{const d=new Uint8Array(PM*PM*2),m=new T.DataTexture(d,PM,PM,T.RGFormat);m.magFilter=m.minFilter=T.LinearFilter;m.needsUpdate=true;return{d,m,c:new T.Vector2(),u:0}},pv1=carte();let pv2=null;tx.mR=pv1.m;W.pave2=()=>pv2||(pv2=carte());
- W.pave=(l,tout)=>{if(tout){for(const o of[pv1,pv2])if(o){o.d.fill(0);o.u=0;o.m.needsUpdate=true}}for(const r0 of l){let r=r0,o=pv1;if(r[0]<-450){o=W.pave2();if(!o.u){o.u=1;o.c.set(Math.round(r[0]),Math.round(r[1]))}r=r.length==3?[r[0]-o.c.x,r[1]-o.c.y,r[2]]:[r[0]-o.c.x,r[1]-o.c.y,r[2]-o.c.x,r[3]-o.c.y]}const pd=o.d,mR=o.m,q=v=>(v/SIZE+.5)*PM-.5,u=v=>(v+.5)/PM*SIZE-SIZE/2;const D=r.length==3,R=D?r[2]:1.35,X=D?[r[0],r[0]]:[r[0],r[2]],Z=D?[r[1],r[1]]:[r[1],r[3]],a=X[1]-X[0],b=Z[1]-Z[0],L=a*a+b*b||1;
-  for(let j=Math.max(0,Math.floor(q(Math.min(...Z)-R-1)));j<=Math.min(PM-1,q(Math.max(...Z)+R+1));j++)for(let i=Math.max(0,Math.floor(q(Math.min(...X)-R-1)));i<=Math.min(PM-1,q(Math.max(...X)+R+1));i++){const x=u(i),z=u(j),t=Math.min(1,Math.max(0,((x-X[0])*a+(z-Z[0])*b)/L)),d=Math.hypot(x-X[0]-a*t,z-Z[0]-b*t),k=(j*PM+i)*2+(D?1:0);pd[k]=Math.max(pd[k],255*ss(R+.35,R-.45,d))}mR.needsUpdate=true}};
- W.sur=(x,z)=>{let pd=pv1.d;if(x<-450){if(!pv2||!pv2.u)return 0;pd=pv2.d;x-=pv2.c.x;z-=pv2.c.y}if(Math.abs(x)>240||Math.abs(z)>240)return 0;const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
+ const PM=1024,carte=()=>{const d=new Uint8Array(PM*PM*2),m=new T.DataTexture(d,PM,PM,T.RGFormat);m.magFilter=m.minFilter=T.LinearFilter;m.needsUpdate=true;return{d,m,c:new T.Vector2(),u:0}},pv1=carte();let pv2=null,pv3=null;tx.mR=pv1.m;W.pave2=()=>pv2||(pv2=carte());
+ // les cités du large partagent une troisième carte, repeinte autour de celle dont on approche
+ W.pave3=(c,l)=>{pv3||(pv3=carte());if(c){pv3.u=1;pv3.d.fill(0);pv3.c.set(c.x,c.z);for(const r of l)peindre(pv3,r.length==3?[r[0]-c.x,r[1]-c.z,r[2]]:[r[0]-c.x,r[1]-c.z,r[2]-c.x,r[3]-c.z]);pv3.m.needsUpdate=true}return pv3};
+ W.pave=(l,tout)=>{if(tout){for(const o of[pv1,pv2])if(o){o.d.fill(0);o.u=0;o.m.needsUpdate=true}}for(const r0 of l){let r=r0,o=pv1;if(r[0]<-450){o=W.pave2();if(!o.u){o.u=1;o.c.set(Math.round(r[0]),Math.round(r[1]))}r=r.length==3?[r[0]-o.c.x,r[1]-o.c.y,r[2]]:[r[0]-o.c.x,r[1]-o.c.y,r[2]-o.c.x,r[3]-o.c.y]}peindre(o,r)}};
+ const peindre=(o,r)=>{const pd=o.d,mR=o.m,q=v=>(v/SIZE+.5)*PM-.5,u=v=>(v+.5)/PM*SIZE-SIZE/2;const D=r.length==3,R=D?r[2]:1.35,X=D?[r[0],r[0]]:[r[0],r[2]],Z=D?[r[1],r[1]]:[r[1],r[3]],a=X[1]-X[0],b=Z[1]-Z[0],L=a*a+b*b||1;
+  for(let j=Math.max(0,Math.floor(q(Math.min(...Z)-R-1)));j<=Math.min(PM-1,q(Math.max(...Z)+R+1));j++)for(let i=Math.max(0,Math.floor(q(Math.min(...X)-R-1)));i<=Math.min(PM-1,q(Math.max(...X)+R+1));i++){const x=u(i),z=u(j),t=Math.min(1,Math.max(0,((x-X[0])*a+(z-Z[0])*b)/L)),d=Math.hypot(x-X[0]-a*t,z-Z[0]-b*t),k=(j*PM+i)*2+(D?1:0);pd[k]=Math.max(pd[k],255*ss(R+.35,R-.45,d))}mR.needsUpdate=true};
+ W.sur=(x,z)=>{let pd=pv1.d;if(x<-450){if(!pv2||!pv2.u)return 0;pd=pv2.d;x-=pv2.c.x;z-=pv2.c.y}else if(z<-300||z>300){if(!pv3||!pv3.u)return 0;pd=pv3.d;x-=pv3.c.x;z-=pv3.c.y}if(Math.abs(x)>240||Math.abs(z)>240)return 0;const i=Math.round((x/SIZE+.5)*PM-.5),j=Math.round((z/SIZE+.5)*PM-.5),k=(j*PM+i)*2;return Math.max(pd[k]||0,pd[k+1]||0)};
  const wt_={value:0},matSol=(deux,lacs,pav)=>{const mat=new T.MeshLambertMaterial({vertexColors:true});if(deux)mat.defines={ILE2:1};
  mat.onBeforeCompile=s=>{for(const k in tx)s.uniforms[k]={value:tx[k]};s.uniforms.mR={value:pav.m};s.uniforms.pc={value:pav.c};s.uniforms.t=wt_;s.uniforms.fin=U0.fin;s.uniforms.lac={value:lacs};
   s.vertexShader='#ifdef ILE2\nattribute vec4 bi;varying vec3 vBi;\n#endif\nattribute vec4 wt;attribute float wf;varying vec4 vWt;varying float vWf;varying vec3 vPw,vNw;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWt=wt;vWf=wf;vPw=position;vNw=normal;\n#ifdef ILE2\nvBi=bi.xyz;vWf=bi.w;\n#endif');
@@ -127,13 +132,13 @@ export function makeWorld(scene,q){
   const s=new T.BufferGeometry();for(const n in g.attributes)s.setAttribute(n,g.attributes[n]);s.setIndex(new T.BufferAttribute(ix,1));const w=TC*CELL;s.boundingSphere=new T.Sphere(new T.Vector3((b+.5)*w-SIZE/2,(lo+hi)/2,(a+.5)*w-SIZE/2),Math.hypot(w*.71,(hi-lo)/2+4));const m=new T.Mesh(s,mat);m.receiveShadow=true;m.matrixAutoUpdate=false;m.renderOrder=2;scene.add(m);W.sols.push(m)}
  // --- mer (la profondeur vient du relief : lagon clair et écume au bord)
  const hd=new Float32Array(V);hd.set(HF);const ht=new T.DataTexture(hd,N+1,N+1,T.RedFormat,T.FloatType);ht.magFilter=ht.minFilter=T.NearestFilter;ht.needsUpdate=true;
- const top={value:new T.Color()},wu=W.wu={t:wt_,ht:{value:ht},ht2:{value:ht},on2:{value:0},tV:{value:tV},top,sun:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color('#fff')},day:{value:1},fogC:{value:new T.Color()},fogN:{value:90},fogF:{value:560},lvl:{value:0}};U0.vent=wt_;
+ const top={value:new T.Color()},wu=W.wu={t:wt_,ht:{value:ht},ht2:{value:ht},on2:{value:0},ht3:{value:ht},ht4:{value:ht},on3:{value:0},tV:{value:tV},top,sun:{value:new T.Vector3(0,1,0)},sunC:{value:new T.Color('#fff')},day:{value:1},fogC:{value:new T.Color()},fogN:{value:90},fogF:{value:560},lvl:{value:0}};U0.vent=wt_;
  const wm=lvl=>new T.ShaderMaterial({transparent:true,uniforms:{...wu,lvl:{value:lvl}},vertexShader:`varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
-  fragmentShader:`uniform sampler2D ht,ht2,tV;uniform float t,day,fogN,fogF,lvl,on2;uniform vec3 sun,sunC,fogC,top;varying vec3 w;
+  fragmentShader:`uniform sampler2D ht,ht2,ht3,ht4,tV;uniform float t,day,fogN,fogF,lvl,on2,on3;uniform vec3 sun,sunC,fogC,top;varying vec3 w;
   float lis(sampler2D q,vec2 u,float n){if(u.x<0.||u.y<0.||u.x>n||u.y>n)return -16.;vec2 i=floor(u),f=u-i;float s=1./(n+1.);
    #define S(a,b) texture2D(q,(i+vec2(a,b)+.5)*s).r
    return mix(mix(S(0.,0.),S(1.,0.),f.x),mix(S(0.,1.),S(1.,1.),f.x),f.y);}
-  float hh(vec2 p){return p.x<-450.?(on2>.5?lis(ht2,(p+vec2(1350.,0.)+850.)/1700.*512.,512.):-16.):lis(ht,(p/${SIZE}.+.5)*${N}.,${N}.);}
+  float hh(vec2 p){if(on3>.5&&p.x>-450.){if(p.y<-300.)return lis(ht3,(p-vec2(${AU_LARGE.emporia.x}.,${AU_LARGE.emporia.z}.)+${DEMI3}.)/2.,${DEMI3}.);if(p.y>300.)return lis(ht4,(p-vec2(${AU_LARGE.drepane.x}.,${AU_LARGE.drepane.z}.)+${DEMI3}.)/2.,${DEMI3}.);}return p.x<-450.?(on2>.5?lis(ht2,(p+vec2(1350.,0.)+850.)/1700.*512.,512.):-16.):lis(ht,(p/${SIZE}.+.5)*${N}.,${N}.);}
   void main(){vec2 p=w.xz;vec3 v=cameraPosition-w;float D=length(v);v/=D;
    vec3 a=texture2D(tV,p*.021+vec2(t*.011,t*.006)).rgb,b=texture2D(tV,p.yx*.058+vec2(-t*.017,t*.012)).rgb,c0=texture2D(tV,p*.19+vec2(t*.035,-t*.028)).rgb;
    float d0=lvl-hh(p),d=d0+(a.b-.5)*.18+sin(t*.55+(a.b+b.b)*3.)*.07*smoothstep(1.5,.2,d0);if(d0<-.12||d<0.)discard;
@@ -215,6 +220,9 @@ export function makeWorld(scene,q){
   if(l.length<4)continue;const ge=new T.BufferGeometry();for(const k in gg.attributes)ge.setAttribute(k,gg.attributes[k]);ge.setIndex(gg.index);const ce=new Float32Array(l.length*4),m=new T.InstancedMesh(ge,GMAT,l.length);
   l.forEach((p,a)=>{const s=.7+r2()*.6,[w,h]=TL[p[3]];m.setMatrixAt(a,M.compose(P.set(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,r2()*6.28),SC.set(s*w,s*h*(.8+r2()*.5)*p[4],s*w)));const d=fbm(p[0]*.015+3,p[2]*.015+60),t=.82+r2()*.3;ce.set(C4[p[3]],a*4);m.setColorAt(a,p[3]=='h'?cc.setRGB((.66+d*.6)*t,.82*t,.6*t):cc.setRGB(t,t,t));if((p[3]=='p'||p[3]=='l')&&r2()<.1)W.fleurs.push(p)});
   ge.setAttribute('cel',new T.InstancedBufferAttribute(ce,4));m.receiveShadow=true;m.matrixAutoUpdate=false;m.computeBoundingSphere();scene.add(m);W.chunks.push({h:1,ms:[m],x:(i+.5)*GC,z:(j+.5)*GC,far:q.grassFar-14})}
+ // plantes d'une autre terre, ajoutées après coup : mêmes séries, mêmes récoltes ; leurs numéros suivent ceux d'Ophioussa
+ W.plante=L=>{const r=rngOf(717),L2=[];for(const [k,x,z,s]of L){const a=.86+r()*.28,n={id:W.nodes.length,k,x,z,y:H(x,z)-.05,s,rot:r()*6.28,hp:NODES[k].hp||1,on:true,c:new T.Color(a*(.94+r()*.14),a,a*(.9+r()*.12))};if(ARBRE[k])n.sy=.88+r()*.32;W.nodes.push(n);L2.push(n);const gk=Math.floor(x/8)+','+Math.floor(z/8);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n)}
+  for(const l of groupe(L2,n=>n.k+n.id%(VAR[n.k]||1))){const k=l[0].k,v=l[0].id%(VAR[k]||1),p=small[k];pose(l,{pres:nodeMs(k,v),loin:p?null:nodeMs(k,v,true),dl:q.lod+14,max:p?85:460,ombre:true,recoit:!p})}};
  W.n2=new Map();W.fl2=[];W.noeud=id=>W.nodes[id]||W.n2.get(id);W.tous=function*(){yield*W.nodes;yield*W.n2.values()};
  return W;
 }

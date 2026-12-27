@@ -5,6 +5,9 @@ export const ITEMS={
  pavot:{n:'Pavot',w:.05,d:'Endort les créatures. Posé à côté d\'une créature assommée, il la garde endormie.'},
  cuivre:{n:'Cuivre',w:.6},etain:{n:'Étain',w:.6},bronze:{n:'Bronze',w:.8},
  baies:{n:'Baies',w:.1,eat:{f:6,s:4}},viande:{n:'Viande crue',w:.3,eat:{f:9,h:-4}},viandec:{n:'Viande grillée',w:.25,eat:{f:32,h:4}},
+ drachme:{n:'Drachmes',w:.005,d:'La monnaie des cités du large. Vends ce qui leur manque, achète ce qu\'elles ont en trop.'},
+ vin:{n:'Vin',w:.5,eat:{f:4,s:16},d:'Une marchandise de cité : bon marché à Emporia, cher à Drépane.'},huile:{n:'Huile d\'olive',w:.5,eat:{f:9},d:'Une marchandise de cité : Emporia en presse beaucoup, Drépane en manque.'},
+ pourpre:{n:'Étoffe pourpre',w:.8,d:'La plus chère des marchandises. Les navires marchands la transportent d\'une cité à l\'autre.'},poisson:{n:'Poisson',w:.3,eat:{f:15,s:2},d:'Pêché du jour. Les barques de pêche en vendent en pleine mer.'},
  galette:{n:'Galette aux baies',w:.2,eat:{f:22,s:8,h:8}},bandage:{n:'Bandage',w:.1,eat:{h:35},d:'Rend 35 points de vie et arrête le venin. Sert aussi à relever un allié à terre.'},
  lait:{n:'Lait',w:.2,eat:{f:12,s:20,h:10},d:'Une chèvre apprivoisée en donne deux fois par jour. Nourrit aussi les petits.'},
  outre:{n:'Outre',w:.4,d:"Se remplit toute seule quand tu bois au lac. 4 gorgées."},
@@ -87,10 +90,10 @@ Object.assign(BUILDS,{
  plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Cueilleurs et fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
  mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Tes mineurs en tirent du cuivre et de l\'étain.'}});
 Object.assign(BUILDS,{
- ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Se pose au bord de la mer. Un bateau t\'y attend : il te mène à l\'île qu\'on devine à l\'ouest, avec les compagnons qui te suivent.'},
+ ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Se pose au bord de la mer. Un bateau t\'y attend : il te mène aux îles du large, avec les compagnons qui te suivent. Agrandi, il abrite plusieurs bateaux et attire les marchands.'},
  herme:{n:'Hermès',c:{pierre:40,bronze:4},l:6,hp:900,r:.6,d:'Une borne de voyageur. De l\'une à l\'autre, tu te déplaces en un instant, ta troupe avec toi.'}});
 // améliorations : coût des niveaux 2 et 3, rendement par niveau. Une troisième place dès le niveau 2
-export const AMEL={scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
+export const AMEL={ponton:[{bois:140,pierre:40,fibre:60,bronze:8},{bois:220,pierre:120,bronze:16,fer:8}],scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
 export const RENDE=[1,1,1.2,1.45],amelN=(k,nv)=>BUILDS[k].l+2*nv;
 // postes de production. j : métiers admis, o : ce que rend chaque cycle selon la ressource voulue, n : effort d'un cycle, t : outil en main
 export const POSTES={
@@ -258,5 +261,9 @@ export const GOALS=[
  {t:'Parle au chef d\'un village grec',f:g=>[g.st.vilv|0,1],x:'Halia, au nord de la crique, est la plus proche. Le chef se tient près du feu'},
  {t:'Rends service à deux villages',f:g=>[Math.min(g.st.serv|0,2),2],x:'Une livraison, une chasse ou une escorte : demande au chef'},
  {t:'Signe une alliance, ou impose un tribut',f:g=>[(g.st.alli|0)+(g.st.vilp|0)?1:0,1],x:'60 de confiance pour s\'allier. Aspis et Métalla sont rivaux : aider l\'un fâche l\'autre'},
- {t:'Les deux îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}
+ {t:'Accoste dans une cité du large',f:g=>[Math.min(g.st.cit|0,1),1],x:'Emporia est droit au nord d\'Ophioussa, Drépane droit au sud. La boussole les montre dès que tu es en mer'},
+ {t:'Gagne 300 drachmes au commerce',f:g=>[Math.min(g.st.dra|0,300),300],x:'Chaque cité paie cher ce qui lui manque. Vin, huile et pourpre d\'Emporia se vendent bien à Drépane'},
+ {t:'Agrandis ton ponton',f:g=>[Math.min(g.st.port|0,1),1],x:'Ouvre-le avec {KeyE}. Au niveau 2, il abrite un deuxième bateau et les marchands viennent plus souvent'},
+ {t:'Entre dans Drépane',f:g=>[g.st.drep|0,1],x:'Ses portes s\'ouvrent à 20 de confiance. Le maître du port, sur le quai, prend tes cadeaux et te confie des services'},
+ {t:'La mer et ses îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}
 ];

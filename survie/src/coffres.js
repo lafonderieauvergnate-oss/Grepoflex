@@ -1,6 +1,7 @@
 // Les coffres : tout déposer d'un geste, ou par type, et des coffres voisins qui se partagent les types tout seuls.
 import {ITEMS} from './data.js';
 import {fx} from './snd.js';
+import {poids,CALE} from './navire.js';
 import * as g from './game.js';
 const PORTEE=60,dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export const TYPES={mat:'Matériaux',viv:'Nourriture',arme:'Outils et armes',soin:'Soins et pavots',equip:'Équipement',div:'Trésors'};
@@ -13,7 +14,7 @@ export function garde(k){const s=g.S;if(k=='outre'||k==s.arm)return true;const b
 export const typesDe=(inv,sac)=>ORDRE.map(t=>[t,Object.keys(inv).filter(k=>type(k)==t&&!(sac&&garde(k))).reduce((n,k)=>n+inv[k],0)]).filter(a=>a[1]>0);
 // ---- qui garde quoi
 const coffres=()=>g.G.structs.filter(s=>s.k=='coffre');
-export const voisins=c=>{const L=[c],R=coffres().filter(s=>s!==c);for(let i=0;i<L.length;i++)for(let j=R.length;j--;)if(dst(R[j],L[i])<PORTEE)L.push(...R.splice(j,1));return L};
+export const voisins=c=>{if(c.cale)return[c];const L=[c],R=coffres().filter(s=>s!==c);for(let i=0;i<L.length;i++)for(let j=R.length;j--;)if(dst(R[j],L[i])<PORTEE)L.push(...R.splice(j,1));return L};
 // chaque coffre reçoit un ou plusieurs types ; il garde les siens tant que c'est possible, pour ne pas tout déménager
 function partage(L){const A=L.filter(c=>!c.tri),pris=new Set(L.filter(c=>c.tri&&c.tri!='non').map(c=>c.tri)),T=ORDRE.filter(t=>!pris.has(t));for(const c of L)if(c.tri)c.cat=c.tri=='non'?'':c.tri;if(!A.length)return;
  const n=Math.min(A.length,T.length),G=T.slice(0,n).map(t=>[t]);if(n)G[n-1].push(...T.slice(n));const libre=new Set(A);
@@ -43,5 +44,5 @@ export function gestes(zone,fait){const la=e=>g.G.ui.arg?.k=='coffre'&&e.target.
 // ---- fenêtre
 export function fiche(x,slot,ic){const s=g.S,L=voisins(x),bts=(inv,at,sac)=>typesDe(inv,sac).map(([t,n])=>`<button class="faire" ${at}="${t}">${TYPES[t]} <small>${n}</small></button>`).join(''),grille=(inv,at)=>`<div class="grid">${range(inv).map(q=>slot(q,inv[q],at)).join('')||'<p class="mute">Vide</p>'}</div>`,mien=bts(s.inv,'data-dtype',1);
  return`<div class="two cof2"><section><h3>Ton sac</h3><div class="row"><button data-stash class="on" ${mien?'':'disabled'}>Tout déposer</button>${mien}</div>${grille(s.inv,'data-in')}<p class="cof">${g.G.tac?'Toucher : tout. Appui long : la moitié.':'Clic : tout. Clic molette : la moitié.'}</p><p class="mute">Tes outils en barre, leurs munitions, ta tenue et ton outre restent sur toi.</p></section>
- <section><h3>Coffre <small>${L.length>1||x.tri?nomC(x):''}</small></h3><div class="row">${bts(x.inv,'data-ptype')?`<span class="mute">Prendre :</span>${bts(x.inv,'data-ptype')}`:''}</div>${grille(x.inv,'data-out')}
- ${L.length>1?`<label class="tri">Ce coffre garde <select id="tri"><option value="">Automatique</option>${ORDRE.map(t=>`<option value="${t}" ${x.tri==t?'selected':''}>${TYPES[t]}</option>`).join('')}<option value="non" ${x.tri=='non'?'selected':''}>Ne pas trier</option></select></label><h4>Coffres du camp</h4><div class="vois">${L.filter(c=>c!==x).map(c=>`<button data-autre="${g.G.structs.indexOf(c)}"><b>${nomC(c)}</b><p>${range(c.inv).slice(0,5).map(k=>ic(k)).join('')||'Vide'}</p><small>${compte(c.inv)} objets, à ${Math.round(dst(c,s.p))} m</small></button>`).join('')}</div>`:'<p class="mute">Pose un deuxième coffre près d\'ici : ils se partageront les objets par type, tout seuls.</p>'}</section></div>`}
+ <section>${x.cale?`<h3>Cale du bateau <small>${poids(x.n).toFixed(0)} / ${CALE} kg</small></h3>${poids(x.n)>CALE?'<p class="ko">Trop chargé : le bateau se traîne.</p>':''}`:`<h3>Coffre <small>${L.length>1||x.tri?nomC(x):''}</small></h3>`}<div class="row">${bts(x.inv,'data-ptype')?`<span class="mute">Prendre :</span>${bts(x.inv,'data-ptype')}`:''}</div>${grille(x.inv,'data-out')}
+ ${L.length>1?`<label class="tri">Ce coffre garde <select id="tri"><option value="">Automatique</option>${ORDRE.map(t=>`<option value="${t}" ${x.tri==t?'selected':''}>${TYPES[t]}</option>`).join('')}<option value="non" ${x.tri=='non'?'selected':''}>Ne pas trier</option></select></label><h4>Coffres du camp</h4><div class="vois">${L.filter(c=>c!==x).map(c=>`<button data-autre="${g.G.structs.indexOf(c)}"><b>${nomC(c)}</b><p>${range(c.inv).slice(0,5).map(k=>ic(k)).join('')||'Vide'}</p><small>${compte(c.inv)} objets, à ${Math.round(dst(c,s.p))} m</small></button>`).join('')}</div>`:x.cale?'<p class="mute">Au port, tout ce qui est dans la cale se vend directement au marché.</p>':'<p class="mute">Pose un deuxième coffre près d\'ici : ils se partageront les objets par type, tout seuls.</p>'}</section></div>`}

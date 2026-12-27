@@ -6,7 +6,8 @@ export const PORTRAIT=Object.fromEntries('frondeur epeiste archer hoplite cavali
 export const ICON={};
 
 // personnages détaillés : clé du jeu -> {m: modèle m_<nom>.js, t: texture, ht: taille en mètres}
-export const PERSO={joueur:{},joueur_cuir:{m:'joueur',t:'m_joueur_cuir.webp'},hoplite:{ht:2.1},joueur_bronze:{m:'hoplite',t:'m_joueur_bronze.webp',ht:2.1},
+export const PERSO={joueur:{},joueur_cuir:{m:'joueur',r:{tissu:'#9c5f30',blanc:'#d9b98a'}},joueur_lin:{m:'joueur',r:{tissu:'#f0e6cd',blanc:'#d8ab4a'}},joueur_fourrure:{m:'joueur',r:{tissu:'#6d5038',blanc:'#cfc0a6',poil:1},col:1},
+ joueur_ecaille:{m:'hoplite',t:'m_joueur_bronze.webp',ht:2.1,r:{metal:'#4f9a6a',tissu:'#7a4a2a',ecaille:1}},joueur_fer:{m:'hoplite',t:'m_joueur_bronze.webp',ht:2.1,r:{metal:'#aab6c2',tissu:'#7d2a2a'}},hoplite:{ht:2.1},joueur_bronze:{m:'hoplite',t:'m_joueur_bronze.webp',ht:2.1},
  frondeur:{ht:1.78},epeiste:{ht:1.86},archer:{ht:1.86},pillard:{ht:1.9},pillarda:{m:'archer',t:'m_pillarda.webp',ht:1.84},chef:{m:'hoplite',t:'m_chef.webp',ht:2.2},
  cavalier:{m:'hoplite',t:'m_cavalier.webp',ht:2.05},pretresse:{ht:1.76},villageois:{m:'frondeur',ht:1.76,c:'#cfd6c4'},villageoise:{m:'pretresse',ht:1.7,c:'#e8c49a'},chefh:{m:'pretresse',ht:1.84,c:'#7fd0dc'},chefa:{m:'hoplite',t:'m_chef.webp',ht:2.2,c:'#ffb49a'},chefm:{m:'epeiste',ht:2.05,c:'#e8c070'},
  cyclope:{ht:2.02},minotaure:{ht:2.2}};

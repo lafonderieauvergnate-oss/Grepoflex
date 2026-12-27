@@ -1,5 +1,5 @@
 // Aithalia, la grande île de l'ouest : relief, climat et matières du sol. Rien que du calcul, étalé sur plusieurs images.
-import {fbm,PLACES,LAKE,relief2,lac2} from './world.js';
+import {fbm,PLACES,LAKE,relief2,lac2,AU_LARGE,DEMI3} from './world.js';
 export const CX=-1350,CZ=0,DEMI=850,N2=512,CELL2=2*DEMI/N2,OUEST=-450; // à l'ouest de cette ligne, c'est la deuxième île qui répond
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const VOLCAN={x:CX-190,z:40,r:330,bouche:46,lave:103};
@@ -66,4 +66,5 @@ export const sol2=(x,z,q)=>{const i=Math.round((x-CX+DEMI)/CELL2),j=Math.round((
 export const inLake2=(x,z)=>LACS2.some(l=>Math.hypot(x-l.x,z-l.z)<l.R+20)&&H2(x,z)<LAKE;
 lac2(inLake2);
 // jusqu'où l'on va : les eaux de chaque île ; le détroit ne se passe qu'en bateau (large = 1)
-export const borne=(x,z,large)=>Math.hypot(x,z)<245||x<OUEST-60&&x>CX-DEMI+15&&Math.abs(z)<DEMI-15||large&&x>CX-DEMI+15&&x<232&&Math.abs(z)<DEMI-15&&(x<-100||Math.abs(z)<232);
+const pres3=(x,z)=>(z<-300||z>300)&&Object.values(AU_LARGE).some(c=>Math.hypot(x-c.x,z-c.z)<DEMI3+8);
+export const borne=(x,z,large)=>Math.hypot(x,z)<245||pres3(x,z)||x<OUEST-60&&x>CX-DEMI+15&&Math.abs(z)<DEMI-15||large&&x>CX-DEMI+15&&x<430&&Math.abs(z)<DEMI-15;
