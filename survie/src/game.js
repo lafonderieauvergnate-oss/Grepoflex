@@ -563,10 +563,11 @@ export {tourne,oriente,retablis,nomVu,rendu,casse,mode as modeCasse,touche as to
 export function frame(dt){if(!G.pause){acc+=dt;let n=0;while(acc>0&&n<3){const d=Math.min(acc,1/30);step(d);acc-=d;n++}if(n>=3)acc=0;for(const q of parts){if(q.t>0){q.t-=dt;q.vy-=9*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const s=q.t>0?q.s:0;M4.makeScale(s,s,s).setPosition(q.x,q.y,q.z);pim.setMatrixAt(q.i,M4);pim.instanceMatrix.needsUpdate=true}}
   chaine(dt);if(G.mouse&&!G.build&&!G.casse&&!G.pause)attack();else if(G.tend&&!G.tac&&!G.pause&&S.p.atk<0&&aTirer()&&tool().shot.some(k=>S.inv[k]))attack()}
  VU.step(dt);stepCam(dt);stepSky(G.pause?0:dt);ambient(clamp(1.2-H(S.p.x,S.p.z)/14,0,1),clamp(H(S.p.x,S.p.z)/30,.2,1),G.fireD<9?1:0,nightF(),now(),G.sous?0:foret(S.p.x,S.p.z,H(S.p.x,S.p.z)),G.sous);if(FL.om>1&&FL.im++%FL.om==0)R3.shadowMap.needsUpdate=true;I2.pas(S.p,dt);tri(dt);R3.render(scene,cam)}
-const LOIN=[];let lots,VF=new T.Frustum(),VM=new T.Matrix4(),VS=new T.Sphere(tmp.clone(),0);
+const LOIN=[],SOLD=170**2;let lots,VF=new T.Frustum(),VM=new T.Matrix4(),VS=new T.Sphere(tmp.clone(),0);
 // avant chaque image : séries à jour, personnages hors champ laissés de côté, formes légères à distance
 function tri(dt){lots(G.structs,dt);trie(cam,S.p,G.lv?2.2:G.fly?1.4:1);VF.setFromProjectionMatrix(VM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
  for(const e of G.ents){const R=e.R;if(e.vis===undefined)e.vis=R.g.visible;const d=Math.hypot(e.x-cam.position.x,e.z-cam.position.z);VS.center.set(e.x,e.y+1.2,e.z);VS.radius=2.5+(e.sz||1)*1.5;R.g.visible=e.vis&&(d<24||R.serp&&d<60||VF.intersectsSphere(VS));e.hc=!R.g.visible;if(R.leger)R.leger(d>FL.det*(G.lv?4:1))}
+ for(const m of W.sols){const c=m.geometry.boundingSphere.center;m.leger((c.x-cam.position.x)**2+(c.z-cam.position.z)**2>SOLD)}
  for(const m of LOIN)m.leger((m.position.x-cam.position.x)**2+(m.position.z-cam.position.z)**2>(FL.det*1.8)**2)}
 export const camera=()=>cam;
 export const QUAL={basse:{grass:110,grassFar:40,croix:2,fern:120,lod:42,sh:1024,pr:.8,fin:0,om:3,pers:80,det:17},moyenne:{grass:430,grassFar:58,croix:2,fern:350,lod:75,sh:2048,pr:1,fin:1},mobile:{grass:170,grassFar:44,croix:2,fern:160,lod:48,sh:1024,pr:1.65,fin:0,om:2,pers:95,det:24},haute:{grass:820,grassFar:78,croix:3,fern:700,lod:110,sh:2048,pr:1.75,fin:1}};
