@@ -64,7 +64,7 @@ export function barre(dt,mv,wa,jm,vite){const G=g.G,n=S().nav,p=S().p,va=mv?15*j
  if(vit>3&&Math.random()<dt*vit*.7){const e=surPont((Math.random()-.5)*2.2,Math.random()<.4?4:-4.4);g.chips(e.x,.1,e.z,'#eaf7fb',1,1)}
  const h=g.heros();h.monte=0;h.nage=h.saut=h.roul=0;pose(h,dt,0,-1,0,0);h.g.position.set(p.x,p.y,p.z);h.g.rotation.set(0,n.yaw,0)}
 // où poser le pied : la rive la plus proche, praticable
-export function rive(){const n=S().nav;for(const s of pontons())if(dst(s,n)<24)return{x:s.x+Math.sin(s.r)*2.5,z:s.z+Math.cos(s.r)*2.5,y:s.y+.46};for(let r=3;r<19;r+=1)for(let i=0;i<24;i++){const a=n.yaw+i*.2618,x=n.x+Math.sin(a)*r,z=n.z+Math.cos(a)*r;if(H(x,z)>.45&&H(x,z)<6&&slope(x,z)<.95&&!inLake(x,z)&&!g.gene(x,z,.6))return{x,z}}return null}
+export function rive(){const n=S().nav,q=CT.quai(n);if(q)return q;for(const s of pontons())if(dst(s,n)<24)return{x:s.x+Math.sin(s.r)*2.5,z:s.z+Math.cos(s.r)*2.5,y:s.y+.46};for(let r=3;r<19;r+=1)for(let i=0;i<24;i++){const a=n.yaw+i*.2618,x=n.x+Math.sin(a)*r,z=n.z+Math.cos(a)*r;if(H(x,z)>.45&&H(x,z)<6&&slope(x,z)<.95&&!inLake(x,z)&&!g.gene(x,z,.6))return{x,z}}return null}
 export function debarque(){const G=g.G,n=S().nav,p=S().p,r=rive();if(!r){fx('no');G.ui.toast('Trop loin de la rive : approche-toi encore','mal');return false}const L=bord();n.on=0;vit=0;roulis=0;S().st.deb=1;for(const e of L){e.abord=0;if(e.o.k!='suivre')e.o={k:'suivre'}}
  p.x=r.x;p.z=r.z;p.y=r.y??g.gy(r.x,r.z);G.vy=0;G.cam.py=null;L.forEach((e,i)=>{let ok=0;for(let q=0;q<16;q++){const a=i*2.4+q*.8,d=1.8+i*.3+q*.25,x=r.x+Math.cos(a)*d,z=r.z+Math.sin(a)*d;if(H(x,z)>.2&&!inLake(x,z)){e.x=x;e.z=z;ok=1;break}}if(!ok){e.x=r.x;e.z=r.z}e.y=g.gy(e.x,e.z,p.y+1);e.R.assis=0});
  fx('psable');if(ZO.sur(r.x))ZO.debarque(r.x,r.z);g.save();return true}

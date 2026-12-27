@@ -25,7 +25,8 @@ function detour(a,b,n=0){const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz||1,k=clamp(-(
 export const route=(a,b)=>detour(a,b);
 const large=id=>id=='halia'?{x:-440,z:clamp(PLACES.halia.z,-700,700)}:monde(id,0,150),place=(id,i)=>{const q=monde(id,i%2?25:-25,QUAI+5.2);return{...q,yaw:Math.PI/2}};
 function trajet(n){const de=n.R[n.i],a=n.R[1-n.i];n.i=1-n.i;const P=[];if(de!='halia')P.push({...large(de)});P.push(...route(large(de),large(a)));if(a!='halia'){const q=place(a,n.id);P.push(monde(a,n.id%2?25:-25,QUAI+22),{...q,fin:1})}else P[P.length-1]={...P[P.length-1],fin:1};n.P=P}
-function ronde(n){const c=ILES[n.v],R=n.k=='g'?215:n.pl?245:190,P=[],a0=n.k=='p'?rnd(0,TAU):0;if(n.k=='p'){for(let i=0;i<3;i++){const a=a0+i*1.5,r=R+rnd(-12,20);P.push({x:c.x+Math.cos(a)*r,z:c.z+Math.sin(a)*r,att:28})}}else for(let i=0;i<10;i++){const a=i/10*TAU;P.push({x:c.x+Math.cos(a)*R,z:clamp(c.z+Math.sin(a)*R,-820,820)})}n.P=P.filter(q=>q.x>-440&&q.x<425&&Math.abs(q.z)<825&&Math.hypot(q.x,q.z)>TOUR-20)}
+// pêcheurs et patrouilles font le tour de leur île, par petites cordes qui ne coupent jamais la terre
+function ronde(n){const c=ILES[n.v],R=n.k=='g'?215:n.pl?235:200,P=[];n.a??=rnd(0,TAU);for(let i=0;i<(n.k=='p'?3:10);i++){n.a+=n.k=='p'?rnd(.35,.8):TAU/10;const r=R+(n.k=='p'?rnd(-8,14):0);P.push({x:c.x+Math.cos(n.a)*r,z:clamp(c.z+Math.sin(n.a)*r,-822,822),att:n.k=='p'?28:0})}n.P=P}
 function cree(){nefs=LISTE.map(([k,v,R,pl],id)=>{const n={id,k,v,R,pl,i:0,att:0,vi:0,yaw:rnd(0,TAU),P:[]};if(R){n.i=id%2;const q=n.R[n.i]=='halia'?large('halia'):place(n.R[n.i],id);n.x=q.x;n.z=q.z;n.yaw=Math.PI/2;n.att=id%2?8:0;if(!(id%2)){trajet(n);const s=n.P[Math.min(1,n.P.length-1)];n.x=s.x;n.z=s.z;n.P.splice(0,2)}}else{ronde(n);n.x=n.P[0].x;n.z=n.P[0].z}return n})}
 const nom=n=>n.visi?'Navire':GENRES[n.k].n;
 export const nomNef=(n,b)=>`${b?GENRES[n.k].n.toLowerCase():GENRES[n.k].n} ${VI.VILS[n.v].de}`;

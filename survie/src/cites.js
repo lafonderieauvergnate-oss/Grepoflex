@@ -82,6 +82,8 @@ export function focus(tr){const id=ici();if(id&&bati[id])tr(bati[id].eau,1.7,{k:
 export function reperes(){const p=S().p,M=[];for(const id of CITES){const q=monde(id,0,QUAI+4),v=VI.vil(id);if(dst(q,p)>18)M.push({t:v.vu?V(id).n:'Île inconnue',x:q.x,z:q.z,c:v.vu?['mal','mal','or','ali','ali'][VI.palier(id)]:'or',d:1,pr:1})}return M}
 const quais=id=>monde(id,7,80);
 export function surPlace(){const id=ici(),M=[];if(!id)return M;const v=VI.vil(id),b=monde(id,0,VILLE);M.push({t:'Maître du port',...quais(id),c:'or',d:1});M.push({t:ouverte(id)?'Agora':'Portes closes',...(ouverte(id)?b:monde(id,0,VILLE+MUR)),c:ouverte(id)?'or':'mal',d:1});if(v.vu)M.push({t:'Temple',...monde(id,0,COLLINE),c:'card',d:1});return M}
+// un bateau contre le quai débarque son monde au sec, un peu en retrait du bord
+export const quai=n=>{for(const id of CITES){const {u,v}=local(id,n.x,n.z);if(Math.abs(u)<46&&v>QUAI&&v<QUAI+15)return monde(id,clamp(u,-36,36),QUAI-6)}return null};
 let t1=0;
 export function raz(){t1=0;for(const id in bati)bati[id].pop=''}
 export function pas(dt){if((t1-=dt)>0)return;t1=.4;const p=S().p,ciel=!g.G.sous;if(S().large||p.l>=6)matin();
