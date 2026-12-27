@@ -90,7 +90,7 @@ Object.assign(BUILDS,{
  plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Cueilleurs et fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
  mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Tes mineurs en tirent du cuivre et de l\'étain.'}});
 Object.assign(BUILDS,{
- ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Se pose au bord de la mer. Un bateau t\'y attend : il te mène aux îles du large, avec les compagnons qui te suivent. Agrandi, il abrite plusieurs bateaux et attire les marchands.'},
+ ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Se pose au bord de la mer. Un bateau t\'y attend : il te mène aux îles du large, avec les compagnons qui te suivent. Agrandi, il abrite plus de bateaux, attire les marchands et permet de construire de plus grands navires.'},
  herme:{n:'Hermès',c:{pierre:40,bronze:4},l:6,hp:900,r:.6,d:'Une borne de voyageur. De l\'une à l\'autre, tu te déplaces en un instant, ta troupe avec toi.'}});
 // améliorations : coût des niveaux 2 et 3, rendement par niveau. Une troisième place dès le niveau 2
 export const AMEL={ponton:[{bois:140,pierre:40,fibre:60,bronze:8},{bois:220,pierre:120,bronze:16,fer:8}],scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
@@ -265,5 +265,8 @@ export const GOALS=[
  {t:'Gagne 300 drachmes au commerce',f:g=>[Math.min(g.st.dra|0,300),300],x:'Chaque cité paie cher ce qui lui manque. Vin, huile et pourpre d\'Emporia se vendent bien à Drépane'},
  {t:'Agrandis ton ponton',f:g=>[Math.min(g.st.port|0,1),1],x:'Ouvre-le avec {KeyE}. Au niveau 2, il abrite un deuxième bateau et les marchands viennent plus souvent'},
  {t:'Entre dans Drépane',f:g=>[g.st.drep|0,1],x:'Ses portes s\'ouvrent à 20 de confiance. Le maître du port, sur le quai, prend tes cadeaux et te confie des services'},
+ {t:'Construis un bateau au chantier du ponton',f:g=>[Math.min(g.st.bats|0,1),1],x:'Barque rapide, voilier, navire marchand ou trière : ouvre ton ponton avec {KeyE}'},
+ {t:'Coule ou capture un navire pirate',f:g=>[Math.min(g.st.pir|0,1),1],x:'Ils rôdent autour d\'Ophioussa. {Frappe} pour tirer, fonce dessus pour l\'éperonner, ou aborde-les'},
+ {t:'Prends la mer à bord d\'une trière',f:g=>[g.st.trin|0,1],x:'Elle se construit à un ponton de niveau 3. Sa baliste perce les coques de loin'},
  {t:'La mer et ses îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}
 ];

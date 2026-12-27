@@ -34,7 +34,7 @@ const pousse=(id,k,m)=>{etat().c[id][k]=clamp(cours(id,k)*m,.35,3)};
 export const cale=()=>{const n=NA.bateau(ici()?150:60);return NA.cale(n)};
 export const stock=k=>(S().inv[k]||0)+(cale()?.inv[k]||0);
 export function achete(id,k,mer){const n=lot(k),p=achat(id,k,mer),c=cale(),w=n*ITEMS[k].w;if((S().inv.drachme||0)<p)return fx('no');
- if(c&&NA.poids(c.n)+w<=NA.CALE){c.inv[k]=(c.inv[k]||0)+n;g.G.ui.gain?.(k,n)}else if(g.weight()+w<=g.maxW()*1.05)g.give(k,n);else{fx('no');return dit(c?'Ta cale et ton sac sont pleins':'Trop lourd : approche ton bateau, sa cale servira de réserve','mal')}
+ if(c&&NA.poids(c.n)+w<=NA.cap(c.n)){c.inv[k]=(c.inv[k]||0)+n;g.G.ui.gain?.(k,n)}else if(g.weight()+w<=g.maxW()*1.05)g.give(k,n);else{fx('no');return dit(c?'Ta cale et ton sac sont pleins':'Trop lourd : approche ton bateau, sa cale servira de réserve','mal')}
  g.take({drachme:p});pousse(id,k,1.05);fx('pick');g.G.ui.dirty=1}
 export function vends(id,k,mer){const n=lot(k),p=vente(id,k,mer),c=cale();if(stock(k)<n)return fx('no');let r=n;if(c){const q=Math.min(r,c.inv[k]||0);if(q)g.take({[k]:q},c.inv);r-=q}if(r)g.take({[k]:r});
  g.give('drachme',p);S().st.dra=(S().st.dra||0)+p;pousse(id,k,.94);const v=VI.vil(id);if(manque(id)==k&&v.vj!=S().day){v.vj=S().day;VI.bouge(id,4)}fx('pick');g.xp(3);g.G.ui.dirty=1}
