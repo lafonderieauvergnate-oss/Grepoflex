@@ -30,9 +30,9 @@ const coque=(x,z,a,q=BATS.voilier)=>[[0,0],[0,q.hl],[0,.4-q.hl],[q.hw,1],[-q.hw,
 // ---- le ponton : il cherche seul l'eau profonde, selon les quatre directions de la grille
 const LG=11.4,LARGE=[0,.95,1.25,1.6];
 // on vise à peu près la côte : il se cale sur la bonne place la plus proche, sinon une flèche y mène
-let cle='',cal=null,loinP=null,loin_=null;
+let calT=-9,calV={x:0,z:0},calK='',cle='',cal=null,loinP=null,loin_=null;
 export function place(k){const G=g.G,p=S().p,yaw=G.cam.yaw,C=G.cible,x=C?C.x:p.x+Math.sin(yaw)*3.6,z=C?C.z:p.z+Math.cos(yaw)*3.6,q=Math.round(x)+','+Math.round(z)+','+g.G.structs.length+','+g.G.sites.length;
- if(q!=cle){cle=q;const o=essaie(k,x,z);cal=o.ok?o:CP.rivage((a,b)=>essaie(k,a,b),x,z,16,1,18)||o;if(cal.ok)loin_=null;else if(!loin_||dst(loinP,p)>30){loinP={x:p.x,z:p.z};loin_=CP.rivage((a,b)=>essaie(k,a,b),p.x,p.z,420,6,40)}}
+ if(q!=cle&&!(k==calK&&Math.abs(g.now()-calT)<.12&&dst(calV,{x,z})<3)){cle=q;calV={x,z};calT=g.now();calK=k;const o=essaie(k,x,z);cal=o.ok||loin_&&dst(loin_,o)>45?o:CP.rivage((a,b)=>essaie(k,a,b),x,z,16,1,18)||o;if(cal.ok)loin_=null;else if(!loin_||dst(loinP,p)>50){loinP={x:p.x,z:p.z};loin_=CP.rivage((a,b)=>essaie(k,a,b),p.x,p.z,420,8,32)}}
  const o={...cal};if(!o.ok&&loin_){o.loin=loin_;o.why=`Bonne rive à ${Math.round(dst(loin_,p))} m : suis la flèche`}return o}
 function essaie(k,x,z){const G=g.G,o={k,x,z,r:0,ok:true},h=H(x,z);let b=null;const non=w=>{if(o.ok){o.ok=false;o.why=w}};o.y=clamp(h-.1,.12,1.5);if(h>1.7){non('Trop haut : pose-le au bord de la mer');return o}if(h<-.35){non('Pose le départ du ponton sur le sable');return o}
  for(let i=0;i<4;i++){const r=i*Math.PI/2,h=H(x+Math.sin(r)*LG,z+Math.cos(r)*LG);if(b==null||h<b){b=h;o.r=r}}
