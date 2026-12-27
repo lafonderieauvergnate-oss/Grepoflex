@@ -336,14 +336,31 @@ Object.assign(BG,{logis0:logis(0),logis1:logis(1),logis2:logis(2),
  ponton_2:()=>[...BG.ponton().map((p,i)=>{const q=p.slice();q[2]=(q[2]||0)*1.32;if(i<30){q[0]=box(2.52,.08,.4)}return q}),[cyl(.05,.06,2.2,8),'#6b4526',1.28,1.6,4],[box(.2,.28,.2),'#ffb13b',1.28,2.8,4],[box(.26,.05,.26),'#5c636d',1.28,2.97,4],...caisse(-.85,.46,6.2,.6,.2),...amph(.95,6.4,.46),[box(2.6,.12,.2),'#6b4526',0,2.9,-.7],[cyl(.08,.1,3.2,8),'#6b4526',-1.28,1.3,-.7],[cyl(.08,.1,3.2,8),'#6b4526',1.28,1.3,-.7],[box(1.2,.7,.05),'#2f8f9d',0,2.45,-.7]],
  ponton_3:()=>[...BG.ponton().map((p,i)=>{const q=p.slice();q[2]=(q[2]||0)*1.68;if(i<30){q[0]=box(3.2,.08,.4)}return q}),...[1.5,9].flatMap(z=>[[cyl(.05,.06,2.2,8),'#6b4526',1.6,1.6,z],[box(.2,.28,.2),'#ffb13b',1.6,2.8,z],[box(.26,.05,.26),'#5c636d',1.6,2.97,z]]),...[-1.45,1.45].flatMap(x=>[-.7,2.6].map(z=>[cyl(.08,.1,3.4,8),'#6b4526',x,1.5,z])),[box(3.5,.1,2),'#c9403a',0,3.35,.1,.28],[box(3.5,.1,2),'#e9dfc6',0,3.35,1.85,-.28],...caisse(-1.15,.46,1.4,.75,.2),...caisse(-1.1,1.06,1.45,.55,-.2),...amph(1.2,1.2,.46),...amph(1.25,1.75,.46,'#a9552f'),[cyl(.1,.13,3.6,8),'#8a5e36',-1.45,2.2,6.5],[box(.12,.12,3),'#8a5e36',-1.45,3.9,7.4,-.25],[cyl(.015,.015,1.6,4),'#c79a62',-1.45,3.5,8.7],...caisse(-1.45,2.2,8.7,.5)]
 });
-export const toit=(vides,t=0)=>{const c=vides.map(v=>v.join()).join(' ');return memo('T'+t+c,()=>toitGeo(vides,merge,NUANCES[t]))};
+export const toit=(vides,t=0)=>{const c=vides.map(v=>v.join()).join(' ');return memo('T'+t+c,()=>jumelle(toitGeo(vides,merge,NUANCES[t]),toitGeo(vides,L=>merge(L.map(p=>{const q=p[0].parameters;return p[0].type=='CylinderGeometry'?[new T.CylinderGeometry(q.radiusTop,q.radiusBottom,q.height,5,1,true),...p.slice(1)]:[simple(p[0]),...p.slice(1)]})),NUANCES[t])))};
 // repeint les pièces d'une maison selon sa teinte
 const N0=NUANCES[0],teinte=(L,t)=>{if(!t)return L;const n=NUANCES[t],m={[N0.e]:n.e,[N0.v]:n.v,[N0.t]:n.t,[N0.f]:n.f};return L.map(p=>m[p[1]]?[p[0],m[p[1]],...p.slice(2)]:p)};
+// forme allégée d'un morceau : boîte sans arêtes abattues, cylindre à moins de pans ; même encombrement. Un morceau retouché à la main garde sa forme.
+const SIMPLE=new Map(),pareil=(a,b)=>{const p=a.attributes.position.array,q=b.attributes.position.array;if(p.length!=q.length)return false;for(let i=0;i<p.length;i+=7)if(Math.abs(p[i]-q[i])>1e-5)return false;return true};
+function simple(g){if(SIMPLE.has(g))return SIMPLE.get(g);let r=g;const p=g.parameters,t=g.type;if(g.boite)r=box(...g.boite);
+ else if(p&&(t=='CylinderGeometry'||t=='ConeGeometry')&&p.radialSegments>5&&!(p.thetaLength<6.28)){const c=t=='ConeGeometry',f=(n,m)=>c?new T.ConeGeometry(p.radius,p.height,n,m,p.openEnded):new T.CylinderGeometry(p.radiusTop,p.radiusBottom,p.height,n,m,p.openEnded);if(pareil(g,f(p.radialSegments,p.heightSegments)))r=f(Math.max(p.radialSegments>15?8:5,p.radialSegments/3|0),1)}
+ else if(p&&t=='IcosahedronGeometry'&&p.detail>1&&pareil(g,new T.IcosahedronGeometry(p.radius,p.detail)))r=ico(p.radius,1);
+ else if(p&&t=='TorusGeometry'){const f=(a,b)=>new T.TorusGeometry(p.radius,p.tube,a,b,p.arc);if(pareil(g,f(p.radialSegments,p.tubularSegments)))r=f(3,Math.max(4,p.tubularSegments/2|0))}
+ SIMPLE.set(g,r);return r}
+export const allegees=L=>L.map(p=>[simple(p[0]),...p.slice(1)]);
+// deux formes dans un même tampon : la complète d'abord, l'allégée ensuite. Seul l'intervalle dessiné change.
+export function jumelle(a,b){const n=a.attributes.position.count,m=b.attributes.position.count;if(n<240||m>n*.72)return a;const o=new T.BufferGeometry();for(const k in a.attributes){const A=a.attributes[k],B=b.attributes[k],t=new A.array.constructor(A.array.length+B.array.length);t.set(A.array);t.set(B.array,A.array.length);o.setAttribute(k,new T.BufferAttribute(t,A.itemSize,A.normalized))}o.setDrawRange(0,n);o.nf=n;o.nl=m;return o}
+const moitie=(g,i)=>{const o=new T.BufferGeometry(),n=g.nf;for(const k in g.attributes){const A=g.attributes[k],s=A.itemSize;o.setAttribute(k,new T.BufferAttribute(n?i?A.array.slice(n*s):A.array.slice(0,n*s):A.array.slice(),s,A.normalized))}return o};
+// un bâtiment éloigné, et l'ombre de tous, se contentent de la forme allégée
+const PC=new V3(),LOING=46;
+export function sobre(m){const met=g=>{if(g.nl)g.setDrawRange(g.nf,g.nl)},rend=g=>{if(g.nl)g.setDrawRange(0,g.nf)};m.onBeforeShadow=(r,o,c,s,g)=>met(g);m.onAfterShadow=(r,o,c,s,g)=>rend(g);
+ m.onBeforeRender=(r,s,c,g)=>{if(!g.nl)return;const b=m.isInstancedMesh?m.boundingSphere:null,e=c.matrixWorld.elements;if(b)PC.copy(b.center).applyMatrix4(m.matrixWorld);else PC.setFromMatrixPosition(m.matrixWorld);if(Math.hypot(PC.x-e[12],PC.y-e[13],PC.z-e[14])-(b?b.radius:0)>LOING)met(g)};m.onAfterRender=(r,s,c,g)=>rend(g);return m}
 // plan de maison : ses pièces réunies en une seule géométrie
-function assemble(P){const L=P.l.map(s=>{const v=[];if(s.k=='toit')for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const a=s.i+i,b=s.j+j;if((i||j)&&!P.l.some(q=>q.k=='toit'&&q.y==s.y&&q.i==a&&q.j==b))v.push([i,j])}const q=(s.k=='toit'?s.pl?buildGeo('toitplat'):toit(v):buildGeo(s.k)).clone(),ry=s.r==1?Math.PI/2:s.r||0;if(s.k=='place')q.scale(4.67,1,4.67);if(ry||s.f)q.rotateY(ry+(s.f?Math.PI:0));return q.translate(s.x,s.y,s.z)}),o=new T.BufferGeometry();
+function assemble(P){return jumelle(reuni(P,0),reuni(P,1))}
+function reuni(P,leg){const L=P.l.map(s=>{const v=[];if(s.k=='toit')for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){const a=s.i+i,b=s.j+j;if((i||j)&&!P.l.some(q=>q.k=='toit'&&q.y==s.y&&q.i==a&&q.j==b))v.push([i,j])}const q=moitie(s.k=='toit'?s.pl?buildGeo('toitplat'):toit(v):buildGeo(s.k),leg),ry=s.r==1?Math.PI/2:s.r||0;if(s.k=='place')q.scale(4.67,1,4.67);if(ry||s.f)q.rotateY(ry+(s.f?Math.PI:0));return q.translate(s.x,s.y,s.z)}),o=new T.BufferGeometry();
  for(const n in L[0].attributes){const A=L[0].attributes[n],t=new A.array.constructor(L.reduce((a,q)=>a+q.attributes[n].array.length,0));let i=0;for(const q of L){t.set(q.attributes[n].array,i);i+=q.attributes[n].array.length}o.setAttribute(n,new T.BufferAttribute(t,A.itemSize,A.normalized))}return o}
 export const perron=n=>memo('P'+n,()=>merge(BG.perron(n)));
 // vignette d'un plan : sans les fondations
 export const planGeo=k=>assemble({l:PIECES[k].l.filter(s=>s.k!='sol')});
-export const buildGeo=(k,t=0)=>memo('B'+k+(t||''),()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL,t):merge(teinte(BG[k](),t)));
-export function buildMesh(k,t){const L=lieu(k);if(L)return L;const m=new T.Mesh(buildGeo(k,t),VMAT);m.castShadow=m.receiveShadow=true;return m}
+export const buildGeo=(k,t=0)=>memo('B'+k+(t||''),()=>PIECES[k]?assemble(PIECES[k]):k=='toit'?toit(SEUL,t):paire(teinte(BG[k](),t)));
+const paire=L=>jumelle(merge(L),merge(allegees(L)));
+export function buildMesh(k,t){const L=lieu(k);if(L)return L;const m=sobre(new T.Mesh(buildGeo(k,t),VMAT));m.castShadow=m.receiveShadow=true;return m}

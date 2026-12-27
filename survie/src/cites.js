@@ -3,7 +3,7 @@
 import * as T from '../lib/three.module.js';
 import {ITEMS,DAY} from './data.js';
 import {H,PLACES} from './world.js';
-import {buildMesh,buildGeo,VMAT} from './models.js';
+import {sobre,buildMesh,buildGeo,VMAT} from './models.js';
 import {fx} from './snd.js';
 import {ILES,monde,local,VILLE,MUR,QUAI,BASQ,HAUTV,COLLINE} from './terre3.js';
 import * as VI from './villages.js';
@@ -68,7 +68,7 @@ function batis(id){if(bati[id])return bati[id];const L={},ob=[],b=bati[id]={o:ne
  if(id=='emporia'){put('phare',66,84,-.6,3.3);b.feux.push({u:66,v:84,h:10})}else for(const s of[-1,1])put('tourc',s*64,84,0,2.3);
  put('temple3',0,COLLINE,0);for(const s of[-1,1])for(const t of[-5.5,-2,1.5,5])obst(s*3.4,COLLINE+t,1.1);for(const t of[-3,0,2.4])obst(0,COLLINE+t,2.6);
  for(const s of[-1,1]){put('vasque',s*3.6,pv+3.4,0,.5);b.feux.push({u:s*3.6,v:pv+3.4,h:.9})}
- for(const k in L){const l=L[k],un=buildMesh(k);if(un.leger||un.isGroup||l.length<2){l.forEach((q,i)=>{const m=i?buildMesh(k):un;m.position.set(q[0],q[1],q[2]);m.rotation.y=q[3];b.o.add(m)});continue}const m=new T.InstancedMesh(buildGeo(k),VMAT,l.length);l.forEach((q,i)=>m.setMatrixAt(i,M4.compose(P3.set(q[0],q[1],q[2]),Q.setFromAxisAngle(UP,q[3]),S3.setScalar(q[4]))));m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();b.o.add(m)}
+ for(const k in L){const l=L[k],un=buildMesh(k);if(un.leger||un.isGroup||l.length<2){l.forEach((q,i)=>{const m=i?buildMesh(k):un;m.position.set(q[0],q[1],q[2]);m.rotation.y=q[3];b.o.add(m)});continue}const m=sobre(new T.InstancedMesh(buildGeo(k),VMAT,l.length));l.forEach((q,i)=>m.setMatrixAt(i,M4.compose(P3.set(q[0],q[1],q[2]),Q.setFromAxisAngle(UP,q[3]),S3.setScalar(q[4]))));m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();b.o.add(m)}
  for(const f of b.feux){const p=monde(id,f.u,f.v);g.G.fires.push({x:p.x,y:H(p.x,p.z)+f.h,z:p.z,vil:id,cite:1})}
  b.o.visible=false;g.ajoute(b.o);VI.bati[id]=b;return b}
 // ---- habitants : mêmes règles que les villages, plus un maître du port et des marchands

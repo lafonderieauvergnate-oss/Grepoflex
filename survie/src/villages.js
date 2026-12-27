@@ -3,7 +3,7 @@
 import * as T from '../lib/three.module.js';
 import {U,ITEMS,DAY,VAL,GOALS} from './data.js';
 import {H,slope,inLake,PLACES} from './world.js';
-import {buildMesh,buildGeo,hold,VMAT} from './models.js';
+import {sobre,buildMesh,buildGeo,hold,VMAT} from './models.js';
 import {fx} from './snd.js';
 import * as ZO from './zones2.js';
 import * as I2 from './ile2.js';
@@ -96,7 +96,7 @@ function batis(id){let b=bati[id];const v=vil(id),p=P(id),V=VILS[id];if(b?.t==v.
  poste(-4.6,2.4,1.9,null);poste(4.6,2.4,-1.9,null);poste(1.8,-2.2,-.6,null);poste(-6,-9,0,null);
  // le bourg s'entoure d'un mur ; trois larges ouvertures, une tour à deux d'entre elles
  if(t>2){const R=27.4,n=Math.floor(6.2832*R/3);for(let i=0;i<n;i++){const a=i/n*6.2832,o=[Math.PI*.5,Math.PI*1.17,Math.PI*1.83].some(q=>Math.abs(Math.atan2(Math.sin(a-q),Math.cos(a-q)))<.17);if(o)continue;const x=Math.sin(a)*R,z=Math.cos(a)*R;put(V.mur,x,z,a+(V.mur=='palissade'?0:0));for(const u of[-1,0,1])obst(b,p.x+x+Math.cos(a)*u,p.z+z-Math.sin(a)*u,.62)}for(const a of[Math.PI*.5+.26,Math.PI*1.17+.26,Math.PI*1.83+.26])put('guet',Math.sin(a)*24,Math.cos(a)*24,a,1.5)}
- for(const k in b.L){const l=b.L[k],seul=buildMesh(k);if(seul.leger||seul.isGroup||l.length<2){l.forEach((q,i)=>{const m=i?buildMesh(k):seul;m.position.set(q[0],q[1],q[2]);m.rotation.y=q[3];b.o.add(m)});continue}const m=new T.InstancedMesh(buildGeo(k,['maisonnette','maison'].includes(k)?V.teinte:0),VMAT,l.length);l.forEach((q,i)=>m.setMatrixAt(i,nM.compose(nV.set(q[0],q[1],q[2]),nQ.setFromAxisAngle(UP,q[3]),nS)));m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();b.o.add(m)}
+ for(const k in b.L){const l=b.L[k],seul=buildMesh(k);if(seul.leger||seul.isGroup||l.length<2){l.forEach((q,i)=>{const m=i?buildMesh(k):seul;m.position.set(q[0],q[1],q[2]);m.rotation.y=q[3];b.o.add(m)});continue}const m=sobre(new T.InstancedMesh(buildGeo(k,['maisonnette','maison'].includes(k)?V.teinte:0),VMAT,l.length));l.forEach((q,i)=>m.setMatrixAt(i,nM.compose(nV.set(q[0],q[1],q[2]),nQ.setFromAxisAngle(UP,q[3]),nS)));m.castShadow=m.receiveShadow=true;m.computeBoundingSphere();b.o.add(m)}
  if(!g.G.fires.some(f=>f.vil==id))g.G.fires.push({...b.feu,vil:id});b.o.visible=false;g.ajoute(b.o);return b}
 // les cases de construction : on ne bâtit pas chez les autres
 export const chezEux=(x,z)=>{if(z<-300&&x>-450)return'Cette île appartient à Emporia';if(z>300&&x>-450)return'Cette île appartient à Drépane';if(x>-450)return'';for(const id of IDS)if(Math.hypot(x-P(id).x,z-P(id).z)<P(id).r+7)return`Ces terres sont ${VILS[id].a}`;return''};

@@ -1,6 +1,7 @@
 // Affichage en séries : tout ce qui se répète (arbres, rochers, plantes, murs, sols…) est dessiné en un seul appel par forme.
 // Le décor est trié objet par objet : hors champ ou trop loin, il n'est pas envoyé ; à distance, une forme simplifiée suffit.
 import * as T from '../lib/three.module.js';
+import {sobre} from './models.js';
 const F=new T.Frustum(),PM=new T.Matrix4(),d0=new T.Vector3(0,0,0),dir=new T.Vector3(),der=new T.Vector3(1e9,0,0),M=new T.Matrix4(),pO=new T.Vector3(1e9,0,0);
 const G=[];let ombres=null,sale=true,saleO=true;
 // l : objets {x,y,z,s,sy,c} ; pres, loin : morceaux {g,m} ; dl : distance de la forme simplifiée ; max : distance d'affichage
@@ -38,4 +39,4 @@ export function reunit(scene,matiere){let lots=[],pris=[],att=0;const ok=(s,m)=>
  return (L,dt)=>{let ch=L.length!=pris.length;if(!ch)for(let i=0;i<L.length;i++){const s=L[i],m=s.m;if(pris[i]!==s||s.lg!==(ok(s,m)?m.geometry:null)||s.ly!==m.position.y||s.lr!==m.rotation.y){ch=true;break}}
   if(ch){if(lots.length||att<=0){defait();for(const s of pris)if(s.lot){s.lot=0;if(L.includes(s))scene.add(s.m)}}att=.5;pris=L.slice();for(const s of L){s.lg=ok(s,s.m)?s.m.geometry:null;s.ly=s.m.position.y;s.lr=s.m.rotation.y}return}
   if(att>0&&(att-=dt)<=0){const by=new Map();for(const s of L)if(s.lg){const k=s.lg.id+','+Math.floor(s.x/40)+','+Math.floor(s.z/40);by.has(k)||by.set(k,[]);by.get(k).push(s)}
-   for(const l of by.values()){if(l.length<2)continue;const b=new T.InstancedMesh(l[0].lg,matiere,l.length);b.matrixAutoUpdate=false;b.castShadow=b.receiveShadow=true;l.forEach((s,i)=>{s.m.updateMatrix();b.setMatrixAt(i,s.m.matrix);scene.remove(s.m);s.lot=1});b.computeBoundingSphere();scene.add(b);lots.push(b)}}}}
+   for(const l of by.values()){if(l.length<2)continue;const b=sobre(new T.InstancedMesh(l[0].lg,matiere,l.length));b.matrixAutoUpdate=false;b.castShadow=b.receiveShadow=true;l.forEach((s,i)=>{s.m.updateMatrix();b.setMatrixAt(i,s.m.matrix);scene.remove(s.m);s.lot=1});b.computeBoundingSphere();scene.add(b);lots.push(b)}}}}

@@ -13,7 +13,7 @@ export function bx(x,y,z,c=.018){const k=[x,y,z,c].join();if(boites.has(k))retur
  for(let a=0;a<3;a++){const b=(a+1)%3,d=(a+2)%3;for(const s of[-1,1]){const V=(u,w)=>{const q=[0,0,0];q[a]=s;q[b]=u;q[d]=w;return P(q,a)};quad(V(-1,-1),V(1,-1),V(1,1),V(-1,1))}
   for(const s of[-1,1])for(const t of[-1,1]){const V=(u,f)=>{const q=[0,0,0];q[a]=u;q[b]=s;q[d]=t;return P(q,f)};quad(V(-1,b),V(1,b),V(1,d),V(-1,d))}}
  for(const s of[-1,1])for(const t of[-1,1])for(const u of[-1,1])tri(P([s,t,u],0),P([s,t,u],1),P([s,t,u],2));
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));boites.set(k,g);return g}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.boite=[x,y,z];boites.set(k,g);return g}
 // caillou irrégulier
 function lump(r,k=.25,d=1,s=3){const g=new T.IcosahedronGeometry(r,d),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+k*(sin(x*s/r*1.7+y*2.1/r+s)*.5+sin(z*s/r+y*1.3/r)*.5);p.setXYZ(i,x*f,y*f,z*f)}return g}
 // surface libre f(u,v) -> [x,y,z], visible des deux côtés
