@@ -10,6 +10,7 @@ import {aDeQuoi,payer} from './cite.js';
 import * as LA from './large.js';
 import * as CT from './cites.js';
 import * as GM from './guerre.js';
+import * as CP from './cap.js';
 import * as ZO from './zones2.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),S=()=>g.S,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -28,9 +29,14 @@ const flot=(x,z)=>H(x,z)<FOND&&!inLake(x,z);
 const coque=(x,z,a,q=BATS.voilier)=>[[0,0],[0,q.hl],[0,.4-q.hl],[q.hw,1],[-q.hw,1]].every(([u,v])=>flot(x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v));
 // ---- le ponton : il cherche seul l'eau profonde, selon les quatre directions de la grille
 const LG=11.4,LARGE=[0,.95,1.25,1.6];
-export function place(k){const G=g.G,p=S().p,yaw=G.cam.yaw,C=G.cible,x=C?C.x:p.x+Math.sin(yaw)*3.6,z=C?C.z:p.z+Math.cos(yaw)*3.6,o={k,x,z,r:0,ok:true};let b=null;const non=w=>{if(o.ok){o.ok=false;o.why=w}};
+// on vise à peu près la côte : il se cale sur la bonne place la plus proche, sinon une flèche y mène
+let cle='',cal=null,loinP=null,loin_=null;
+export function place(k){const G=g.G,p=S().p,yaw=G.cam.yaw,C=G.cible,x=C?C.x:p.x+Math.sin(yaw)*3.6,z=C?C.z:p.z+Math.cos(yaw)*3.6,q=Math.round(x)+','+Math.round(z)+','+g.G.structs.length+','+g.G.sites.length;
+ if(q!=cle){cle=q;const o=essaie(k,x,z);cal=o.ok?o:CP.rivage((a,b)=>essaie(k,a,b),x,z,16,1,18)||o;if(cal.ok)loin_=null;else if(!loin_||dst(loinP,p)>30){loinP={x:p.x,z:p.z};loin_=CP.rivage((a,b)=>essaie(k,a,b),p.x,p.z,420,6,40)}}
+ const o={...cal};if(!o.ok&&loin_){o.loin=loin_;o.why=`Bonne rive à ${Math.round(dst(loin_,p))} m : suis la flèche`}return o}
+function essaie(k,x,z){const G=g.G,o={k,x,z,r:0,ok:true},h=H(x,z);let b=null;const non=w=>{if(o.ok){o.ok=false;o.why=w}};o.y=clamp(h-.1,.12,1.5);if(h>1.7){non('Trop haut : pose-le au bord de la mer');return o}if(h<-.35){non('Pose le départ du ponton sur le sable');return o}
  for(let i=0;i<4;i++){const r=i*Math.PI/2,h=H(x+Math.sin(r)*LG,z+Math.cos(r)*LG);if(b==null||h<b){b=h;o.r=r}}
- const h=H(x,z);o.y=clamp(h-.1,.12,1.5);if(h>1.7)non('Trop haut : pose-le au bord de la mer');else if(h<-.35||inLake(x,z))non('Pose le départ du ponton sur le sable');else if(b>-.8)non('L\'eau n\'est pas assez profonde ici');
+ if(!borne(x,z))non('Hors de portée');if(inLake(x,z))non('Pose le départ du ponton sur le sable');else if(b>-.8)non('L\'eau n\'est pas assez profonde ici');if(!o.ok)return o;
  if(g.tout().some(s=>s.k=='ponton'&&dst(s,o)<220))non('Il y a déjà un ponton sur cette côte');if(g.tout().some(s=>s.k!='rue'&&dst(s,o)<3))non('Pas assez de place');if(g.gene(x,z,1))non('Quelque chose gêne : récolte d\'abord');return o}
 // emprise au sol, utilisée pour marcher dessus
 export const emprise=s=>{const a=Math.round(Math.sin(s.r)),b=Math.round(Math.cos(s.r)),x1=s.x-a*1.1,x2=s.x+a*12.65,z1=s.z-b*1.1,z2=s.z+b*12.65,w=LARGE[s.nv||1];return{x0:Math.min(x1,x2)-(a?0:w),x1:Math.max(x1,x2)+(a?0:w),z0:Math.min(z1,z2)-(b?0:w),z1:Math.max(z1,z2)+(b?0:w),y0:s.y-.4,y1:s.y+.46}};
@@ -67,14 +73,14 @@ export const bord=()=>g.G.ents.filter(e=>e.abord&&!e.dead);
 function montre(){const n=S().nav;if(!n){if(B)B.visible=false;return}if(B&&B.q!==type(n)){g.retire(B);B=null}if(!B){B=monte_(type(n));g.ajoute(B)}B.visible=true;poseB(0)}
 function poseB(dt){const n=S().nav,k=n.on?1:.55;t+=dt;const y=Math.sin(t*1.1)*.07*k+Math.sin(t*.63+1)*.05*k;B.position.set(n.x,y,n.z);B.rotation.set(Math.sin(t*.9)*.018*k-vit*.0016,n.yaw,Math.sin(t*.75+.6)*.03*k+roulis,'YXZ');const u=.16+.84*clamp(vit/6,0,1);B.v.scale.set(1,lerp(B.v.scale.y,n.on?u:.13,Math.min(1,dt*3||1)),1);n.y=y;if(B.bal){B.bal.rotation.y=n.on?g.G.cam.yaw-n.yaw:0;B.bal.children[0].visible=GM.pret()}}
 const surPont=(u,v)=>{const n=S().nav,a=Math.sin(n.yaw),b=Math.cos(n.yaw);return{x:n.x+b*u+a*v,z:n.z-a*u+b*v,y:(n.y||0)+type(n).h}};
-export function embarque(){const G=g.G,p=S().p;if(S().nav?.on)return;prends(proche(p));const n=S().nav;if(!n)return;if(G.mount){g.unmount();if(G.mount)return}g.setBuild(null);n.on=1;vit=0;G.vy=0;G.swim=false;G.pv=0;let i=0;
+export function embarque(b){const G=g.G,p=S().p;if(S().nav?.on)return;prends(b||proche(p));const n=S().nav;if(!n)return;if(G.mount){g.unmount();if(G.mount)return}g.setBuild(null);n.on=1;CP.oublie();vit=0;G.vy=0;G.swim=false;G.pv=0;let i=0;
  for(const e of g.allies())if(e.o.k=='suivre'&&!(e.down>0)&&dst(e,p)<75){monte(e,i++)}
- G.cam.yaw=n.yaw;S().st.nav=1;if(n.k=='triere')S().st.trin=1;fx('join');G.ui.toast(`${i?`Toi et ${i} compagnon${i>1?'s':''} à bord. `:''}${G.tac?'Pousse le manche vers l\'avant pour hisser la voile':'{KeyW} pour hisser la voile'}, {KeyE} près d'une côte pour débarquer`);G.ui.dirty=1}
+ G.cam.yaw=n.yaw;S().st.nav=1;if(n.k=='triere')S().st.trin=1;fx('join');G.ui.toast(`${i?`Toi et ${i} compagnon${i>1?'s':''} à bord. `:''}${G.tac?'« Cap » pour choisir où aller, ou pousse le manche pour barrer':'{KeyR} pour choisir où aller, ou {KeyW} pour barrer'}`);G.ui.dirty=1}
 function monte(e,i){e.abord=i+1;e.foe=e.goal=e.at=null;e.atk=-1;e.v=0;e.vol=null;if(e.sur)e.sur=null}
 // un compagnon à bord : assis à sa rame, ou dans la cale s'il n'y a plus de banc
 export function passager(e,dt,vis){const n=S().nav;if(!n?.on){e.abord=0;return false}const q=(e.sz||1)<1.5&&type(n).b[e.abord-1],o=surPont(...(q||[0,0]));e.x=o.x;e.z=o.z;e.y=o.y;e.yaw=n.yaw;e.hp=Math.min(e.max,e.hp+e.max*.004*dt);const v=e.R.g.visible=e.vis=!!q&&vis;if(v){e.R.assis=e.d.h?1:0;pose(e.R,dt,0,-1);e.R.g.position.set(e.x,e.y-(e.d.h?.25:0),e.z);e.R.g.rotation.set(0,e.yaw,0)}return true}
 // ---- la barre : on va où l'on regarde, la voile prend le vent peu à peu
-export function barre(dt,mv,wa,jm,vite){const G=g.G,n=S().nav,p=S().p,Q=type(n),va=mv?Q.v*jm*(vite?1.3:1)*(poids(n)>Q.cale?.6:1)*GM.rames():0;vit=lerp(vit,va,Math.min(1,dt*(va>vit?.55:1.1)));const a0=n.yaw;if(mv)n.yaw=tour(n.yaw,wa,dt*(.55+Math.min(.65,vit*.07)));roulis=lerp(roulis,clamp((n.yaw-a0)/(dt||1)*.09,-.12,.12),Math.min(1,dt*2));
+export function barre(dt,mv,wa,jm,vite){const G=g.G,n=S().nav,p=S().p,Q=type(n),au=CP.pilote(dt,mv);if(au){mv=au[1]>0;wa=au[0];jm=au[1];vite=0;if(mv&&performance.now()-(G.regT||0)>1600&&!GM.combat())G.cam.yaw=tour(G.cam.yaw,n.yaw,dt*.9)}const va=mv?Q.v*jm*(vite?1.3:1)*(poids(n)>Q.cale?.6:1)*GM.rames():0;vit=lerp(vit,va,Math.min(1,dt*(va>vit?.55:1.1)));const a0=n.yaw;if(mv)n.yaw=tour(n.yaw,wa,dt*(.55+Math.min(.65,vit*.07)));roulis=lerp(roulis,clamp((n.yaw-a0)/(dt||1)*.09,-.12,.12),Math.min(1,dt*2));
  const x=n.x+Math.sin(n.yaw)*vit*dt,z=n.z+Math.cos(n.yaw)*vit*dt;const choc=LA.heurte(x,z,n,Q);if(choc)vit=GM.choc(choc,vit);if(!choc&&coque(x,z,n.yaw,Q)&&borne(x,z,1)){n.x=x;n.z=z}else if([.5,-.5,1,-1,1.5,-1.5].some(q=>{const u=n.yaw+q,X=n.x+Math.sin(u)*vit*dt*.6,Z=n.z+Math.cos(u)*vit*dt*.6;if(!coque(X,Z,n.yaw,Q)||!borne(X,Z,1)||LA.heurte(X,Z,n,Q))return false;n.x=X;n.z=Z;return true}))vit=lerp(vit,Math.min(vit,5),Math.min(1,dt*2));else{if(vit>4){fx('bois');G.shake=.2}vit=Math.min(vit,.4);// à la côte : on pivote vers le large
   if(!coque(n.x,n.z,n.yaw,Q)){n.yaw=a0;let f=null;for(let r=.6;r<9&&!f;r+=.6)for(let i=0;i<16&&!f;i++){const X=n.x+Math.sin(i*.393)*r,Z=n.z+Math.cos(i*.393)*r;if(coque(X,Z,n.yaw,Q))f=[X,Z]}if(f){n.x=lerp(n.x,f[0],Math.min(1,dt*3));n.z=lerp(n.z,f[1],Math.min(1,dt*3))}}}
  if(!borne(x,z,1)&&!(ecT>g.now())){ecT=g.now()+14;G.ui.toast('Au-delà, rien que la mer. Reviens vers les îles')}
@@ -83,13 +89,15 @@ export function barre(dt,mv,wa,jm,vite){const G=g.G,n=S().nav,p=S().p,Q=type(n),
  const h=g.heros();h.monte=0;h.nage=h.saut=h.roul=0;pose(h,dt,0,-1,0,0);h.g.position.set(p.x,p.y,p.z);h.g.rotation.set(0,n.yaw,0)}
 // où poser le pied : la rive la plus proche, praticable
 export function rive(){const n=S().nav,q=CT.quai(n);if(q)return q;for(const s of pontons())if(dst(s,n)<24)return{x:s.x+Math.sin(s.r)*2.5,z:s.z+Math.cos(s.r)*2.5,y:s.y+.46};for(let r=3;r<19;r+=1)for(let i=0;i<24;i++){const a=n.yaw+i*.2618,x=n.x+Math.sin(a)*r,z=n.z+Math.cos(a)*r;if(H(x,z)>.45&&H(x,z)<6&&slope(x,z)<.95&&!inLake(x,z)&&!g.gene(x,z,.6))return{x,z}}return null}
-export function debarque(){const G=g.G,n=S().nav,p=S().p,r=rive();if(!r){fx('no');G.ui.toast('Trop loin de la rive : approche-toi encore','mal');return false}const L=bord();n.on=0;vit=0;roulis=0;S().st.deb=1;for(const e of L){e.abord=0;if(e.o.k!='suivre')e.o={k:'suivre'}}
+export function debarque(){const G=g.G,n=S().nav,p=S().p,r=rive();if(!r){fx('no');G.ui.toast('Trop loin de la rive : approche-toi encore','mal');return false}const L=bord();n.on=0;CP.oublie();vit=0;roulis=0;S().st.deb=1;{const s=pontons().find(s=>dst(s,n)<24);if(s)Object.assign(n,mouillage(s,0,n.k,n));else if(CT.quai(n))n.yaw=Math.PI/2}for(const e of L){e.abord=0;if(e.o.k!='suivre')e.o={k:'suivre'}}
  p.x=r.x;p.z=r.z;p.y=r.y??g.gy(r.x,r.z);G.vy=0;G.cam.py=null;L.forEach((e,i)=>{let ok=0;for(let q=0;q<16;q++){const a=i*2.4+q*.8,d=1.8+i*.3+q*.25,x=r.x+Math.cos(a)*d,z=r.z+Math.sin(a)*d;if(H(x,z)>.2&&!inLake(x,z)){e.x=x;e.z=z;ok=1;break}}if(!ok){e.x=r.x;e.z=r.z}e.y=g.gy(e.x,e.z,p.y+1);e.R.assis=0});
  fx('psable');if(ZO.sur(r.x))ZO.debarque(r.x,r.z);g.save();return true}
-export function mort(){const n=S().nav;if(!n?.on)return false;n.on=0;for(const e of bord())e.abord=0;return true}
+export function mort(){const n=S().nav;if(!n?.on)return false;n.on=0;CP.oublie();for(const e of bord())e.abord=0;return true}
 // ---- cibles et repères
-export function focus(tr){const p=S().p,n=proche(p);if(!n||S().nav.on)return;const d=dst(n,p);if(d<7.5)tr({x:lerp(p.x,n.x,.2),z:lerp(p.z,n.z,.2)},2,{k:'nav',t:'Embarquer sur ton bateau'},-.3)}
+export function focus(tr){const p=S().p,n=proche(p);if(!n||S().nav.on)return;const d=dst(n,p);if(d<7.5)tr({x:lerp(p.x,n.x,.2),z:lerp(p.z,n.z,.2)},2,{k:'nav',t:`Embarquer : ${type(n).n.toLowerCase()}`},-.3)}
 export function repere(M){const n=S().nav,p=S().p;if(n&&!n.on&&dst(n,p)>25)M.push({t:'Bateau',x:n.x,z:n.z,c:'moi',d:1});if(n?.on){const a=ZO.sur(p.x);if(!a)M.push({t:S().i2?.vu?'Aithalia':'Grande île',x:-770,z:-40,c:'or',d:1,pr:0});if(a||Math.hypot(p.x,p.z)>300)M.push({t:'Ophioussa',x:0,z:0,c:'moi',d:1});M.push(...CT.reperes())}}
-export function reprend(){vit=roulis=0;rangees();const n=S().nav;if(!n){if(B)B.visible=false;return}montre();if(n.on){let i=0;for(const e of g.allies())if(e.o.k=='suivre'&&!(e.down>0)&&dst(e,n)<14)monte(e,i++)}}
+export function reprend(){CP.raz();vit=roulis=0;rangees();const n=S().nav;if(!n){if(B)B.visible=false;return}montre();if(n.on){let i=0;for(const e of g.allies())if(e.o.k=='suivre'&&!(e.down>0)&&dst(e,n)<14)monte(e,i++)}}
 export function pas(dt){const n=S().nav;if(!n||!B)return;rangees();repare(dt);const d=dst(n,S().p);B.visible=d<420;if(!n.on&&B.visible)poseB(dt)}
+// la rive à portée, relue quatre fois par seconde
+let rvT=-9,rv=null;export const terre=()=>{const a=g.now();if(a-rvT>.25||a<rvT){rvT=a;rv=vit<9?rive():null}return rv};
 export const vitesse=()=>vit,freine=v=>{vit=v};

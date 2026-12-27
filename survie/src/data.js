@@ -90,7 +90,7 @@ Object.assign(BUILDS,{
  plantation:{n:'Plantation',c:{bois:30,pierre:10,fibre:20,baies:10},l:4,hp:240,r:2.5,d:'Cueilleurs et fermiers y récoltent baies, fibres ou pavots. Rien à arroser.'},
  mine:{n:'Mine',c:{bois:60,pierre:50,peau:4},l:5,hp:520,r:1.8,d:'Tes mineurs en tirent du cuivre et de l\'étain.'}});
 Object.assign(BUILDS,{
- ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Se pose au bord de la mer. Un bateau t\'y attend : il te mène aux îles du large, avec les compagnons qui te suivent. Agrandi, il abrite plus de bateaux, attire les marchands et permet de construire de plus grands navires.'},
+ ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Trouve seul la bonne rive. Un voilier t\'y attend, gratuit, pour gagner les îles du large avec ceux qui te suivent. C\'est aussi ton chantier naval.'},
  herme:{n:'Hermès',c:{pierre:40,bronze:4},l:6,hp:900,r:.6,d:'Une borne de voyageur. De l\'une à l\'autre, tu te déplaces en un instant, ta troupe avec toi.'}});
 // améliorations : coût des niveaux 2 et 3, rendement par niveau. Une troisième place dès le niveau 2
 export const AMEL={ponton:[{bois:140,pierre:40,fibre:60,bronze:8},{bois:220,pierre:120,bronze:16,fer:8}],scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
@@ -251,7 +251,7 @@ export const GOALS=[
  {t:'Fais de ton camp une cité',f:g=>[g.st.cite|0,4],x:'Hameau, village, bourg, cité : tout est dans l\'onglet Cité'},
  {t:'Repousse trois attaques de nuit',f:g=>[Math.min(g.st.nuit|0,3),3],x:'Quand le cor sonne, une meute ou un cyclope approche du camp'},
  {t:'Tire dix traits à la baliste',f:g=>[Math.min(g.st.bal|0,10),10],x:'Elle perce deux ennemis d\'un coup, de très loin'},
- {t:'Construis un ponton au bord de la mer',f:g=>[g.st.built.ponton|0,1],x:'Une fumée monte à l\'ouest : une autre île. Le ponton est dans Construire, Camp, dès le niveau 8'},
+ {t:'Construis un ponton au bord de la mer',f:g=>[g.st.built.ponton|0,1],x:'Une fumée monte à l\'ouest : une autre île. Le ponton est dans Construire, Mer, dès le niveau 8 : approche-toi de l\'eau, il se cale seul'},
  {t:'Mène ton bateau jusqu\'à la grande île',f:g=>[g.st.i2|0,1],x:'Embarque avec {KeyE}, puis cap à l\'ouest. Ceux qui te suivent montent à bord'},
  {t:'Éveille trois hermès sur Aithalia',f:g=>[Math.min(g.st.herm|0,3),3],x:'Ces bornes sont sur ta carte. Une fois éveillées, elles te transportent de l\'une à l\'autre'},
  {t:'Fonds du fer',f:g=>[Math.min(g.st.made.fer|0,1),1],x:'Le minerai se cache dans la neige et la cendre. Pioche de bronze en main, et du charbon pour la forge'},
