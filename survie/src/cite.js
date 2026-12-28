@@ -41,17 +41,17 @@ export function placePlan(k){const p=g.S.p,G=g.G,P=PIECES[k],yw=angle(),th=Math.
   if(BUILDS[s.k].g=='bord'){const a=s.r?(s.f?-1:1):0,b=s.r?0:(s.f?-1:1),nx=a*cs+b*sn,nz=-a*sn+b*cs;q.r=sn?1-s.r:s.r;q.f=(q.r?nx:nz)<0?1:0}else if(!BUILDS[s.k].g||s.lib||BUILDS[s.k].g=='marche')q.r=s.r+th;return q});return o}
 
 // ---- réserves : coffres du camp, ou tas commun quand il n'y en a pas encore
-export const depots=o=>[...g.G.structs.filter(s=>s.k=='coffre'&&dst(s,o)<RAYON),...g.G.sacks.filter(s=>s.dep&&dst(s,o)<RAYON)];
+export const depots=o=>[...g.G.structs.filter(s=>BUILDS[s.k].cof&&dst(s,o)<RAYON),...g.G.sacks.filter(s=>s.dep&&dst(s,o)<RAYON)];
 export function stock(o){const s={};for(const d of depots(o))for(const k in d.inv)s[k]=(s[k]||0)+d.inv[k];return s}
 export function puise(o,k){const d=depots(o).find(d=>d.inv[k]);if(!d)return;if(--d.inv[k]<=0)delete d.inv[k];if(d.dep&&!somme(d.inv)){g.retire(d.m);g.G.sacks=g.G.sacks.filter(s=>s!==d)}}
 // ---- bâtir près du camp : ton sac d'abord, puis les coffres. Le camp commence à PRES mètres d'un coffre, de la réserve ou de l'étendard
-export const PRES=50;let rT=-1e9,rC={},rN=0;const base=()=>[...g.G.structs.filter(s=>s.k=='coffre'||s.k=='etendard'),...g.G.sacks.filter(s=>s.dep)];
+export const PRES=50;let rT=-1e9,rC={},rN=0;const base=()=>[...g.G.structs.filter(s=>BUILDS[s.k].cof||s.k=='etendard'),...g.G.sacks.filter(s=>s.dep)];
 function reserve(neuf){const t=performance.now();if(!neuf&&t-rT<250)return rC;rT=t;const p=g.S.p;rN=base().some(s=>dst(s,p)<PRES)?1:0;return rC=rN?stock(p):{}}
 export const enTout=()=>{const o={...reserve()},i=g.S.inv;for(const k in i)o[k]=(o[k]||0)+i[k];return o};
 export const aDeQuoi=(c,neuf)=>{const r=reserve(neuf),i=g.S.inv;return Object.keys(c).every(k=>(i[k]||0)+(r[k]||0)>=c[k])};
 // ce qui sert vraiment des coffres pour ce coût, et l'état du camp pour l'expliquer dans le menu
 export const desCoffres=c=>aDeQuoi(c)&&!g.has(c);
-export function etatCoffres(){const L=g.G.structs.filter(s=>s.k=='coffre');if(!L.length)return null;reserve();return{pres:!!rN,d:Math.round(Math.min(...L.map(s=>dst(s,g.S.p))))}}
+export function etatCoffres(){const L=g.G.structs.filter(s=>BUILDS[s.k].cof);if(!L.length)return null;reserve();return{pres:!!rN,d:Math.round(Math.min(...L.map(s=>dst(s,g.S.p))))}}
 // prend ce qu'il faut (ou ce qu'il y a) : rend les quantités obtenues
 export function payer(c){const o=g.S.p,eu={};reserve(1);for(const k in c){let r=c[k];const q=Math.min(r,g.S.inv[k]||0);if(q>0){g.take({[k]:q});r-=q}if(r>0&&rN)for(const d of depots(o)){const n=Math.min(r,d.inv[k]||0);if(n<=0)continue;r-=n;if((d.inv[k]-=n)<=0)delete d.inv[k];if(d.dep&&!somme(d.inv)){g.retire(d.m);g.G.sacks=g.G.sacks.filter(s=>s!==d)}if(!r)break}if(c[k]-r>0)eu[k]=c[k]-r}reserve(1);g.G.ui.dirty=1;return eu}
 export const chantiers=o=>g.G.sites.filter(c=>dst(c,o)<RAYON);
@@ -61,8 +61,10 @@ export function centre(p){const L=g.G.structs,q=k=>L.filter(s=>s.k==k&&dst(s,p)<
 
 // ---- décider quoi faire
 const PROD={buisson:'baies',herbe:'fibre',fleur:'pavot',galet:'pierre',branche:'bois'},produit=n=>NODES[n.k]?.t||PROD[n.k];
-const RES=[['bois','bois',120],['pierre','pierre',90],['fibre','cueil',90],['baies','cueil',60],['cuivre','minerai',40],['etain','minerai',18],['pavot','cueil',16]];
-const ATEL={cuis:{st:'feu',i:{viande:1},o:{viandec:1},n:8,a:'Grille la viande'},gal:{st:'feu',i:{baies:8,fibre:4},o:{galette:1},n:4,a:'Cuit des galettes'},forge:{st:'forge',i:{cuivre:3,etain:1,bois:4},o:{bronze:2},n:3,a:'Fond du bronze'}};
+const RES=[['bois','bois',120],['pierre','pierre',90],['fibre','cueil',90],['baies','cueil',60],['cuivre','minerai',40],['etain','minerai',18],['pavot','cueil',16],['poisson','peche',24]];
+// q : le métier, si : quand s'y mettre (réserves, habitants, fumoir au camp). Avec un fumoir, on ne grille que le dîner et on fume le reste
+const ATEL={cuis:{q:'cuis',st:'feu',i:{viande:1},o:{viandec:1},n:8,a:'Grille la viande',si:(s,h,f)=>!f||(s.viandec||0)+(s.poissong||0)<h*2},grp:{q:'cuis',st:'feu',i:{poisson:1},o:{poissong:1},n:8,a:'Grille le poisson',si:(s,h,f)=>!f||(s.viandec||0)+(s.poissong||0)<h*2},
+ fuv:{q:'cuis',st:'fumoir',i:{viande:2,bois:1},o:{viandef:2},n:5,a:'Fume la viande',si:s=>(s.viande||0)>=4},fup:{q:'cuis',st:'fumoir',i:{poisson:2,bois:1},o:{poissonf:2},n:5,a:'Fume le poisson',si:s=>(s.poisson||0)>=4},gal:{q:'cuis',st:'feu',i:{baies:8,fibre:4},o:{galette:1},n:4,a:'Cuit des galettes',si:(s,h)=>(s.baies||0)>=24&&(s.galette||0)<=h*3},forge:{q:'forge',st:'forge',i:{cuivre:3,etain:1,bois:4},o:{bronze:2},n:3,a:'Fond du bronze'}};
 const RESF=[...RES,...RES.filter(q=>q[1]=='cueil').map(q=>[q[0],'ferme',q[2]])];
 const autres=(e,f)=>{let n=0;for(const a of g.G.ents)if(a!==e&&a.fac=='ally'&&!a.down&&a.o.k=='recolter'&&a.dec&&f(a.dec))n++;return n};
 // ---- commandes : ce que l'établi et la forge doivent fabriquer. q : {o: objet, n: nombre de fournées}
@@ -95,11 +97,11 @@ function decide(e){const o=e.o,m=o.j,G=g.G,can=j=>apt(e,j)&&(!m||m==j),st=stock(
  if(can('bat'))for(const c of chantiers(o)){if(autres(e,d=>d.c===c)>1)continue;if(pret(c)||Object.keys(c.mis).some(k=>e.bag[k]||st[k]))return{j:'bat',c}}
  if(can('bat')){const s=abime(e);if(s&&(e.bag.bois||st.bois>=BOISR))return{j:'rep',s}}
  if(can('ferme')){const s=G.structs.find(s=>s.k=='potager'&&s.pl&&(s.cr>=1||s.eau<35)&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j:'ferme',s}}
- const hab=autres(e,()=>1)+1;for(const j of['cuis','gal','forge']){const A=ATEL[j];if(!can(j=='gal'?'cuis':j)||!Object.keys(A.i).every(k=>(st[k]||0)>=A.i[k]*(j=='gal'?3:1))||j=='gal'&&(st.galette||0)>hab*3)continue;const s=G.structs.find(s=>s.k==A.st&&!s.et&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
- const mq=besoin(o,st);let best=null,bs=-1e9;for(const [r,j,c0]of RESF){const p=poste(e,r);if(j=='ferme'&&!p)continue;const cible=r=='baies'?Math.max(c0,hab*16):c0;if(!apt(e,j)||m&&m!=j&&!(m=='bat'&&mq[r])||!p&&(e.sans?.[r]||0)>g.now())continue;const plein=(st[r]||0)/cible;if(!mq[r]&&(!m||m=='cueil'||m=='minerai'||m=='ferme')&&plein>(p?.ch?12:4))continue;
+ const hab=autres(e,()=>1)+1;const fum=G.structs.some(s=>s.k=='fumoir'&&dst(s,o)<RAYON);for(const j of['cuis','grp','fuv','fup','gal','forge']){const A=ATEL[j];if(!can(A.q)||!Object.keys(A.i).every(k=>(st[k]||0)>=A.i[k])||A.si&&!A.si(st,hab,fum))continue;const s=G.structs.find(s=>s.k==A.st&&!s.et&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
+ const mq=besoin(o,st);let best=null,bs=-1e9;for(const [r,j,c0]of RESF){const p=poste(e,r);if((j=='ferme'||j=='peche')&&!p)continue;const cible=r=='baies'?Math.max(c0,hab*16):c0;if(!apt(e,j)||m&&m!=j&&!(m=='bat'&&mq[r])||!p&&(e.sans?.[r]||0)>g.now())continue;const plein=((st[r]||0)+(j=='peche'?((st.poissong||0)+(st.poissonf||0))*.7:0))/cible;if(!mq[r]&&(!m||m=='cueil'||m=='minerai'||m=='ferme'||m=='peche')&&plein>(p?.ch?12:4))continue;
   const v=(mq[r]?160+Math.min(80,mq[r]):0)+(1-Math.min(2,plein))*60+apt(e,j)*14-autres(e,d=>d.r==r)*45+(e.bag[r]?70:0)+(p?35:0)+(p?.ch?40:0);if(v>bs){bs=v;best={j,r,p}}}
  if(best?.p)best.i=rangPoste(e,best.p);
- const ac=apt(e,'chasse');if(ac&&(!m||m=='chasse')&&e.hp>e.max*.4&&!((e.sans?.viande||0)>g.now())){let u=null;for(const [r,c0]of[['viande',Math.max(8,hab*3)],['peau',24]]){const plein=((st[r]||0)+(r=='viande'?st.viandec||0:0))/c0;if(!mq[r]&&plein>(m?5:1))continue;const v=(mq[r]?160+Math.min(80,mq[r]):0)+(1-Math.min(2,plein))*60+ac*14-autres(e,d=>d.j=='chasse')*45;if(v>bs){bs=v;u=r}}
+ const ac=apt(e,'chasse');if(ac&&(!m||m=='chasse')&&e.hp>e.max*.4&&!((e.sans?.viande||0)>g.now())){let u=null;for(const [r,c0]of[['viande',Math.max(8,hab*3)],['peau',24]]){const plein=((st[r]||0)+(r=='viande'?(st.viandec||0)+(st.viandef||0)*.7:0))/c0;if(!mq[r]&&plein>(m?5:1))continue;const v=(mq[r]?160+Math.min(80,mq[r]):0)+(1-Math.min(2,plein))*60+ac*14-autres(e,d=>d.j=='chasse')*45;if(v>bs){bs=v;u=r}}
   if(u){const b=proie(e);if(b)best={j:'chasse',r:u,b};else(e.sans||(e.sans={})).viande=g.now()+30}}
  return best}
 
@@ -156,7 +158,7 @@ export function coup(e){const t=e.tk,D=dst(e,g.S.p),V=j=>vit(e,j);if(!t)return;
  else if(t.q){const q=t.q,s=t.at,r=RC(q.o),I=r.c;if(!s.cmd?.includes(q)||!Object.keys(I).every(k=>(e.bag[k]||0)>=I[k])){e.dec=null;return}e.gst=(e.gst||0)+V(ATL[s.k]);fx(s.k=='forge'?'pierre':'bois',D);g.chips(s.x,s.y+1.1,s.z,s.k=='forge'?'#ffb13b':'#d9c69c',3,2);if(e.gst<Math.max(2.4,somme(I)/6))return;e.gst=0;
   for(const k in I){e.bag[k]-=I[k];if(!e.bag[k])delete e.bag[k]}const c=r.q||1;e.bag[r.o]=(e.bag[r.o]||0)+c;const S=g.S.st;S.made[r.o]=(S.made[r.o]||0)+c;S.cmd=(S.cmd||0)+1;g.xp(2);g.uxp(e,3);g.G.ui.dirty=1;if(--q.n<=0){s.cmd=s.cmd.filter(c=>c!==q);e.rap=1;e.dec=null;g.G.ui.toast(`${e.nm} a terminé : ${ITEMS[r.o].n.toLowerCase()}`,'or')}}
  else if(t.s){const s=t.s;e.gst=(e.gst||0)+V('ferme');if(e.gst<2)return;e.gst=0;if(s.pl&&s.cr>=1){const k=s.pl;e.bag[k]=(e.bag[k]||0)+Math.round(PLANTS[k].q*(laboure(s)?1.3:1));s.cr=0;g.taille(s);fx('pick',D)}else{s.eau=100;fx('splash',D)}g.uxp(e,2);e.dec=null}
- else if(t.A){const A=t.A;e.gst=(e.gst||0)+V(A.st=='feu'?'cuis':'forge');fx(A.st=='feu'?'pick':'pierre',D);if(e.gst<2.4)return;e.gst=0;if(!Object.keys(A.i).every(k=>(e.bag[k]||0)>=A.i[k]))return;for(const k in A.i){e.bag[k]-=A.i[k];if(!e.bag[k])delete e.bag[k]}for(const k in A.o){e.bag[k]=(e.bag[k]||0)+A.o[k];if(k=='bronze')g.S.st.made[k]=(g.S.st.made[k]||0)+A.o[k]}g.uxp(e,2)}}
+ else if(t.A){const A=t.A;e.gst=(e.gst||0)+V(A.q);fx(A.q=='cuis'?'pick':'pierre',D);if(e.gst<2.4)return;e.gst=0;if(!Object.keys(A.i).every(k=>(e.bag[k]||0)>=A.i[k]))return;for(const k in A.i){e.bag[k]-=A.i[k];if(!e.bag[k])delete e.bag[k]}for(const k in A.o){e.bag[k]=(e.bag[k]||0)+A.o[k];if(k=='bronze')g.S.st.made[k]=(g.S.st.made[k]||0)+A.o[k]}g.uxp(e,2)}}
 export const force=e=>e.k=='cyclope'?9:2*vit(e,e.dec?.j);
 
 // ---- rangs du camp

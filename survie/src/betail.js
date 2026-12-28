@@ -74,7 +74,7 @@ function labour(e){const L=champs(e);if(e.sil&&!L.includes(e.sil))e.sil=null;con
  if(e.cd<=0&&e.atk<0){e.cd=1.3;e.atk=0;e.at=null;e.wk=0;g.chips(s.x+(Math.random()-.5)*1.6,s.y+.3,s.z+(Math.random()-.5)*1.6,'#6b4a30',6,2);fx('pherbe',dst(e,S().p))}
  if(e.bt>=9){e.bt=0;e.sil=null;s.lab=t+DAY;S().st.lab=(S().st.lab||0)+1;g.uxp(e,5);G().ui.dirty=1}}
 // ---- livraisons d'un coffre à l'autre, par les airs
-export const coffres=()=>G().structs.filter(s=>s.k=='coffre'),coffreA=q=>q&&coffres().find(s=>Math.hypot(s.x-q[0],s.z-q[1])<.6);
+export const coffres=()=>G().structs.filter(s=>s.k=='coffre'||s.k=='cellier'),coffreA=q=>q&&coffres().find(s=>Math.hypot(s.x-q[0],s.z-q[1])<.6);
 export function trajet(e){let a=coffreA(e.liv?.a),d=coffreA(e.liv?.de);const C=coffres();if(!a||a===d)a=C.filter(s=>s!==d).sort((p,q)=>dst(p,e.o)-dst(q,e.o))[0];if(!d)d=C.filter(s=>s!==a&&dst(s,a)>12).sort((p,q)=>dst(q,a)-dst(p,a))[0];return a&&d?{a,de:d}:null}
 export function regleTrajet(e,k,s){const t=trajet(e)||{},n={...t,[k]:s};if(n.a===n.de)n[k=='a'?'de':'a']=t[k];e.liv={a:n.a&&[n.a.x,n.a.z],de:n.de&&[n.de.x,n.de.z]};e.vol=null}
 const PORTE={griffon:120,aigle:30},enVol=e=>e.vol||e.air;

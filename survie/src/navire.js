@@ -44,6 +44,10 @@ export const emprise=s=>{const a=Math.round(Math.sin(s.r)),b=Math.round(Math.cos
 // chaque coque occupe un rectangle le long du ponton : deux bateaux ne se chevauchent jamais
 export function mouillage(s,large,k,moi){const Q=large?{hl:5.8,hw:2}:BATS[k]||BATS.voilier,a=Math.sin(s.r),b=Math.cos(s.r),w=LARGE[s.nv||1],e=w+Q.hw+.42,f=e+3.6,B=12.65+Q.hw+.5,pris=[...tous().filter(n=>!n.on&&n!==moi).map(n=>[n,type(n)]),...occupes().map(n=>[n,{hl:5.8,hw:2}])].map(([n,t])=>{const x=n.x-s.x,z=n.z-s.z,c=Math.abs(Math.cos(n.yaw-s.r)),d=Math.abs(Math.sin(n.yaw-s.r));return{u:x*b-z*a,v:x*a+z*b,du:t.hw*c+t.hl*d,dv:t.hl*c+t.hw*d}});for(const [u,v,q]of large?[[0,17.5,1.57],[6,15,0],[-6,15,0],[0,22,1.57],[8,20,0],[-8,20,0]]:[[e,9.5,0],[-e,9.5,0],[e,12,0],[-e,12,0],[0,B,1.57],[f,10.5,0],[-f,10.5,0],[f+.8,14,0],[-f-.8,14,0],[0,B+4.4,1.57],[e+1,B+9,0],[-e-1,B+9,0],[0,B+9,1.57],[f+4,16,0],[-f-4,16,0]]){const x=s.x+b*u+a*v,z=s.z-a*u+b*v;const D=q?[Q.hl,Q.hw]:[Q.hw,Q.hl];if(!pris.some(n=>Math.abs(n.u-u)<n.du+D[0]+.25&&Math.abs(n.v-v)<n.dv+D[1]+.25)&&coque(x,z,s.r+q,large?undefined:Q))return{x,z,yaw:s.r+q}}return{x:s.x+a*20,z:s.z+b*20,yaw:s.r}}
 export function amarre(s,dit){const n=S().nav,m=mouillage(s,0,n?.k,n);S().nav={...n,...m,on:0};vit=0;montre();if(dit)g.G.ui.toast('Ton bateau est au ponton','or')}
+// un convoi emprunte un bateau, puis le rend au ponton le plus proche
+export const nb=()=>tous().length+(S().conv?.length||0),coque3=n=>monte_(type(n)),capN=()=>S().nav?.yaw||0;
+export function detache(n){const L=flotte(),i=L.indexOf(n);if(i>=0)L.splice(i,1);else S().nav=L.shift()||null;montre();rangees()}
+export function rattache(n,s,c){Object.assign(n,s?mouillage(s,0,n.k,n):{x:c.P[0].x,z:c.P[0].z,yaw:0},{on:0});if(S().nav)flotte().push(n);else S().nav=n;montre();rangees()}
 export const pontons=()=>g.G.structs.filter(s=>s.k=='ponton');
 export const loin=s=>!tous().some(n=>dst(n,s)<32);
 // ---- plusieurs bateaux : S.nav est celui dont on se sert, S.flotte ceux qui attendent
@@ -52,7 +56,7 @@ let occupes=()=>[];export const encombre=f=>{occupes=f};
 export const proche=(p,d=1e9)=>tous().map(n=>[dst(n,p),n]).filter(a=>a[0]<d).sort((a,b)=>a[0]-b[0])[0]?.[1];
 const prends=n=>{const L=flotte(),i=L.indexOf(n);if(i>=0){L[i]=S().nav;S().nav=n}};
 // un ponton agrandi abrite un bateau de plus
-export function agrandi(s){S().st.port=1;s.bb=emprise(s);const la=tous().filter(n=>!n.on&&dst(n,s)<24);for(const n of la)n.x=1e6;for(const n of la)Object.assign(n,mouillage(s,0,n.k,n));if(tous().length<(s.nv||1)){const m=mouillage(s);if(S().nav)flotte().push(m);else S().nav=m;montre();g.G.ui.toast(`Un ${['','premier','deuxième','troisième'][tous().length]} bateau t'attend au ponton`,'or')}}
+export function agrandi(s){S().st.port=1;s.bb=emprise(s);const la=tous().filter(n=>!n.on&&dst(n,s)<24);for(const n of la)n.x=1e6;for(const n of la)Object.assign(n,mouillage(s,0,n.k,n));if(nb()<(s.nv||1)){const m=mouillage(s);if(S().nav)flotte().push(m);else S().nav=m;montre();g.G.ui.toast(`Un ${['','premier','deuxième','troisième'][nb()]} bateau t'attend au ponton`,'or')}}
 // la cale : ce que le bateau transporte, à portée tant qu'on est à bord ou tout près
 export const poids=n=>Object.keys(n.inv||{}).reduce((a,k)=>a+n.inv[k]*(ITEMS[k]?.w||0),0);
 export const bateau=(d=18)=>{const n=S().nav;return n?.on?n:proche(S().p,d)};
@@ -60,7 +64,7 @@ export const cale=n=>n&&{k:'coffre',cale:1,tri:'non',inv:n.inv||(n.inv={}),n,x:n
 // ---- le chantier : on construit au ponton, on démonte ce qui ne sert plus
 export const places=s=>(s.nv||1)+2;
 export const auPonton=s=>tous().filter(n=>!n.on&&dst(n,s)<40);
-export function construit(s,k){const q=BATS[k];if((s.nv||1)<q.nv||tous().length>=places(s)||!aDeQuoi(q.c,1))return fx('no');payer(q.c);const m={...mouillage(s,0,k),k};if(S().nav)flotte().push(m);else S().nav=m;montre();rangees();S().st.bats=(S().st.bats||0)+1;if(k=='triere')S().st.tri=1;fx('build');fx('level');g.xp(80);g.G.ui.toast(`${q.n} à flot !`,'or');g.save()}
+export function construit(s,k){const q=BATS[k];if((s.nv||1)<q.nv||nb()>=places(s)||!aDeQuoi(q.c,1))return fx('no');payer(q.c);const m={...mouillage(s,0,k),k};if(S().nav)flotte().push(m);else S().nav=m;montre();rangees();S().st.bats=(S().st.bats||0)+1;if(k=='triere')S().st.tri=1;fx('build');fx('level');g.xp(80);g.G.ui.toast(`${q.n} à flot !`,'or');g.save()}
 export function demonte(n){if(n.on||poids(n)>0||tous().length<2)return fx('no');const c=type(n).c,L=flotte(),i=L.indexOf(n);if(i>=0)L.splice(i,1);else S().nav=L.shift();for(const k in c)g.give(k,Math.floor(c[k]/2));montre();rangees();fx('bois');g.save()}
 // un bateau se répare seul au ponton ; en mer, l'équipage bouche les brèches jusqu'aux deux tiers
 function repare(dt){const L=pontons();for(const n of tous()){const M=type(n).pv,p=sante(n);if(p>=M)continue;const quai=!n.on&&L.some(s=>dst(s,n)<34);if(quai)n.pv=Math.min(M,p+M*.012*dt);else if(n.on&&!GM.combat()&&p<M*.66)n.pv=Math.min(M*.66,p+M*.004*(1+bord().length)*dt);if(n.pv>=M)delete n.pv}}
@@ -74,8 +78,8 @@ function montre(){const n=S().nav;if(!n){if(B)B.visible=false;return}if(B&&B.q!=
 function poseB(dt){const n=S().nav,k=n.on?1:.55;t+=dt;const y=Math.sin(t*1.1)*.07*k+Math.sin(t*.63+1)*.05*k;B.position.set(n.x,y,n.z);B.rotation.set(Math.sin(t*.9)*.018*k-vit*.0016,n.yaw,Math.sin(t*.75+.6)*.03*k+roulis,'YXZ');const u=.16+.84*clamp(vit/6,0,1);B.v.scale.set(1,lerp(B.v.scale.y,n.on?u:.13,Math.min(1,dt*3||1)),1);n.y=y;if(B.bal){B.bal.rotation.y=n.on?g.G.cam.yaw-n.yaw:0;B.bal.children[0].visible=GM.pret()}}
 const surPont=(u,v)=>{const n=S().nav,a=Math.sin(n.yaw),b=Math.cos(n.yaw);return{x:n.x+b*u+a*v,z:n.z-a*u+b*v,y:(n.y||0)+type(n).h}};
 export function embarque(b){const G=g.G,p=S().p;if(S().nav?.on)return;prends(b||proche(p));const n=S().nav;if(!n)return;if(G.mount){g.unmount();if(G.mount)return}g.setBuild(null);n.on=1;CP.oublie();vit=0;G.vy=0;G.swim=false;G.pv=0;let i=0;
- for(const e of g.allies())if(e.o.k=='suivre'&&!(e.down>0)&&dst(e,p)<75){monte(e,i++)}
- G.cam.yaw=n.yaw;S().st.nav=1;if(n.k=='triere')S().st.trin=1;fx('join');G.ui.toast(`${i?`Toi et ${i} compagnon${i>1?'s':''} à bord. `:''}${G.tac?'« Cap » pour choisir où aller, ou pousse le manche pour barrer':'{KeyR} pour choisir où aller, ou {KeyW} pour barrer'}`);G.ui.dirty=1}
+ for(const e of g.allies())if(e.o.k=='suivre'&&!e.cv&&!(e.down>0)&&dst(e,p)<75){monte(e,i++)}
+ G.cam.yaw=n.yaw;S().st.nav=1;if(n.k=='triere')S().st.trin=1;fx('join');G.ui.toast(`${i?`Toi et ${i} compagnon${i>1?'s':''} à bord. `:''}${G.tac?'« Cap » pour choisir où aller, ou pousse le manche pour barrer':'{KeyR} pour choisir où aller, ou {KeyW} pour barrer'}`);G.ui.dirty=1;const r=S().rep;if(r?.id){S().rep=null;CP.met(r.id,r.id=='large'&&r)}}
 function monte(e,i){e.abord=i+1;e.foe=e.goal=e.at=null;e.atk=-1;e.v=0;e.vol=null;if(e.sur)e.sur=null}
 // un compagnon à bord : assis à sa rame, ou dans la cale s'il n'y a plus de banc
 export function passager(e,dt,vis){const n=S().nav;if(!n?.on){e.abord=0;return false}const q=(e.sz||1)<1.5&&type(n).b[e.abord-1],o=surPont(...(q||[0,0]));e.x=o.x;e.z=o.z;e.y=o.y;e.yaw=n.yaw;e.hp=Math.min(e.max,e.hp+e.max*.004*dt);const v=e.R.g.visible=e.vis=!!q&&vis;if(v){e.R.assis=e.d.h?1:0;pose(e.R,dt,0,-1);e.R.g.position.set(e.x,e.y-(e.d.h?.25:0),e.z);e.R.g.rotation.set(0,e.yaw,0)}return true}
@@ -96,7 +100,7 @@ export function mort(){const n=S().nav;if(!n?.on)return false;n.on=0;CP.oublie()
 // ---- cibles et repères
 export function focus(tr){const p=S().p,n=proche(p);if(!n||S().nav.on)return;const d=dst(n,p);if(d<7.5)tr({x:lerp(p.x,n.x,.2),z:lerp(p.z,n.z,.2)},2,{k:'nav',t:`Embarquer : ${type(n).n.toLowerCase()}`},-.3)}
 export function repere(M){const n=S().nav,p=S().p;if(n&&!n.on&&dst(n,p)>25)M.push({t:'Bateau',x:n.x,z:n.z,c:'moi',d:1});if(n?.on){const a=ZO.sur(p.x);if(!a)M.push({t:S().i2?.vu?'Aithalia':'Grande île',x:-770,z:-40,c:'or',d:1,pr:0});if(a||Math.hypot(p.x,p.z)>300)M.push({t:'Ophioussa',x:0,z:0,c:'moi',d:1});M.push(...CT.reperes())}}
-export function reprend(){CP.raz();vit=roulis=0;rangees();const n=S().nav;if(!n){if(B)B.visible=false;return}montre();if(n.on){let i=0;for(const e of g.allies())if(e.o.k=='suivre'&&!(e.down>0)&&dst(e,n)<14)monte(e,i++)}}
+export function reprend(){CP.raz();vit=roulis=0;rangees();const n=S().nav;if(!n){if(B)B.visible=false;return}montre();if(n.on){let i=0;for(const e of g.allies())if(e.o.k=='suivre'&&!e.cv&&!(e.down>0)&&dst(e,n)<14)monte(e,i++)}}
 export function pas(dt){const n=S().nav;if(!n||!B)return;rangees();repare(dt);const d=dst(n,S().p);B.visible=d<420;if(!n.on&&B.visible)poseB(dt)}
 // la rive à portée, relue quatre fois par seconde
 let rvT=-9,rv=null;export const terre=()=>{const a=g.now();if(a-rvT>.25||a<rvT){rvT=a;rv=vit<9?rive():null}return rv};

@@ -23,7 +23,7 @@ Object.assign(VILS,{
  drepane:{n:'Drépane',de:'de Drépane',a:'à Drépane',m:'guerriers',c:'#7d2530',chef:'chefa',nc:'Akestor',l:15,cite:1,R:95,seuil:20,g:['hoplite','hoplite','archer','epeiste','hoplite','archer'],teinte:1,
   aime:{vin:3,viandec:12,bois:50},vend:['bronze','fer','fleche','bandage'],achete:['vin','huile','viandec','pourpre'],dest:['emporia'],livre:{vin:6,viandec:16,bois:90}}});
 export const TOUS=Object.keys(VILS),IDS=TOUS.filter(k=>!VILS[k].cite),taille=id=>VILS[id].cite?'Cité portuaire':TAILLE[vil(id).t],TAILLE=['','Hameau','Village','Bourg fortifié'],PAL=[['En guerre','mal'],['Méfiance','mal'],['En paix','card'],['Amitié','ali'],['Alliance','ali']];
-export const VALV={...VAL,fer:16,charbon:3,soufre:4,obsi:8,fourrure:9,viandec:4,galette:5,flecheo:5,vin:14,huile:12,pourpre:40,poisson:3},DON_J=[7,4,2],GARDES=[0,2,4,6],GENS=[0,3,5,6],MARGE=[9,1.75,1.45,1.25,1.1];
+export const VALV={...VAL,fer:16,charbon:3,soufre:4,obsi:8,fourrure:9,viandec:4,galette:5,flecheo:5,vin:14,huile:12,pourpre:40,poisson:3,poissong:4,poissonf:5,viandef:6,sel:2,salaison:5},DON_J=[7,4,2],GARDES=[0,2,4,6],GENS=[0,3,5,6],MARGE=[9,1.75,1.45,1.25,1.1];
 const neuf=()=>({j:S().day,sv:null,ap:null,apJ:S().day+4,v:{halia:{r:10,t:1,c:30},aspis:{r:-5,t:2,c:0},metalla:{r:0,t:1,c:45}}});
 export const etat=()=>S().vil||(S().vil=neuf()),vil=id=>{const v=etat().v;return v[id]||(v[id]={r:id=='emporia'?12:0,t:3,c:0})};
 export const palier=id=>{const v=vil(id);return v.gu?0:v.al?4:v.r<-15?1:v.r<35?2:3};

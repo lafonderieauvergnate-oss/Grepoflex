@@ -4,10 +4,11 @@ export const ITEMS={
  bois:{n:'Bois',w:.5},pierre:{n:'Pierre',w:.5},silex:{n:'Silex',w:.2},fibre:{n:'Fibres',w:.05},peau:{n:'Peau',w:.2},
  pavot:{n:'Pavot',w:.05,d:'Endort les créatures. Posé à côté d\'une créature assommée, il la garde endormie.'},
  cuivre:{n:'Cuivre',w:.6},etain:{n:'Étain',w:.6},bronze:{n:'Bronze',w:.8},
- baies:{n:'Baies',w:.1,eat:{f:6,s:4}},viande:{n:'Viande crue',w:.3,eat:{f:9,h:-4}},viandec:{n:'Viande grillée',w:.25,eat:{f:32,h:4}},
+ baies:{n:'Baies',w:.1,eat:{f:6,s:4}},viande:{n:'Viande crue',w:.3,eat:{f:9,h:-4}},viandec:{n:'Viande grillée',w:.25,eat:{f:32,h:4}},viandef:{n:'Viande fumée',w:.2,eat:{f:29,h:2},d:'Du fumoir. À emporter en voyage.'},poissong:{n:'Poisson grillé',w:.25,eat:{f:28,h:6}},poissonf:{n:'Poisson fumé',w:.2,eat:{f:26,h:3},d:'Du fumoir. À emporter en voyage.'},
+ sel:{n:'Sel',w:.05,d:'L\'eau de mer bouillie sur le feu. Il garde la viande sans fumoir.'},salaison:{n:'Salaison',w:.2,eat:{f:25,s:-4},d:'De la viande au sel. Nourrit bien, mais donne soif.'},
  drachme:{n:'Drachmes',w:.005,d:'La monnaie des cités du large. Vends ce qui leur manque, achète ce qu\'elles ont en trop.'},
  vin:{n:'Vin',w:.5,eat:{f:4,s:16},d:'Une marchandise de cité : bon marché à Emporia, cher à Drépane.'},huile:{n:'Huile d\'olive',w:.5,eat:{f:9},d:'Une marchandise de cité : Emporia en presse beaucoup, Drépane en manque.'},
- pourpre:{n:'Étoffe pourpre',w:.8,d:'La plus chère des marchandises. Les navires marchands la transportent d\'une cité à l\'autre.'},poisson:{n:'Poisson',w:.3,eat:{f:15,s:2},d:'Pêché du jour. Les barques de pêche en vendent en pleine mer.'},
+ pourpre:{n:'Étoffe pourpre',w:.8,d:'La plus chère des marchandises. Les navires marchands la transportent d\'une cité à l\'autre.'},poisson:{n:'Poisson',w:.3,eat:{f:15,s:2},d:'Pêché du jour. À griller ou à fumer. Les barques de pêche en vendent en pleine mer.'},
  galette:{n:'Galette aux baies',w:.2,eat:{f:22,s:8,h:8}},bandage:{n:'Bandage',w:.1,eat:{h:35},d:'Rend 35 points de vie et arrête le venin. Sert aussi à relever un allié à terre.'},
  lait:{n:'Lait',w:.2,eat:{f:12,s:20,h:10},d:'Une chèvre apprivoisée en donne deux fois par jour. Nourrit aussi les petits.'},
  outre:{n:'Outre',w:.4,d:"Se remplit toute seule quand tu bois au lac. 4 gorgées."},
@@ -24,6 +25,8 @@ export const ITEMS={
  bolas:{n:'Bolas',w:.3,t:{shot:['bolas'],dmg:2,cd:.9,v:30},d:'Entrave les pattes ou les jambes quelques secondes. Sans effet sur les cyclopes et les meneurs.'},
  croc:{n:"Croc d'Ophion",w:1.5,t:{dmg:42,cd:.46,ven:3.5},d:'Chaque coup empoisonne. Il n\'en existe qu\'un, au fond de l\'antre.'},
  longuevue:{n:'Longue-vue',w:.8,t:{vue:1,cd:.5},d:'Tiens le clic pour regarder au loin : nom, vie, force et dons. Ce que tu observes reste deux minutes sur la boussole.'},
+ canne:{n:'Canne à pêche',w:.9,t:{peche:1,cd:.7},d:'Face à l\'eau : lance, ferre quand le bouchon plonge, puis tiens pour ramener et relâche quand le poisson se débat.'},
+ epervier:{n:'Filet de pêche',w:2,t:{peche:1,cd:.7},d:'Se lance tout près du bord : pas d\'adresse, mais il lui faut un banc pour bien rendre. Sert aussi depuis ton bateau.'},
  torche:{n:'Torche',w:.6,t:{dmg:9,cd:.7,light:1},d:'Éclaire la nuit et tient les loups à distance.'},
  cuir:{n:'Tenue de cuir',w:4,arm:.15,d:'Réduit les dégâts de 15 %. Tient chaud la nuit et sur les hauteurs.'},panoplie:{n:'Panoplie de bronze',w:9,arm:.38,d:'Réduit les dégâts de 38 %. Étouffante en plein soleil, peu utile contre le froid.'},
  ecaille:{n:'Écaille de serpent',w:.3,d:"Laissée par les vipères et par leur maître. Quatorze font une cuirasse."},
@@ -35,6 +38,8 @@ export const RECIPES=[
  {o:'lance',c:{bois:8,silex:2,fibre:6},l:1},{o:'torche',c:{bois:3,fibre:6},l:1},{o:'bandage',q:2,c:{fibre:16},l:1},
  {o:'fronde',c:{fibre:20,peau:2},l:2},{o:'balle',q:12,c:{pierre:3},l:2},{o:'outre',c:{peau:5,fibre:10},l:2},{o:'bolas',q:3,c:{pierre:6,fibre:12},l:2},
  {o:'viandec',c:{viande:1},l:1,st:'feu'},{o:'galette',c:{baies:8,fibre:4},l:2,st:'feu'},
+ {o:'poissong',c:{poisson:1},l:1,st:'feu'},{o:'sel',q:3,c:{bois:3},l:3,st:'feu'},{o:'salaison',q:3,c:{viande:3,sel:1},l:3,st:'feu'},{o:'viandef',q:4,c:{viande:4,bois:1},l:4,st:'fumoir'},{o:'poissonf',q:4,c:{poisson:4,bois:1},l:4,st:'fumoir'},
+ {o:'canne',c:{bois:5,fibre:12},l:1},{o:'epervier',c:{fibre:60,pierre:6},l:5},
  {o:'cuir',c:{peau:14,fibre:30},l:3,st:'etabli'},{o:'arc',c:{bois:18,fibre:30,peau:4},l:4,st:'etabli'},{o:'fleche',q:8,c:{bois:3,silex:2,fibre:4},l:4,st:'etabli'},
  {o:'flechep',q:4,c:{fleche:4,pavot:3},l:5,st:'etabli'},{o:'carreau',q:4,c:{bois:5,silex:3,fibre:3},l:7,st:'etabli'},{o:'harnais',c:{peau:25,fibre:50,bronze:4},l:6,st:'etabli'},
  {o:'bronze',q:2,c:{cuivre:3,etain:1,bois:4},l:5,st:'forge'},{o:'longuevue',c:{bronze:4,bois:4,peau:2},l:5,st:'forge'},{o:'hacheb',c:{bronze:5,bois:6},l:5,st:'forge'},{o:'piocheb',c:{bronze:5,bois:6},l:5,st:'forge'},
@@ -93,13 +98,18 @@ Object.assign(BUILDS,{
  ponton:{n:'Ponton',c:{bois:90,fibre:60,peau:16,bronze:8},l:8,hp:900,r:1.3,d:'Trouve seul la bonne rive. Un voilier t\'y attend, gratuit, pour gagner les îles du large avec ceux qui te suivent. C\'est aussi ton chantier naval.'},
  herme:{n:'Hermès',c:{pierre:40,bronze:4},l:6,hp:900,r:.6,d:'Une borne de voyageur. De l\'une à l\'autre, tu te déplaces en un instant, ta troupe avec toi.'}});
 // améliorations : coût des niveaux 2 et 3, rendement par niveau. Une troisième place dès le niveau 2
-export const AMEL={ponton:[{bois:140,pierre:40,fibre:60,bronze:8},{bois:220,pierre:120,bronze:16,fer:8}],scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
+export const AMEL={pecherie:[{bois:80,fibre:70,peau:4},{bois:130,fibre:120,bronze:6}],ponton:[{bois:140,pierre:40,fibre:60,bronze:8},{bois:220,pierre:120,bronze:16,fer:8}],scierie:[{bois:80,pierre:40,fibre:20},{bois:140,pierre:70,bronze:6}],carriere:[{bois:70,pierre:60,fibre:25},{bois:120,pierre:120,bronze:6}],plantation:[{bois:60,pierre:30,fibre:50},{bois:110,pierre:60,bronze:4}],mine:[{bois:110,pierre:90,peau:8},{bois:160,pierre:150,bronze:8}]};
+Object.assign(BUILDS,{
+ pecherie:{n:'Pêcherie',c:{bois:40,fibre:50,peau:3},l:4,hp:340,r:1.7,d:'Au bord du lac ou de la mer. Tes pêcheurs y remontent du poisson toute la journée.'},
+ fumoir:{n:'Fumoir',c:{bois:34,pierre:18,peau:4},l:4,hp:320,r:1.1,d:'Fume la viande et le poisson, qui ne se gâtent plus. Tes cuisiniers s\'en chargent seuls, avec un peu de bois.'},
+ cellier:{n:'Cellier',c:{pierre:45,bois:30,fibre:20},l:4,hp:520,r:1.5,cof:1,d:'Un coffre de pierre pour les vivres : ils s\'y gardent dix fois plus longtemps. Tout ce qui se mange dans tes coffres voisins y va tout seul.'}});BUILDS.coffre.cof=1;
 export const RENDE=[1,1,1.2,1.45],amelN=(k,nv)=>BUILDS[k].l+2*nv;
 // postes de production. j : métiers admis, o : ce que rend chaque cycle selon la ressource voulue, n : effort d'un cycle, t : outil en main
 export const POSTES={
  scierie:{j:['bois'],o:{bois:{bois:7}},n:3,t:'hachep',a:'Débite du bois à la scierie',f:'bois',c:'#c9a06a'},
  carriere:{j:['pierre'],o:{pierre:{pierre:6,silex:1}},n:3.6,t:'piochep',a:'Taille la pierre à la carrière',f:'pierre',c:'#b9b2a4'},
  plantation:{j:['cueil','ferme'],o:{baies:{baies:4},fibre:{fibre:5},pavot:{pavot:1}},n:3,t:null,a:'Travaille à la plantation',f:'pick',c:'#6d8a48'},
+ pecherie:{j:['peche'],o:{poisson:{poisson:3}},n:3,t:'canne',a:'Pêche à la pêcherie',f:'splash',c:'#eaf7fb'},
  mine:{j:['minerai'],o:{cuivre:{cuivre:2},etain:{etain:1}},n:3.6,t:'piochep',a:'Descend à la mine',f:'pierre',c:'#c08a5a'}};
 Object.assign(BUILDS,{
  comptoir:{n:'Comptoir',c:{bois:16,fibre:8},l:3,hp:380,g:'bord',d:'Un mur ouvert sur la rue, avec son auvent de toile.'},
@@ -180,8 +190,8 @@ fini('agora','Grand-place',4,4,4,[{k:'place',x:0,y:0,z:0,r:0,lib:1},{k:'fontaine
 // valeurs du troc
 export const VAL={bois:1,pierre:1.2,fibre:.8,baies:1,silex:2,viande:3,pavot:3,peau:4.5,cuivre:4,etain:6,bandage:8,fleche:1.4,bronze:13};
 // métiers et aptitudes de 1 à 3
-export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron',art:'Artisan',chasse:'Chasseur',trait:'Attelage',labour:'Laboureur',livre:'Livreur',garde:'Gardien'};
-export const APT={frondeur:{cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{livre:3,minerai:3,pierre:2},sanglier:{labour:2,cueil:2},loup:{garde:2,chasse:2},cheval:{trait:3},taureau:{labour:3,trait:2},ours:{garde:3,bois:3},aigle:{garde:2,livre:1},tortue:{trait:2},elephant:{trait:3,bois:2},lion:{garde:3,chasse:3},salamandre:{garde:3},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
+export const METIERS={bat:'Bâtisseur',bois:'Bûcheron',pierre:'Carrier',minerai:'Mineur',cueil:'Cueilleur',ferme:'Fermier',cuis:'Cuisinier',forge:'Forgeron',art:'Artisan',chasse:'Chasseur',peche:'Pêcheur',trait:'Attelage',labour:'Laboureur',livre:'Livreur',garde:'Gardien'};
+export const APT={frondeur:{peche:3,cueil:2,ferme:2,chasse:2,art:1,bois:1,pierre:1,bat:1},epeiste:{bois:2,peche:1,bat:2,forge:2,art:1,pierre:1,cueil:1,chasse:1},archer:{chasse:3,peche:2,cueil:2,cuis:2,art:2,bois:1,bat:1},hoplite:{bat:2,peche:2,pierre:2,minerai:2,forge:1,bois:1,cueil:1},cavalier:{chasse:3,bois:2,cueil:2,cuis:1,bat:1},pretresse:{ferme:3,peche:1,cuis:3,art:3,cueil:1,bat:1},centaure:{cueil:3,chasse:3,bois:2,bat:1},griffon:{livre:3,minerai:3,pierre:2},sanglier:{labour:2,cueil:2},loup:{garde:2,chasse:2},cheval:{trait:3},taureau:{labour:3,trait:2},ours:{garde:3,bois:3},aigle:{garde:2,livre:1},tortue:{trait:2},elephant:{trait:3,bois:2},lion:{garde:3,chasse:3},salamandre:{garde:3},cyclope:{bat:3,bois:3,pierre:3,minerai:3}};
 // rangs du camp : à réunir, places gagnées, vitesse de travail
 export const RANGS=[{n:'Campement',v:0},
  {n:'Hameau',v:.1,p:2,q:[['etendard',1],['feu',1],['coffre',1],['@hab',3]]},
@@ -232,8 +242,10 @@ export const GOALS=[
  {t:'Construis une fontaine',f:g=>[g.st.built.fontaine|0,1],x:'Seule, ou avec le plan Grand-place'},
  {t:'Donne un lit à trois habitants',f:g=>[Math.min(g.st.lits|0,3),3],x:'Les plans de maisons en ont déjà. Un habitant bien reposé travaille plus vite'},
  {t:'Partage le repas du soir',f:g=>[Math.min(g.st.repas|0,3),3],x:'Mets de la viande grillée ou des baies dans un coffre : ils dînent avant la nuit'},
+ {t:'Pêche trois poissons',f:g=>[Math.min(g.st.peche|0,3),3],x:'Fabrique une canne à pêche dans ton sac, prends-la en main face au lac ou à la mer. {Frappe} pour lancer, encore quand le bouchon plonge'},
  {t:'Sème un potager',f:g=>[g.st.sem|0,1],x:'Des vivres et du pavot sans courir les prés. {KeyE} pour semer et arroser'},
- {t:'Construis un poste de production',f:g=>[['scierie','carriere','plantation','mine'].some(k=>g.st.built[k])?1:0,1],x:'Scierie, carrière, plantation ou mine. Un compagnon y travaille sans quitter le camp'},
+ {t:'Construis un poste de production',f:g=>[['scierie','carriere','plantation','mine','pecherie'].some(k=>g.st.built[k])?1:0,1],x:'Scierie, carrière, plantation ou mine. Un compagnon y travaille sans quitter le camp'},
+ {t:'Garde tes vivres : bâtis un fumoir ou un cellier',f:g=>[(g.st.built.fumoir|0)+(g.st.built.cellier|0)?1:0,1],x:'Niveau 4. La viande crue se perd en quelques jours, jamais la viande fumée. Tes habitants s\'en occupent seuls'},
  {t:'Fais fabriquer un objet à l\'établi ou à la forge',f:g=>[g.st.cmd|0,1],x:'Ouvre l\'établi, touche « Commander ». Un artisan prend les matériaux dans les coffres'},
  {t:'Pose un piège autour de ton camp',f:g=>[(g.st.built.pieux|0)+(g.st.built.filet|0)?1:0,1],x:'Fosse à pieux ou filet, là où l\'ennemi passe. Dès le quatrième jour, des bêtes viennent rôder la nuit'},
  {t:'Fais naître un petit',f:g=>[g.st.nais|0,1],x:'Deux bêtes de la même espèce près d\'une mangeoire remplie : parle à l\'une d\'elles'},
@@ -266,6 +278,7 @@ export const GOALS=[
  {t:'Agrandis ton ponton',f:g=>[Math.min(g.st.port|0,1),1],x:'Ouvre-le avec {KeyE}. Au niveau 2, il abrite un deuxième bateau et les marchands viennent plus souvent'},
  {t:'Entre dans Drépane',f:g=>[g.st.drep|0,1],x:'Ses portes s\'ouvrent à 20 de confiance. Le maître du port, sur le quai, prend tes cadeaux et te confie des services'},
  {t:'Construis un bateau au chantier du ponton',f:g=>[Math.min(g.st.bats|0,1),1],x:'Barque rapide, voilier, navire marchand ou trière : ouvre ton ponton avec {KeyE}'},
+ {t:'Envoie un convoi vendre à ta place',f:g=>[Math.min(g.st.conv|0,1),1],x:'Ouvre ton ponton, puis « Convoi » sur un bateau à quai : charge-le, choisis la cité, donne-lui une escorte'},
  {t:'Coule ou capture un navire pirate',f:g=>[Math.min(g.st.pir|0,1),1],x:'Ils rôdent autour d\'Ophioussa. {Frappe} pour tirer, fonce dessus pour l\'éperonner, ou aborde-les'},
  {t:'Prends la mer à bord d\'une trière',f:g=>[g.st.trin|0,1],x:'Elle se construit à un ponton de niveau 3. Sa baliste perce les coques de loin'},
  {t:'La mer et ses îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}

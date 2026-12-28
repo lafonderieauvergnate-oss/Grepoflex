@@ -7,7 +7,7 @@ import {garde,somnole,alerte} from './guet.js';
 import * as g from './game.js';
 const hab=a=>a.o?.k=='recolter'||a.o?.k=='guet';// ceux qui vivent au camp
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),heure=()=>g.S.t/DAY;
-export const VIVRE=[['galette',62],['viandec',50],['baies',7]]; // ce que chaque vivre rend
+export const VIVRE=[['viandec',50],['poissong',46],['galette',62],['viandef',46],['poissonf',42],['salaison',42],['baies',7]]; // ce que chaque vivre rend
 const PLEIN=88,humain=e=>e.R.k=='h'&&!(e.sz>1.4)&&!e.R.rider;
 export const repas=st=>Math.floor(VIVRE.reduce((a,[k,v])=>a+(st[k]||0)*v,0)/50);
 // une maison fermée autour d'un lit : de case en case, tout doit être tenu par un mur, une porte ou une fenêtre, et couvert.

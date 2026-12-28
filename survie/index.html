@@ -26,6 +26,7 @@ kbd{font:700 13px "Alegreya Sans",sans-serif;background:var(--w);color:var(--n);
 #lv{display:flex;align-items:center;gap:9px;font-weight:800;margin-bottom:3px}#lv div{flex:1;height:5px;border-radius:5px;background:rgba(8,30,38,.7)}#xpb{display:block;height:100%;background:var(--or);border-radius:5px}#pts{color:var(--or)}
 #bar{bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:6px;pointer-events:auto}#bar button{position:relative;width:58px;height:58px;padding:3px;background:rgba(12,42,51,.72);border-radius:9px;color:#fff}#bar button.on{box-shadow:0 0 0 3px var(--or);background:rgba(27,81,96,.9)}#bar img{width:100%;height:100%;object-fit:contain}#bar small{position:absolute;left:5px;top:3px;font-size:13px}#bar b{position:absolute;right:5px;bottom:3px;font-size:14px;text-shadow:0 0 3px #000,0 0 3px #000}#bar .vide img{opacity:.3}
 #poids{bottom:80px;left:50%;transform:translateX(-50%);font-size:14px}#poids.low{color:var(--co)}
+#peche{left:50%;top:60%;transform:translateX(-50%);width:min(280px,44vw);text-align:center;font-size:19px}#peche i{display:none;height:12px;margin-top:6px;border-radius:6px;background:linear-gradient(90deg,var(--bl) calc(var(--p,0)*100%),rgba(8,30,38,.8) 0)}#peche i+i{height:7px;background:linear-gradient(90deg,var(--ve) 0,#f2b632 60%,#ff5a40 85%);clip-path:inset(0 calc(100% - var(--t,0)*100%) 0 0 round 4px)}#peche.tire i{display:block}#peche.mord b{color:#ffe28a;font-size:30px}#peche.lache b{color:#ff9a8a}#comp .rep{color:#ff8fc0}.aide{color:var(--or)}#mapc{cursor:crosshair;touch-action:manipulation}.bilan{background:var(--n2);border-radius:9px;padding:12px 14px}.bilan p{margin:0 0 7px}.bilan .ve{color:var(--ve,#7df0c8)}.bilan button{width:100%;min-height:46px}.conv .row button{flex-wrap:wrap}.conv .row small{flex-basis:100%;text-align:left}
 #prompt{bottom:25%;left:50%;transform:translateX(-50%);background:rgba(12,42,51,.82);padding:8px 14px;border-radius:8px;font-weight:700;white-space:nowrap;text-shadow:none}#prompt em{display:block;color:var(--co);font-style:normal;text-align:center;margin-top:5px}
 #toasts{top:82px;left:50%;transform:translateX(-50%);display:grid;gap:5px;justify-items:center;width:min(620px,60vw)}#toasts div{background:rgba(12,42,51,.86);padding:7px 14px;border-radius:7px;font-weight:700;text-align:center;text-shadow:none;transition:.5s}#toasts .out{opacity:0}#toasts .or{background:var(--or);color:var(--n)}#toasts .mal{background:#b53527;color:#fff}
 #gains{right:18px;bottom:18px;display:grid;gap:3px;justify-items:end}#gains div{display:flex;align-items:center;gap:6px;font-size:16px}#gains img{width:28px;height:28px}
@@ -142,7 +143,7 @@ kbd{font:700 13px "Alegreya Sans",sans-serif;background:var(--w);color:var(--n);
 <link rel="modulepreload" href="./src/terre3.js">
 <link rel="modulepreload" href="./src/cites.js">
 <link rel="modulepreload" href="./src/large.js"><link rel="modulepreload" href="./src/guerre.js">
-<link rel="modulepreload" href="./src/navire.js">
+<link rel="modulepreload" href="./src/navire.js"><link rel="modulepreload" href="./src/peche.js"><link rel="modulepreload" href="./src/vivres.js"><link rel="modulepreload" href="./src/convois.js">
 <link rel="modulepreload" href="./src/cap.js">
 <link rel="modulepreload" href="./src/talos.js">
 <link rel="modulepreload" href="./src/carte2.js">
@@ -182,7 +183,7 @@ kbd{font:700 13px "Alegreya Sans",sans-serif;background:var(--w);color:var(--n);
 </head><body>
 <canvas id="cv" tabindex="0" aria-label="Île d'Ophioussa, vue 3D"></canvas>
 <div id="tac" hidden></div>
-<div id="hud" hidden><div id="labels"></div><div id="nefs"></div><div id="coque" hidden><b>Coque</b><i></i><i class="or"></i></div><div id="men"></div><div id="dgt"></div><div id="oeil" hidden><div></div></div><div id="cross"></div><div id="comp"></div><div id="goal"><b></b><span></span><p id="epr" hidden><i></i><b></b><small></small></p></div><div id="jour"><b></b><span></span></div><div id="troop"></div>
+<div id="hud" hidden><div id="labels"></div><div id="nefs"></div><div id="peche" hidden><b></b><i></i><i></i></div><div id="coque" hidden><b>Coque</b><i></i><i class="or"></i></div><div id="men"></div><div id="dgt"></div><div id="oeil" hidden><div></div></div><div id="cross"></div><div id="comp"></div><div id="goal"><b></b><span></span><p id="epr" hidden><i></i><b></b><small></small></p></div><div id="jour"><b></b><span></span></div><div id="troop"></div>
 <div id="stats"><div id="lv">Niveau <span id="lvl">1</span><div><i id="xpb"></i></div><span id="pts">Point à placer (I)</span></div>
 <div class="st" id="b-hp" style="--c:var(--co)">Vie<i></i><b></b></div><div class="st" id="b-st" style="--c:var(--ve)">Endurance<i></i><b></b></div><div class="st" id="b-f" style="--c:#ffa94a">Faim<i></i><b></b></div><div class="st" id="b-s" style="--c:var(--bl)">Soif<i></i><b></b></div></div>
 <div id="poids"></div><div id="bar"></div><div id="rap" hidden></div><div id="gains"></div><div id="prompt" hidden></div><div id="toasts" role="status"></div><div id="boss" hidden><span></span><b></b><i></i><small></small></div><div id="hurt"></div></div>

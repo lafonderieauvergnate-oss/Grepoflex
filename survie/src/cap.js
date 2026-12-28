@@ -34,18 +34,19 @@ export function lieux(){const L=[],P=NA.pontons(),o=S().nav||S().p,deuxieme=x=>x
  if(!P.some(s=>!deuxieme(s.x)))L.push({id:'o',n:'Ophioussa',d:'Ton île, côté sud',...cote.o});
  for(const l of L)l.m=dst(l,o);return L.sort((a,b)=>a.m-b.m)}
 export const ici=l=>l.m<32;
-export function met(id){const l=lieux().find(q=>q.id==id);if(!l||!NA.enMer())return fx('no');C={...l,auto:1,P:chemin(S().nav,l)};decolle();bl=es=main=0;bd=1e9;fx('order');g.G.ui.toast(`Cap sur ${C.n}. Le bateau y va seul, prends la barre quand tu veux`,'or')}
+export const auLarge=(x,z)=>libre(x,z,8);
+export function met(id,o){const l=o?{id:'large',n:'le point choisi',d:'',x:o.x,z:o.z,lib:1}:lieux().find(q=>q.id==id);if(!l||!NA.enMer())return fx('no');C={...l,auto:1,P:chemin(S().nav,l)};decolle();bl=es=main=0;bd=1e9;fx('order');g.G.ui.toast(`Cap sur ${C.n}. Le bateau y va seul, prends la barre quand tu veux`,'or')}
 // à quai, la proue contre la pierre : on pousse d'abord la coque au large, puis on tourne
 function decolle(){const n=S().nav,k=libre(n.x,n.z,8)?-1:pres(n);C.deg=k<0?null:{x:cx(k),z:cz(k)}}
 export const lache=()=>{if(C)C.auto=0};
-export function reprends(){if(C)met(C.id)}
+export function reprends(){if(C)met(C.id,C.lib&&C)}
 export const oublie=()=>{C=null};
 // ---- le pilote : rend [cap, allure], ou rien si c'est au joueur de barrer
 export function pilote(dt,mv){const n=S().nav;if(!C)return null;if(!C.auto){if(dst(n,C)<16){C=null}return null}
  if(mv){if((main+=dt)>.25){C.auto=0;g.G.ui.toast(g.G.tac?'À toi la barre. « Cap » pour laisser le bateau reprendre sa route':'À toi la barre. {KeyR} pour laisser le bateau reprendre sa route')}return null}main=0;
  if(C.deg){const x=C.deg.x-n.x,z=C.deg.z-n.z,d=Math.hypot(x,z),m=Math.min(d,dt*5);if(d>.6){n.x+=x/d*m;n.z+=z/d*m;return[n.yaw,0]}C.deg=null;bd=1e9}
  while(C.P.length>1&&dst(n,C.P[0])<10){C.P.shift();bd=1e9}const c=C.P[0],d=dst(n,c),fin=C.P.length==1;
- if(fin&&d<(C.port?7:5)){const q=C.n;C=null;fx('join');g.G.ui.toast(`Terre ! ${q}. {KeyE} pour débarquer`,'or');return[n.yaw,0]}
+ if(fin&&d<(C.port?7:5)){const q=C.n,lib=C.lib;C=null;fx('join');g.G.ui.toast(lib?'Te voilà arrivé':`Terre ! ${q}. {KeyE} pour débarquer`,'or');return[n.yaw,0]}
  if(d<bd-.5){bd=d;bl=0}else if((bl+=dt)>5){bl=0;bd=1e9;if(fin&&NA.rive()){C=null;g.G.ui.toast('Tu es au plus près. {KeyE} pour débarquer');return[n.yaw,0]}if(++es>3){C.auto=0;g.G.ui.toast('La route est barrée : prends la barre un instant','mal');return null}C.P=chemin(n,C);decolle()}
  const a=Math.atan2(c.x-n.x,c.z-n.z),e=Math.abs(mod(a-n.yaw));return[a,(e>1.2?.3:e>.5?.65:1)*(fin?clamp(d/32,.22,1):1)]}
 // ---- la meilleure rive pour un ponton : place(x,z) dit si l'endroit convient

@@ -19,8 +19,8 @@ export const vue=id=>!!VI.vil(id).vu;
 // ---- la porte : une cité guerrière ne l'ouvre qu'à ceux en qui elle a confiance
 export const ouverte=id=>{const v=VI.vil(id);return!V(id).seuil||v.gu||v.al||v.r>=V(id).seuil};
 // ---- le marché : un cours par marchandise et par cité ; il suit ses besoins, tes achats et tes ventes
-export const BIENS=['vin','huile','pourpre','poisson','viandec','galette','bois','peau','cuivre','etain','bronze','fer','fleche','bandage'];
-const PENTE={emporia:{vin:.7,huile:.72,pourpre:.72,galette:.85,poisson:.9,bois:1.2,peau:1.3,bronze:1.35,fer:1.35,viandec:1.2,fleche:1.15,bandage:1.1},drepane:{vin:1.4,huile:1.35,pourpre:1.4,viandec:1.35,poisson:1.3,galette:1.2,bois:1.25,bronze:.75,fer:.78,fleche:.8,bandage:.88,peau:.95,cuivre:.9,etain:.9}};
+export const BIENS=['vin','huile','pourpre','poisson','poissonf','viandec','viandef','sel','galette','bois','peau','cuivre','etain','bronze','fer','fleche','bandage'];
+const PENTE={emporia:{vin:.7,huile:.72,pourpre:.72,galette:.85,poisson:.9,poissonf:1.1,viandef:1.25,sel:.85,bois:1.2,peau:1.3,bronze:1.35,fer:1.35,viandec:1.2,fleche:1.15,bandage:1.1},drepane:{vin:1.4,huile:1.35,pourpre:1.4,viandec:1.35,viandef:1.4,poisson:1.3,poissonf:1.35,sel:1.3,galette:1.2,bois:1.25,bronze:.75,fer:.78,fleche:.8,bandage:.88,peau:.95,cuivre:.9,etain:.9}};
 const RARE={emporia:['fer','bronze','peau','viandec','bois'],drepane:['vin','huile','pourpre','viandec','bois']};
 const pente=(id,k)=>PENTE[id][k]||1;
 export const manque=id=>etat().m[id];
@@ -40,6 +40,8 @@ export function achete(id,k,mer){const n=lot(k),p=achat(id,k,mer),c=cale(),w=n*I
  g.take({drachme:p});pousse(id,k,1.035);fx('pick');g.G.ui.dirty=1}
 export function vends(id,k,mer){const n=lot(k),p=vente(id,k,mer),c=cale();if(stock(k)<n)return fx('no');let r=n;if(c){const q=Math.min(r,c.inv[k]||0);if(q)g.take({[k]:q},c.inv);r-=q}if(r)g.take({[k]:r});
  g.give('drachme',p);S().st.dra=(S().st.dra||0)+p;pousse(id,k,.955);const v=VI.vil(id);if(manque(id)==k&&v.vj!=S().day){v.vj=S().day;VI.bouge(id,4)}fx('pick');g.xp(3);g.G.ui.dirty=1}
+// une cargaison vendue d'un coup par un convoi : on s'arrête avant de brader. faire : pour de bon, sinon simple estimation
+export function solde(id,inv,enGros,faire){let p=0;const e=ecart(id),u=1+(.955-1)*(enGros?.45:1);for(const k of BIENS){let n=inv[k]||0,c=cours(id,k);if(!n)continue;const bas=pente(id,k)*.5,l=lot(k);while(n>0&&c>bas){const q=Math.min(n,l);p+=q*VI.VALV[k]*c*(1-e);n-=q;c*=u}if(faire){etat().c[id][k]=clamp(c,.35,3);if(n)inv[k]=n;else delete inv[k]}}return{p:Math.floor(p)}}
 // au matin, les cours reviennent peu à peu vers les besoins ; tous les trois jours, une nouvelle pénurie
 export function matin(){const e=etat();let n=Math.min(20,S().day-e.j);if(!e.m.emporia||S().day-e.mj>=3){e.mj=S().day;const vu=CITES.some(vue);for(const id of CITES){const L=RARE[id].filter(k=>k!=e.m[id]);e.m[id]=L[Math.random()*L.length|0]}if(vu)dit(rumeur(CITES[S().day%2]))}
  if(n<=0)return;e.j=S().day;while(n-->0)for(const id of CITES){for(const k of BIENS){const f=cours(id,k);e.c[id][k]=f+(vise(id,k)*(.9+Math.random()*.2)-f)*.45}VI.jourDe(id,n)}VI.propositions(CITES.filter(vue))}
