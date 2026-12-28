@@ -63,7 +63,7 @@ export const BUILDS={
  coffre:{n:'Coffre',c:{bois:24,fibre:6},l:2,hp:200,r:.8,d:'Range tes affaires. Tes récolteurs y déposent leur butin. Plusieurs coffres se partagent les objets par type.'},
  mangeoire:{n:'Mangeoire',c:{bois:20,fibre:14},l:2,hp:220,r:.95,d:'+4 places pour tes bêtes (3 mangeoires au plus). Remplie, elle nourrit les petits et permet les naissances.'},
  etabli:{n:'Établi',c:{bois:30,pierre:14,peau:3},l:2,hp:260,r:1.1,d:'Cuir, arc, flèches et harnais.'},
- etendard:{n:'Étendard',c:{bois:12,peau:4,fibre:12},l:3,hp:500,r:.5,d:"Le cœur du camp : +2 places dans ta troupe. Attire aussi les pirates, tous les deux jours."},
+ etendard:{n:'Étendard',c:{bois:12,peau:4,fibre:12},l:3,hp:500,r:.5,d:"Le cœur du camp : +2 places dans ta troupe. Attire aussi les pirates, tous les deux jours. Pour le changer de place, dresses-en un nouveau."},
  tente:{n:'Tente',c:{bois:20,peau:12,fibre:20},l:4,hp:260,r:1.6,d:'+2 places dans ta troupe (4 tentes au plus).'},
  forge:{n:'Forge',c:{pierre:50,bois:20,peau:6},l:5,hp:500,r:1.3,d:'Fond le cuivre et l\'étain en bronze.'},
  autel:{n:'Autel',c:{pierre:40,bois:10,baies:20},l:5,hp:500,r:1.1,d:'Offre des vivres pour obtenir une bénédiction d\'une journée.'},
