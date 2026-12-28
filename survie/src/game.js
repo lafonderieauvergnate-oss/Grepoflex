@@ -7,7 +7,7 @@ import * as IN from './instinct.js';
 export {leve};
 import {placeRue,ruban,seg,ajouteRues,retireRue} from './rues.js';
 import {decale} from './terre2.js';
-import {makeWorld,setNode,foret,H,slope,inLake,LAKE,PLACES,SPAWN} from './world.js';
+import {makeWorld,setNode,foret,H,slope,inLake,LAKE,PLACES,SPAWN,KG,KI} from './world.js';
 import * as I2 from './ile2.js';
 import {borne} from './terre2.js';
 import * as ZO from './zones2.js';
@@ -84,7 +84,7 @@ const tool=()=>arme(S.bar[S.sel]);
 // ce qui s'ouvre, et la demi-largeur du passage
 export const PASSE={porte:.75,portail:1.2};
 // ---- hachage des obstacles
-const SG=new Map();const sk=(x,z)=>Math.floor(x/6)+','+Math.floor(z/6);
+const SG=new Map();const sk=(x,z)=>KI(Math.floor(x/6),Math.floor(z/6)),VIDE=[];
 function aabb(s){if(s.k=='ponton'){s.bb=NA.emprise(s);return}const d=BUILDS[s.k]||{};let a=1.5,b=1.5,h=2.9,y=s.y;
  if(d.g=='sol'){h=2.9;y=s.y-2.9}else if(s.k=='toit'){h=.22;y=s.y-.1;a=b=1.6}else if(d.g=='bord'){a=s.r?.12:1.5;b=s.r?1.5:.12;if(s.k=='palissade'||s.k=='portail'){a=s.r?.24:1.5;b=s.r?1.5:.24;h=3}if(s.k=='rempart'){a=s.r?.3:1.5;b=s.r?1.5:.3;h=3.1}if(s.k=='parapet')h=.8}
  else if(d.g=='marche')h=.01;
@@ -94,7 +94,7 @@ function aabb(s){if(s.k=='ponton'){s.bb=NA.emprise(s);return}const d=BUILDS[s.k]
 const PLANCH=new Map();
 function marches(s){const nx=s.r?1:0,nz=s.r?0:1,sol=v=>PLANCH.get(Math.round(s.x+nx*v)+','+Math.round(s.z+nz*v)+','+Math.round(s.y*4)),A=sol(1.5),B=sol(-1.5);let n=0,d=A?-1:1;if(!!A!=!!B&&s.y-H(s.x,s.z)<3.2&&s.y-H(s.x+nx*d*.5,s.z+nz*d*.5)>.3)while(n<17&&s.y-n*.2>H(s.x+nx*d*(.12+n*.3),s.z+nz*d*(.12+n*.3))+.12)n++;
  const c=n*d;if((s.pn||0)==c)return;s.pn=c;if(s.pm){scene.remove(s.pm);s.pm=null}s.pr=null;if(!n)return;s.pr={nx:nx*d,nz:nz*d,L:n*.3+.12};const m=s.pm=new T.Mesh(perron(n),VMAT);m.castShadow=m.receiveShadow=true;m.position.set(s.x,s.y,s.z);m.rotation.y=Math.atan2(nx*d,nz*d);scene.add(m);for(let v=.6;v<s.pr.L+.3;v+=1.1){const x=s.x+nx*d*v,z=s.z+nz*d*v;tond({k:'banc',x,z,y:H(x,z)})}}
-function rehash(){SG.clear();PLANCH.clear();for(const s of G.structs)if(s.k=='sol')PLANCH.set(Math.round(s.x)+','+Math.round(s.z)+','+Math.round(s.y*4),1);for(const s of G.structs){aabb(s);if(s.bb.y1<=s.bb.y0)continue;if(s.k=='porte')marches(s);const R=1+(s.pr?s.pr.L:0);for(let i=Math.floor((s.bb.x0-R)/6);i<=Math.floor((s.bb.x1+R)/6);i++)for(let j=Math.floor((s.bb.z0-R)/6);j<=Math.floor((s.bb.z1+R)/6);j++){const k=i+','+j;SG.has(k)||SG.set(k,[]);SG.get(k).push(s)}}couvre()}
+function rehash(){SG.clear();PLANCH.clear();for(const s of G.structs)if(s.k=='sol')PLANCH.set(Math.round(s.x)+','+Math.round(s.z)+','+Math.round(s.y*4),1);for(const s of G.structs){aabb(s);if(s.bb.y1<=s.bb.y0)continue;if(s.k=='porte')marches(s);const R=1+(s.pr?s.pr.L:0);for(let i=Math.floor((s.bb.x0-R)/6);i<=Math.floor((s.bb.x1+R)/6);i++)for(let j=Math.floor((s.bb.z0-R)/6);j<=Math.floor((s.bb.z1+R)/6);j++){const k=KI(i,j);SG.has(k)||SG.set(k,[]);SG.get(k).push(s)}}couvre()}
 // toitures : chaque groupe de cases voisines est couvert de tuiles, ou devient un plancher si on bâtit dessus
 function couvre(){const L=G.structs.filter(s=>s.k=='toit');if(!L.length)return;const K=(i,j,y)=>i+','+j+','+Math.round(y*2),m=new Map();for(const s of L){s.i=Math.round((s.x-1.5)/3);s.j=Math.round((s.z-1.5)/3);s.gr=0;m.set(K(s.i,s.j,s.y),s)}
  for(const s of L){if(s.gr)continue;const g=[s];s.gr=1;for(let a=0;a<g.length;a++)for(const [i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=m.get(K(g[a].i+i,g[a].j+j,g[a].y));if(n&&!n.gr){n.gr=1;g.push(n)}}
@@ -103,9 +103,9 @@ function couvre(){const L=G.structs.filter(s=>s.k=='toit');if(!L.length)return;c
    if(plat)for(const o of G.structs)if(!BUILDS[o.k].g&&Math.abs(o.x-t.x)<1.5&&Math.abs(o.z-t.z)<1.5&&o.y>t.y-.05&&o.y<t.y+2.4){o.y=t.y+.12;o.m.position.y=o.y}}}}
 // hauteur d'un escalier au point donné (il monte vers sin r, cos r)
 const HM=3.04,marche=(s,x,z)=>HM*clamp(((x-s.x)*Math.sin(s.r)+(z-s.z)*Math.cos(s.r)+1.5)/3,0,1);
-export const nearS=(x,z)=>SG.get(sk(x,z))||[];
-export function gy(x,z,y=999){let h=H(x,z);const c=PLACES.sanct;if(Math.hypot(x-c.x,z-c.z)<13.2)h+=.26;if(z>400||z<-400)h=CT.sol(x,z,h);for(const s of nearS(x,z)){const b=s.bb;if(s.pr){const q=s.pr,X=x-s.x,Z=z-s.z,v=X*q.nx+Z*q.nz;if(v>-.1&&v<q.L&&Math.abs(X*q.nz-Z*q.nx)<.86){const t=s.y-Math.max(0,v-.12)/.3*.2;if(t<=y+.62&&t>h)h=t}}if(x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&!PASSE[s.k]){const t=b.y1+(s.vides?hauteur(s.vides,x-s.x,z-s.z):s.k=='escalier'?marche(s,x,z):0);if(t<=y+.62&&t>h)h=t}}return h}
-export function nodesNear(x,z,f){const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=W.grid.get((i+a)+','+(j+b));if(l)for(const n of l)if(n.on)f(n)}}
+export const nearS=(x,z)=>SG.get(sk(x,z))||VIDE;
+export function gy(x,z,y=999){let h=H(x,z);const c=PLACES.sanct;{const a=x-c.x,b=z-c.z;if(a*a+b*b<174.24)h+=.26}if(z>400||z<-400)h=CT.sol(x,z,h);for(const s of nearS(x,z)){const b=s.bb;if(s.pr){const q=s.pr,X=x-s.x,Z=z-s.z,v=X*q.nx+Z*q.nz;if(v>-.1&&v<q.L&&Math.abs(X*q.nz-Z*q.nx)<.86){const t=s.y-Math.max(0,v-.12)/.3*.2;if(t<=y+.62&&t>h)h=t}}if(x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&!PASSE[s.k]){const t=b.y1+(s.vides?hauteur(s.vides,x-s.x,z-s.z):s.k=='escalier'?marche(s,x,z):0);if(t<=y+.62&&t>h)h=t}}return h}
+export function nodesNear(x,z,f){const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const l=W.grid.get(KI(i+a,j+b));if(l)for(const n of l)if(n.on)f(n)}}
 function collide(o,r,h=1.7){let hit=null;nodesNear(o.x,o.z,n=>{const R=(n.r??((NODES[n.k].r||0)*n.s));if(!R)return;const dx=o.x-n.x,dz=o.z-n.z,d=Math.hypot(dx,dz),m=R+r;if(d<m&&d>1e-4&&o.y<n.y+4){o.x=n.x+dx/d*m;o.z=n.z+dz/d*m}});if(AN.sous(o.x))AN.paroi(o,Math.min(r,.9));
  for(const s of nearS(o.x,o.z)){const b=s.bb;if(s.k=='escalier'){if(o.y+h<b.y0||b.y1+marche(s,clamp(o.x,b.x0,b.x1),clamp(o.z,b.z0,b.z1))<=o.y+.62)continue}else if(o.y+h<b.y0+.02||o.y+.6>=b.y1)continue;if(PASSE[s.k]){const u=s.r?o.z-s.z:o.x-s.x;if(s.open?Math.abs(u)<PASSE[s.k]-r*.4:0)continue}
   const cx=clamp(o.x,b.x0,b.x1),cz=clamp(o.z,b.z0,b.z1),dx=o.x-cx,dz=o.z-cz,d=Math.hypot(dx,dz);if(d>=r)continue;hit=s;if(d>1e-4){o.x=cx+dx/d*r;o.z=cz+dz/d*r}else{const m=[o.x-b.x0,b.x1-o.x,o.z-b.z0,b.z1-o.z],i=m.indexOf(Math.min(...m));if(i==0)o.x=b.x0-r;if(i==1)o.x=b.x1+r;if(i==2)o.z=b.z0-r;if(i==3)o.z=b.z1+r}}
@@ -189,7 +189,7 @@ function populate(first){
   comp.forEach((k,i)=>{const a=i*6.28/comp.length;spawn(k,PLACES[c].x+Math.cos(a)*6.5,PLACES[c].z+Math.sin(a)*6.5,{fac:'bandit',camp:c,l:(st?.clr?Math.max(l,Math.round(S.p.l*.65)-2+l/2|0):l)+(Math.random()*2|0)})})}
 }
 const DECO=[];export const gene2=(x,z,m)=>DECO.some(n=>Math.max(Math.abs(n.x-x),Math.abs(n.z-z))<m+n.r);
-function decor(){const put=(k,x,z,r=0,rad=0,y)=>{const m=buildMesh(k);m.position.set(x,y??H(x,z)-.05,z);m.rotation.y=r;scene.add(m);if(m.leger)LOIN.push(m);if(rad){const g=Math.floor(x/8)+','+Math.floor(z/8),n={x,z,y:m.position.y,r:rad,on:true,k:'_'};W.grid.has(g)||W.grid.set(g,[]);W.grid.get(g).push(n);DECO.push(n)}return m};
+function decor(){const put=(k,x,z,r=0,rad=0,y)=>{const m=buildMesh(k);m.position.set(x,y??H(x,z)-.05,z);m.rotation.y=r;scene.add(m);if(m.leger)LOIN.push(m);if(rad){const g=KG(x,z),n={x,z,y:m.position.y,r:rad,on:true,k:'_'};W.grid.has(g)||W.grid.set(g,[]);W.grid.get(g).push(n);DECO.push(n)}return m};
  const s=PLACES.sanct;put('dalle',s.x,s.z,0,0,s.h);for(let i=0;i<14;i++){const a=i*6.283/14+.22,x=s.x+Math.cos(a)*17,z=s.z+Math.sin(a)*17;const br=i%5==2||i==3,m=put(br?'ruine':i%7==4?'couche':'colonne',x,z,br?i*1.57:a,i%7==4?1:.8);if(br)m.scale.setScalar(.8+(i*37%10)*.045)}for(const i of[0,5,8,9,13]){const P=q=>{const a=q*6.283/14+.22;return[s.x+Math.cos(a)*17,s.z+Math.sin(a)*17]},A=P(i),B=P((i+1)%14),ya=H(...A),yb=H(...B);if(Math.abs(ya-yb)<.35)put('linteau',(A[0]+B[0])/2,(A[1]+B[1])/2,Math.atan2(A[1]-B[1],B[0]-A[0]),0,Math.max(ya,yb)+5.81)}put('socle',s.x-10.5,s.z+4,1.93,1.4,s.h+.16);for(const[x,z]of[[-9.2,7.6],[-11.8,.4],[9.2,7.6],[11.8,.4]])if(aLieu('statue'))put('statue',s.x+x,s.z+z,Math.atan2(-x,-z),.8,s.h+.16);G.socle={x:s.x-10.5,z:s.z+4};
  for(const c of['ouest','est','nord']){const p=PLACES[c];for(let i=0;i<4;i++){const a=i*1.57+.7;put('tentep',p.x+Math.cos(a)*11.5,p.z+Math.sin(a)*11.5,-a-1.57,1.7)}put('pique',p.x+4,p.z-5,.4,.2);put('pique',p.x-5,p.z+4,2,.2);const f=put('feu',p.x,p.z,0,.6);G.fires.push({x:p.x,y:f.position.y,z:p.z})}
  put('epave',SPAWN.x+8.5,SPAWN.z+7,.5,2);

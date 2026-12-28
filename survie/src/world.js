@@ -42,6 +42,8 @@ function rawH(x,z){
 const HF=new Float32Array((N+1)*(N+1));
 for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)HF[j*(N+1)+i]=rawH(i*CELL-SIZE/2,j*CELL-SIZE/2);
 // sous terre, loin au large, un autre relief prend le relais (voir antre.js)
+// clés des grilles de voisinage : un nombre par case, bien plus vite qu'un texte
+export const KI=(i,j)=>(i+2048)*8192+j+4096,KG=(x,z)=>KI(Math.floor(x/8),Math.floor(z/8));
 let dessous=null,ouest=null,large=null;export const relief=f=>{dessous=f},relief2=f=>{ouest=f},relief3=f=>{large=f};
 // deux petites îles au large, au nord et au sud (voir terre3.js) : centre, demi-côté de leur grille
 export const AU_LARGE={emporia:{x:130,z:-600},drepane:{x:50,z:620}},DEMI3=140;
@@ -53,7 +55,7 @@ export function H(x,z){
 }
 export const slope=(x,z)=>Math.hypot(H(x+1,z)-H(x-1,z),H(x,z+1)-H(x,z-1))/2;
 let lacs2=null;export const lac2=f=>{lacs2=f};
-export const inLake=(x,z)=>x<-450?!!lacs2&&lacs2(x,z):Math.hypot(x-PLACES.lac.x,z-PLACES.lac.z)<30&&H(x,z)<LAKE;
+export const inLake=(x,z)=>x<-450?!!lacs2&&lacs2(x,z):(x-PLACES.lac.x)**2+(z-PLACES.lac.z)**2<900&&H(x,z)<LAKE;
 export const waterAt=(x,z)=>inLake(x,z)?LAKE:SEA;
 export const SPAWN=(()=>{for(let z=235;z>0;z--)if(H(8,z)>.9)return{x:8,z:z-2};return{x:0,z:0}})();
 
@@ -200,14 +202,14 @@ export function makeWorld(scene,q){
  }
  // de quoi commencer, tout près de l'épave
  for(let i=0,n=0;i<400&&n<22;i++){const x=SPAWN.x+(r()-.5)*34,z=SPAWN.z-1-r()*20;if(H(x,z)<.6||Math.hypot(x-SPAWN.x,z-SPAWN.z)<3||!far(x,z,2.2))continue;add(['branche','galet','branche','galet','herbe'][n%5],x,z,1);n++}
- for(const n of W.nodes){const gk=Math.floor(n.x/8)+','+Math.floor(n.z/8);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n)}
+ for(const n of W.nodes){const gk=KG(n.x,n.z);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n)}
  // affichage en série : par carrés, avec une version légère des arbres au loin
  const r2=rngOf(99),cc=new T.Color(),small={herbe:1,fleur:1,galet:1,branche:1,buisson:1};
  const groupe=(L,f)=>{const by=new Map();for(const n of L){const c=f(n);by.has(c)||by.set(c,[]);by.get(c).push(n)}return by.values()},pose=(l,o)=>{serie(scene,l,o);for(const n of l)setNode(n,n.on)};
  for(const n of W.nodes){const a=.86+r2()*.28;n.c=new T.Color(a*(.94+r2()*.14),a,a*(.9+r2()*.12));if(ARBRE[n.k])n.sy=.88+r2()*.32}
  for(const l of groupe(W.nodes,n=>n.k+n.id%(VAR[n.k]||1))){const k=l[0].k,v=l[0].id%(VAR[k]||1),p=small[k];pose(l,{pres:nodeMs(k,v),loin:p?null:nodeMs(k,v,true),dl:q.lod+14,max:p?(k=='buisson'?110:q.lod>45?85:62):460,ombre:true,recoit:!p})}
  // décor sans récolte : fougères des sous-bois, gros blocs sur les pentes, rochers en mer
- W.blocs=[];const deco=W.deco=[],poser=(k,x,z,s,y,R)=>{const n={k,x,z,y,s,rot:r2()*6.28,sy:.85+r2()*.4,on:true,v:r2()*2|0};const a=.9+r2()*.2;n.c=new T.Color(a,a,a*.97);deco.push(n);if(R){const c={x,z,y,r:R*s,on:true,k:'_'},i=W.blocs.push([n,c])&&Math.ceil(R*s/8);for(let a=-i+1;a<i;a++)for(let b=-i+1;b<i;b++){const gk=(Math.floor(x/8)+a)+','+(Math.floor(z/8)+b);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(c)}}};
+ W.blocs=[];const deco=W.deco=[],poser=(k,x,z,s,y,R)=>{const n={k,x,z,y,s,rot:r2()*6.28,sy:.85+r2()*.4,on:true,v:r2()*2|0};const a=.9+r2()*.2;n.c=new T.Color(a,a,a*.97);deco.push(n);if(R){const c={x,z,y,r:R*s,on:true,k:'_'},i=W.blocs.push([n,c])&&Math.ceil(R*s/8);for(let a=-i+1;a<i;a++)for(let b=-i+1;b<i;b++){const gk=KI(Math.floor(x/8)+a,Math.floor(z/8)+b);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(c)}}};
  for(let i=0;i<q.fern*14;i++){const x=(r2()-.5)*430,z=(r2()-.5)*430,h=H(x,z);if(h<2.6||h>19||r2()>foret(x,z,h)*1.1-.1||slope(x,z)>.7||!free(x,z))continue;poser('fougere',x,z,.7+r2()*.7,h-.03)}
  for(let i=0,n=0;i<60000&&n<190;i++){const x=(r2()-.5)*430,z=(r2()-.5)*430,h=H(x,z),s=slope(x,z);if(h<3||s<.62||s>1.5||!free(x,z,5)||Math.hypot(x-SPAWN.x,z-SPAWN.z)<25||!far(x,z,3.8))continue;const e=(.4+r2()*r2()*1.1)*(h>18?1.25:1);poser('falaise',x,z,e,h-.5*e,2.3);n++}
  for(let i=0,n=0;i<9000&&n<26;i++){const x=(r2()-.5)*474,z=(r2()-.5)*474,h=H(x,z);if(h>-1.2||h<-9||Math.hypot(x-SPAWN.x,z-SPAWN.z)<30||inLake(x,z)||!far(x,z,5.5)||deco.some(d=>d.k=='pilier'&&Math.hypot(d.x-x,d.z-z)<16&&r2()<.7))continue;const e=.35+r2()*1.15;poser('pilier',x,z,e,Math.max(h,-3.2*e)-.3,2.9);n++}
@@ -221,7 +223,7 @@ export function makeWorld(scene,q){
   l.forEach((p,a)=>{const s=.7+r2()*.6,[w,h]=TL[p[3]];m.setMatrixAt(a,M.compose(P.set(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,r2()*6.28),SC.set(s*w,s*h*(.8+r2()*.5)*p[4],s*w)));const d=fbm(p[0]*.015+3,p[2]*.015+60),t=.82+r2()*.3;ce.set(C4[p[3]],a*4);m.setColorAt(a,p[3]=='h'?cc.setRGB((.66+d*.6)*t,.82*t,.6*t):cc.setRGB(t,t,t));if((p[3]=='p'||p[3]=='l')&&r2()<.1)W.fleurs.push(p)});
   ge.setAttribute('cel',new T.InstancedBufferAttribute(ce,4));m.receiveShadow=true;m.matrixAutoUpdate=false;m.computeBoundingSphere();scene.add(m);W.chunks.push({h:1,ms:[m],x:(i+.5)*GC,z:(j+.5)*GC,far:q.grassFar-14})}
  // plantes d'une autre terre, ajoutées après coup : mêmes séries, mêmes récoltes ; leurs numéros suivent ceux d'Ophioussa
- W.plante=L=>{const r=rngOf(717),L2=[];for(const [k,x,z,s]of L){const a=.86+r()*.28,n={id:W.nodes.length,k,x,z,y:H(x,z)-.05,s,rot:r()*6.28,hp:NODES[k].hp||1,on:true,c:new T.Color(a*(.94+r()*.14),a,a*(.9+r()*.12))};if(ARBRE[k])n.sy=.88+r()*.32;W.nodes.push(n);L2.push(n);const gk=Math.floor(x/8)+','+Math.floor(z/8);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n)}
+ W.plante=L=>{const r=rngOf(717),L2=[];for(const [k,x,z,s]of L){const a=.86+r()*.28,n={id:W.nodes.length,k,x,z,y:H(x,z)-.05,s,rot:r()*6.28,hp:NODES[k].hp||1,on:true,c:new T.Color(a*(.94+r()*.14),a,a*(.9+r()*.12))};if(ARBRE[k])n.sy=.88+r()*.32;W.nodes.push(n);L2.push(n);const gk=KG(x,z);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n)}
   for(const l of groupe(L2,n=>n.k+n.id%(VAR[n.k]||1))){const k=l[0].k,v=l[0].id%(VAR[k]||1),p=small[k];pose(l,{pres:nodeMs(k,v),loin:p?null:nodeMs(k,v,true),dl:q.lod+14,max:p?85:460,ombre:true,recoit:!p})}};
  W.n2=new Map();W.fl2=[];W.noeud=id=>W.nodes[id]||W.n2.get(id);W.tous=function*(){yield*W.nodes;yield*W.n2.values()};
  return W;

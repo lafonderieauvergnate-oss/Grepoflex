@@ -2,7 +2,7 @@
 import * as T from '../lib/three.module.js';
 import {RMAT,VMAT} from './matieres.js';
 import {merge,buildMesh} from './models.js';
-import {fbm,rngOf,H,relief} from './world.js';
+import {fbm,rngOf,H,relief,KG} from './world.js';
 import {fx} from './snd.js';
 import {proche} from './serpent.js';
 import * as g from './game.js';
@@ -62,7 +62,7 @@ function coque(){const n=(NX+1)*(NZ+1),P=[],C=[],ix=[],id=new Int32Array(n).fill
   const y=solA(X0+x,Z0+z),h=vout(d,x,z),v=.62+fbm(x*.12,z*.12)*.55,pr=Math.max(0,Math.min(1,-d*.5));P.push(X0+bx,dehors?F[k]:y,Z0+bz,X0+x+(d<0?(r()-.5)*.35:0),dehors?y-.45:y+h,Z0+z+(d<0?(r()-.5)*.35:0));C.push(v*(.8+.25*pr),v*(.72+.2*pr),v*(.62+.13*pr),v*.62,v*.66,v*.74);return id[k]=P.length/3-2};
  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)for(const t of[[[i,j],[i,j+1],[i+1,j]],[[i,j+1],[i+1,j+1],[i+1,j]]])if(t.some(([a,b])=>D[b*(NX+1)+a]<0)){const [a,b,c]=t.map(q=>V(...q));ix.push(a,b,c,a+1,c+1,b+1)}
  const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('color',new T.Float32BufferAttribute(C,3));q.setIndex(ix);q.computeVertexNormals();return q}
-export function creer(scene){if(!pret)calcule();grp=new T.Group();const m=new T.Mesh(coque(),RMAT);m.receiveShadow=true;grp.add(m);const r=rngOf(77),G=g.G,bloc=(x,z,R)=>{const q={x,z,y:solA(x,z),r:R,on:true,k:'_'};const k=Math.floor(x/8)+','+Math.floor(z/8);G.W.grid.has(k)||G.W.grid.set(k,[]);G.W.grid.get(k).push(q)};
+export function creer(scene){if(!pret)calcule();grp=new T.Group();const m=new T.Mesh(coque(),RMAT);m.receiveShadow=true;grp.add(m);const r=rngOf(77),G=g.G,bloc=(x,z,R)=>{const q={x,z,y:solA(x,z),r:R,on:true,k:'_'};const k=KG(x,z);G.W.grid.has(k)||G.W.grid.set(k,[]);G.W.grid.get(k).push(q)};
  // concrétions, piliers de l'arène
  const pi=[],pic=(x,y,z,h,w,s)=>{for(const [k,q]of[[1,1],[.62,1.55],[.33,2]])pi.push([cone(w*k*1.15,h*q*.5,7),'#8d8a86',x+(r()-.5)*w*.3,y+s*h*q*.24,z+(r()-.5)*w*.3,s<0?Math.PI:0,r()*6])};
  for(let i=0,n=0;i<4000&&n<150;i++){const x=X0+A0+r()*NX,z=Z0+B0+r()*NZ,d=mur(x,z);if(d>-.5||d<-9)continue;const bas=d>-1.5&&r()<.6,h=.5+r()*(bas?1.3:1.9);if(bas){pic(x,solA(x,z)-.1,z,h,.2+h*.13,1);if(h>1.1)bloc(x,z,.35)}else pic(x,plafond(x,z)+.15,z,h,.14+h*.1,-1);n++}
@@ -85,7 +85,7 @@ export function creer(scene){if(!pret)calcule();grp=new T.Group();const m=new T.
  const er=new T.Mesh(roche(L),RMAT);er.castShadow=er.receiveShadow=true;en.add(er);const tr=new T.Mesh(new T.CircleGeometry(1.75,20),new T.MeshBasicMaterial({color:'#050a0d'}));tr.scale.set(1,1.35,1);tr.position.set(0,1.25,.35);tr.rotation.y=Math.PI;en.add(tr);
  const col=[];for(const s of[-1,1]){col.push([cyl(.3,.36,3.2,14),'#efe8da',s*1.75,1.6,-.25],[cyl(.46,.34,.22,14),'#e9e0cf',s*1.75,3.25,-.25],[cyl(.45,.5,.25,14),'#e2d8c3',s*1.75,.1,-.25]);for(let i=0;i<26;i++){const a=i*.42*s;col.push([ico(.09+.03*Math.sin(i*.12),1),'#c79a3a',s*1.75+Math.cos(a)*.38,.35+i*.108,-.25+Math.sin(a)*.38])}}col.push([new T.BoxGeometry(4.6,.42,.8),'#efe8da',0,3.55,-.25],[new T.BoxGeometry(4.9,.14,.95),'#e2d8c3',0,3.82,-.25]);
  const cm=new T.Mesh(merge(col),VMAT);cm.castShadow=cm.receiveShadow=true;en.add(cm);en.position.set(e.x,y-.1,e.z);en.rotation.y=e.a;scene.add(en);
- for(const [a,b,R]of[[-2.9,1.6,1.9],[2.9,1.6,1.9],[0,1.7,1.5],[-4.3,1.8,1.5],[4.3,1.8,1.5]]){const c=Math.cos(e.a),s=Math.sin(e.a),x=e.x+a*c+b*s,z=e.z-a*s+b*c,k=Math.floor(x/8)+','+Math.floor(z/8),W=G.W;W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push({x,z,y:H(x,z),r:R,on:true,k:'_'})}}
+ for(const [a,b,R]of[[-2.9,1.6,1.9],[2.9,1.6,1.9],[0,1.7,1.5],[-4.3,1.8,1.5],[4.3,1.8,1.5]]){const c=Math.cos(e.a),s=Math.sin(e.a),x=e.x+a*c+b*s,z=e.z-a*s+b*c,k=KG(x,z),W=G.W;W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push({x,z,y:H(x,z),r:R,on:true,k:'_'})}}
 
 // ---- vie de la grotte
 // une autre partie commence : on ressort sans bruit

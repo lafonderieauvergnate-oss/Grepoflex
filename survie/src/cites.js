@@ -2,7 +2,7 @@
 // (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
 import * as T from '../lib/three.module.js';
 import {ITEMS,DAY} from './data.js';
-import {H,PLACES} from './world.js';
+import {H,PLACES,KG} from './world.js';
 import {sobre,buildMesh,buildGeo,VMAT} from './models.js';
 import {fx} from './snd.js';
 import {ILES,monde,local,VILLE,MUR,QUAI,BASQ,HAUTV,COLLINE} from './terre3.js';
@@ -51,7 +51,7 @@ export const rumeur=id=>`On manque ${de(ITEMS[manque(id)||'bois'].n.toLowerCase(
 const bati={},M4=new T.Matrix4(),Q=new T.Quaternion(),P3=new T.Vector3(),S3=new T.Vector3(),UP=new T.Vector3(0,1,0);let pave='';
 const RUES=()=>{const L=[[0,VILLE,13]];for(let v=22;v<=70;v+=3)L.push([0,v,2.7]);for(let u=-32;u<=32;u+=6)L.push([u,78,6.5]);for(let a=0;a<24;a++){const b=a/24*TAU;L.push([Math.sin(b)*29.5,VILLE+Math.cos(b)*29.5,1.7])}for(let v=-6;v>=-30;v-=3)L.push([0,v,1.9]);return L};
 function batis(id){if(bati[id])return bati[id];const L={},ob=[],b=bati[id]={o:new T.Group(),ob,herse:[],feux:[]},w=tourne(id),W=g.G.W;
- const obst=(u,v,r,la=ob)=>{const p=monde(id,u,v),k=Math.floor(p.x/8)+','+Math.floor(p.z/8),o={x:p.x,z:p.z,y:H(p.x,p.z),r,on:true,k:'_'};W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push(o);la.push(o);return o};
+ const obst=(u,v,r,la=ob)=>{const p=monde(id,u,v),k=KG(p.x,p.z),o={x:p.x,z:p.z,y:H(p.x,p.z),r,on:true,k:'_'};W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push(o);la.push(o);return o};
  const put=(k,u,v,r=0,rad=0,s=1,y)=>{const p=monde(id,u,v);(L[k]=L[k]||[]).push([p.x,(y??H(p.x,p.z))-.04,p.z,r+w,s]);if(rad)obst(u,v,rad)};
  const maison=(k,a,d)=>{const u=Math.sin(a)*d,v=VILLE+Math.cos(a)*d;put(k,u,v,a+Math.PI);const X=Math.cos(a),Z=-Math.sin(a);for(const q of[-1.5,1.5])for(const t of[-1.1,1.1])obst(u+X*q+Math.sin(a)*t,v+Z*q+Math.cos(a)*t,1.75);b.maisons.push({...monde(id,u-Math.sin(a)*3.9,v-Math.cos(a)*3.9)})};b.maisons=[];b.postes=[];
  const poste=(u,v,r,o=null,n=0)=>b.postes.push({...monde(id,u,v),r:r+w,o,n});let i=0;

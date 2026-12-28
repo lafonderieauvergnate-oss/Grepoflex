@@ -2,7 +2,7 @@
 // (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
 import * as T from '../lib/three.module.js';
 import {U,ITEMS,DAY,VAL,GOALS} from './data.js';
-import {H,slope,inLake,PLACES} from './world.js';
+import {H,slope,inLake,PLACES,KG} from './world.js';
 import {sobre,buildMesh,buildGeo,hold,VMAT} from './models.js';
 import {fx} from './snd.js';
 import * as ZO from './zones2.js';
@@ -79,7 +79,7 @@ export const aZero=(e,src)=>{if(!e.chef)return false;if(src&&moi(src))soumis(e);
 const calme=id=>{for(const e of g.G.ents)if(e.vil==id&&e.fac=='grec'||e.foe?.vil==id)e.foe=null};
 // ---- bâtiments : posés selon la taille du village
 export const bati={};const SLOT=[0,2.35,-2.35,1.2,-1.2,3.14,.62,-.62],nM=new T.Matrix4(),nQ=new T.Quaternion(),nV=new T.Vector3(),nS=new T.Vector3(1,1,1),UP=new T.Vector3(0,1,0);
-const obst=(b,x,z,r)=>{const W=g.G.W,k=Math.floor(x/8)+','+Math.floor(z/8),o={x,z,y:H(x,z),r,on:true,k:'_'};W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push(o);b.ob.push(o)};
+const obst=(b,x,z,r)=>{const W=g.G.W,k=KG(x,z),o={x,z,y:H(x,z),r,on:true,k:'_'};W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push(o);b.ob.push(o)};
 function rivage(id){const p=P(id);let m=null;for(let i=0;i<48;i++){const a=i*.1309;for(let r=24;r<90;r+=1.5)if(H(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)<.5){if(!m||r<m.r)m={r,a};break}}return m}
 function batis(id){let b=bati[id];const v=vil(id),p=P(id),V=VILS[id];if(b?.t==v.t)return b;if(b){g.retire(b.o);for(const o of b.ob)o.on=false}
  b=bati[id]={t:v.t,o:new T.Group(),ob:[],maisons:[],postes:[],L:{}};const t=v.t;

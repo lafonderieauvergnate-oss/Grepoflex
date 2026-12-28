@@ -2,7 +2,7 @@
 // (importé par game.js et réciproquement : rien ici ne touche à game.js avant le premier appel)
 import * as T from '../lib/three.module.js';
 import {U,ITEMS,DAY} from './data.js';
-import {H,slope,inLake,PLACES,SPAWN} from './world.js';
+import {H,slope,inLake,PLACES,SPAWN,KG} from './world.js';
 import {CX,CZ,DEMI,VOLCAN,LIEUX2,LACS2,sol2,borne} from './terre2.js';
 import {buildMesh} from './models.js';
 import * as I2 from './ile2.js';
@@ -63,7 +63,7 @@ export function voyage(k){const d=destinations().find(q=>q.k==k),G=g.G;if(!d)ret
 export function refuge(p){const L=[...HERMES.filter(h=>eveille(h.k)),...g.G.structs.filter(s=>['herme','etendard','paillasse','lit'].includes(s.k)&&sur(s.x))].sort((a,b)=>dst(a,p)-dst(b,p)),h=L[0]||etat().deb||HERMES[0];return{x:h.x+1.7,z:h.z}}
 // ---- décor : posé quand le relief est prêt, montré quand on s'en approche
 let grp=[],pret=false,bornes=[],bassins=[],eau2;
-const obst=(x,z,r,y)=>{const W=g.G.W,k=Math.floor(x/8)+','+Math.floor(z/8);W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push({x,z,y:y??H(x,z),r,on:true,k:'_'})};
+const obst=(x,z,r,y)=>{const W=g.G.W,k=KG(x,z);W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push({x,z,y:y??H(x,z),r,on:true,k:'_'})};
 function decor(){pret=true;const lieu=(q,f)=>{const o=new T.Group();o.q=q;const put=(k,x,z,r=0,rad=0,s=1,y)=>{const X=q.x+x,Z=q.z+z,m=buildMesh(k);m.position.set(X,y??H(X,Z)-.05,Z);m.rotation.y=r;m.scale.setScalar(s);o.add(m);if(rad)obst(X,Z,rad,m.position.y);return m};f(put);g.ajoute(o);grp.push(o)};
  for(const c in CAMPS2)lieu(PLACES[c],put=>{const p=PLACES[c],n=5+(p.l>12?1:0);for(let i=0;i<n;i++){const a=i*6.283/n+.5;put('tentep',Math.cos(a)*12.5,Math.sin(a)*12.5,-a-1.57,1.7)}for(let i=0;i<4;i++){const a=i*1.571+.2;put('pique',Math.cos(a)*8.4,Math.sin(a)*8.4,a,.2)}put('feu',0,0,0,.6);g.G.fires.push({x:p.x,y:H(p.x,p.z),z:p.z})});
  lieu(PLACES.temple2,put=>{put('dalle',0,0,0,0,.92,PLACES.temple2.h-.11);for(let i=0;i<10;i++){const a=i*.6283+.3,b=i==3||i==7;put(b?'ruine':'colonne',Math.cos(a)*13.4,Math.sin(a)*13.4,a,.8,b?.95:1)}put('statue',0,-7.5,0,.9)});

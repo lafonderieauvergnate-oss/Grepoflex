@@ -6,7 +6,7 @@ import {nodeMs} from './models.js';
 import {reserve,prend,rend} from './series.js';
 import {fougere,falaise,VAR,ARBRE,touffeHerbe,cel} from './flore.js';
 import {GMAT} from './matieres.js';
-import {H,slope,inLake,setNode,rngOf,fbm,noise,PLACES,LAKE} from './world.js';
+import {H,slope,inLake,setNode,rngOf,fbm,noise,PLACES,LAKE,KG,KI} from './world.js';
 import {HF2,SOL2,PO,N2,CELL2,CX,CZ,DEMI,OUEST,avance,pret2,LACS2,LIEUX2,VOLCAN,sol2} from './terre2.js';
 const W1=N2+1,TC=32,TN=N2/TC,TL=TC*CELL2,X0=CX-DEMI,Z0=CZ-DEMI,GC=24,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 let bat2=[],W,scene,q,mat,fini=false,LG,LP,sols=new Map(),gros=new Map(),petit=new Map(),herbe=[],plan=[],pt=0,loinM=[],pan,lave,fumee,lacsM=[],perdus=new Map(),outil={},lu={jour:{value:1},voile:{value:0}};
@@ -56,7 +56,7 @@ function pot(k,v){const id=k+v;for(const g of pots[id]||(pots[id]=[]))if(g.libre
 const loge=(n,v)=>prend(pot(n.k,v),n);
 const libre=(x,z,m)=>{for(const k in LIEUX2){const p=LIEUX2[k];if(D(x,z,p)<p.r+m)return false}return true};
 function occupe(n){const r=n.k&&NODES[n.k]?.r;for(const s of bat2)if(Math.hypot(s.x-n.x,s.z-n.z)<(r?3.4:2.4))return true;return !r&&W.sur(n.x,n.z)>60}
-function bloque(n,c){const R=c.r,i=Math.ceil(R/8);c.gk=[];for(let a=-i+1;a<i;a++)for(let b=-i+1;b<i;b++){const k=(Math.floor(n.x/8)+a)+','+(Math.floor(n.z/8)+b);W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push(c);c.gk.push(k)}}
+function bloque(n,c){const R=c.r,i=Math.ceil(R/8);c.gk=[];for(let a=-i+1;a<i;a++)for(let b=-i+1;b<i;b++){const k=KI(Math.floor(n.x/8)+a,Math.floor(n.z/8)+b);W.grid.has(k)||W.grid.set(k,[]);W.grid.get(k).push(c);c.gk.push(k)}}
 const sorti=c=>{for(const k of c.gk){const l=W.grid.get(k);if(!l)continue;const i=l.indexOf(c);if(i>=0)l.splice(i,1);if(!l.length)W.grid.delete(k)}};
 const CP=TL/2;
 function carreau(a,b,p){const l=[],r=rngOf((a*7349+b*911)*2+(p?1:0)+5),used=[],loin=(x,z,d)=>{for(const o of used)if((o[0]-x)**2+(o[1]-z)**2<d*d)return false;used.push([x,z]);return true};
@@ -77,7 +77,7 @@ function carreau(a,b,p){const l=[],r=rngOf((a*7349+b*911)*2+(p?1:0)+5),used=[],l
  return l}
 const now=()=>outil.now();
 function ouvre(M,k,p){const [a,b]=k.split(',').map(Number),l=carreau(a,b,p);for(const n of l){loge(n,n.v);if(n.deco){n.on=!occupe(n);setNode(n,n.on);if(n.R){n.bl={x:n.x,z:n.z,y:n.y,r:n.R,on:n.on,k:'_'};bloque(n,n.bl)}continue}
-  W.n2.set(n.id,n);const gk=Math.floor(n.x/8)+','+Math.floor(n.z/8);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n);n.gk=[gk];
+  W.n2.set(n.id,n);const gk=KG(n.x,n.z);W.grid.has(gk)||W.grid.set(gk,[]);W.grid.get(gk).push(n);n.gk=[gk];
   const b0=perdus.get(n.id),oc=occupe(n);if(b0!=null)perdus.delete(n.id);if(b0>now()||oc){n.back=Math.max(b0||0,oc?now()+720:0);setNode(n,false)}else setNode(n,true)}M.set(k,l)}
 function ferme(M,k){for(const n of M.get(k)){rend(n);if(n.bl)sorti(n.bl);if(n.deco)continue;sorti(n);W.n2.delete(n.id);if(!n.on)perdus.set(n.id,n.back||0)}M.delete(k)}
 // ---- herbe : un petit stock de carrés, recyclés au fil de la marche
