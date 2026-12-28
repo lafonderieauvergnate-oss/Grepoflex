@@ -13,6 +13,7 @@ import {gens} from './elevage.js';
 import {guettee,rapport} from './instinct.js';
 import {ouvrage,charroi,laboure} from './betail.js';
 import {chezEux} from './villages.js';
+import {manqueAv} from './commandes.js';
 import * as g from './game.js';
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),somme=o=>{let n=0;for(const k in o)n+=o[k];return n};
 export const RAYON=75;const FORCE=[0,1,1.6,2.4];
@@ -56,7 +57,7 @@ export function etatCoffres(){const L=g.G.structs.filter(s=>BUILDS[s.k].cof);if(
 export function payer(c){const o=g.S.p,eu={};reserve(1);for(const k in c){let r=c[k];const q=Math.min(r,g.S.inv[k]||0);if(q>0){g.take({[k]:q});r-=q}if(r>0&&rN)for(const d of depots(o)){const n=Math.min(r,d.inv[k]||0);if(n<=0)continue;r-=n;if((d.inv[k]-=n)<=0)delete d.inv[k];if(d.dep&&!somme(d.inv)){g.retire(d.m);g.G.sacks=g.G.sacks.filter(s=>s!==d)}if(!r)break}if(c[k]-r>0)eu[k]=c[k]-r}reserve(1);g.G.ui.dirty=1;return eu}
 export const chantiers=o=>g.G.sites.filter(c=>dst(c,o)<RAYON);
 export function manque(o,st=stock(o)){const m={};for(const c of chantiers(o))for(const k in c.mis)m[k]=(m[k]||0)+c.mis[k];for(const k in m){m[k]-=st[k]||0;if(m[k]<=0)delete m[k]}return m}
-const besoin=(o,st)=>{const m=manque(o,st),c=manqueCmd(o,st);for(const k in c)m[k]=(m[k]||0)+c[k];return m};
+const besoin=(o,st)=>{const m=manque(o,st);for(const c of[manqueCmd(o,st),manqueAv(o,st)])for(const k in c)m[k]=(m[k]||0)+c[k];return m};
 export function centre(p){const L=g.G.structs,q=k=>L.filter(s=>s.k==k&&dst(s,p)<60).sort((a,b)=>dst(a,p)-dst(b,p))[0],s=q('etendard')||q('coffre')||q('feu')||p;return{x:s.x,z:s.z}}
 
 // ---- décider quoi faire
@@ -97,7 +98,7 @@ function decide(e){const o=e.o,m=o.j,G=g.G,can=j=>apt(e,j)&&(!m||m==j),st=stock(
  if(can('bat'))for(const c of chantiers(o)){if(autres(e,d=>d.c===c)>1)continue;if(pret(c)||Object.keys(c.mis).some(k=>e.bag[k]||st[k]))return{j:'bat',c}}
  if(can('bat')){const s=abime(e);if(s&&(e.bag.bois||st.bois>=BOISR))return{j:'rep',s}}
  if(can('ferme')){const s=G.structs.find(s=>s.k=='potager'&&s.pl&&(s.cr>=1||s.eau<35)&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j:'ferme',s}}
- const hab=autres(e,()=>1)+1;const fum=G.structs.some(s=>s.k=='fumoir'&&dst(s,o)<RAYON);for(const j of['cuis','grp','fuv','fup','gal','forge']){const A=ATEL[j];if(!can(A.q))continue;const su=e.dec?.j==j?{...st}:st;if(su!==st)for(const k in A.i)su[k]=(su[k]||0)+(e.bag[k]||0);if(!Object.keys(A.i).every(k=>(su[k]||0)>=A.i[k])||A.si&&!A.si(su,hab,fum))continue;const s=G.structs.find(s=>s.k==A.st&&!s.et&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
+ const hab=autres(e,()=>1)+1,grille=manqueAv(o,st).viandec;const fum=G.structs.some(s=>s.k=='fumoir'&&dst(s,o)<RAYON);for(const j of['cuis','grp','fuv','fup','gal','forge']){const A=ATEL[j];if(!can(A.q))continue;const su=e.dec?.j==j?{...st}:st;if(su!==st)for(const k in A.i)su[k]=(su[k]||0)+(e.bag[k]||0);if(!Object.keys(A.i).every(k=>(su[k]||0)>=A.i[k])||A.si&&!A.si(su,hab,fum)&&!(j=='cuis'&&grille))continue;const s=G.structs.find(s=>s.k==A.st&&!s.et&&dst(s,o)<RAYON&&!autres(e,d=>d.s===s));if(s)return{j,s}}
  const mq=besoin(o,st);let best=null,bs=-1e9;for(const [r,j,c0]of RESF){const p=poste(e,r);if((j=='ferme'||j=='peche')&&!p)continue;const cible=r=='baies'?Math.max(c0,hab*16):j=='peche'?Math.max(c0,hab*5):c0;if(!apt(e,j)||m&&m!=j&&!(m=='bat'&&mq[r])||!p&&(e.sans?.[r]||0)>g.now())continue;const plein=((st[r]||0)+(j=='peche'?((st.poissong||0)+(st.poissonf||0))*.7:0))/cible;if(!mq[r]&&(!m||m=='cueil'||m=='minerai'||m=='ferme'||m=='peche')&&plein>(p?.ch?12:j=='peche'?2:4))continue;
   const v=(mq[r]?160+Math.min(80,mq[r]):0)+(1-Math.min(2,plein))*60+apt(e,j)*14-autres(e,d=>d.r==r)*45+(e.bag[r]?70:0)+(p?35:0)+(p?.ch?40:0);if(v>bs){bs=v;best={j,r,p}}}
  if(best?.p)best.i=rangPoste(e,best.p);

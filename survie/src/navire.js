@@ -64,7 +64,7 @@ export const cale=n=>n&&{k:'coffre',cale:1,tri:'non',inv:n.inv||(n.inv={}),n,x:n
 // ---- le chantier : on construit au ponton, on démonte ce qui ne sert plus
 export const places=s=>(s.nv||1)+2;
 export const auPonton=s=>tous().filter(n=>!n.on&&dst(n,s)<40);
-export function construit(s,k){const q=BATS[k];if((s.nv||1)<q.nv||nb()>=places(s)||!aDeQuoi(q.c,1))return fx('no');payer(q.c);const m={...mouillage(s,0,k),k};if(S().nav)flotte().push(m);else S().nav=m;montre();rangees();S().st.bats=(S().st.bats||0)+1;if(k=='triere')S().st.tri=1;fx('build');fx('level');g.xp(80);g.G.ui.toast(`${q.n} à flot !`,'or');g.save()}
+export function construit(s,k,paye){const q=BATS[k];if((s.nv||1)<q.nv||nb()>=places(s)||!paye&&!aDeQuoi(q.c,1))return fx('no');if(!paye)payer(q.c);if(s.av?.k==k)s.av=null;const m={...mouillage(s,0,k),k};if(S().nav)flotte().push(m);else S().nav=m;montre();rangees();S().st.bats=(S().st.bats||0)+1;if(k=='triere')S().st.tri=1;fx('build');fx('level');g.xp(80);g.G.ui.toast(`${q.n} à flot !`,'or');g.save()}
 export function demonte(n){if(n.on||poids(n)>0||tous().length<2)return fx('no');const c=type(n).c,L=flotte(),i=L.indexOf(n);if(i>=0)L.splice(i,1);else S().nav=L.shift();for(const k in c)g.give(k,Math.floor(c[k]/2));montre();rangees();fx('bois');g.save()}
 // un bateau se répare seul au ponton ; en mer, l'équipage bouche les brèches jusqu'aux deux tiers
 function repare(dt){const L=pontons();for(const n of tous()){const M=type(n).pv,p=sante(n);if(p>=M)continue;const quai=!n.on&&L.some(s=>dst(s,n)<34);if(quai)n.pv=Math.min(M,p+M*.012*dt);else if(n.on&&!GM.combat()&&p<M*.66)n.pv=Math.min(M*.66,p+M*.004*(1+bord().length)*dt);if(n.pv>=M)delete n.pv}}

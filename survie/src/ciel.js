@@ -28,7 +28,9 @@ export function nuit(){const m=met();m.k='clair';m.t=rnd(80,240)}
 
 // ---- ce que le temps change
 const sousToit=(q,h=5)=>g.G.structs.some(s=>s.k=='toit'&&Math.abs(s.x-q.x)<1.6&&Math.abs(s.z-q.z)<1.6&&s.y>q.y+1&&s.y<q.y+h);
-export const couvert=p=>!!g.G.sous||sousToit(p)||g.G.structs.some(s=>s.k=='tente'&&dst(s,p)<2.7);
+// le toit de la tour de guet, sur la plateforme comme au pied : ni pluie ni soleil, mais il ne garde pas la chaleur
+export const sousTour=p=>g.G.structs.some(s=>s.k=='guet'&&Math.abs(s.x-p.x)<1.5&&Math.abs(s.z-p.z)<1.5&&p.y>s.y-1&&p.y<s.y+6);
+export const couvert=p=>!!g.G.sous||sousToit(p)||sousTour(p)||g.G.structs.some(s=>s.k=='tente'&&dst(s,p)<2.7);
 export const pleut=()=>M.pluie>.35;
 // degrés gagnés ou perdus ; jr : force du soleil
 export const degres=(jr,abri)=>M.chaud*(2+9*jr)*(abri?.3:1)-M.pluie*3-M.brume*2;

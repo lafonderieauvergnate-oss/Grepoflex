@@ -22,8 +22,8 @@ export const portee=e=>(e.d.rng+PLUS)*vue();
 const pied=(s,d=1.85)=>({x:s.x+Math.sin(s.r)*d,z:s.z+Math.cos(s.r)*d});
 const poste=(e,s)=>{const c=centre(s);e.o={k:'guet',x:c.x,z:c.z,t:[s.x,s.z]};e.tr=s;e.but=null};
 const niveau=()=>Math.max(1,Math.min(14,Math.round(g.S.p.l*.6)));
-// recruter : payé en vivres et en matériel, avec le sac et les coffres
-export function recrute(s,k){const G=g.G,c=GARDES[k];if(!c||gardeDe(s))return false;if(!aDeQuoi(c,1)){fx('no');return false}payer(c);
+// recruter : payé en vivres et en matériel, avec le sac et les coffres ; paye : une commande déjà réglée par le camp (voir commandes.js)
+export function recrute(s,k,paye){const G=g.G,c=GARDES[k];if(!c||gardeDe(s))return false;if(!paye){if(!aDeQuoi(c,1)){fx('no');return false}payer(c)}s.av=null;
  let x=pied(s,3).x,z=pied(s,3).z;for(let i=0;i<40;i++){const a=rnd(0,6.28),d=rnd(6,13),X=s.x+Math.cos(a)*d,Z=s.z+Math.sin(a)*d;if(H(X,Z)>.6&&!inLake(X,Z)&&slope(X,Z)<.6&&!g.nearS(X,Z).some(b=>dst(b,{x:X,z:Z})<2.4)){x=X;z=Z;break}}
  const e=g.spawn(k,x,z,{fac:'ally',l:niveau(),fa:90,o:{k:'guet'}});poste(e,s);for(let i=1;i<e.l;i++)grade(e);e.hp=e.max;g.S.st.gardes=(g.S.st.gardes||0)+1;fx('join');g.xp(20);G.ui.toast(`${e.nm} prend son poste ${s.k=='baliste'?'à la baliste':'sur la tour'}`,'or');G.ui.dirty=1;g.save();return true}
 // un garde place ses points tout seul : la force d'abord
