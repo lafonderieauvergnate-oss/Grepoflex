@@ -109,7 +109,7 @@ export const POSTES={
  scierie:{j:['bois'],o:{bois:{bois:7}},n:3,t:'hachep',a:'Débite du bois à la scierie',f:'bois',c:'#c9a06a'},
  carriere:{j:['pierre'],o:{pierre:{pierre:6,silex:1}},n:3.6,t:'piochep',a:'Taille la pierre à la carrière',f:'pierre',c:'#b9b2a4'},
  plantation:{j:['cueil','ferme'],o:{baies:{baies:4},fibre:{fibre:5},pavot:{pavot:1}},n:3,t:null,a:'Travaille à la plantation',f:'pick',c:'#6d8a48'},
- pecherie:{j:['peche'],o:{poisson:{poisson:3}},n:3,t:'canne',a:'Pêche à la pêcherie',f:'splash',c:'#eaf7fb'},
+ pecherie:{j:['peche'],o:{poisson:{poisson:1}},n:5,t:'canne',a:'Pêche à la pêcherie',f:'splash',c:'#eaf7fb'},
  mine:{j:['minerai'],o:{cuivre:{cuivre:2},etain:{etain:1}},n:3.6,t:'piochep',a:'Descend à la mine',f:'pierre',c:'#c08a5a'}};
 Object.assign(BUILDS,{
  comptoir:{n:'Comptoir',c:{bois:16,fibre:8},l:3,hp:380,g:'bord',d:'Un mur ouvert sur la rue, avec son auvent de toile.'},

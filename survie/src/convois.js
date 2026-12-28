@@ -32,7 +32,7 @@ export function decharge(n,k){const m=n.inv?.[k];if(!m)return;delete n.inv[k];co
 // ---- départ
 export function part(n,id,esc){if(n.on||!peut(id)||!valeur(n,id))return fx('no');const R=route(n,id),du=trajet(n,id),t=g.now(),r=risque(n,id,esc),c={i:(S().st.cvn=(S().st.cvn||0)+1),n,v:id,t,du,l:Math.round(R.l),P:R.P.map(p=>({x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10})),r,e:esc.length,x:n.x,z:n.z};
  if(Math.random()<r)c.at=Math.random()<.6?du*(.3+Math.random()*.6):du+ESCALE+du*(.1+Math.random()*.6);NA.detache(n);liste().push(c);for(const e of esc){g.leve?.(e);e.cv=c.i;e.sur=null;e.foe=e.goal=e.at=e.dec=e.tk=e.node=null;e.atk=-1}
- fx('horn');dit(`Ton ${NA.type(n).n.toLowerCase()} part pour ${V(id).n}. Retour dans ${dans(du*2+ESCALE)}`,'or');g.save()}
+ fx('horn');g.G.ui.dirty=1;dit(`Ton convoi part pour ${V(id).n}. Retour dans ${dans(du*2+ESCALE)}`,'or');g.save()}
 export const dans=s=>s<70?`${Math.max(5,Math.round(s/5)*5)} s`:`${Math.round(s/60)} min`;
 const lieu=(c,a)=>{let r=a*c.l;for(let i=1;i<c.P.length;i++){const d=dst(c.P[i-1],c.P[i]);if(r<=d||i==c.P.length-1){const u=d?Math.min(1,r/d):0;return{x:c.P[i-1].x+(c.P[i].x-c.P[i-1].x)*u,z:c.P[i-1].z+(c.P[i].z-c.P[i-1].z)*u,yaw:Math.atan2(c.P[i].x-c.P[i-1].x,c.P[i].z-c.P[i-1].z)}}r-=d}return{...c.P[0],yaw:0}};
 export const reste=c=>Math.max(0,c.t+c.du*2+ESCALE-g.now());
@@ -43,7 +43,7 @@ function attaque(c){c.at=null;const E=equipage(c),M=NA.type(c.n).pv,f=Math.min(.
  if(al)for(const k in c.n.inv){c.n.inv[k]=Math.floor(c.n.inv[k]*.55);if(!c.n.inv[k])delete c.n.inv[k]}else c.g=Math.floor((c.g||0)*.55);c.m='Des pirates ont pris près de la moitié du butin.';dit(`Ton convoi a été attaqué : les pirates ont pris près de la moitié ${al?'de la cargaison':'des drachmes'}`,'mal');fx('hurt')}
 function vend(c){const r=CT.solde(c.v,c.n.inv||{},c.n.k=='marchand',1);c.vd=1;c.g=r.p;if(r.p)VI.bouge(c.v,2);S().st.dra=(S().st.dra||0)+r.p}
 function rentre(c){const L=liste();L.splice(L.indexOf(c),1);const s=NA.pontons().sort((a,b)=>dst(a,c)-dst(b,c))[0],n=c.n;NA.rattache(n,s,c);const b=s?{x:s.x,z:s.z}:c;equipage(c).forEach((e,i)=>{e.cv=0;e.x=b.x-Math.sin(s?.r||0)*(2+i)+i%2;e.z=b.z-Math.cos(s?.r||0)*(2+i);e.y=g.gy(e.x,e.z,30);e.but=null;e.ch=null;g.uxp(e,20)});
- const rs=Object.keys(n.inv||{}).length;if(c.g)g.give('drachme',c.g);S().st.conv=(S().st.conv||0)+1;g.xp(40+Math.min(120,(c.g||0)/4));fx(c.g?'level':'bois');dit(c.g?`Convoi de retour de ${V(c.v).n} : ${c.g} drachmes.${rs?' Le reste de la cale n\'a pas trouvé preneur':''}`:`Convoi de retour de ${V(c.v).n}, les mains vides`,c.g?'or':'mal');g.save()}
+ const rs=Object.keys(n.inv||{}).length;if(c.g)g.give('drachme',c.g);S().st.conv=(S().st.conv||0)+1;g.xp(40+Math.min(120,(c.g||0)/4));fx(c.g?'level':'bois');dit(c.g?`Convoi de retour ${CT.de(V(c.v).n)} : ${c.g} drachmes.${rs?' Le reste de la cale n\'a pas trouvé preneur':''}`:`Convoi de retour ${CT.de(V(c.v).n)}, les mains vides`,c.g?'or':'mal');g.save()}
 // ---- à chaque pas : chacun avance sur sa route, même pendant ton sommeil
 let vues=new Map();
 export function raz(){for(const m of vues.values())g.retire(m);vues.clear()}
