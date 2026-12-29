@@ -1,0 +1,5 @@
+const m=+process.argv[2];require('./lib.cjs').go(m,async p=>{await p.evaluate(()=>{const g=OPH.g,R=camp();g.S.inv={};R.c.inv={viandec:3,bois:12,fibre:9};run(1);g.frame(.016);OPH.show('st',R.t);document.querySelector('[data-recrute=archer]').click()});
+await p.waitForTimeout(400);await p.screenshot({path:`/tmp/t/tour${m}.png`});
+console.log(await p.evaluate(()=>{const g=OPH.g;const P=g.addStruct({k:'ponton',x:g.S.p.x+20,z:g.S.p.z,y:3,r:0});NA.amarre(P);OPH.show('st',P);document.querySelector('[data-chantier=voilier]').click();const b=document.querySelector('#pbody');return b.scrollWidth-b.clientWidth}));await p.waitForTimeout(300);await p.screenshot({path:`/tmp/t/port${m}.png`});
+await p.evaluate(()=>{const g=OPH.g,e=g.spawn('cheval',R.c.x+3,R.c.z,{fac:'ally',l:5,o:{k:'suivre'},nm:'Xanthos'});OPH.show('unit',e);document.querySelector('[data-attele]').click();document.querySelector('[data-avnon]').scrollIntoView({block:'center'})});await p.waitForTimeout(300);await p.screenshot({path:`/tmp/t/char${m}.png`});
+console.log(await p.evaluate(()=>{OPH.show('cite');return txt().match(/Commandes[\s\S]{0,400}/)?.[0]}))});

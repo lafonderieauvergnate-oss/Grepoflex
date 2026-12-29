@@ -33,6 +33,8 @@ export const ITEMS={
  cuirasse:{n:"Cuirasse d'écailles",w:6,arm:.48,d:'Réduit les dégâts de 48 %. Plus légère que le bronze, et tempérée en toute saison.'}
 };
 // st : poste nécessaire (main, feu, etabli, forge) ; l : niveau
+// difficulté au choix. deg : coups reçus, faim : faim et soif, raid : taille des raids et des attaques de nuit
+export const DIFS=[{n:'Douce',d:'Les coups font un tiers de mal en moins, la faim vient lentement, les raids sont petits.',deg:.65,faim:.6,raid:.65},{n:'Normale',d:'L\'équilibre d\'origine.',deg:1,faim:1,raid:1},{n:'Rude',d:'Les coups font plus mal, la faim presse, les raids viennent en nombre.',deg:1.4,faim:1.35,raid:1.4}];
 export const RECIPES=[
  {o:'hachep',c:{bois:4,pierre:3,fibre:6},l:1},{o:'piochep',c:{bois:4,pierre:4,fibre:6},l:1},{o:'gourdin',c:{bois:8,fibre:4},l:1},
  {o:'lance',c:{bois:8,silex:2,fibre:6},l:1},{o:'torche',c:{bois:3,fibre:6},l:1},{o:'bandage',q:2,c:{fibre:16},l:1},
@@ -279,6 +281,8 @@ export const GOALS=[
  {t:'Entre dans Drépane',f:g=>[g.st.drep|0,1],x:'Ses portes s\'ouvrent à 20 de confiance. Le maître du port, sur le quai, prend tes cadeaux et te confie des services'},
  {t:'Construis un bateau au chantier du ponton',f:g=>[Math.min(g.st.bats|0,1),1],x:'Barque rapide, voilier, navire marchand ou trière : ouvre ton ponton avec {KeyE}'},
  {t:'Envoie un convoi vendre à ta place',f:g=>[Math.min(g.st.conv|0,1),1],x:'Ouvre ton ponton, puis « Convoi » sur un bateau à quai : charge-le, choisis la cité, donne-lui une escorte'},
+ {t:'Envoie une équipe en expédition',f:g=>[Math.min(g.st.exp|0,1),1],x:'Ouvre ton ponton, puis « Expédition » sur un bateau à quai : choisis le lieu, l\'équipe, et prévois des repas'},
+ {t:'Nomme un intendant sur l\'autre île',f:g=>[g.st.int|0,1],x:'Il faut un coffre et un compagnon là-bas. Puis onglet Cité, « Deuxième camp »'},
  {t:'Coule ou capture un navire pirate',f:g=>[Math.min(g.st.pir|0,1),1],x:'Ils rôdent autour d\'Ophioussa. {Frappe} pour tirer, fonce dessus pour l\'éperonner, ou aborde-les'},
  {t:'Prends la mer à bord d\'une trière',f:g=>[g.st.trin|0,1],x:'Elle se construit à un ponton de niveau 3. Sa baliste perce les coques de loin'},
  {t:'La mer et ses îles sont à toi. Continue à agrandir ton camp !',f:g=>[0,1],x:'',end:1}

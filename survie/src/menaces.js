@@ -27,7 +27,7 @@ function role(e,r){const R=ROLES[r],d=e.d={...e.d,n:R.n,k:e.d.k||e.k,hp:Math.rou
  if(r=='inc'&&e.R.hand)hold(e.R,'torche');if(r=='bel'){const m=buildMesh('belier');m.position.set(.42,.86,.5);e.R.g.add(m)}return e}
 export function prochain(){const s=g.S;if(s.raidK&&RAIDS[s.raidK]&&RAIDS[s.raidK].l<=s.day)return s.raidK;const L=Object.keys(RAIDS).filter(k=>RAIDS[k].l<=Math.max(s.day,s.raidDay||0)&&k!=s.raidV);return s.raidK=L.length>1&&s.day<2?'descente':L[Math.random()*L.length|0]||'descente'}
 export function raid(k=prochain()){const G=g.G,S=g.S,b=etendard();if(!b)return null;let best=null;for(let i=0;i<36;i++){const a=i*.1745;for(let r=18;r<260;r+=3){const x=b.x+Math.sin(a)*r,z=b.z+Math.cos(a)*r;if(H(x,z)<.1){if(!best||r<best.r)best={x,z,r,a};break}}}if(!best)return null;
- const n0=Math.min(10,3+(S.day/2|0)),n=k=='eclaireurs'?Math.min(5,2+(S.day/4|0)):n0,l=1+(S.day/3|0),m=buildMesh('barque');m.position.set(best.x,-.1,best.z);m.rotation.y=best.a+Math.PI;g.ajoute(m);const L=[];
+ const fo=g.dif().raid,n0=Math.round(Math.min(10,3+(S.day/2|0))*fo),n=k=='eclaireurs'?Math.max(1,Math.round(Math.min(5,2+(S.day/4|0))*fo)):n0,l=1+(S.day/3|0),m=buildMesh('barque');m.position.set(best.x,-.1,best.z);m.rotation.y=best.a+Math.PI;g.ajoute(m);const L=[];
  for(let i=0;i<n;i++){const r=k=='eclaireurs'?'ecl':k=='incendie'&&i%3==0?'inc':k=='belier'&&(i==0||i==4)?'bel':k=='capitaine'&&i==0?'cap':'',u=r=='cap'||k=='descente'&&S.day>=5&&i==0?'chef':r=='inc'?'pillarda':r?'pillard':i%3==2?'pillarda':'pillard',e=g.spawn(u,best.x-Math.sin(best.a)*(4+i%3)+rnd(-3,3),best.z-Math.cos(best.a)*(4+i%3)+rnd(-3,3),{fac:'bandit',raid:1,l});if(r)role(e,r);L.push(e)}
  G.raid={k,m,L,n:L.length,x:best.x,z:best.z,vole:0};S.raidDay=S.day+2;S.raidV=k;S.raidK=null;prochain();fx('horn');G.ui.toast(`Des pirates débarquent ! ${RAIDS[k].t(n)}`,'mal');renforts(b);return G.raid}
 // rentrer à la barque, ou là d'où l'on vient
@@ -73,7 +73,7 @@ function planifie(j){const S=g.S;S.assJ=j;S.assH=rnd(...DEBUT)}
 const prete=()=>{const S=g.S,c=campement();return!!c&&S.day>=3&&S.assJ!=null&&S.day>=S.assJ&&!g.G.raid&&!g.G.assaut&&!g.G.sous&&!S.dead&&dst(S.p,c)<95&&!g.G.ents.some(e=>e.d.boss&&!e.dead&&!e.dor)};
 function lisiere(c){for(let i=0;i<300;i++){const a=rnd(0,6.28),d=rnd(44,60),x=c.x+Math.cos(a)*d,z=c.z+Math.sin(a)*d;if(H(x,z)>1&&slope(x,z)<.7&&!inLake(x,z)&&Math.hypot(x,z)<215&&dst({x,z},g.S.p)>26&&!g.G.structs.some(s=>dst(s,{x,z})<15))return{x,z}}return null}
 export function assaut(k){const G=g.G,S=g.S,c=campement();if(!c||G.assaut)return null;const o=lisiere(c);planifie(S.day+2+(Math.random()*2|0));if(!o)return null;
- k=k||(S.day>=7&&Math.random()<.35?'cyclope':'meute');const l=Math.round(clamp(1+S.day/3,1,S.p.l+2)),n=k=='cyclope'?1:Math.min(7,2+(S.day/3|0)),L=[];
+ k=k||(S.day>=7&&Math.random()<.35?'cyclope':'meute');const fo=g.dif().raid,l=Math.max(1,Math.round(clamp(1+S.day/3,1,S.p.l+2)*(k=='cyclope'?fo:1))),n=k=='cyclope'?1:Math.max(1,Math.round(Math.min(7,2+(S.day/3|0))*fo)),L=[];
  for(let i=0;i<n;i++)L.push(g.spawn(k=='cyclope'?'cyclope':'loup',o.x+rnd(-3,3),o.z+rnd(-3,3),{l,ang:60,as:1,siege:k=='cyclope'?1:.45,...(k=='meute'&&i==0&&S.day>=6?{men:1}:{})}));renforts(c);
  G.assaut={k,L,n,x:o.x,z:o.z,dit:0};if(gardes().some(e=>e.haut||!e.dort))cor();return G.assaut}
 function cor(){const A=g.G.assaut,c=campement();A.dit=1;fx('cor');g.G.ui.toast(`Le cor sonne ! ${A.k=='cyclope'?'Un cyclope vient':'Une meute vient'} ${(d=>/^[eo]/.test(d)?`de l'${d}`:`du ${d}`)(c?cap(c,A.L.find(vif)||A):'large')}`,'mal')}

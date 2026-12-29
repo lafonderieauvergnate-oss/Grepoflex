@@ -48,9 +48,9 @@ export function vivre(e){const h=heure(),soir=h>.6&&h<.7,G=g.G;if(!soir&&e.dn)e.
  if(!soir){e.dn=0;e.mt=0;e.sg=null}return false}
 // un garde descendu de sa tour : une couchette, ou un repas ; faux s'il n'y a rien à manger
 export function relais(e,nuit){if(nuit){dormir(e);return true}const st=stock(e.o);if(!repas(st)){e.sg=null;return false}const s=siege(e);if(s){if(!va(e,s.x,s.z,s.t?.55:.8)){e.act='Va manger';return true}if(s.t){e.x=s.x;e.z=s.z;e.R.assis=1}e.yaw=s.yaw}e.goal=null;e.act='Mange';if(!e.mt)e.mt=g.now()+4;if(g.now()>e.mt){e.mt=0;mange(e);e.sg=null}return true}
-export function besoins(e,dt){e.fa=Math.max(0,faim(e)-dt*50/DAY)}
+export function besoins(e,dt){e.fa=Math.max(0,faim(e)-dt*50/DAY*g.dif().faim)}
 // pendant le sommeil : au matin, ou si quelque chose ne va pas, on se lève
 export function veille(e){if(garde(e)){if(somnole(e)&&!(e.hurtT>0)&&!alerte(e))return;if(e.dort.b)e.rep=g.now()+DAY*.68;e.lit=null;leve(e);return}if(heure()>=.7&&!(e.hurtT>0)&&!danger(e)&&(!e.lit||g.G.structs.includes(e.lit.s)))return;if(heure()<.7&&e.dort.b)e.rep=g.now()+DAY*.68;leve(e)}
 export function leve(e){if(!e.dort)return;e.x=e.dort.x;e.z=e.dort.z;e.dort=null;e.R.dodo=0;e.act='';e.but=null;e.ch=null}
 // le joueur passe la nuit : dîner et sommeil de tous, d'un coup
-export function nuitee(d){let n=lits();for(const e of g.G.ents){if(e.fac!='ally'||e.dead||!hab(e))continue;leve(e);if(faim(e)<PLEIN&&!e.dn)mange(e);e.fa=Math.max(0,faim(e)-50*d);e.dn=0;e.sg=null;if(humain(e)&&n-->0)e.rep=g.now()+DAY*(d+.68)}}
+export function nuitee(d){let n=lits();for(const e of g.G.ents){if(e.fac!='ally'||e.dead||!hab(e)||g.gere(e))continue;leve(e);if(faim(e)<PLEIN&&!e.dn)mange(e);e.fa=Math.max(0,faim(e)-50*d);e.dn=0;e.sg=null;if(humain(e)&&n-->0)e.rep=g.now()+DAY*(d+.68)}}
