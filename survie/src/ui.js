@@ -505,6 +505,8 @@ async function colle(){let c='';try{c=APP?APP.colle():await navigator.clipboard.
 function adopte(){if(!recu)return;const j=recu.j;G.on=false;g.poseBrut(j);if(nuage.etat=='pret')gardeIci(j);$('#passe').hidden=true;close(false);start(true)}
 // sur le web, le jeu s'installe comme une appli, dans sa propre fenêtre
 if(!APP&&!window.claude)for(const [r,h]of[['manifest','ophioussa.webmanifest'],['icon','icone-192.png'],['apple-touch-icon','icone-192.png']]){const l=document.createElement('link');l.rel=r;l.href='./web/'+h;document.head.append(l)}
+// installé depuis Claude sur ordinateur : l'icône de la fenêtre et de la barre des tâches (256 Ko au plus)
+(async()=>{const d=await window.claude?.use?.('desktop');if(!d?.app?.dock)return;const b=await(await fetch('./web/icone-pc.png')).blob(),u=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=ko;f.readAsDataURL(b)});await d.app.dock.setIcon(u)})().catch(e=>console.warn('icône',e));
 $('#passer').onclick=passe;$('#pl0').onclick=ecran;$('#pl0').hidden=!document.fullscreenEnabled||!!APP;$('#pcop').onclick=copie;$('#pcol').onclick=colle;$('#pok').onclick=adopte;$('#pfer').onclick=()=>$('#passe').hidden=true;$('#pcode').oninput=lisCode;
 // bouton retour d'Android : ferme ce qui est ouvert, sinon pause ; à l'accueil, l'appli se met en arrière-plan
 const retour=()=>{if(!$('#passe').hidden){$('#passe').hidden=true;return true}if(!G.on)return false;if(S().dead||UI.pan=='choix'||UI.pan=='autre')return true;if(UI.pan)close();else if(G.casse)g.modeCasse(false);else if(G.build)g.setBuild(null);else show('aide');return true};
